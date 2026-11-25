@@ -3413,11 +3413,23 @@ function sameLocalDate(first: Date, second: Date, timeZone = "UTC") {
   return a.year === b.year && a.month === b.month && a.day === b.day;
 }
 
+const editorialDateFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", timeZone,
-    ...(includeYear ? { year: "numeric" } : {})
-  }).format(date);
+  const key = JSON.stringify([timeZone, Boolean(includeYear)]);
+  let formatter = editorialDateFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
+      month: "short", day: "numeric", timeZone,
+      ...(includeYear ? { year: "numeric" } : {})
+    });
+    if (editorialDateFormatters.size >= 32) {
+      const oldest = editorialDateFormatters.keys().next().value;
+      if (oldest !== undefined) editorialDateFormatters.delete(oldest);
+    }
+    editorialDateFormatters.set(key, formatter);
+  }
+  // Reuse only the locale rules; every requested instant is formatted anew.
+  return formatter.format(date);
 }
 
 function formatPlacementTransitEndpoint(

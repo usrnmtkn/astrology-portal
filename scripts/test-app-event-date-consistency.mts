@@ -14,7 +14,7 @@ const vite = await createServer({
     if (baseline && /\/src\/(?:App\.tsx|services\/ephemeris\.ts|features\/calendar\/(?:seasonWindow|lunarDayResolver)\.ts)$/.test(id)) {
       code = execFileSync("git", ["show", `HEAD:${path.relative(process.cwd(), id)}`], { encoding: "utf8" });
     }
-    if (id.endsWith("/src/App.tsx")) return code + "\nexport { formatCountdown, transitItemTimingDisplay, formatPlacementTransitEndpoint, formatEditorialDateRange, formatEditorialTime, personalTransitPackageWindow, transitItemActivationTimingWindow, skyPlacementAspectExactDate, skyPlacementEgressDateLabel };";
+    if (id.endsWith("/src/App.tsx")) return code + "\nexport { formatCountdown, transitItemTimingDisplay, formatPlacementTransitEndpoint, formatEditorialDate, formatEditorialDateRange, formatEditorialTime, personalTransitPackageWindow, transitItemActivationTimingWindow, skyPlacementAspectExactDate, skyPlacementEgressDateLabel };";
     if (id.endsWith("/src/features/calendar/LunarCalendar.tsx")) return code + "\nexport { monthAnchorFromDateKey, calendarStorageKey };";
     if (id.includes("/fallbackArchitectureV3/authored-inputs/") && id.endsWith(".json?url")) return `export default ${fs.readFileSync(id.slice(0, -4), "utf8")};`;
     return code;
@@ -36,6 +36,21 @@ try {
   const calendarUi = await vite.ssrLoadModule("/src/features/calendar/LunarCalendar.tsx");
   const { skySunTransition } = await vite.ssrLoadModule("/src/content/skySunTransition.ts");
   const zones = ["America/New_York", "UTC", "Asia/Tokyo"];
+  const labelZones = [...zones, "Pacific/Kiritimati", "Etc/GMT+12"];
+  const labelInstants = ["1901-11-01T12:00:00Z", "2026-03-08T06:30:00Z", "2026-03-08T07:30:00Z", "2026-11-01T05:30:00Z", "2027-01-01T01:00:00Z"];
+  const nativeDateTimeFormat = Intl.DateTimeFormat;
+  for (const timeZone of labelZones) for (const year of [false, true]) app.formatEditorialDate(new Date(labelInstants[0]), year, timeZone);
+  let constructed = 0;
+  Intl.DateTimeFormat = new Proxy(nativeDateTimeFormat, { construct(target, args) { constructed++; return Reflect.construct(target, args); } });
+  try {
+    for (const timeZone of labelZones) for (const year of [false, true]) for (const instant of labelInstants) {
+      const expected = new nativeDateTimeFormat("en-US", { month: "short", day: "numeric", timeZone, ...(year ? { year: "numeric" } : {}) }).format(new Date(instant));
+      assert.equal(app.formatEditorialDate(new Date(instant), year, timeZone), expected);
+    }
+    assert.equal(constructed, 0, "Repeated labels reuse locale rules while preserving each instant and zone.");
+  } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
+  assert.throws(() => app.formatEditorialDate(new Date(), false, "Invalid/TimeZone"), RangeError);
+  assert.throws(() => app.formatEditorialDate(new Date("invalid"), false, "UTC"), RangeError);
   for (const [dateKey, signIndex] of [["2026-09-14", 5], ["2027-01-12", 9]] as const) {
     for (const timeZone of zones) {
       const location = { label: "Test location", latitude: 40.7, longitude: -74, timeZone };
