@@ -34,6 +34,7 @@ try {
   const { sunIngressSeasonWindow, sunIngressSeasonSign } = await vite.ssrLoadModule("/src/features/calendar/seasonWindow.ts");
   const { resolveLunarDay } = await vite.ssrLoadModule("/src/features/calendar/lunarDayResolver.ts");
   const calendarUi = await vite.ssrLoadModule("/src/features/calendar/LunarCalendar.tsx");
+  const aspectTiming = await vite.ssrLoadModule("/src/services/skyAspectTiming.ts");
   const { skySunTransition } = await vite.ssrLoadModule("/src/content/skySunTransition.ts");
   const zones = ["America/New_York", "UTC", "Asia/Tokyo"];
   const labelZones = [...zones, "Pacific/Kiritimati", "Etc/GMT+12"];
@@ -58,6 +59,16 @@ try {
     const expected = new nativeDateTimeFormat("en-US", { month: "short", day: "numeric", timeZone, ...(year ? { year: "numeric" } : {}) }).format(date);
     assert.equal(app.formatEditorialDate(date, year, timeZone), expected);
   };
+  const partDate = new Date(labelInstants[3]);
+  const expectedParts = (timeZone?: string) => Object.fromEntries(new nativeDateTimeFormat("en-US", { year: "numeric", month: "numeric", day: "numeric", timeZone }).formatToParts(partDate).map(part => [part.type, part.value]));
+  assert.deepEqual(aspectTiming.localDateParts(partDate, "America/New_York"), expectedParts("America/New_York"));
+  checkLabel({ timeZone: "America/New_York", year: false });
+  constructed = 0;
+  Intl.DateTimeFormat = new Proxy(nativeDateTimeFormat, { construct(target, args) { constructed++; return Reflect.construct(target, args); } });
+  try {
+    for (let i = 0; i < 2; i++) assert.deepEqual(aspectTiming.localDateParts(partDate, "Invalid/SharedFormatterFixture"), expectedParts());
+    assert.equal(constructed, 3, "Invalid-zone validation is cached while implicit-zone formatters remain fresh.");
+  } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
   assert.equal(styles.length, 32);
   styles.forEach(checkLabel);
   constructed = 0;

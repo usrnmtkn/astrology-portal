@@ -13,18 +13,21 @@ function validDate(value?: string | null) {
 
 const checkedTimeZones = new Map<string, string | undefined>();
 const datePartsFormatters = new Map<string, Intl.DateTimeFormat>();
+export function cachedTimeZoneValue<T>(cache: Map<string, T>, key: string, create: () => T): T {
+  if (cache.has(key)) return cache.get(key)!;
+  const value = create();
+  if (cache.size >= 32) cache.delete(cache.keys().next().value!);
+  cache.set(key, value);
+  return value;
+}
 function safeTimeZone(timeZone?: string) {
   if (!timeZone) return undefined;
-  if (checkedTimeZones.has(timeZone)) return checkedTimeZones.get(timeZone);
-  if (checkedTimeZones.size >= 32) checkedTimeZones.delete(checkedTimeZones.keys().next().value!);
-  try {
-    new Intl.DateTimeFormat(undefined, { timeZone }).format(new Date(0));
-    checkedTimeZones.set(timeZone,timeZone);
-    return timeZone;
-  } catch {
-    checkedTimeZones.set(timeZone,undefined);
-    return undefined;
-  }
+  return cachedTimeZoneValue(checkedTimeZones, timeZone, () => {
+    try {
+      new Intl.DateTimeFormat(undefined, { timeZone }).format(new Date(0));
+      return timeZone;
+    } catch { return undefined; }
+  });
 }
 
 function weekday(date: Date, timeZone?: string) {
@@ -37,17 +40,13 @@ function monthDay(date: Date, timeZone?: string) {
 
 export function localDateParts(date: Date, timeZone?: string) {
   const zone=safeTimeZone(timeZone);
-  let formatter=zone ? datePartsFormatters.get(zone) : undefined;
-  formatter ??= new Intl.DateTimeFormat("en-US", {
+  const create = () => new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "numeric",
     day: "numeric",
     timeZone: zone
   });
-  if(zone&&!datePartsFormatters.has(zone)){
-    if(datePartsFormatters.size>=32)datePartsFormatters.delete(datePartsFormatters.keys().next().value!);
-    datePartsFormatters.set(zone,formatter);
-  }
+  const formatter = zone ? cachedTimeZoneValue(datePartsFormatters, zone, create) : create();
   return Object.fromEntries(formatter.formatToParts(date).map((part) => [part.type, part.value]));
 }
 

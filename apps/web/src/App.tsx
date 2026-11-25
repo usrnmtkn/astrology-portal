@@ -316,7 +316,7 @@ import {
 } from "./content/cmsSurfaceOverrides";
 import { eligibleSkyDetailContent, loadSkyDetailContent, prefetchSkyPlacementAspectContent, skyDetailRequiredAspectKeys, skySnapshotAspectContentKeys, type ColdSkyAspectRead } from "./services/skyDetailContent";
 import { skyAspectReadingDateLine, skyAspectPackageCandidates } from "./services/skyAspectReaderFacts";
-import { localDateParts as eventCalendarParts, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
+import { cachedTimeZoneValue, localDateParts as eventCalendarParts, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
 import { transitArticleDescription } from "./services/transitArticleDescription";
 import { natalTransitGeometry, natalTransitWindowDays } from "./services/natalTransitGeometry";
 import { isEligibleTransitReturn } from "./services/transitReturns";
@@ -3416,17 +3416,11 @@ function sameLocalDate(first: Date, second: Date, timeZone = "UTC") {
 const editorialDateFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
   const key = (includeYear ? "1" : "0") + timeZone;
-  let formatter = editorialDateFormatters.get(key);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat("en-US", {
+  const formatter = cachedTimeZoneValue(editorialDateFormatters, key, () =>
+    new Intl.DateTimeFormat("en-US", {
       month: "short", day: "numeric", timeZone,
       ...(includeYear ? { year: "numeric" } : {})
-    });
-    if (editorialDateFormatters.size >= 32) {
-      editorialDateFormatters.delete(editorialDateFormatters.keys().next().value!);
-    }
-    editorialDateFormatters.set(key, formatter);
-  }
+    }));
   // Reuse only the locale rules; every requested instant is formatted anew.
   return formatter.format(date);
 }
