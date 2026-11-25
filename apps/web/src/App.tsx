@@ -3415,7 +3415,7 @@ function sameLocalDate(first: Date, second: Date, timeZone = "UTC") {
 
 const editorialDateFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
-  const key = JSON.stringify([timeZone, Boolean(includeYear)]);
+  const key = (includeYear ? "1" : "0") + timeZone;
   let formatter = editorialDateFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.DateTimeFormat("en-US", {
@@ -3423,8 +3423,7 @@ function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") 
       ...(includeYear ? { year: "numeric" } : {})
     });
     if (editorialDateFormatters.size >= 32) {
-      const oldest = editorialDateFormatters.keys().next().value;
-      if (oldest !== undefined) editorialDateFormatters.delete(oldest);
+      editorialDateFormatters.delete(editorialDateFormatters.keys().next().value!);
     }
     editorialDateFormatters.set(key, formatter);
   }

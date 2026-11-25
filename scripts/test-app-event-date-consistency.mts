@@ -51,6 +51,25 @@ try {
   } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
   assert.throws(() => app.formatEditorialDate(new Date(), false, "Invalid/TimeZone"), RangeError);
   assert.throws(() => app.formatEditorialDate(new Date("invalid"), false, "UTC"), RangeError);
+  const boundedZones = [...labelZones, "Europe/London", "Europe/Paris", "America/Los_Angeles", "America/Chicago", "America/Anchorage", "Pacific/Honolulu", "Australia/Sydney", "Pacific/Auckland", "Asia/Kolkata", "Asia/Singapore", "Africa/Johannesburg"];
+  const styles = boundedZones.flatMap(timeZone => [false, true].map(year => ({ timeZone, year })));
+  const checkLabel = ({ timeZone, year }: { timeZone: string; year: boolean }) => {
+    const date = new Date(labelInstants[3]);
+    const expected = new nativeDateTimeFormat("en-US", { month: "short", day: "numeric", timeZone, ...(year ? { year: "numeric" } : {}) }).format(date);
+    assert.equal(app.formatEditorialDate(date, year, timeZone), expected);
+  };
+  assert.equal(styles.length, 32);
+  styles.forEach(checkLabel);
+  constructed = 0;
+  Intl.DateTimeFormat = new Proxy(nativeDateTimeFormat, { construct(target, args) { constructed++; return Reflect.construct(target, args); } });
+  try {
+    styles.forEach(checkLabel);
+    assert.equal(constructed, 0, "A complete 32-rule working set stays reusable.");
+    checkLabel({ timeZone: "Europe/Berlin", year: false });
+    constructed = 0;
+    styles.forEach(checkLabel);
+    assert.ok(constructed > 0, "A 33rd rule evicts cached rules rather than growing an unbounded cache.");
+  } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
   for (const [dateKey, signIndex] of [["2026-09-14", 5], ["2027-01-12", 9]] as const) {
     for (const timeZone of zones) {
       const location = { label: "Test location", latitude: 40.7, longitude: -74, timeZone };
