@@ -16757,7 +16757,10 @@ function ProfileView({
   }, [targetDate, currentSky?.location.timeZone]);
 
   const [activePlacementRouteId, setActivePlacementRouteId] = useState<string | null>(null);
-  const [weeklyHoroscopeAssembly, setWeeklyHoroscopeAssembly] = useState<WeeklyHoroscopeAssembly | null>(null);
+  const [weeklyHoroscopeResult, setWeeklyHoroscopeResult] = useState<{
+    selection: string;
+    assembly: WeeklyHoroscopeAssembly;
+  } | null>(null);
   const [dailyMatchingNewMoon, setDailyMatchingNewMoon] = useState<{
     fullMoonEventDate: string;
     fact: MatchingNewMoonFact;
@@ -16785,22 +16788,31 @@ function ProfileView({
   const safeMoon = displayMoon || "your Moon";
   const safeRising = displayRising || "your rising sign";
   const natalPositions = natalSky?.positions ?? [];
+  const weeklyLocation = currentSky?.location ?? profileCurrentLocation(profile);
+  const weeklyContentIdentity = useMemo(() => JSON.stringify(
+    [...generatedContent].map(([key, row]) => [key, row.updatedAt]).sort((a, b) => a[0].localeCompare(b[0]))
+  ), [generatedContent]);
+  const weeklySelection = JSON.stringify([
+    profile.id, natalSky?.generatedAt, targetDate, displayRising, unknownBirthTime,
+    weeklyLocation?.latitude, weeklyLocation?.longitude, weeklyLocation?.timeZone,
+    contentPublicationGeneration,
+    weeklyContentIdentity
+  ]);
+  const weeklyHoroscopeAssembly = weeklyHoroscopeResult?.selection === weeklySelection
+    ? weeklyHoroscopeResult.assembly : null;
   useEffect(() => {
     if (!natalSky || !displayRising || displayRising === "Rising pending") {
-      setWeeklyHoroscopeAssembly(null);
       return;
     }
 
     const currentLocation = currentSky?.location ?? profileCurrentLocation(profile);
     if (!currentLocation) {
-      setWeeklyHoroscopeAssembly(null);
       return;
     }
 
     let cancelled = false;
-    setWeeklyHoroscopeAssembly((current) => current
-      ? { ...current, status: "loading" }
-      : null);
+    // Revalidating unchanged facts and publications must not unmount the cards.
+    // A different selection is hidden synchronously until its own result arrives.
     const dailyDriver = currentSky ? dailyGlanceDriver(currentSky, natalSky, unknownBirthTime) : null;
     const dailyServedUnitsByDate = dailyDriver
       ? {
@@ -16825,15 +16837,10 @@ function ProfileView({
           generatedContent
         })
           .then((assembly) => {
-            if (!cancelled) setWeeklyHoroscopeAssembly(assembly);
+            if (!cancelled) setWeeklyHoroscopeResult({ selection: weeklySelection, assembly });
           })
           .catch((error) => {
-            console.warn("Weekly horoscope assembly failed; hiding unavailable cards.", error);
-            if (!cancelled) {
-              setWeeklyHoroscopeAssembly((current) => current
-                ? { ...current, status: "error" }
-                : null);
-            }
+            console.warn("Weekly horoscope assembly failed; retaining only the unchanged selection.", error);
           });
       }, 0);
     });
@@ -16857,7 +16864,7 @@ function ProfileView({
     currentSky?.location.timeZone,
     displayRising,
     fallbackArchitectureV3Version,
-    generatedContent,
+    weeklySelection,
     unknownBirthTime,
     targetDate
   ]);

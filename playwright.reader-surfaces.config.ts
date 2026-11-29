@@ -32,6 +32,7 @@ export default defineConfig({
     'you-loading-performance.spec.ts',
     'personal-daily-aspects.spec.ts',
     'you-transit-card-flow.spec.ts',
+    'you-lunation-card-design.spec.ts',
     'friends-authenticated-loading-diagnostic.spec.ts',
     'body-paragraph-type.spec.ts',
     'header-navigation-overflow.spec.ts',
