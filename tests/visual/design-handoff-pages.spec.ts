@@ -86,6 +86,9 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await expect(related.locator('p').first()).toHaveCSS('font-size', width < 800 ? '19px' : '20px');
     await expect(related.locator('p').first()).toHaveCSS('line-height', width < 800 ? '28.5px' : '29px');
     await expect(article.locator('.article-eyebrow').first()).toHaveCSS('font-family', /Geist Mono/);
+    const placementLabel = article.getByText('Placement', { exact: true });
+    await expect(placementLabel).toHaveCSS('font-size', width < 800 ? '12px' : '13px');
+    await expect(placementLabel).toHaveCSS('letter-spacing', width < 800 ? '1.68px' : '1.56px');
     const outline = await article.locator('h1, h2, h3, h4').evaluateAll(nodes => nodes.map(node => ({ tag: node.tagName, text: node.textContent })));
     expect(outline[0].tag).toBe('H1');
     expect(outline[1]).toEqual({ tag: 'H2', text: await houseHeading.textContent() });
@@ -1825,6 +1828,14 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
       return route.fulfill({json:readerResponse(outcome==='empty'?[]:rows.filter(row=>q.prefix?row.content_key.startsWith(q.prefix):q.keys?.includes(row.content_key)))});
     });
     await page.goto('/#articles');const cards=page.locator('.article-cover-card');await expect(cards).toHaveCount(5,{timeout:60_000});
+    const libraryHeader = page.locator('.articles-library-header');
+    const libraryTitle = libraryHeader.getByRole('heading', { level: 1, name: 'Articles & Guides' });
+    await expect(libraryHeader.locator(':scope > *')).toHaveCount(1);
+    await expect(libraryTitle).toHaveCSS('font-family', /Newsreader/);
+    await expect(libraryTitle).toHaveCSS('font-size', '36px');
+    await expect(libraryTitle).toHaveCSS('font-weight', '400');
+    await expect(libraryTitle).toHaveCSS('line-height', '39.6px');
+    await expect(libraryTitle).toHaveCSS('letter-spacing', '-0.54px');
     await expect(page.locator('.article-cover-card--featured h2')).toHaveText(titles[0]);
     await expect(page.locator('.articles-library-list h2')).toHaveText(titles.slice(1));
     await expect(page.getByRole('tablist',{name:'Article type'}).getByRole('tab')).toHaveText(['All','Articles','Guides']);

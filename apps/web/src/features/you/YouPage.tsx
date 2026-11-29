@@ -1027,7 +1027,7 @@ function YouTransitArticlePage({
         <div className="article-card sky-detail-card">
           <header className="article-id sky-detail-id">
             {displayArticle.personalTransit ? <PersonalTransitIcon {...displayArticle.personalTransit} /> : eyebrowAspect ? <AspectBadge aspect={eyebrowAspect.aspect} planet={eyebrowAspect.from} /> : readingPage && displayArticle.glyph ? <span className="article-planet-badge" aria-hidden="true">{displayArticle.glyph}</span> : <div className="article-eyebrow" aria-label={eyebrowGlyphs.length ? `${eyebrowLabel}: ${eyebrowDescription}` : eyebrowLabel}>
-              <span>{eyebrowLabel}</span>
+              <span className={eyebrowLabel === "Placement" ? "article-eyebrow__placement-label" : undefined}>{eyebrowLabel}</span>
               {eyebrowGlyphs.length ? (
                 <>
                   <span className="article-eyebrow__slash" aria-hidden="true">/</span>

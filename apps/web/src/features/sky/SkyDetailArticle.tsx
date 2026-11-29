@@ -548,7 +548,7 @@ export function SkyDetailArticle({
 
   return (
     <section
-      className={`article-page sky-detail-page${placementPage ? " sky-placement-article-page" : ""}${personalArticle ? " you-transit-article-page" : ""}${readingPage ? " transit-aspect-article-page" : ""}`}
+      className={`article-page sky-detail-page${placementPage ? " sky-placement-article-page" : ""}${placementPage && !detail.retrograde ? " sky-placement-article-page--direct" : ""}${personalArticle ? " you-transit-article-page" : ""}${readingPage ? " transit-aspect-article-page" : ""}`}
       aria-label={`${detail.title} field guide`}
       aria-labelledby="sky-detail-title"
     >
