@@ -279,7 +279,6 @@ export function PlacementTableRow({
   onClick,
   pointName,
   textGlyphs = false,
-  readMoreAppearance = "text",
   retrograde = false,
   sign,
   title,
@@ -298,7 +297,6 @@ export function PlacementTableRow({
   onClick?: () => void;
   pointName?: string;
   textGlyphs?: boolean;
-  readMoreAppearance?: "text" | "icon";
   retrograde?: boolean;
   sign?: string | null;
   title: string;
@@ -310,7 +308,6 @@ export function PlacementTableRow({
     `placement-table-row--${variant}`,
     retrograde ? "is-retrograde" : ""
   ].filter(Boolean).join(" ");
-  const readMore = onClick ? <CardReadMore appearance={readMoreAppearance} /> : null;
   const content = (
     <>
       <PlacementGlyphIcon
@@ -332,9 +329,8 @@ export function PlacementTableRow({
           </span>
         ) : null}
         {description ? <span className="placement-table-row__description"><FormattedText text={description} /></span> : null}
-        {readMoreAppearance === "text" ? readMore : null}
+        {onClick ? <CardReadMore /> : null}
       </span>
-      {readMoreAppearance === "icon" ? readMore : null}
     </>
   );
 

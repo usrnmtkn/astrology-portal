@@ -16029,7 +16029,6 @@ function ProfileView({
       key={position.planet}
       onClick={() => openPlacementArticle(position)}
       pointName={position.planet}
-      readMoreAppearance={["North Node", "South Node", "Chiron", "Lilith"].includes(position.planet) ? "icon" : "text"}
       retrograde={isDisplayRetrograde(position)}
       sign={position.sign}
       title={natalPlacementSignTitle(position)}

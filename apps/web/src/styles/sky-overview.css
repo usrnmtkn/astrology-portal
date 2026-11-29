@@ -145,9 +145,10 @@
 .sky-page .sky-cache-notice { grid-column: 1 / -1; order: 0; }
 .sky-page .placements-heading h2 { font-family: var(--font-display); font-size: var(--type-section-display-size); font-weight: var(--weight-regular); line-height: var(--leading-display); margin: 0 0 var(--space-6); }
 .sky-placement-group + .sky-placement-group { margin-top: var(--space-7); }
-.sky-angle-group .placement-table-row:disabled { cursor: default; background: var(--surface); grid-template-columns: var(--size-7) minmax(0, 1fr); }
+.sky-angle-group .placement-table-row:disabled { cursor: default; background: var(--surface); grid-template-columns: var(--size-6) minmax(0, 1fr); }
 .sky-angle-group .placement-table-row__title { font-family: var(--font-ui); font-size: var(--text-row-title-size); font-weight: var(--weight-semibold); }
-.sky-angle-group .placement-table-row__glyph { width: var(--size-7); height: var(--size-7); }
+.sky-angle-group .placement-table-row__glyph { width: var(--size-6); height: var(--size-6); border-radius: var(--radius-circle); }
+.sky-angle-group .placement-glyph-pair { background: var(--surface-symbol); }
 .sky-angle-group .placement-table-row:disabled :is(.placement-table-row__title, .placement-table-row__glyph) { color: var(--muted); }
 .sky-placement-group > h3 { font-family: var(--font-ui); font-size: var(--type-small-display-size); font-weight: var(--weight-semibold); line-height: var(--leading-section-heading); margin: 0 0 var(--space-4); }
 .sky-page .placement-table { display: grid; grid-template-columns: var(--layout-card-columns); gap: var(--space-4); }
@@ -184,6 +185,9 @@
 @media (max-width: 800px) {
  .sky-page .placement-section .placements-heading { display: none; }
  .sky-page .sky-placement-group .placement-table { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding: var(--space-6); border-radius: var(--card-radius); background: var(--surface); }
+ .sky-angle-group .placement-table-row:disabled { grid-template-columns: var(--glyph-tile-compact-size) minmax(0, 1fr); }
+ .sky-angle-group .placement-table-row__glyph { width: var(--glyph-tile-compact-size); height: var(--glyph-tile-compact-size); }
+ .sky-angle-group .placement-glyph-pair { background: var(--surface-2); }
  .sky-page .sky-placement-group .planet-placement-row--sky { position: relative; grid-template-columns: var(--glyph-tile-compact-size) minmax(0, 1fr) var(--size-4); gap: var(--space-2) var(--space-4); padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
  .sky-page .sky-placement-group .planet-placement-row__timing, .sky-page .sky-placement-group .placement-progress svg { display: none; }
  .sky-page .sky-placement-group .placement-progress { grid-column: 2; }
@@ -210,9 +214,11 @@
 @media (max-width: 800px) {
  .sky-page .sky-intro__lead { font-size: var(--type-page-title-mobile-size); line-height: var(--leading-cover); letter-spacing: var(--tracking-normal); }
  .sky-placement-group > h3 { font-size: var(--type-section-heading-size); }
- :is(.sky-page, .horoscope-planet-grid) .planet-placement-row__glyph .placement-glyph-pair__sign { display: grid; right: var(--glyph-badge-compact-offset); bottom: var(--glyph-badge-compact-offset); width: var(--size-3); height: var(--size-3); }
+ :is(.sky-page, .horoscope-planet-grid) .planet-placement-row__glyph .placement-glyph-pair__sign,
+ .sky-angle-group .placement-glyph-pair__sign { display: grid; right: var(--glyph-badge-compact-offset); bottom: var(--glyph-badge-compact-offset); width: var(--size-3); height: var(--size-3); }
  :is(.sky-page, .horoscope-planet-grid) .planet-placement-row__glyph .placement-glyph-svg { width: var(--size-3); height: var(--size-3); }
- :is(.sky-page, .horoscope-planet-grid) .planet-placement-row__glyph .placement-sign-glyph-svg { width: var(--type-degree-size); height: var(--type-degree-size); }
+ :is(.sky-page, .horoscope-planet-grid) .planet-placement-row__glyph .placement-sign-glyph-svg,
+ .sky-angle-group .placement-sign-glyph-svg { width: var(--type-degree-size); height: var(--type-degree-size); }
 }
 
 .sky-page > .sky-chart-column,

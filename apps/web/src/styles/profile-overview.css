@@ -46,10 +46,10 @@
 .natal-placement-sections .placement-glyph-pair__sign { border-color: var(--surface-2); background: var(--surface-2); }
 .natal-empty-houses .placement-sign-glyph-svg { filter: var(--filter-glyph-accent); }
 .natal-empty-houses .placement-table-row__description { -webkit-line-clamp: var(--card-preview-lines-compact); }
-.natal-points .placement-table-row { grid-template-columns: var(--size-7) minmax(0, 1fr) var(--placement-control-size); }
 .natal-points .natal-placement-grid { border: 0; }
-.natal-points .placement-table-row__glyph { border-radius: var(--radius-circle); }
-.natal-points .card-read-more--icon { display: grid; justify-self: end; background: var(--surface); }
+.natal-points .placement-table-row { min-height: var(--size-8); }
+:is(.natal-angles, .natal-points) .placement-table-row__glyph { border-radius: var(--radius-circle); }
+.natal-angles .placement-glyph-pair__sign { display: none; }
 .natal-readings { grid-column: 1 / -1; min-width: 0; }
 .natal-readings--insights .natal-readings__items { display: grid; grid-template-columns: var(--layout-card-columns); gap: var(--space-6); }
 .natal-reading-card { display: grid; justify-items: center; gap: var(--space-3); width: 100%; border: 0; border-radius: var(--card-radius-sm); padding: var(--space-8) var(--space-7) var(--space-7); background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow); cursor: pointer; }
