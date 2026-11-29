@@ -36,9 +36,9 @@ export function buildHoroscopeDraftInput({plan,context,task,target,engineFacts,a
       primaryPassages:context.primaryRegisterPassages??[],supportingPassages:context.sameFamilyExamples??[],factsText});
     return ['SURFACE\nhoroscopes','CONTENT FAMILY\nhoroscope','REGISTER\nsecond_person',
       `TASK\n${task}`,`READING HEADLINE\n${horoscopeDraftSchema(engineFacts.risingSign).properties.headline.enum[0]}`,
-      ...(engineFacts.configurationEvidence?[configurationEvidenceInput(engineFacts.configurationEvidence)]:[]),
       `COMPLETE SAVED WEEKLY BRIEF\n${variables.prompt}`,
-      ...(!variables.uses('governedFacts')?[`CALCULATED ASTROLOGY\n${factsText}`]:[])
+      ...(!variables.uses('governedFacts')?[`CALCULATED ASTROLOGY\n${factsText}`]:[]),
+      ...(engineFacts.configurationEvidence?[configurationEvidenceInput(engineFacts.configurationEvidence)]:[])
     ].join('\n\n');
   }
   if(['daily','weekly'].includes(engineFacts?.window?.period))return buildCompactHoroscopeDraftInput({context,task,target,engineFacts,argumentOutline,writingProfile,headline:horoscopeDraftSchema(engineFacts.risingSign).properties.headline.enum[0]});

@@ -46,7 +46,7 @@ import {usesWeeklyFromSamples,weeklyFromSamplesResearch,WEEKLY_FROM_SAMPLES_VERS
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 export const horoscopeWritingVersion='horoscope-writer/v17';
-export const horoscopeWritingVersionFor=period=>period==='daily'?'horoscope-writer/v59-source-led-voice-review':period==='monthly'?'horoscope-writer/v24-monthly-evidence-refs':period==='seasonal'?'horoscope-writer/v23-seasonal-evidence-refs':period==='weekly'?'horoscope-writer/v49-source-led-voice-review':horoscopeWritingVersion;
+export const horoscopeWritingVersionFor=period=>period==='daily'?'horoscope-writer/v60-configuration-for-prose':period==='monthly'?'horoscope-writer/v24-monthly-evidence-refs':period==='seasonal'?'horoscope-writer/v23-seasonal-evidence-refs':period==='weekly'?'horoscope-writer/v50-configuration-for-prose':horoscopeWritingVersion;
 const digest=value=>createHash('sha256').update(typeof value==='string'?value:horoscopeCanonicalJson(value)).digest('hex');
 const repositorySources=new Map();
 const preparedPlans=new Map();

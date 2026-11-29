@@ -45,11 +45,33 @@ test('event connections keep their own times, states and meaning bindings',()=>{
  assert(!research.events.some(event=>event.id==='ordinary-moon'));
  assert.deepEqual(research.suppliedConfigurations,[]);
 });
+test('prose research keeps the interpretation facts without repeating the source audit',()=>{
+ const research=build(), snapshot=JSON.stringify(research);
+ const section=configurationEvidenceInput(research);
+ const packet=JSON.parse(section.split('\n')[1]);
+ assert.deepEqual(packet.chartRuler,{planet:'mars',suppliedEventIds:['mars-jupiter','sun-mars']});
+ assert.deepEqual(packet.referenceContext.positions.find(p=>p.planet==='venus'),{
+  planet:'venus',sign:'libra',house:7,motion:'retrograde',rulesHouses:[2,7],signRuler:'venus',dignities:['domicile']
+ });
+ assert.deepEqual(packet.referenceContext.houses.find(h=>h.house===8),{sign:'scorpio',house:8,ruler:'mars'});
+ assert.deepEqual(packet.referenceContext.dispositorLinks,research.referenceContext.dispositorLinks);
+ assert.deepEqual(packet.events.map(e=>e.governedMeaning),research.events.map(e=>e.governedMeaning));
+ assert.equal(packet.events.find(e=>e.id==='sun-ingress').participants[0].house,9);
+ assert.deepEqual(packet.eventLinks.find(e=>e.eventIds.join('/')==='mars-jupiter/sun-mars'),{
+  eventIds:['mars-jupiter','sun-mars'],sharedPlanets:['mars'],simultaneous:false
+ });
+ assert.equal(packet.conditionMeaning.text,definitions.dignityMeaning.definition);
+ assert(!section.includes('sourceRecordSha256'));
+ assert.equal(JSON.stringify(research),snapshot);
+});
 test('missing event-time position or ruler is unknown rather than borrowed from a reference',()=>{
  const missing=structuredClone(brief);delete missing.events[1].toSign;missing.positions=missing.positions.filter(p=>p.planet!=='Mars');
  const research=build('aries',missing);assert.equal(research.chartRuler.referencePlacement,null);assert(research.coverage.missingReferenceRuler);
  assert.equal(research.events.find(e=>e.id==='sun-mars').participants[1].sign,null);
  assert(research.events.find(e=>e.id==='sun-mars').participants[1].missing);
+ const packet=JSON.parse(configurationEvidenceInput(research).split('\n')[1]);
+ assert.equal(packet.events.find(e=>e.id==='sun-mars').participants[1].sign,null);
+ assert(!packet.referenceContext.positions.some(p=>p.planet==='mars'));
 });
 test('quiet Daily preserves facts, ordinary Moon privacy and source data',()=>{
  const daily=structuredClone(brief);daily.window.period='daily';daily.events=daily.events.filter(e=>e.id==='ordinary-moon');

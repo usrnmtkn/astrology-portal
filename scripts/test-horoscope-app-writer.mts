@@ -14,6 +14,7 @@ import {COMPACT_REFERENCE_LEARNING} from '../src/astro-writing/compactReferenceL
 import {selectExplicitWritingFeedback,hydrateExplicitWritingFeedback} from '../src/astro-writing/explicitWritingFeedback.mjs';
 import {horoscopeWriterConfig} from '../src/astro-writing/horoscopeWriterModels.mjs';
 import {HOROSCOPE_VOICE_REVIEW} from '../src/astro-writing/horoscopeVoiceStandard.mjs';
+import {CONFIGURATION_RESEARCH_LABEL} from '../src/astro-writing/horoscopeConfigurationEvidence.mjs';
 
 // The optional private fixture exercises the same handler with complete saved
 // profiles. It is data only: no key loading, paid execution or alternate path.
@@ -101,9 +102,18 @@ for(const fixture of fixtures){
       await assert.rejects(writeHoroscopeSign({...prepared,previousReadings:horoscopePreviousReadings(read(),sign)},sign,{approvedPlanHash:prepared.planHash,approvalReference:'fixture:offline-app',writerClient:async(value:any)=>{request=hydrateExplicitWritingFeedback(value,explicitFeedback.receipt,explicitFeedback.rows);throw stop;}}),error=>error===stop);
       const unit=exported.payload.writingExport.units.find((u:any)=>u.label===sign),text=exported.payload.writingExport.text.slice(unit.start,unit.end);
       const configuration=prepared.entries.find((entry:any)=>entry.sign===sign).configurationEvidence;
-      assert.equal(planned.payload.plan.readings.find((entry:any)=>entry.sign===sign).configurationEvidence.risingSign,sign,'The plan preview API includes the requested sign’s configuration research.');
-      assert.equal(request.input.split(JSON.stringify(configuration)).length-1,1,'The exact same configuration research reaches the writer once.');
-      assert.equal(text.split(JSON.stringify(configuration)).length-1,1,'Copy all retains the same complete configuration research.');
+      assert.deepEqual(planned.payload.plan.readings.find((entry:any)=>entry.sign===sign).configurationEvidence,configuration,'The plan preview keeps the complete research and its provenance.');
+      const briefLabel=fromSamples?'COMPLETE SAVED WEEKLY BRIEF\n':'CONTENT STUDIO WRITING INSTRUCTIONS\n';
+      const researchLabel=`\n${CONFIGURATION_RESEARCH_LABEL}\n`;
+      assert.equal(request.input.split(researchLabel).length-1,1);
+      const [beforeResearch,researchText]=request.input.split(researchLabel);
+      assert(beforeResearch.includes(briefLabel),'The saved brief comes before the calculation research.');
+      const compact=JSON.parse(researchText.split('\n')[0]);
+      assert.equal(compact.risingSign,sign);
+      assert.equal(compact.chartRuler.planet,configuration.chartRuler.planet);
+      assert.deepEqual(compact.events.map((event:any)=>[event.id,event.startsAt,event.governedMeaning]),configuration.events.map((event:any)=>[event.id,event.startsAt,event.governedMeaning]));
+      assert(Buffer.byteLength(JSON.stringify(compact))<Buffer.byteLength(JSON.stringify(configuration)));
+      assert(!request.input.includes(JSON.stringify(configuration)),'The full audit stays out of the prose request.');
       assert(text.includes(`### Writing instructions\n\n${request.instructions}\n\n### Writing material\n\n${fromSamples?request.input:unsigned(request.input)}`),'Copy all and generation must carry the exact same complete material');
       assert.equal(request.instructions.split(profile.voiceGuidance).length-1,fromSamples?0:1);
       assert.equal(request.instructions.split(COMPACT_VOICE_COMPOSITION_CHECK).length-1,1);

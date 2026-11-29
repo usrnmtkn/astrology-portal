@@ -74,6 +74,35 @@ export function horoscopeConfigurationEvidence({brief,rising,developments},{sign
 }
 
 export function configurationEvidenceInput(evidence) {
-  if(!evidence)return '';
-  return `${CONFIGURATION_RESEARCH_LABEL}\n${JSON.stringify(evidence)}\nUse these bindings to develop a configuration-specific interpretation before composing the reading. Resolve meanings through the attached governed sources and develop the argument in the language of the complete designated author passages. House topics alone are not an interpretation. This research packet is not a checklist to narrate, a required problem or a separate reader-facing report.`;
+  if (!evidence) return '';
+  const placement = ({planet, sign, house, motion, rulesHouses, signRuler, essentialConditions}) => ({
+    planet, sign, house, motion, rulesHouses, signRuler,
+    ...(essentialConditions.length ? {dignities: essentialConditions.map(({classification}) => classification)} : {})
+  });
+  const {positions, houses, dispositorLinks, referenceDate} = evidence.referenceContext;
+  const {planet, suppliedEventIds} = evidence.chartRuler;
+  const {sourceId, text} = evidence.conditionMeaning;
+  // The plan retains the full verified sources and hashes. The writer needs
+  // each relationship and its scope once, alongside the supplied meanings.
+  const research = {
+    risingSign: evidence.risingSign,
+    chartRuler: {planet, suppliedEventIds},
+    referenceContext: {
+      referenceDate, positions: positions.map(placement),
+      houses: houses.map(({sign, house, ruler}) => ({sign, house, ruler})), dispositorLinks
+    },
+    events: evidence.events.map(({id, type, startsAt, aspect, participants, governedMeaning}) => ({
+      id, type, startsAt, ...(aspect ? {aspect} : {}), participants: participants.map(placement), governedMeaning
+    })),
+    eventLinks: evidence.eventLinks.map(({eventIds, sharedPlanets, simultaneous}) => ({eventIds, sharedPlanets, simultaneous})),
+    suppliedConfigurations: evidence.suppliedConfigurations.map(({scope, ...configuration}) => configuration),
+    conditionMeaning: {sourceId, text},
+    coverage: evidence.coverage.signedCalculationCoverage
+  };
+  return [
+    CONFIGURATION_RESEARCH_LABEL,
+    JSON.stringify(research),
+    'Use these relationships and their attributed meanings to find what changes for this reader when the relevant placements are read together. Build the reading around that thought and use the complete designated passages to see how to develop it. Bring in another placement where it changes what the reader understands. House topics alone are not an interpretation.',
+    'Reference positions apply only at the stated reference instant. A missing event-time sign or motion stays unknown. Shared planets link events without making separate events simultaneous. Configurations apply only at their supplied snapshots. Empty dignity data assigns no default condition. Keep the existing period coverage rules and express only what the facts and meanings support.'
+  ].join('\n');
 }

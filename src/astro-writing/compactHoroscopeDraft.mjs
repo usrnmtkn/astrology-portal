@@ -41,7 +41,6 @@ export function buildCompactHoroscopeDraftInput({context,task,target,engineFacts
   return [
     'SURFACE\nhoroscopes','CONTENT FAMILY\nhoroscope','REGISTER\nsecond_person',
     `TASK\n${task}`,`READING HEADLINE\n${headline}`,
-    ...(engineFacts.configurationEvidence?[configurationEvidenceInput(engineFacts.configurationEvidence)]:[]),
     `CONTENT STUDIO WRITING INSTRUCTIONS\n${variables.prompt}`,
     ...(!designatedWeekly?[
       `SOURCE AUTHORITY AND ROLES\n${JSON.stringify(horoscopeSourceRoles(evidence))}`,
@@ -51,6 +50,7 @@ export function buildCompactHoroscopeDraftInput({context,task,target,engineFacts
     ]:[]),
     `RENDER TARGET\n${JSON.stringify(target)}`,
     ...(!variables.uses('governedFacts')?[factsText]:[]),
+    ...(engineFacts.configurationEvidence?[configurationEvidenceInput(engineFacts.configurationEvidence)]:[]),
     ...(archiveMaterial?[archiveMaterial]:[]),
     `${argumentOutline.approvedOutlineHash?'REVIEWED EDITORIAL SCOPE':'EDITORIAL SCOPE FOR REVIEW'}\n${JSON.stringify(scope)}`,
     ...(!variables.uses('ownerCorrections')?[`CURRENT OWNER CORRECTIONS\n${JSON.stringify(evidence.corrections)}`]:[]),
