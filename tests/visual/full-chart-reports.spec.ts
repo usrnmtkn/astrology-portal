@@ -43,6 +43,11 @@ async function openReport(page: Page, kind: string) {
   await expect(page.locator(".full-chart__wheel svg").first()).toBeVisible();
 }
 
+async function openOptions(report: Locator, selector: string) {
+  const details = report.locator(selector);
+  if (await details.getAttribute("open") === null) await details.locator("summary").click();
+}
+
 async function verifyGridPrecision(page: Page, csv: string) {
   const exact: Record<string, number> = { conjunction: 0, sextile: 60, square: 90, trine: 120, quincunx: 150, opposition: 180 };
   const rows = csv.replace(/^\uFEFF/, "").split(/\r?\n/).map(line => [...line.matchAll(/"((?:[^"]|"")*)"/g)].map(match => match[1].replaceAll('""', '"')));
@@ -70,6 +75,86 @@ async function verifyGridPrecision(page: Page, csv: string) {
   await expect(page.locator(".full-chart__grid button")).toHaveCount(checked);
 }
 
+// Owner direction, 2026-11-28: simplify filtering and duplicate downloads,
+// follow Cafe Astrology's reading order and proportions around the existing wheel and grid.
+for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
+  test(`compact full-page chart report ${width} ${theme}`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await prepareChartReport(page, theme, "Fixture Friend");
+    await openReport(page, "natal");
+    const report = page.locator(".full-chart");
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: info.outputPath("report-overview.png") });
+    const sections = report.getByRole("heading", { level: 3 });
+    await expect(sections).toHaveText(["Planet positions", "Aspect grid", "Chart wheel"]);
+    for (const heading of await sections.all()) {
+      await expect(heading).toHaveCSS("font-family", /Newsreader/);
+      await expect(heading).toHaveCSS("font-size", "22px");
+      await expect(heading).toHaveCSS("font-weight", "500");
+      await expect(heading).toHaveCSS("line-height", "25.3px");
+      await expect(heading).toHaveCSS("letter-spacing", "normal");
+    }
+    const positionTable = report.getByRole("table", { name: "Planet positions", exact: true });
+    await expect(positionTable.getByRole("columnheader")).toHaveText(["Point", "Sign", "Degree", "House"]);
+    const sunRow = positionTable.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Sun", exact: true }) });
+    await expect(sunRow.getByRole("cell")).toHaveText(["Capricorn", "11°02′", "10"]);
+    await expect(positionTable).toBeInViewport();
+    await expect(report.locator(".full-chart__positions table")).toHaveCSS("font-size", "15px");
+    const panel = (await page.locator(".full-chart-panel").boundingBox())!;
+    expect(panel.x).toBe(0); expect(panel.y).toBe(0);
+    expect(panel.width).toBe(width); expect(panel.height).toBe(1000);
+    const reportBox = (await report.boundingBox())!;
+    expect(reportBox.width).toBe(Math.min(width, 760));
+    const drawing = await report.locator(".full-chart__wheel svg").first().innerHTML();
+    const grid = await report.locator(".full-chart__grid").innerHTML();
+    const options = report.locator(".full-chart__downloads summary");
+    await options.click();
+    await expect(report.getByRole("button", { name: /^Download/ })).toHaveCount(1);
+    await expect(report.getByLabel("Download format", { exact: true })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("export-options.png") });
+    const optionsBox = (await report.locator(".full-chart__download-fields").boundingBox())!;
+    expect(optionsBox.x).toBeGreaterThanOrEqual(0);
+    expect(optionsBox.x + optionsBox.width).toBeLessThanOrEqual(width);
+    await report.getByLabel("Download format", { exact: true }).selectOption("csv");
+    await report.getByLabel("Download content", { exact: true }).selectOption("grid");
+    await report.getByLabel("Include names and chart date").uncheck();
+    await report.getByLabel("Download format", { exact: true }).press("Escape");
+    await expect(report.locator(".full-chart__downloads")).not.toHaveAttribute("open");
+    await expect(options).toBeFocused();
+    const pending = page.waitForEvent("download");
+    await report.getByRole("button", { name: "Download CSV", exact: true }).click();
+    const file = await pending;
+    expect(file.suggestedFilename()).toBe("tldr-astro-natal-grid.csv");
+    expect(await readFile((await file.path())!, "utf8")).not.toContain("Test Reader");
+    await expect(report.getByRole("status").filter({ hasText: "Download ready." })).toBeVisible();
+    await report.locator(".full-chart__grid-controls summary").click();
+    await report.getByLabel("Show orbs", { exact: true }).uncheck();
+    await expect(report.locator(".full-chart__grid button").first().locator("span")).toHaveCount(1);
+    await report.getByLabel("Show orbs", { exact: true }).check();
+    await report.getByLabel("Points & angles", { exact: true }).check();
+    expect(await report.locator(".full-chart__grid td").count()).toBeGreaterThan(100);
+    await report.getByLabel("Points & angles", { exact: true }).uncheck();
+    expect(await report.locator(".full-chart__grid").innerHTML()).toBe(grid);
+    expect(await report.locator(".full-chart__wheel svg").first().innerHTML()).toBe(drawing);
+    await report.locator(".full-chart__grid-controls summary").click();
+    const navigation = report.getByRole("navigation", { name: "Chart report sections" });
+    const route = page.url();
+    await navigation.getByRole("button", { name: "Aspect grid", exact: true }).click();
+    await expect(report.getByRole("heading", { name: "Aspect grid", exact: true })).toBeFocused();
+    await page.screenshot({ path: info.outputPath("aspect-grid.png") });
+    await navigation.getByRole("button", { name: "Chart wheel", exact: true }).click();
+    await expect(report.getByRole("heading", { name: "Chart wheel", exact: true })).toBeFocused();
+    const wheel = report.locator(".full-chart__wheel svg").first();
+    await expect(wheel).toBeInViewport({ ratio: 0.99 });
+    const wheelBox = (await wheel.boundingBox())!;
+    expect(wheelBox.width).toBeLessThanOrEqual(520);
+    expect(wheelBox.width).toBeGreaterThanOrEqual(width > 760 ? 500 : 320);
+    expect(Math.abs(wheelBox.x + wheelBox.width / 2 - width / 2)).toBeLessThan(2);
+    await page.screenshot({ path: info.outputPath("chart-wheel.png") });
+    expect(page.url()).toBe(route);
+  });
+}
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) for (const theme of ["light", "dark"]) {
   test(`all five full charts, grids and branded CSV ${viewport.width} ${theme}`, async ({ page }, info) => {
     test.setTimeout(120000);
@@ -88,8 +173,25 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       await expect(report.locator("h2")).toHaveCSS("margin", "0px");
       await expect(report.locator("h2")).toHaveCSS("text-transform", "none");
       await expect(report.locator("h2")).toHaveCSS("text-align", "start");
-      await expect(report.locator("h3")).toHaveText("Aspect grid");
-      expect(await report.locator("h2,h3").allTextContents()).toEqual([`${kind.charAt(0).toUpperCase() + kind.slice(1)} chart`, "Aspect grid"]);
+      expect(await report.locator("h2,h3").allTextContents()).toEqual([`${kind.charAt(0).toUpperCase() + kind.slice(1)} chart`, "Planet positions", "Aspect grid", "Chart wheel"]);
+      if (kind === "transit" || kind === "synastry") {
+        const [outer, inner] = await Promise.all(
+          (await report.locator(".full-chart__positions table").all()).map(table => table.boundingBox())
+        );
+        if (viewport.width > 760) {
+          expect(outer!.y).toBe(inner!.y);
+          expect(outer!.x + outer!.width).toBeLessThan(inner!.x);
+          expect(Math.abs(outer!.width - inner!.width)).toBeLessThan(1);
+        } else {
+          expect(outer!.x).toBe(inner!.x);
+          expect(outer!.y + outer!.height).toBeLessThan(inner!.y);
+        }
+        for (const table of await report.locator(".full-chart__positions").all()) {
+          const size = await table.evaluate(element => ({ scroll: element.scrollWidth, client: element.clientWidth }));
+          expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
+        }
+        await expect(report.locator(".full-chart__positions tbody td:nth-child(2)").first()).toHaveCSS("white-space", "nowrap");
+      }
       const geometry = await report.evaluate(element => ({ scroll: element.scrollWidth, client: element.clientWidth, document: document.documentElement.scrollWidth, viewport: innerWidth }));
       expect(geometry.scroll).toBeLessThanOrEqual(geometry.client + 1); expect(geometry.document).toBeLessThanOrEqual(geometry.viewport + 1);
       const cells = report.locator(".full-chart__grid td");
@@ -100,18 +202,23 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       await expect(aspect).toHaveAttribute("aria-pressed", "true");
       await expect(report.locator(".full-chart__selection")).toContainText("Orb");
       await expect(report.locator(".full-chart__positions tr[data-highlighted]")).toHaveCount(2);
+      await openOptions(report, ".full-chart__grid-controls");
       await report.getByLabel("Points & angles", { exact: true }).check();
       expect(await report.locator(".full-chart__grid td").count()).toBeGreaterThan(100);
       await report.getByLabel("Show orbs", { exact: true }).uncheck();
       await expect(report.locator(".full-chart__grid button").first().locator("span")).toHaveCount(1);
-      await report.getByRole("button", { name: "Download", exact: true }).click();
+      await openOptions(report, ".full-chart__downloads");
       await report.getByLabel("Download format", { exact: true }).selectOption("csv");
       await report.getByLabel("Include names and chart date").uncheck();
+      await openOptions(report, ".full-chart__grid-controls");
       await report.getByLabel("Points & angles", { exact: true }).uncheck();
+      await openOptions(report, ".full-chart__downloads");
       await expect(report.getByLabel("Download format", { exact: true })).toHaveValue("csv");
       await expect(report.getByLabel("Include names and chart date")).not.toBeChecked();
       await expect(report.getByLabel("Show orbs", { exact: true })).not.toBeChecked();
+      await openOptions(report, ".full-chart__grid-controls");
       await report.getByLabel("Points & angles", { exact: true }).check();
+      await openOptions(report, ".full-chart__downloads");
       const pending = page.waitForEvent("download"); await report.getByRole("button", { name: "Download CSV", exact: true }).click();
       const file = await pending; expect(file.suggestedFilename()).toBe(`tldr-astro-${kind}-full.csv`);
       const csv = await readFile((await file.path())!, "utf8"); expect(csv).toContain('"Brand","TLDR Astro"'); expect(csv).toContain('"Orb (degrees)"');
@@ -120,6 +227,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       await page.screenshot({ path: info.outputPath(`${kind}-overview.png`) });
       await report.locator(".full-chart__grid-scroll").scrollIntoViewIfNeeded();
       await page.screenshot({ path: info.outputPath(`${kind}-grid.png`) });
+      await report.getByRole("button", { name: "Chart wheel", exact: true }).click();
+      await page.screenshot({ path: info.outputPath(`${kind}-wheel.png`) });
       await report.getByRole("button", { name: kind === "sky" ? "Back" : "Close full-screen chart", exact: true }).click();
       await expect(report).toBeHidden();
     }
@@ -132,8 +241,8 @@ for (const kind of ["sky", "natal"]) test(`${kind} precise grid matches branded 
   await prepareChartReport(page, "light", "Fixture Friend"); await openReport(page, kind);
   const report = page.locator(".full-chart");
   const gridOrbs = (await report.locator(".full-chart__grid button > span:last-child").allTextContents()).sort();
-  await report.getByRole("button", { name: "Download", exact: true }).click();
   for (const format of ["csv", "svg", "png", "pdf"]) {
+    await openOptions(report, ".full-chart__downloads");
     await report.getByLabel("Download format", { exact: true }).selectOption(format);
     const pending = page.waitForEvent("download");
     await report.getByRole("button", { name: `Download ${format.toUpperCase()}`, exact: true }).click();
@@ -163,15 +272,16 @@ for (const theme of ["light", "dark"]) test(`real downloads render as standalone
   expect(Math.abs(Math.sin((outerAngle - innerAngle) / 2)), 'The calculated fixture charts have different rising signs').toBeGreaterThan(0.1);
   const glyphFilters = await report.locator(".full-chart__wheel svg image").evaluateAll(nodes => [...new Set(nodes.map(node => getComputedStyle(node).filter))]);
   const glyphColors = await wheel.locator('feFlood').evaluateAll(nodes => [...new Set(nodes.map(node => getComputedStyle(node).floodColor))]);
-  await report.getByRole("button", { name: "Download", exact: true }).click();
+  await openOptions(report, ".full-chart__downloads");
   await report.getByLabel("Include names and chart date").uncheck();
   await report.getByLabel("Download format", { exact: true }).selectOption("svg");
   await page.route("**/*.woff2", route => route.abort());
   await report.getByRole("button", { name: "Download SVG", exact: true }).click();
-  await expect(report.locator(".full-chart__downloads [role=status]")).toHaveText("The download could not be prepared. Please try again.");
+  await expect(report.locator(".full-chart__download-status")).toHaveText("The download could not be prepared. Please try again.");
   await expect(report.getByRole("button", { name: "Download SVG", exact: true })).toBeEnabled();
   await page.unroute("**/*.woff2");
   for (const format of ["svg", "png", "pdf"]) {
+    await openOptions(report, ".full-chart__downloads");
     await report.getByLabel("Download format", { exact: true }).selectOption(format);
     const pending = page.waitForEvent("download"); await report.getByRole("button", { name: `Download ${format.toUpperCase()}`, exact: true }).click();
     const file = await pending; await file.saveAs(info.outputPath(`synastry.${format}`)); const bytes = await readFile((await file.path())!);
@@ -203,6 +313,7 @@ test("saved unknown-time natal chart stays reliable after reload", async ({ page
     await page.getByRole("tab", { name: "Natal", exact: true }).click();
     await page.getByRole("button", { name: "Open full natal chart", exact: true }).click();
     const report = page.locator(".full-chart"); await expect(report).toBeVisible();
+    await openOptions(report, ".full-chart__grid-controls");
     await report.getByLabel("Points & angles", { exact: true }).check();
     await expect(report.locator(".full-chart__notes")).toContainText("Birth time unknown");
     await expect(report.locator(".full-chart__positions")).not.toContainText("Ascendant");
@@ -214,7 +325,7 @@ test("saved unknown-time natal chart stays reliable after reload", async ({ page
     await expect(synastry.locator('.synastry-inner-house-labels text')).toHaveCount(12);
     const houses = await houseGeometry(synastry.locator('.sky-wheel-synastry'));
     expect(await houseGeometry(page.locator('.friend-detail-chart-rail .sky-wheel-synastry'))).toEqual(houses);
-    await synastry.getByRole('button', {name: 'Download', exact: true}).click();
+    await openOptions(synastry, ".full-chart__downloads");
     await synastry.getByLabel('Download format', {exact: true}).selectOption('svg');
     const pending = page.waitForEvent('download');
     await synastry.getByRole('button', {name: 'Download SVG', exact: true}).click();

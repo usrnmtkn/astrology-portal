@@ -165,7 +165,9 @@ test('Mobile parity: chart forms, close icons, connection sheet and badge center
  await expect(dialog.locator('.friend-compare-pill')).toHaveCSS('font-family',/system-ui/);
  await expect(dialog.locator('.friend-compare-pill')).toHaveCSS('font-size','15px');
  await expect(dialog.locator('.full-chart__selection')).toHaveText('No aspects within the chart’s orb limits.');
- await dialog.getByRole('button',{name:'Download',exact:true}).click();
+ await expect(dialog.locator('.full-chart__positions caption').first()).toHaveCSS('font-family',/Newsreader/);
+ await expect(dialog.locator('.full-chart__positions caption').first()).toHaveCSS('font-size','22px');
+ await expect(dialog.getByRole('button',{name:/^Download/})).toHaveCount(1);
  await expect(dialog.getByRole('button',{name:'Download PDF',exact:true})).toBeDisabled();
  await dialog.getByRole('button',{name:'Close full-screen chart'}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
