@@ -16757,7 +16757,10 @@ function ProfileView({
   }, [targetDate, currentSky?.location.timeZone]);
 
   const [activePlacementRouteId, setActivePlacementRouteId] = useState<string | null>(null);
-  const [weeklyHoroscopeAssembly, setWeeklyHoroscopeAssembly] = useState<WeeklyHoroscopeAssembly | null>(null);
+  const [weeklyHoroscopeResult, setWeeklyHoroscopeResult] = useState<{
+    selection: string;
+    assembly: WeeklyHoroscopeAssembly;
+  } | null>(null);
   const [dailyMatchingNewMoon, setDailyMatchingNewMoon] = useState<{
     fullMoonEventDate: string;
     fact: MatchingNewMoonFact;
@@ -16785,22 +16788,26 @@ function ProfileView({
   const safeMoon = displayMoon || "your Moon";
   const safeRising = displayRising || "your rising sign";
   const natalPositions = natalSky?.positions ?? [];
+  const weeklyLocation = currentSky?.location ?? profileCurrentLocation(profile);
+  const weeklyContentIdentity = useMemo(() => JSON.stringify(
+    [...generatedContent].map(([key, row]) => [key, row.updatedAt]).sort((a, b) => a[0].localeCompare(b[0]))
+  ), [generatedContent]);
+  const weeklySelection = JSON.stringify([
+    profile.id, natalSky?.generatedAt, targetDate, displayRising, unknownBirthTime,
+    weeklyLocation?.latitude, weeklyLocation?.longitude, weeklyLocation?.timeZone,
+    contentPublicationGeneration,
+    weeklyContentIdentity
+  ]);
+  const weeklyHoroscopeAssembly = weeklyHoroscopeResult?.selection === weeklySelection
+    ? weeklyHoroscopeResult.assembly : null;
   useEffect(() => {
-    if (!natalSky || !displayRising || displayRising === "Rising pending") {
-      setWeeklyHoroscopeAssembly(null);
-      return;
-    }
-
-    const currentLocation = currentSky?.location ?? profileCurrentLocation(profile);
-    if (!currentLocation) {
-      setWeeklyHoroscopeAssembly(null);
+    if (!natalSky || !displayRising || displayRising === "Rising pending" || !weeklyLocation) {
       return;
     }
 
     let cancelled = false;
-    setWeeklyHoroscopeAssembly((current) => current
-      ? { ...current, status: "loading" }
-      : null);
+    // Revalidating unchanged facts and publications must not unmount the cards.
+    // A different selection is hidden synchronously until its own result arrives.
     const dailyDriver = currentSky ? dailyGlanceDriver(currentSky, natalSky, unknownBirthTime) : null;
     const dailyServedUnitsByDate = dailyDriver
       ? {
@@ -16819,21 +16826,16 @@ function ProfileView({
           userId: profile.id,
           natalSky,
           risingSign: displayRising,
-          location: currentLocation,
+          location: weeklyLocation,
           now: dateFromInput(targetDate),
           dailyServedUnitsByDate,
           generatedContent
         })
           .then((assembly) => {
-            if (!cancelled) setWeeklyHoroscopeAssembly(assembly);
+            if (!cancelled) setWeeklyHoroscopeResult({ selection: weeklySelection, assembly });
           })
           .catch((error) => {
-            console.warn("Weekly horoscope assembly failed; hiding unavailable cards.", error);
-            if (!cancelled) {
-              setWeeklyHoroscopeAssembly((current) => current
-                ? { ...current, status: "error" }
-                : null);
-            }
+            console.warn("Weekly horoscope refresh failed.", error);
           });
       }, 0);
     });
@@ -16844,22 +16846,9 @@ function ProfileView({
       window.clearTimeout(weeklyAssemblyTimer);
     };
   }, [
-    profile.id,
-    profile.currentLocation,
-    profile.currentLocationData?.label,
-    profile.currentLocationData?.latitude,
-    profile.currentLocationData?.longitude,
-    profile.currentLocationData?.timeZone,
-    natalSky?.generatedAt,
     currentSky?.generatedAt,
-    currentSky?.location.latitude,
-    currentSky?.location.longitude,
-    currentSky?.location.timeZone,
-    displayRising,
     fallbackArchitectureV3Version,
-    generatedContent,
-    unknownBirthTime,
-    targetDate
+    weeklySelection
   ]);
   const lunationBlendYouFallbackEnabled = String(
     import.meta.env.VITE_ENABLE_LUNATION_BLEND_YOU_FALLBACK ?? "true"
