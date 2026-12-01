@@ -316,7 +316,7 @@ import {
 } from "./content/cmsSurfaceOverrides";
 import { eligibleSkyDetailContent, loadSkyDetailContent, prefetchSkyPlacementAspectContent, skyDetailRequiredAspectKeys, skySnapshotAspectContentKeys, type ColdSkyAspectRead } from "./services/skyDetailContent";
 import { skyAspectReadingDateLine, skyAspectPackageCandidates } from "./services/skyAspectReaderFacts";
-import { cachedTimeZoneValue, createShortDateFormatter, localDateParts as eventCalendarParts, sameLocalDate, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
+import { cachedTimeZoneValue, createCalendarDateFormatter, localDateParts as eventCalendarParts, sameLocalDate, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
 import { transitArticleDescription } from "./services/transitArticleDescription";
 import { natalTransitGeometry, natalTransitWindowDays } from "./services/natalTransitGeometry";
 import { isEligibleTransitReturn } from "./services/transitReturns";
@@ -3412,7 +3412,7 @@ const editorialDateFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
   const key = (includeYear ? "1" : "0") + timeZone;
   const formatter = cachedTimeZoneValue(editorialDateFormatters, key, () =>
-    createShortDateFormatter("en-US", timeZone, includeYear));
+    createCalendarDateFormatter("en-US", timeZone, includeYear));
   // Reuse only the locale rules; every requested instant is formatted anew.
   return formatter.format(date);
 }
@@ -3422,12 +3422,8 @@ function formatPlacementTransitEndpoint(
   date: Date,
   includeYear = false
 ) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone: position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    ...(includeYear ? { year: "numeric" } : {})
-  }).format(date);
+  const timeZone = position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return createCalendarDateFormatter("en-US", timeZone, includeYear, "long").format(date);
 }
 
 function formatEditorialTime(date: Date, timeZone = "UTC") {
@@ -5947,11 +5943,7 @@ function transitItemExactDate(transit: TransitItem, generatedAt: string) {
 }
 
 function formatActivationWindowDate(date: Date, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone
-  }).format(date);
+  return createCalendarDateFormatter("en-US", timeZone, false, "long").format(date);
 }
 
 function transitItemActivationTimingWindow(transit: TransitItem, generatedAt: string): NatalAspectPatternActivationTimingWindow {

@@ -74,18 +74,17 @@ export function skyAspectLifecycleLine(aspect: SkyAspect, referenceInput: string
 
   if (!timing || !exact || Number.isNaN(reference.getTime())) return null;
 
-  let line: string;
-  if (sameLocalDate(exact, reference, timeZone)) {
-    line = timing.group === "this-week" ? `Exact ${weekday(exact, timeZone)}.` : `Exact ${monthDay(exact, timeZone)}.`;
-  } else if (timing.phase === "building") {
-    line = timing.buildsAllWeek && timing.group === "this-week"
-      ? "Building all week."
-      : `Building through ${timing.group === "this-week" ? weekday(exact, timeZone) : monthDay(exact, timeZone)}.`;
-  } else if (timing.phase === "fading" && end) {
-    line = `Fading through ${timing.group === "this-week" ? weekday(end, timeZone) : monthDay(end, timeZone)}.`;
-  } else {
-    line = timing.group === "this-week" ? `Exact ${weekday(exact, timeZone)}.` : `Exact ${monthDay(exact, timeZone)}.`;
+  const thisWeek = timing.group === "this-week";
+  const label = (date: Date) => thisWeek ? weekday(date, timeZone) : monthDay(date, timeZone);
+  let line: string | undefined;
+  if (!sameLocalDate(exact, reference, timeZone)) {
+    if (timing.phase === "building") {
+      line = timing.buildsAllWeek && thisWeek ? "Building all week." : `Building through ${label(exact)}.`;
+    } else if (timing.phase === "fading" && end) {
+      line = `Fading through ${label(end)}.`;
+    }
   }
+  line ??= `Exact ${label(exact)}.`;
 
   return FORBIDDEN_TIMING_LANGUAGE.test(line) ? null : line;
 }
@@ -136,9 +135,9 @@ export function timingStringIsReaderSafe(value: string) {
   return !FORBIDDEN_TIMING_LANGUAGE.test(value);
 }
 
-export function createShortDateFormatter(locale: string | undefined, timeZone: string | undefined, includeYear: boolean) {
+export function createCalendarDateFormatter(locale: string | undefined, timeZone: string | undefined, includeYear: boolean, month: "short" | "long" = "short") {
   return new Intl.DateTimeFormat(locale, {
-    month: "short", day: "numeric", timeZone, year: includeYear ? "numeric" : undefined
+    month, day: "numeric", timeZone, year: includeYear ? "numeric" : undefined
   });
 }
 
@@ -150,12 +149,12 @@ export function skyAspectDateRange(aspect: { timing?: { timeZone?: string } | nu
   const sameMonth = sameYear && startParts.month === endParts.month;
   const sameDay = sameMonth && startParts.day === endParts.day;
   const zone = safeTimeZone(timeZone);
-  const startLabel = createShortDateFormatter(undefined, zone, sameDay || !sameYear).format(start);
+  const startLabel = createCalendarDateFormatter(undefined, zone, sameDay || !sameYear).format(start);
   if (sameDay) return startLabel;
   // Intl's day + year combination without a month can produce ICU fallback
   // output such as "2026 (day: 8)". Format complete dates or explicit parts.
   const endLabel = sameMonth
     ? `${endParts.day}, ${endParts.year}`
-    : createShortDateFormatter(undefined, zone, true).format(end);
+    : createCalendarDateFormatter(undefined, zone, true).format(end);
   return `${startLabel} - ${endLabel}`;
 }

@@ -24,13 +24,18 @@ export function skyIngressEssayReaderSection(
     const edition = rowEdition(row);
     if (edition?.planet === context.planet && edition.sign === context.sign) candidateIds.add(row.id);
   }
-  const eligible = rows.filter(row => candidateIds.has(row.id) && approvedSkyArticleReaderEdition({
-    content_key: row.contentKey, status: row.status, lane: row.lane, review_state: row.reviewState,
-    headline: row.headline, summary: row.summary, body: row.body, sections: row.sections, source_snapshot: row.sourceSnapshot
-  }));
   // Stable selector ordering retains the existing ingress when coverage ties.
-  const ingress = (row: (typeof rows)[number]) => isSkyIngressEssay(rowEdition(row)?.format);
-  const selected = selectActiveSkyArticleEdition([...eligible.filter(ingress), ...eligible.filter(row => !ingress(row))], context);
+  const ingress: typeof rows = [];
+  const otherEditions: typeof rows = [];
+  for (const row of rows) {
+    if (!candidateIds.has(row.id)) continue;
+    const edition = approvedSkyArticleReaderEdition({
+      content_key: row.contentKey, status: row.status, lane: row.lane, review_state: row.reviewState,
+      headline: row.headline, summary: row.summary, body: row.body, sections: row.sections, source_snapshot: row.sourceSnapshot
+    });
+    if (edition) (isSkyIngressEssay(edition.format) ? ingress : otherEditions).push(row);
+  }
+  const selected = selectActiveSkyArticleEdition(ingress.concat(otherEditions), context);
   if (!selected) {
     if (publicationFor) return null;
     const active = Date.parse(context.activeInstant);
