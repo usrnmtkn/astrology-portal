@@ -298,39 +298,40 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 1000 }, { name: 
       const more = macro.getByRole("button", { name: "Read more", exact: true });
       await expect(more).toBeVisible();
       await expect(body.locator('p').first()).toHaveCSS('font-family', /Newsreader/);
-      await expect(body.locator('p').first()).toHaveCSS('font-size', viewport.width > 800 ? '26px' : '19px');
-      await expect(body.locator('p').first()).toHaveCSS('line-height', viewport.width > 800 ? '35.1px' : '28.5px');
+      await expect(body.locator('p').first()).toHaveCSS('font-size', '19px');
+      await expect(body.locator('p').first()).toHaveCSS('line-height', '28.5px');
       await expect(body.locator('p').nth(1)).toHaveCSS('font-size', '19px');
       const section = page.locator(".lunation-transit");
       const houses = page.getByRole("region", { name: "Planets moving through your houses", exact: true });
       await expect(section.getByRole("heading", { level: 2, name: macroHeadline, exact: true })).toBeVisible();
       await expect(section.locator(".lunation-transit__date")).toHaveText("Thursday, Sep 10");
       await expect(section.locator(".weekly-transit-row")).toHaveCount(1);
-      await expect(section.locator(".lunation-transit__house")).not.toBeEmpty();
+      await expect(section.locator(".updates-aspect-row__house")).not.toBeEmpty();
       const headerStyle = (element: Element) => { const s = getComputedStyle(element); return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing,s.marginTop,s.marginBottom,s.textTransform,s.textAlign]; };
       expect(await section.locator("h2").evaluate(headerStyle)).toEqual(await houses.locator("h2").evaluate(headerStyle));
       expect(await section.evaluate((el, house) => Boolean(el.compareDocumentPosition(house as Node) & Node.DOCUMENT_POSITION_FOLLOWING), await houses.elementHandle())).toBe(true);
       const macroBox = await macro.boundingBox(), personalBox = await section.locator(".weekly-transit-row").boundingBox();
-      if (viewport.width > 800) { expect(Math.abs(macroBox!.y - personalBox!.y)).toBeLessThan(2); expect(macroBox!.width / personalBox!.width).toBeCloseTo(2, 1); }
+      if (viewport.width > 800) { expect(Math.abs(macroBox!.y - personalBox!.y)).toBeLessThan(2); expect(macroBox!.width / personalBox!.width).toBeCloseTo(1, 1); }
       else expect(macroBox!.y + macroBox!.height).toBeLessThan(personalBox!.y);
       await expect(more).toHaveAttribute("aria-expanded", "false");
       await expect(more).toHaveAttribute("aria-controls", await body.getAttribute("id") as string);
-      // The owner's sample is the first two paragraphs of this full passage.
-      const preview = `${macroBody.split("\n\n").slice(0, 2).join("\n\n")}…`;
-      expect((await body.locator("p").allTextContents()).join("\n\n")).toBe(preview);
-      expect(preview.length).toBeLessThanOrEqual(576);
+      // Shared card previews clamp the complete source in place.
+      expect((await body.locator("p").allTextContents()).join("\n\n")).toBe(macroBody);
+      expect(await body.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
       await macro.scrollIntoViewIfNeeded();
       await section.screenshot({ path: test.info().outputPath(`you-macro-${viewport.name}-${theme}.png`) });
       await more.focus();
       await page.keyboard.press("Enter");
       const less = macro.getByRole("button", { name: "Read less", exact: true });
       await expect(less).toHaveAttribute("aria-expanded", "true");
+      expect(await body.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(false);
       expect((await body.locator("p").allTextContents()).join("\n\n")).toBe(macroBody);
       await expect(body).toContainText("They need a life that does not require you to keep treating yourself as the problem.");
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
       await less.click();
       await expect(more).toHaveAttribute("aria-expanded", "false");
-      expect((await body.locator("p").allTextContents()).join("\n\n")).toBe(preview);
+      expect((await body.locator("p").allTextContents()).join("\n\n")).toBe(macroBody);
+      expect(await body.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
     });
 
     test(`You hides the lunation section in a week without a lunation on ${viewport.name} ${theme}`, async ({ page }) => {
@@ -357,10 +358,10 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 1000 }, { name: 
       const section = page.locator(".lunation-transit");
       const houses = page.getByRole("region", { name: "House transits", exact: true });
       await expect(section.getByRole("heading", { name: macroHeadline, level: 2, exact: true })).toBeVisible({ timeout: 60_000 });
-      await expect(section.locator('.weekly-horoscope__macro-body > p').first()).toHaveCSS('font-size', viewport.width > 800 ? '26px' : '19px');
-      await expect(section.locator('.weekly-horoscope__macro-body > p').first()).toHaveCSS('line-height', viewport.width > 800 ? '35.1px' : '28.5px');
+      await expect(section.locator('.weekly-horoscope__macro-body > p').first()).toHaveCSS('font-size', '19px');
+      await expect(section.locator('.weekly-horoscope__macro-body > p').first()).toHaveCSS('line-height', '28.5px');
       await expect(section.locator(".lunation-transit__date")).toHaveText("Thursday, Sep 10");
-      await expect(section.locator(".lunation-transit__house")).not.toBeEmpty();
+      await expect(section.locator(".updates-aspect-row__house")).not.toBeEmpty();
       expect(await section.evaluate((el, house) => Boolean(el.compareDocumentPosition(house as Node) & Node.DOCUMENT_POSITION_FOLLOWING), await houses.elementHandle())).toBe(true);
       const macroBox = await section.locator(".weekly-horoscope__macro").boundingBox(), personalBox = await section.locator(".weekly-transit-row").boundingBox();
       if (viewport.width > 800) expect(Math.abs(macroBox!.y - personalBox!.y)).toBeLessThan(2);
