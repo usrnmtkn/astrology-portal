@@ -31,7 +31,7 @@ test.beforeAll(async () => {
       h.reloadContent = () => { content = new Map(content); h.render(); };
       h.render = () => root.render(<main className="app-shell"><ProfileView
         onInitialPaint={() => {}} accountId={null} accountRecovery={{}} transitionPage={fn => fn()}
-        profile={{ id: 'synthetic-reader', name: 'Fixture Reader', email: '', sun: 'Capricorn', moon: 'Pisces', rising: 'Gemini', currentLocation: location.label, currentLocationData: h.location ?? location, charts: [{id: 'synthetic-chart', name: 'Fixture Reader', type: 'Birth chart', birthDate: '1990-01-01', birthTime: '12:00 PM', birthCity: location.label, birthLocation: location}] }}
+        profile={{ id: 'synthetic-reader', name: 'Fixture Reader', email: '', sun: 'Capricorn', moon: 'Pisces', rising: 'Gemini', currentLocation: (h.location ?? location).label, currentLocationData: h.location ?? location, charts: [{id: 'synthetic-chart', name: 'Fixture Reader', type: 'Birth chart', birthDate: '1990-01-01', birthTime: '12:00 PM', birthCity: location.label, birthLocation: location}] }}
         targetDate={h.date} transitForm={{}} transitItems={[]} currentSky={null} currentSkyLoading={false}
         transitCopyLoading={false} transitCopyError={false} onRetryTransitCopy={() => {}} natalSky={natalSky}
         natalCalculationStatus="ready" natalCalculationError="" natalAspectPatternLoadStatus="idle"
