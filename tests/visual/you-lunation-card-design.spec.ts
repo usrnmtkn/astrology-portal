@@ -31,7 +31,7 @@ test.beforeAll(async () => {
       h.reloadContent = () => { content = new Map(content); h.render(); };
       h.render = () => root.render(<main className="app-shell"><ProfileView
         onInitialPaint={() => {}} accountId={null} accountRecovery={{}} transitionPage={fn => fn()}
-        profile={{ id: 'synthetic-reader', name: 'Fixture Reader', email: '', sun: 'Capricorn', moon: 'Pisces', rising: 'Gemini', currentLocation: location.label, currentLocationData: location, charts: [{id: 'synthetic-chart', name: 'Fixture Reader', type: 'Birth chart', birthDate: '1990-01-01', birthTime: '12:00 PM', birthCity: location.label, birthLocation: location}] }}
+        profile={{ id: 'synthetic-reader', name: 'Fixture Reader', email: '', sun: 'Capricorn', moon: 'Pisces', rising: 'Gemini', currentLocation: location.label, currentLocationData: h.location ?? location, charts: [{id: 'synthetic-chart', name: 'Fixture Reader', type: 'Birth chart', birthDate: '1990-01-01', birthTime: '12:00 PM', birthCity: location.label, birthLocation: location}] }}
         targetDate={h.date} transitForm={{}} transitItems={[]} currentSky={null} currentSkyLoading={false}
         transitCopyLoading={false} transitCopyError={false} onRetryTransitCopy={() => {}} natalSky={natalSky}
         natalCalculationStatus="ready" natalCalculationError="" natalAspectPatternLoadStatus="idle"
@@ -146,6 +146,15 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await page.evaluate(() => (window as any).h.pending.shift().reject(new Error('Synthetic refresh failure')));
     await expect(section).toBeVisible();
     await page.evaluate(() => { const h = (window as any).h; h.publish(); h.version++; h.render(); });
+    await expect(section).toHaveCount(0);
+    await page.waitForFunction(() => (window as any).h.pending.length === 1);
+    await page.evaluate(() => (window as any).h.resolve());
+    await expect(section).toBeVisible();
+    await page.evaluate(() => {
+      const h = (window as any).h;
+      h.location = { label: 'Los Angeles, CA', latitude: 34.0522, longitude: -118.2437, timeZone: 'America/Los_Angeles' };
+      h.render();
+    });
     await expect(section).toHaveCount(0);
     await page.waitForFunction(() => (window as any).h.pending.length === 1);
     await page.evaluate(() => (window as any).h.resolve());

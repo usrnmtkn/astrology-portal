@@ -16801,12 +16801,7 @@ function ProfileView({
   const weeklyHoroscopeAssembly = weeklyHoroscopeResult?.selection === weeklySelection
     ? weeklyHoroscopeResult.assembly : null;
   useEffect(() => {
-    if (!natalSky || !displayRising || displayRising === "Rising pending") {
-      return;
-    }
-
-    const currentLocation = currentSky?.location ?? profileCurrentLocation(profile);
-    if (!currentLocation) {
+    if (!natalSky || !displayRising || displayRising === "Rising pending" || !weeklyLocation) {
       return;
     }
 
@@ -16831,7 +16826,7 @@ function ProfileView({
           userId: profile.id,
           natalSky,
           risingSign: displayRising,
-          location: currentLocation,
+          location: weeklyLocation,
           now: dateFromInput(targetDate),
           dailyServedUnitsByDate,
           generatedContent
@@ -16840,7 +16835,7 @@ function ProfileView({
             if (!cancelled) setWeeklyHoroscopeResult({ selection: weeklySelection, assembly });
           })
           .catch((error) => {
-            console.warn("Weekly horoscope assembly failed; retaining only the unchanged selection.", error);
+            console.warn("Weekly horoscope refresh failed.", error);
           });
       }, 0);
     });
@@ -16851,22 +16846,9 @@ function ProfileView({
       window.clearTimeout(weeklyAssemblyTimer);
     };
   }, [
-    profile.id,
-    profile.currentLocation,
-    profile.currentLocationData?.label,
-    profile.currentLocationData?.latitude,
-    profile.currentLocationData?.longitude,
-    profile.currentLocationData?.timeZone,
-    natalSky?.generatedAt,
     currentSky?.generatedAt,
-    currentSky?.location.latitude,
-    currentSky?.location.longitude,
-    currentSky?.location.timeZone,
-    displayRising,
     fallbackArchitectureV3Version,
-    weeklySelection,
-    unknownBirthTime,
-    targetDate
+    weeklySelection
   ]);
   const lunationBlendYouFallbackEnabled = String(
     import.meta.env.VITE_ENABLE_LUNATION_BLEND_YOU_FALLBACK ?? "true"
