@@ -9,7 +9,7 @@ import {PageLoading,PageLoadState} from '../../components/PageLoading';
 import {ReaderUnavailable} from '../../components/ReaderUnavailable';
 import {loadReaderRows} from '../../services/readerContentClient';
 import {subscribeToContentUpdates,subscribeToContentRevalidation} from '../../services/contentUpdateSignal';
-import {HOROSCOPE_SIGNS,HOROSCOPE_PERIODS,horoscopeSignLabel,horoscopeEditionAt,horoscopeEditionFromRow,horoscopeWindowLabel,horoscopeOverviewHeadline,validHoroscopeTimeZone,canonicalHoroscopeTimeZone,horoscopeReaderTimeZones,type HoroscopePeriod,type HoroscopeEdition,type HoroscopeWindow} from '../../content/horoscopeEditions.mjs';
+import {HOROSCOPE_SIGNS,HOROSCOPE_PERIODS,horoscopeSignLabel,horoscopeEditionAt,horoscopeReadingEdition,horoscopeWindowLabel,horoscopeOverviewHeadline,validHoroscopeTimeZone,canonicalHoroscopeTimeZone,horoscopeReaderTimeZones,type HoroscopePeriod,type HoroscopeEdition,type HoroscopeWindow} from '../../content/horoscopeEditions.mjs';
 import '../../styles/horoscopes.css';
 import {nextHoroscopeRefresh,adjacentHoroscopeReference,horoscopeNavigationLabel} from './horoscopeRefresh';
 import {articleHeadingComparisonKey} from '../../utils/articleHeadings';
@@ -71,9 +71,10 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
     void loadReaderRows(selection.editionId?{ids:[selection.editionId]}:{horoscope:{period:selection.period,at,timeZone}},signal).then(async result=>{
       if(controller.signal.aborted)return;
       if(result.error)throw new Error('Your horoscope could not load. Please try again.');
-      const nextEdition=selection.editionId?horoscopeEditionFromRow(result.data?.find(row=>row.id===selection.editionId)):horoscopeEditionAt(result.data??[],selection.period,at,timeZone);
+      const reading = horoscopeReadingEdition(result.data ?? [], selection.period, at, timeZone, selection.editionId);
+      const nextEdition = reading?.edition ?? null;
       setEdition(nextEdition);
-      setContext((result.data?.find(row=>{const window=horoscopeEditionFromRow(row)?.window;return window?.period===nextEdition?.window.period&&window?.startsAt===nextEdition?.window.startsAt&&window?.timeZone===nextEdition?.window.timeZone;})?.facts?.horoscopeContext as HoroscopeContextFacts)??null);
+      setContext((reading?.row?.facts?.horoscopeContext as HoroscopeContextFacts) ?? null);
       if(!selection.editionId&&selection.period==='seasonal')setSeasonWindow(nextEdition?.window??null);
       setLoadedEditionId(selection.editionId);
     }).catch(reason=>{if(!controller.signal.aborted)setError((reason as Error).message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});

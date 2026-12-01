@@ -72,7 +72,7 @@ export function horoscopeEditionFromRow(row) {
     return edition;
   } catch { return null; }
 }
-export function horoscopeEditionAt(rows, period, at, timeZone) {
+function horoscopeEditionEntryAt(rows, period, at, timeZone) {
   const time = Date.parse(at);
   const zones = timeZone ? horoscopeReaderTimeZones(period, timeZone) : null;
   const values = rows.map(row => ({row, edition:horoscopeEditionFromRow(row)})).filter(({edition}) => edition
@@ -82,7 +82,24 @@ export function horoscopeEditionAt(rows, period, at, timeZone) {
   const preferred = preferredZone ? values.filter(({edition}) => canonicalHoroscopeTimeZone(edition.window.timeZone) === preferredZone) : values;
   // Overlapping editions need editorial resolution, never an arbitrary winner.
   if (preferred.length > 1) throw new Error('More than one horoscope edition covers this period. Please try again later.');
-  return preferred[0]?.edition ?? null;
+  return preferred[0] ?? null;
+}
+export function horoscopeEditionAt(rows, period, at, timeZone) {
+  return horoscopeEditionEntryAt(rows, period, at, timeZone)?.edition ?? null;
+}
+
+export function horoscopeReadingEdition(rows, period, at, timeZone, editionId) {
+  if (!editionId) return horoscopeEditionEntryAt(rows, period, at, timeZone);
+
+  const edition = horoscopeEditionFromRow(rows.find(row => row.id === editionId));
+  if (!edition) return null;
+  // Explicit edition links retain the first source whose window matches.
+  const { period: editionPeriod, startsAt, timeZone: editionZone } = edition.window;
+  const row = rows.find(candidate => {
+    const window = horoscopeEditionFromRow(candidate)?.window;
+    return window?.period === editionPeriod && window.startsAt === startsAt && window.timeZone === editionZone;
+  });
+  return { edition, row };
 }
 export function horoscopeWindowLabel(window) {
   const format = new Intl.DateTimeFormat('en-US', {month:'long',day:'numeric',year:'numeric',timeZone:window.timeZone});
