@@ -13,18 +13,21 @@ function validDate(value?: string | null) {
 
 const checkedTimeZones = new Map<string, string | undefined>();
 const datePartsFormatters = new Map<string, Intl.DateTimeFormat>();
+export function cachedTimeZoneValue<T>(cache: Map<string, T>, key: string, create: () => T): T {
+  if (cache.has(key)) return cache.get(key)!;
+  const value = create();
+  if (cache.size >= 32) cache.delete(cache.keys().next().value!);
+  cache.set(key, value);
+  return value;
+}
 function safeTimeZone(timeZone?: string) {
   if (!timeZone) return undefined;
-  if (checkedTimeZones.has(timeZone)) return checkedTimeZones.get(timeZone);
-  if (checkedTimeZones.size >= 32) checkedTimeZones.delete(checkedTimeZones.keys().next().value!);
-  try {
-    new Intl.DateTimeFormat(undefined, { timeZone }).format(new Date(0));
-    checkedTimeZones.set(timeZone,timeZone);
-    return timeZone;
-  } catch {
-    checkedTimeZones.set(timeZone,undefined);
-    return undefined;
-  }
+  return cachedTimeZoneValue(checkedTimeZones, timeZone, () => {
+    try {
+      new Intl.DateTimeFormat(undefined, { timeZone }).format(new Date(0));
+      return timeZone;
+    } catch { return undefined; }
+  });
 }
 
 function weekday(date: Date, timeZone?: string) {
@@ -37,21 +40,17 @@ function monthDay(date: Date, timeZone?: string) {
 
 export function localDateParts(date: Date, timeZone?: string) {
   const zone=safeTimeZone(timeZone);
-  let formatter=zone ? datePartsFormatters.get(zone) : undefined;
-  formatter ??= new Intl.DateTimeFormat("en-US", {
+  const create = () => new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "numeric",
     day: "numeric",
     timeZone: zone
   });
-  if(zone&&!datePartsFormatters.has(zone)){
-    if(datePartsFormatters.size>=32)datePartsFormatters.delete(datePartsFormatters.keys().next().value!);
-    datePartsFormatters.set(zone,formatter);
-  }
+  const formatter = zone ? cachedTimeZoneValue(datePartsFormatters, zone, create) : create();
   return Object.fromEntries(formatter.formatToParts(date).map((part) => [part.type, part.value]));
 }
 
-function sameLocalDate(first: Date, second: Date, timeZone?: string) {
+export function sameLocalDate(first: Date, second: Date, timeZone?: string) {
   const firstParts = localDateParts(first, timeZone);
   const secondParts = localDateParts(second, timeZone);
   return firstParts.year === secondParts.year
@@ -75,18 +74,17 @@ export function skyAspectLifecycleLine(aspect: SkyAspect, referenceInput: string
 
   if (!timing || !exact || Number.isNaN(reference.getTime())) return null;
 
-  let line: string;
-  if (sameLocalDate(exact, reference, timeZone)) {
-    line = timing.group === "this-week" ? `Exact ${weekday(exact, timeZone)}.` : `Exact ${monthDay(exact, timeZone)}.`;
-  } else if (timing.phase === "building") {
-    line = timing.buildsAllWeek && timing.group === "this-week"
-      ? "Building all week."
-      : `Building through ${timing.group === "this-week" ? weekday(exact, timeZone) : monthDay(exact, timeZone)}.`;
-  } else if (timing.phase === "fading" && end) {
-    line = `Fading through ${timing.group === "this-week" ? weekday(end, timeZone) : monthDay(end, timeZone)}.`;
-  } else {
-    line = timing.group === "this-week" ? `Exact ${weekday(exact, timeZone)}.` : `Exact ${monthDay(exact, timeZone)}.`;
+  const thisWeek = timing.group === "this-week";
+  const label = (date: Date) => thisWeek ? weekday(date, timeZone) : monthDay(date, timeZone);
+  let line: string | undefined;
+  if (!sameLocalDate(exact, reference, timeZone)) {
+    if (timing.phase === "building") {
+      line = timing.buildsAllWeek && thisWeek ? "Building all week." : `Building through ${label(exact)}.`;
+    } else if (timing.phase === "fading" && end) {
+      line = `Fading through ${label(end)}.`;
+    }
   }
+  line ??= `Exact ${label(exact)}.`;
 
   return FORBIDDEN_TIMING_LANGUAGE.test(line) ? null : line;
 }
@@ -137,29 +135,26 @@ export function timingStringIsReaderSafe(value: string) {
   return !FORBIDDEN_TIMING_LANGUAGE.test(value);
 }
 
+export function createCalendarDateFormatter(locale: string | undefined, timeZone: string | undefined, includeYear: boolean, month: "short" | "long" = "short") {
+  return new Intl.DateTimeFormat(locale, {
+    month, day: "numeric", timeZone, year: includeYear ? "numeric" : undefined
+  });
+}
+
 export function skyAspectDateRange(aspect: { timing?: { timeZone?: string } | null }, start: Date, end: Date) {
   const timeZone = aspect.timing?.timeZone;
   const startParts = localDateParts(start, timeZone);
   const endParts = localDateParts(end, timeZone);
   const sameYear = startParts.year === endParts.year;
   const sameMonth = sameYear && startParts.month === endParts.month;
-  const startLabel = new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    ...(!sameYear ? { year: "numeric" as const } : {}),
-    timeZone: safeTimeZone(timeZone)
-  }).format(start);
+  const sameDay = sameMonth && startParts.day === endParts.day;
+  const zone = safeTimeZone(timeZone);
+  const startLabel = createCalendarDateFormatter(undefined, zone, sameDay || !sameYear).format(start);
+  if (sameDay) return startLabel;
   // Intl's day + year combination without a month can produce ICU fallback
   // output such as "2026 (day: 8)". Format complete dates or explicit parts.
-  if (sameLocalDate(start, end, timeZone)) {
-    return new Intl.DateTimeFormat(undefined, {
-      month: "short", day: "numeric", year: "numeric", timeZone: safeTimeZone(timeZone)
-    }).format(start);
-  }
   const endLabel = sameMonth
     ? `${endParts.day}, ${endParts.year}`
-    : new Intl.DateTimeFormat(undefined, {
-      month: "short", day: "numeric", year: "numeric", timeZone: safeTimeZone(timeZone)
-    }).format(end);
+    : createCalendarDateFormatter(undefined, zone, true).format(end);
   return `${startLabel} - ${endLabel}`;
 }

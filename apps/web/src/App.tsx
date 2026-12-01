@@ -234,7 +234,6 @@ import {
 } from "./features/calendar/calendarContentKeys";
 import type { WeeklyHoroscopeAssembly, WeeklyHoroscopeReading } from "./services/weeklyHoroscope";
 import { assertLunationBodyMatchesEventSky, lunationBlendFacts } from "./services/lunationEphemerisFacts";
-import { reportLiveOmittedSections } from "./services/conditionalSectionReviewReporter";
 import { SKY_BODY_ORDER, skyBodyOrderIndex, transitToNatalOrbLimit } from "./astrologyConfig";
 const SkyDebilityCard = lazy(() => import("./features/sky/SkyDebilityCard").then(module => ({ default: module.SkyDebilityCard })));
 import {
@@ -316,7 +315,7 @@ import {
 } from "./content/cmsSurfaceOverrides";
 import { eligibleSkyDetailContent, loadSkyDetailContent, prefetchSkyPlacementAspectContent, skyDetailRequiredAspectKeys, skySnapshotAspectContentKeys, type ColdSkyAspectRead } from "./services/skyDetailContent";
 import { skyAspectReadingDateLine, skyAspectPackageCandidates } from "./services/skyAspectReaderFacts";
-import { localDateParts as eventCalendarParts, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
+import { cachedTimeZoneValue, createCalendarDateFormatter, localDateParts as eventCalendarParts, sameLocalDate, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
 import { transitArticleDescription } from "./services/transitArticleDescription";
 import { natalTransitGeometry, natalTransitWindowDays } from "./services/natalTransitGeometry";
 import { isEligibleTransitReturn } from "./services/transitReturns";
@@ -3408,16 +3407,13 @@ function dateFromOffsetDays(dateValue: string, days: number) {
   return new Date(date.getTime() + days * 86_400_000);
 }
 
-function sameLocalDate(first: Date, second: Date, timeZone = "UTC") {
-  const a = eventCalendarParts(first, timeZone), b = eventCalendarParts(second, timeZone);
-  return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
+const editorialDateFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", timeZone,
-    ...(includeYear ? { year: "numeric" } : {})
-  }).format(date);
+  const key = (includeYear ? "1" : "0") + timeZone;
+  const formatter = cachedTimeZoneValue(editorialDateFormatters, key, () =>
+    createCalendarDateFormatter("en-US", timeZone, includeYear));
+  // Reuse only the locale rules; every requested instant is formatted anew.
+  return formatter.format(date);
 }
 
 function formatPlacementTransitEndpoint(
@@ -3425,12 +3421,8 @@ function formatPlacementTransitEndpoint(
   date: Date,
   includeYear = false
 ) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone: position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    ...(includeYear ? { year: "numeric" } : {})
-  }).format(date);
+  const timeZone = position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return createCalendarDateFormatter("en-US", timeZone, includeYear, "long").format(date);
 }
 
 function formatEditorialTime(date: Date, timeZone = "UTC") {
@@ -5950,11 +5942,7 @@ function transitItemExactDate(transit: TransitItem, generatedAt: string) {
 }
 
 function formatActivationWindowDate(date: Date, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone
-  }).format(date);
+  return createCalendarDateFormatter("en-US", timeZone, false, "long").format(date);
 }
 
 function transitItemActivationTimingWindow(transit: TransitItem, generatedAt: string): NatalAspectPatternActivationTimingWindow {
@@ -17838,7 +17826,7 @@ function ProfileView({
       : moonEvent.name === "New Moon"
         ? "new-moon"
         : "full-moon";
-    void reportLiveOmittedSections(JSON.parse(dailyOmittedReviewFlagsJson), {
+    void loadYouPage().then(({ reportLiveOmittedSections }) => reportLiveOmittedSections(JSON.parse(dailyOmittedReviewFlagsJson), {
       surface: "you-daily",
       headline: dailySpecialSections[0]?.headline ?? `${moonEvent.name} for ${displayRising} Rising`,
       eventDate: moonEvent.occursAt,
@@ -17846,7 +17834,7 @@ function ProfileView({
       sign: normalizeContentIdPart(moonEvent.sign),
       risingSign: normalizeContentIdPart(displayRising),
       timeZone: currentSky.location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-    });
+    }));
   }, [
     currentSky?.moonEvent?.eclipseType,
     currentSky?.moonEvent?.name,
