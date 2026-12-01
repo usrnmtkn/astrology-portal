@@ -316,7 +316,7 @@ import {
 } from "./content/cmsSurfaceOverrides";
 import { eligibleSkyDetailContent, loadSkyDetailContent, prefetchSkyPlacementAspectContent, skyDetailRequiredAspectKeys, skySnapshotAspectContentKeys, type ColdSkyAspectRead } from "./services/skyDetailContent";
 import { skyAspectReadingDateLine, skyAspectPackageCandidates } from "./services/skyAspectReaderFacts";
-import { cachedTimeZoneValue, localDateParts as eventCalendarParts, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
+import { cachedTimeZoneValue, createShortDateFormatter, localDateParts as eventCalendarParts, sameLocalDate, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
 import { transitArticleDescription } from "./services/transitArticleDescription";
 import { natalTransitGeometry, natalTransitWindowDays } from "./services/natalTransitGeometry";
 import { isEligibleTransitReturn } from "./services/transitReturns";
@@ -3408,19 +3408,11 @@ function dateFromOffsetDays(dateValue: string, days: number) {
   return new Date(date.getTime() + days * 86_400_000);
 }
 
-function sameLocalDate(first: Date, second: Date, timeZone = "UTC") {
-  const a = eventCalendarParts(first, timeZone), b = eventCalendarParts(second, timeZone);
-  return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
 const editorialDateFormatters = new Map<string, Intl.DateTimeFormat>();
 function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
   const key = (includeYear ? "1" : "0") + timeZone;
   const formatter = cachedTimeZoneValue(editorialDateFormatters, key, () =>
-    new Intl.DateTimeFormat("en-US", {
-      month: "short", day: "numeric", timeZone,
-      ...(includeYear ? { year: "numeric" } : {})
-    }));
+    createShortDateFormatter("en-US", timeZone, includeYear));
   // Reuse only the locale rules; every requested instant is formatted anew.
   return formatter.format(date);
 }

@@ -17,16 +17,19 @@ export function skyIngressEssayReaderSection(
   // Only matching identities can contribute to this reading. Keep every row
   // sharing one of those IDs so the selector's existing duplicate ordering is
   // unchanged, including an unrelated edition with the same ID.
-  const candidateIds = new Set(rows.flatMap(row => {
-    const edition = skyArticleEditionRecord((row.sections as { skyArticleEdition?: unknown })?.skyArticleEdition);
-    return edition?.planet === context.planet && edition.sign === context.sign ? [row.id] : [];
-  }));
+  const rowEdition = (row: (typeof rows)[number]) =>
+    skyArticleEditionRecord((row.sections as { skyArticleEdition?: unknown })?.skyArticleEdition);
+  const candidateIds = new Set<string>();
+  for (const row of rows) {
+    const edition = rowEdition(row);
+    if (edition?.planet === context.planet && edition.sign === context.sign) candidateIds.add(row.id);
+  }
   const eligible = rows.filter(row => candidateIds.has(row.id) && approvedSkyArticleReaderEdition({
     content_key: row.contentKey, status: row.status, lane: row.lane, review_state: row.reviewState,
     headline: row.headline, summary: row.summary, body: row.body, sections: row.sections, source_snapshot: row.sourceSnapshot
   }));
   // Stable selector ordering retains the existing ingress when coverage ties.
-  const ingress = (row: (typeof rows)[number]) => isSkyIngressEssay(skyArticleEditionRecord((row.sections as { skyArticleEdition?: unknown })?.skyArticleEdition)?.format);
+  const ingress = (row: (typeof rows)[number]) => isSkyIngressEssay(rowEdition(row)?.format);
   const selected = selectActiveSkyArticleEdition([...eligible.filter(ingress), ...eligible.filter(row => !ingress(row))], context);
   if (!selected) {
     if (publicationFor) return null;

@@ -50,7 +50,7 @@ export function localDateParts(date: Date, timeZone?: string) {
   return Object.fromEntries(formatter.formatToParts(date).map((part) => [part.type, part.value]));
 }
 
-function sameLocalDate(first: Date, second: Date, timeZone?: string) {
+export function sameLocalDate(first: Date, second: Date, timeZone?: string) {
   const firstParts = localDateParts(first, timeZone);
   const secondParts = localDateParts(second, timeZone);
   return firstParts.year === secondParts.year
@@ -136,29 +136,26 @@ export function timingStringIsReaderSafe(value: string) {
   return !FORBIDDEN_TIMING_LANGUAGE.test(value);
 }
 
+export function createShortDateFormatter(locale: string | undefined, timeZone: string | undefined, includeYear: boolean) {
+  return new Intl.DateTimeFormat(locale, {
+    month: "short", day: "numeric", timeZone, year: includeYear ? "numeric" : undefined
+  });
+}
+
 export function skyAspectDateRange(aspect: { timing?: { timeZone?: string } | null }, start: Date, end: Date) {
   const timeZone = aspect.timing?.timeZone;
   const startParts = localDateParts(start, timeZone);
   const endParts = localDateParts(end, timeZone);
   const sameYear = startParts.year === endParts.year;
   const sameMonth = sameYear && startParts.month === endParts.month;
-  const startLabel = new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    ...(!sameYear ? { year: "numeric" as const } : {}),
-    timeZone: safeTimeZone(timeZone)
-  }).format(start);
+  const sameDay = sameMonth && startParts.day === endParts.day;
+  const zone = safeTimeZone(timeZone);
+  const startLabel = createShortDateFormatter(undefined, zone, sameDay || !sameYear).format(start);
+  if (sameDay) return startLabel;
   // Intl's day + year combination without a month can produce ICU fallback
   // output such as "2026 (day: 8)". Format complete dates or explicit parts.
-  if (sameLocalDate(start, end, timeZone)) {
-    return new Intl.DateTimeFormat(undefined, {
-      month: "short", day: "numeric", year: "numeric", timeZone: safeTimeZone(timeZone)
-    }).format(start);
-  }
   const endLabel = sameMonth
     ? `${endParts.day}, ${endParts.year}`
-    : new Intl.DateTimeFormat(undefined, {
-      month: "short", day: "numeric", year: "numeric", timeZone: safeTimeZone(timeZone)
-    }).format(end);
+    : createShortDateFormatter(undefined, zone, true).format(end);
   return `${startLabel} - ${endLabel}`;
 }
