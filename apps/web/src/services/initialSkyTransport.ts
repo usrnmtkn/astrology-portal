@@ -4,41 +4,24 @@ import {isInitialSkyReaderHash} from './initialSkyRoute.mjs';
 import {rememberStudioReturnPath} from './studioAuthReturn';
 import {ASTROLOGY_CALCULATION_CONTRACT} from './astrologyFacts';
 import {withRequestDeadline} from './requestDeadline';
+import {takeInitialSkySourceBundle} from './initialSkySourceBundleCache';
 
 type Transport={day:string;location:LocationInput;at:string;live:boolean;key:string;startedAt:number;request:Promise<unknown>};
 type PrimedWindow=Window & {__tldrInitialSkyTransport?:Transport};
-const sourceBundleCacheKey = "tldrastro:initialSkySourceBundle/v1";
-const sourceBundleTagPattern = /^[a-f0-9]{64}$/u;
-
-export function retainInitialSkySourceBundle(tag: unknown, publications: unknown[], sources: unknown[]) {
-  if (typeof tag !== "string" || !sourceBundleTagPattern.test(tag)) return;
-  const retain = () => {
-    try { sessionStorage.setItem(sourceBundleCacheKey, tag + JSON.stringify([publications, sources])); }
-    catch { /* An unavailable cache cannot affect reader readiness. */ }
-  };
-  if (typeof requestIdleCallback === "function") requestIdleCallback(retain);
-  else setTimeout(retain, 0);
-}
 
 async function fetchInitialSkyReader(key: string, signal: AbortSignal) {
-  let cached: string | null = null;
-  // Only another fully verified response may keep this proof for a later load.
-  try {
-    cached = sessionStorage.getItem(sourceBundleCacheKey);
-    if (cached) sessionStorage.removeItem(sourceBundleCacheKey);
-  } catch { cached = null; }
-  const tag = cached?.slice(0, 64);
+  const cached = takeInitialSkySourceBundle();
   const response = await fetch("/api/sky-reader?" + key, {
     signal,
     priority: "high",
-    headers: tag && sourceBundleTagPattern.test(tag) ? { "x-sky-reader-bundle": tag } : {}
+    headers: cached ? { "x-sky-reader-bundle": cached.tag } : {}
   });
   if (!response.ok) throw new Error("Initial Sky transport unavailable.");
   const payload = await response.json();
   const reader = payload?.initialReader;
-  if (reader?.reuseSourceBundle === true && cached && reader.sourceBundleTag === tag) {
+  if (reader?.reuseSourceBundle === true && cached && reader.sourceBundleTag === cached.tag) {
     try {
-      const [publications, sources] = JSON.parse(cached.slice(64));
+      const [publications, sources] = JSON.parse(cached.rows);
       Object.assign(reader, { publications, sources });
     } catch { /* The existing content loader handles unverifiable reader data. */ }
   }

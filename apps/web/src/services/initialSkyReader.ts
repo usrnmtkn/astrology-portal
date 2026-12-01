@@ -3,7 +3,7 @@ import type { GeneratedContentRow } from "./generatedContent";
 import { contentPublicationGeneration, contentPublicationRecords, publicationAllowsContent } from "../content/contentPublicationState";
 import { isSkyListPublicationKey } from "../content/skyListPublicationScope";
 import { canonicalPublicationLedger, publicationLedgerTag, publicationLedgerTagMatches } from "./publicationLedgerTransport";
-import { retainInitialSkySourceBundle } from "./initialSkyTransport";
+import { retainInitialSkySourceBundle } from "./initialSkySourceBundleCache";
 
 export type InitialReaderPreviewContext = {
   displayPositions: PlanetPosition[]; aspects: SkySnapshot["aspects"]; generatedAt: string;
