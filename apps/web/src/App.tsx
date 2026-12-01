@@ -63,7 +63,6 @@ import { loadYouPage, readYouPage } from "./features/you/youExperienceLoader";
 import type { YouPageProps } from "./features/you/YouPage";
 import { isStandaloneLearnPath } from "./content/learnRoutePath";
 import { subscribeToContentPublicationAvailability, contentPublicationsAvailableOnline, contentPublicationsResolved, refreshContentPublications, refreshContentPublicationsAfterUpdate, refreshSkyListPublications } from "./services/contentPublications";
-import { preparePersonalReportTiming } from "./services/personalReportTiming";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -17776,6 +17775,7 @@ function ProfileView({
       const timeZone = currentSky?.location.timeZone || "UTC";
       const reference = exactDateFromInput(targetDate, timeZone);
       if (!reference) throw new Error("The report date could not be calculated.");
+      const { preparePersonalReportTiming } = await import("./services/personalReportTiming");
       const calculated = await preparePersonalReportTiming(aspectRows, reference, timeZone);
       const { preparePersonalReportSources } = await import("./services/personalReportSources");
       const sources = await preparePersonalReportSources(() => readDailyReportSources(calculated.transits));
