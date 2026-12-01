@@ -63,6 +63,7 @@ import { loadYouPage, readYouPage } from "./features/you/youExperienceLoader";
 import type { YouPageProps } from "./features/you/YouPage";
 import { isStandaloneLearnPath } from "./content/learnRoutePath";
 import { subscribeToContentPublicationAvailability, contentPublicationsAvailableOnline, contentPublicationsResolved, refreshContentPublications, refreshContentPublicationsAfterUpdate, refreshSkyListPublications } from "./services/contentPublications";
+import { preparePersonalReportTiming } from "./services/personalReportTiming";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -233,7 +234,6 @@ import {
 } from "./features/calendar/calendarContentKeys";
 import type { WeeklyHoroscopeAssembly, WeeklyHoroscopeReading } from "./services/weeklyHoroscope";
 import { assertLunationBodyMatchesEventSky, lunationBlendFacts } from "./services/lunationEphemerisFacts";
-import { reportLiveOmittedSections } from "./services/conditionalSectionReviewReporter";
 import { SKY_BODY_ORDER, skyBodyOrderIndex, transitToNatalOrbLimit } from "./astrologyConfig";
 const SkyDebilityCard = lazy(() => import("./features/sky/SkyDebilityCard").then(module => ({ default: module.SkyDebilityCard })));
 import {
@@ -17775,7 +17775,6 @@ function ProfileView({
       const timeZone = currentSky?.location.timeZone || "UTC";
       const reference = exactDateFromInput(targetDate, timeZone);
       if (!reference) throw new Error("The report date could not be calculated.");
-      const { preparePersonalReportTiming } = await import("./services/personalReportTiming");
       const calculated = await preparePersonalReportTiming(aspectRows, reference, timeZone);
       const { preparePersonalReportSources } = await import("./services/personalReportSources");
       const sources = await preparePersonalReportSources(() => readDailyReportSources(calculated.transits));
@@ -17827,7 +17826,7 @@ function ProfileView({
       : moonEvent.name === "New Moon"
         ? "new-moon"
         : "full-moon";
-    void reportLiveOmittedSections(JSON.parse(dailyOmittedReviewFlagsJson), {
+    void loadYouPage().then(({ reportLiveOmittedSections }) => reportLiveOmittedSections(JSON.parse(dailyOmittedReviewFlagsJson), {
       surface: "you-daily",
       headline: dailySpecialSections[0]?.headline ?? `${moonEvent.name} for ${displayRising} Rising`,
       eventDate: moonEvent.occursAt,
@@ -17835,7 +17834,7 @@ function ProfileView({
       sign: normalizeContentIdPart(moonEvent.sign),
       risingSign: normalizeContentIdPart(displayRising),
       timeZone: currentSky.location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-    });
+    }));
   }, [
     currentSky?.moonEvent?.eclipseType,
     currentSky?.moonEvent?.name,
