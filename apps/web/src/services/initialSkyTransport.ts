@@ -1,7 +1,5 @@
 import type {LocationInput} from '../types';
-import {getInitialLocation,getInitialTransitDate,skyDateTimeFromInput} from './skySelection';
-import {liveSkyReference} from './skyClock';
-import {withTimeZone} from './timezones';
+import {getInitialSkySelection} from './skySelection';
 import {isInitialSkyReaderHash} from './initialSkyRoute.mjs';
 import {rememberStudioReturnPath} from './studioAuthReturn';
 import {ASTROLOGY_CALCULATION_CONTRACT} from './astrologyFacts';
@@ -33,9 +31,9 @@ export function primeInitialSkyTransport(){
   if(url.pathname!=='/'||!isInitialSkyReaderHash(url.hash)||url.searchParams.get('auth')==='login'
     ||url.searchParams.has('code')||url.hash&&!/^#\/?sky\/?$/u.test(url.hash)||rememberStudioReturnPath())return;
   if((window as PrimedWindow).__tldrInitialSkyTransport)return;
-  const day=getInitialTransitDate(),location=withTimeZone(getInitialLocation().location),now=new Date();
-  const date=skyDateTimeFromInput(day,location,true,now);
-  const key=new URLSearchParams({at:date.toISOString(),lat:String(location.latitude),lon:String(location.longitude),
+  const {day,location,live,date}=getInitialSkySelection();
+  const at=date.toISOString();
+  const key=new URLSearchParams({at,lat:String(location.latitude),lon:String(location.longitude),
     timeZone:location.timeZone||'UTC',version:ASTROLOGY_CALCULATION_CONTRACT.calculationVersion,detail:'placements'}).toString();
   const startedAt=performance.now();
   const request=withRequestDeadline(async signal=>{
@@ -43,8 +41,7 @@ export function primeInitialSkyTransport(){
     if(!response.ok)throw new Error('Initial Sky transport unavailable.');
     return response.json();
   },{timeoutMs:8_000,cancelOnNavigation:true});
-  const transport={day,location,at:date.toISOString(),
-    live:Boolean(liveSkyReference(day,location.timeZone,now)),key,startedAt,request};
+  const transport={day,location,at,live,key,startedAt,request};
   (window as PrimedWindow).__tldrInitialSkyTransport=transport;
   void request.catch(error=>{
     if(error?.name==='AbortError'&&(window as PrimedWindow).__tldrInitialSkyTransport===transport)
