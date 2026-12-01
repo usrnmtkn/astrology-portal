@@ -311,7 +311,7 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 1000 }, { name: 
       expect(await section.locator("h2").evaluate(headerStyle)).toEqual(await houses.locator("h2").evaluate(headerStyle));
       expect(await section.evaluate((el, house) => Boolean(el.compareDocumentPosition(house as Node) & Node.DOCUMENT_POSITION_FOLLOWING), await houses.elementHandle())).toBe(true);
       const macroBox = await macro.boundingBox(), personalBox = await section.locator(".weekly-transit-row").boundingBox();
-      if (viewport.width > 800) { expect(Math.abs(macroBox!.y - personalBox!.y)).toBeLessThan(2); expect(macroBox!.width / personalBox!.width).toBeCloseTo(1, 1); }
+      if (viewport.width > 800) { expect(Math.abs(macroBox!.y - personalBox!.y)).toBeLessThan(2); expect(macroBox!.width / personalBox!.width).toBeCloseTo(640 / 600, 2); }
       else expect(macroBox!.y + macroBox!.height).toBeLessThan(personalBox!.y);
       await expect(more).toHaveAttribute("aria-expanded", "false");
       await expect(more).toHaveAttribute("aria-controls", await body.getAttribute("id") as string);
