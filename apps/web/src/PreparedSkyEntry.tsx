@@ -59,7 +59,7 @@ export function PreparedSkyEntry({ initial, onContinue, preloadFriends }: {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const dateRef = useRef<HTMLButtonElement>(null);
-  const [auth, setAuth] = useState<{ kind: "profile" | "create" | "login"; controller: AbortController } | null>(null);
+  const [auth, setAuth] = useState<AbortController | null>(null);
   useEffect(() => {
     let mounted = true;
     void initial.result.then(sky => {
@@ -73,9 +73,11 @@ export function PreparedSkyEntry({ initial, onContinue, preloadFriends }: {
   useEffect(() => subscribeToContentPublications(() => {
     if (reading && !initialSkyReaderAvailable(initialSkyReaderKey(reading.sky))) onContinue();
   }), [reading, onContinue]);
-  useEffect(() => {
-    if (auth) onContinue({kind: auth.kind, signal: auth.controller.signal});
-  }, [auth, onContinue]);
+  function openAuth(kind: "profile" | "create" | "login") {
+    const controller = new AbortController();
+    setAuth(controller);
+    onContinue({ kind, signal: controller.signal });
+  }
 
   const localDay = skyCivilDate(initial.location.timeZone);
   const tomorrow = dateInputValue(new Date(dateFromInput(localDay).getTime() + 86_400_000));
@@ -87,7 +89,7 @@ export function PreparedSkyEntry({ initial, onContinue, preloadFriends }: {
 
   return <main className={`app-shell theme-${theme} mode-guest sunrise-orb-enabled dyslexia-font-disabled `}>
     {auth && <PortalAuthDialog onClose={() => {
-      auth.controller.abort();
+      auth.abort();
       setAuth(null);
     }} />}
     <PortalTopbar skyActive navigationMode="guest" onHome={() => onContinue({kind:"home"})}
@@ -102,14 +104,14 @@ export function PreparedSkyEntry({ initial, onContinue, preloadFriends }: {
           onDate={date => { setDateOpen(false); onContinue({kind:"select-date",date}); }}
           onLocation={location => { setDateOpen(false); onContinue({kind:"select-location",location}); }} />
       </Suspense>}
-      onProfile={() => setAuth({kind:"profile",controller:new AbortController()})}
+      onProfile={() => openAuth("profile")}
       menuOpen={menuOpen} onMenu={() => { setDateOpen(false); setMenuOpen(open => !open); }}
       menu={menuOpen && <PortalSiteMenu skyActive navigationMode="guest" hasProfile={false} showAuth
         preloadFriends={preloadFriends}
         pendingFriendRequestCount={0} onClose={() => setMenuOpen(false)} theme={theme}
         onThemeChange={next => { setTheme(next); applyReaderTheme(next); }}
         onSelect={kind => {
-          if (kind === "profile" || kind === "create" || kind === "login") setAuth({kind,controller:new AbortController()});
+          if (kind === "profile" || kind === "create" || kind === "login") openAuth(kind);
           else if (kind !== "home") onContinue({kind});
         }} />} />
     <section className="portal-grid page-shell sky-page sky-layout chart-layout">

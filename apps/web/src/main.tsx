@@ -132,16 +132,27 @@ async function startApp() {
       if (initial?.detail === "placements") {
         const root = createRoot(document.getElementById("root")!);
         let continuing = false;
-        const navigate = () => continueInPortal();
+        let pendingAction: { action: OpeningSkyAction; href: string } | undefined;
+        const navigate = () => {
+          pendingAction = undefined;
+          continueInPortal();
+        };
         const checkStorage = () => { if (!canOpenPreparedSky()) continueInPortal(); };
+        const getOpeningAction = () => {
+          if (pendingAction?.href !== window.location.href) return;
+          const { action } = pendingAction;
+          if (!("signal" in action) || !action.signal?.aborted) return action;
+        };
         function continueInPortal(action?: OpeningSkyAction) {
+          if (action) pendingAction = { action, href: window.location.href };
           if (continuing) return;
           continuing = true;
-          void startPortalApp(root, action).then(() => {
+          void startPortalApp(root, getOpeningAction).then(() => {
             window.removeEventListener("hashchange", navigate);
             window.removeEventListener("storage", checkStorage);
           }, () => {
             continuing = false;
+            pendingAction = undefined;
             window.dispatchEvent(new Event("tldrastro:startup-error"));
           });
         }
@@ -155,7 +166,7 @@ async function startApp() {
   return startPortalApp();
 }
 
-async function startPortalApp(root?: Root, openingAction?: OpeningSkyAction) {
+async function startPortalApp(root?: Root, getOpeningAction?: () => OpeningSkyAction | undefined) {
   // Calendar requests server facts first. Start its calculation worker only
   // when the API fails, so healthy visits do not compete with a WASM download.
   const appModulePromise = import("./App");
@@ -232,6 +243,7 @@ async function startPortalApp(root?: Root, openingAction?: OpeningSkyAction) {
     void (initialSkyLoad?.detail === "placements" ? refreshSkyListPublications() : refreshContentPublications());
   }
   const reportPath = isReportPath();
+  const openingAction = getOpeningAction?.();
 
   (root ?? createRoot(document.getElementById("root")!)).render(
     <React.StrictMode>

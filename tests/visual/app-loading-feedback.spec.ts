@@ -522,6 +522,56 @@ test("a signed-out Friends link explains what is needed instead of staying blank
   await expect(page.locator('input[type="password"]')).toBeVisible();
 });
 
+for (const { title, navigate } of [
+  { title: "reopening the account dialog while the portal loads keeps the new sign-in request", navigate: false },
+  { title: "leaving Sky while the portal loads discards a pending sign-in request", navigate: true }
+]) test(title, async ({ page }) => {
+  let releaseApp!: () => void;
+  let releaseReading!: () => void;
+  const app = new Promise<void>(resolve => { releaseApp = resolve; });
+  const reading = new Promise<void>(resolve => { releaseReading = resolve; });
+  let requestedApp = false;
+  await page.route(/\/assets\/App-.*\.js$/u, async route => {
+    requestedApp = true;
+    await app;
+    await route.continue().catch(() => {});
+  });
+  await page.route("**/api/sky-reader?**", async route => {
+    await reading;
+    await route.fulfill({ status: 503, json: {} }).catch(() => {});
+  });
+
+  try {
+    await page.goto("/#sky", { waitUntil: "domcontentloaded" });
+    const profile = page.getByRole("button", { name: "Your profile", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Account", exact: true });
+    await expect(profile).toBeVisible();
+    expect(requestedApp).toBe(false);
+
+    await profile.click();
+    await expect(dialog.getByText("Loading sign-in…", { exact: true })).toBeVisible();
+    await expect.poll(() => requestedApp).toBe(true);
+
+    if (navigate) {
+      await page.evaluate(() => { window.location.hash = "#calendar"; });
+      releaseApp();
+      releaseReading();
+      await expect(page.getByRole("region", { name: "Lunar calendar", exact: true })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Email", exact: true })).toHaveCount(0);
+    } else {
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await profile.click();
+      await expect(dialog.getByText("Loading sign-in…", { exact: true })).toBeVisible();
+      releaseApp();
+      await expect(page.getByRole("textbox", { name: "Email", exact: true })).toBeVisible();
+    }
+  } finally {
+    releaseReading();
+    releaseApp();
+  }
+});
+
 test("reports and Studio have document feedback before their bundles arrive", async ({ page }) => {
   for (const routePath of ["/reports", "/admin/content"]) {
     let release!: () => void;
