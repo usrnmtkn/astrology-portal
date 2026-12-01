@@ -549,7 +549,7 @@ for (const row of dignityLineRows) {
 assert.match(debugRuntime, /fallback-vocab\/dignity-glossary/, "Runtime must expose package dignity glossary rows.");
 assert.match(placementRows, /fallbackV3DignityGlossary/, "Dignity badges must always read their generic package glossary.");
 assert.match(placementRows, /fallbackV3DignityLine/, "Dignity badges must layer the sparse planet-specific package line when present.");
-assert.match(placementRows, /friendPlacementDescription[\s\S]*fallbackV3PlacementSentence/u, "Friend chart placement rows must read package placement sentences, including covered angles.");
+assert.match(read("apps/web/src/components/charts/placementRowCopy.ts"), /friendPlacementDescription[\s\S]*fallbackV3PlacementSentence/u, "Friend chart placement rows must read package placement sentences, including covered angles.");
 assert.match(
   ascendantSaturnSquare.body,
   /^X may point out problems in how you come across or tell you to be more careful\./u,

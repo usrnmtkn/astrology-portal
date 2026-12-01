@@ -1,7 +1,8 @@
 import React from "react";
 import { isInitialSkyReaderHash } from "./services/initialSkyRoute.mjs";
-import { startStartupAnimation } from "./startupAnimation";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
+import { canOpenPreparedSky } from "./services/preparedSkyRoute.mjs";
+import type { OpeningSkyAction } from "./PreparedSkyEntry";
 import { loadYouPage } from "./features/you/youExperienceLoader";
 import { PageLoading, PageLoadBoundary } from "./components/PageLoading";
 import { shouldPreloadInitialFriendCalculationRuntime } from "./features/friends/friendCalculationReadiness";
@@ -122,6 +123,39 @@ async function startApp() {
     return;
   }
 
+  if (canOpenPreparedSky()) {
+    try {
+      const [{ PreparedSkyEntry }, { startInitialSkyLoad }] = await Promise.all([
+        import("./PreparedSkyEntry"), import("./services/skyApi"), import("./styles.css")
+      ]);
+      const initial = canOpenPreparedSky() ? startInitialSkyLoad() : null;
+      if (initial?.detail === "placements") {
+        const root = createRoot(document.getElementById("root")!);
+        let continuing = false;
+        const navigate = () => continueInPortal();
+        const checkStorage = () => { if (!canOpenPreparedSky()) continueInPortal(); };
+        function continueInPortal(action?: OpeningSkyAction) {
+          if (continuing) return;
+          continuing = true;
+          void startPortalApp(root, action).then(() => {
+            window.removeEventListener("hashchange", navigate);
+            window.removeEventListener("storage", checkStorage);
+          }, () => {
+            continuing = false;
+            window.dispatchEvent(new Event("tldrastro:startup-error"));
+          });
+        }
+        window.addEventListener("hashchange", navigate);
+        window.addEventListener("storage", checkStorage);
+        root.render(<React.StrictMode><PageLoadBoundary><PreparedSkyEntry initial={initial} onContinue={continueInPortal} preloadFriends={preloadFriendsExperience} /></PageLoadBoundary></React.StrictMode>);
+        return;
+      }
+    } catch { /* The existing portal handles unavailable prepared entry assets. */ }
+  }
+  return startPortalApp();
+}
+
+async function startPortalApp(root?: Root, openingAction?: OpeningSkyAction) {
   // Calendar requests server facts first. Start its calculation worker only
   // when the API fails, so healthy visits do not compete with a WASM download.
   const appModulePromise = import("./App");
@@ -199,9 +233,9 @@ async function startApp() {
   }
   const reportPath = isReportPath();
 
-  createRoot(document.getElementById("root")!).render(
+  (root ?? createRoot(document.getElementById("root")!)).render(
     <React.StrictMode>
-      <PageLoadBoundary><React.Suspense fallback={<PageLoading />}><App initialSkyLoad={initialSkyLoad} /></React.Suspense></PageLoadBoundary>
+      <PageLoadBoundary><React.Suspense fallback={<PageLoading />}><App initialSkyLoad={initialSkyLoad} openingAction={openingAction} /></React.Suspense></PageLoadBoundary>
       {!isAdminContentPath() && !reportPath ? (
         <React.Suspense fallback={null}>
           <ReportsGlobalLayer />
@@ -325,5 +359,4 @@ function setupBlankRestoreRecovery() {
   }
 }
 
-startStartupAnimation();
 void startApp().catch(() => window.dispatchEvent(new Event("tldrastro:startup-error")));

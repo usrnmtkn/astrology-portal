@@ -3,7 +3,7 @@ import playerUrl from "lottie-web/build/player/lottie_light.min.js?url";
 import animationDataUrl from "./assets/startup-celestial.json?url";
 
 /** Optional decoration. App readiness never waits for the player or a loop. */
-export function startStartupAnimation() {
+function startStartupAnimation() {
   const startup = document.getElementById("app-startup");
   // The alternative moon is inline SVG/CSS and needs no Lottie download.
   if (startup?.dataset.loader === "moon" || startup?.dataset.loader === "orbit") return;
@@ -92,3 +92,5 @@ export function startStartupAnimation() {
   // optional player is useful; do not let its download lengthen that wait.
   decorationTimer = setTimeout(loadPlayer, 1200);
 }
+
+startStartupAnimation();

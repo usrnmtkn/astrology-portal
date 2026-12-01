@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { skyEntryPreloadPlugin } from "./sky-entry-preload-plugin.mjs";
+import { appStartupHtmlPlugin } from "./app-startup-html-plugin.mjs";
 
 // Exercise route scoping and graph traversal, including cycles and deferred
 // article imports, without depending on unstable content hashes.
@@ -14,12 +15,13 @@ const chunk = (fileName, imports, extra = {}) => ({ type: "chunk", fileName, imp
 const bundle = {
   "assets/styles-test.css": {type:"asset",fileName:"assets/styles-test.css"},
   "assets/bootstrap.js": chunk("assets/bootstrap.js", ["assets/sky-api.js", "assets/publications.js"], { facadeModuleId: "/repo/apps/web/src/initialSkyBootstrap.ts" }),
-  "assets/sky-api.js": chunk("assets/sky-api.js", [], { modules: { "/repo/apps/web/src/services/skyApi.ts": {} } }),
+  "assets/sky-api.js": chunk("assets/sky-api.js", ["assets/bootstrap.js"], { modules: { "/repo/apps/web/src/services/skyApi.ts": {} } }),
   "assets/publications.js": chunk("assets/publications.js", [], { modules: { "/repo/apps/web/src/services/contentPublications.ts": {} } }),
   "assets/app.js": chunk("assets/app.js", ["assets/react.js"], {
     facadeModuleId: "/repo/apps/web/src/App.tsx", dynamicImports: ["assets/article.js"]
   }),
-  "assets/react.js": chunk("assets/react.js", ["assets/app.js"]),
+  "assets/prepared.js": chunk("assets/prepared.js", ["assets/react.js"], { facadeModuleId: "/repo/apps/web/src/PreparedSkyEntry.tsx" }),
+  "assets/react.js": chunk("assets/react.js", []),
   "assets/writing.js": chunk("assets/writing.js", ["assets/react.js", "assets/markdown.js"], {
     modules: { "/repo/src/shared/components/FormattedWritingContent.tsx": {} }
   }),
@@ -31,14 +33,16 @@ const bundle = {
   })
 };
 const [hint] = preloadPlugin.transformIndexHtml.handler("", { bundle });
-for (const [pathname, hash, expected] of [
-  ["/", "", 7], ["/", "#sky", 7], ["/", "#/sky/", 7], ["/", "#sky/placement/sun/virgo", 8], ["/", "#sky/placement/north-node", 8], ["/", "#sky/retrograde/venus", 8], ["/", "#sky/archive/sun/virgo/2026", 0], ["/", "#sky/placement/sun/virgo/extra", 0],
+for (const [pathname, hash, expected, mode = null] of [
+  ["/", "", 7], ["/", "#sky", 7], ["/", "#/sky/", 7], ["/", "#sky", 7, "member"], ["/", "#sky/placement/sun/virgo", 8], ["/", "#sky/placement/north-node", 8], ["/", "#sky/retrograde/venus", 8], ["/", "#sky/archive/sun/virgo/2026", 0], ["/", "#sky/placement/sun/virgo/extra", 0],
   ["/admin/content", "#sky", 0], ["/", "#calendar", 0], ["/", "#you", 0]
 ]) {
   const links = [];
   const listeners = [];
-  runInNewContext(hint.children, { location: { pathname, hash }, window: {
-    localStorage: { getItem: () => null },
+  const localStorage = { getItem: key => key === "tldrastro:portalMode" ? mode : null, length: 0 };
+  runInNewContext(hint.children, {
+    URL, localStorage, sessionStorage: { length: 0 }, location: { pathname, hash, href: `https://example.test${pathname}${hash}` }, window: {
+    localStorage,
     addEventListener(name, listener, options) { assert.equal(name, "tldr:sky-bootstrap-started"); assert.equal(options.once, true); listeners.push(listener); }
   }, document: {
     querySelectorAll: () => links, createElement: () => ({ getAttribute(name) { return this[name]; } }),
@@ -47,7 +51,12 @@ for (const [pathname, hash, expected] of [
   assert.equal(links.length, expected ? 3 : 0, `${pathname}${hash}: only the independent request graph starts first`);
   assert(links.every(link => link.fetchPriority === "high"));
   for (const listener of listeners) listener();
-  assert.equal(links.filter(link=>link.rel==='modulepreload').length, expected, `${pathname}${hash}: preload scope`);
+  const preloads = links.filter(link => link.rel === "modulepreload");
+  assert.equal(preloads.length, expected, `${pathname}${hash}: preload scope`);
+  if (expected && (!hash || /^#\/?sky\/?$/u.test(hash))) {
+    assert.equal(preloads.some(link => link.href.endsWith("/prepared.js")), mode === null);
+    assert.equal(preloads.some(link => link.href.endsWith("/app.js")), mode === "member");
+  }
   assert(links.filter(link=>link.rel==='modulepreload').every(link => !link.href.includes("article")));
   const styles=links.filter(link=>link.rel==='preload');
   assert.equal(styles.length,expected?1:0);
@@ -67,7 +76,7 @@ assert.throws(() => preloadPlugin.transformIndexHtml.handler("", { bundle: witho
 const pinnedPlugin = skyEntryPreloadPlugin({ VERCEL_SKEW_PROTECTION_ENABLED: "1", VERCEL_DEPLOYMENT_ID: "dpl_sky_fixture" });
 const [pinnedHint, , pinnedBootstrap] = pinnedPlugin.transformIndexHtml.handler("", { bundle });
 const pinnedLinks = [], pinnedListeners = [];
-runInNewContext(pinnedHint.children, { location: { pathname: "/", hash: "#sky" }, window: {
+runInNewContext(pinnedHint.children, { URL, location: { pathname: "/", hash: "#sky", href: "https://example.test/#sky" }, window: {
   addEventListener(_name, listener) { pinnedListeners.push(listener); }
 }, document: { querySelectorAll: () => pinnedLinks, createElement: () => ({ getAttribute(name) { return this[name]; } }),
   head: { appendChild: link => pinnedLinks.push(link) } } });
@@ -92,6 +101,13 @@ const natalSkyEffectSource = appSource.slice(natalSkyEffectStart, natalSkyEffect
 const friendsLoaderSource = fs.readFileSync(path.join(repoRoot, "apps/web/src/features/friends/friendsExperienceLoader.ts"), "utf8");
 const mainSource = fs.readFileSync(path.join(repoRoot, "apps/web/src/main.tsx"), "utf8");
 const indexSource = fs.readFileSync(path.join(repoRoot, "apps/web/index.html"), "utf8");
+const buildStartupDocument = appStartupHtmlPlugin().transformIndexHtml.handler;
+const celestialScript = 'src="/src/startupAnimation.ts"';
+const defaultStartup = buildStartupDocument(indexSource);
+assert(!defaultStartup.includes(celestialScript), "Orbit must omit the optional Celestial runtime.");
+assert(!buildStartupDocument(indexSource.replace('data-loader="orbit"', 'data-loader="moon"')).includes(celestialScript));
+assert(buildStartupDocument(indexSource.replace('data-loader="orbit"', 'data-loader="celestial"')).includes(celestialScript));
+assert(buildStartupDocument(indexSource.replace('data-loader="orbit"', "")).includes(celestialScript));
 const viteSource = fs.readFileSync(path.join(repoRoot, "apps/web/vite.config.ts"), "utf8");
 const ephemerisSource = fs.readFileSync(path.join(repoRoot, "apps/web/src/services/ephemeris.ts"), "utf8");
 const webSwissEphemerisData = fs.readFileSync(path.join(repoRoot, "apps/web/public/wasm/swisseph.data"));
@@ -972,16 +988,15 @@ assert.match(
   "Direct Friends navigation must preload without waiting for App evaluation."
 );
 assert.match(appSource, /loadFriendsExperience\(\)\.then\(\(\[module\]\) =>/, "React must reuse the entry point's lazy loader.");
-assert.equal(
-  appSource.match(/onPointerEnter=\{preloadFriendsExperience\}/gu)?.length,
-  2,
-  "Both Friends navigation entries must preload the deferred route on pointer intent."
-);
-assert.equal(
-  appSource.match(/onFocus=\{preloadFriendsExperience\}/gu)?.length,
-  2,
-  "Both Friends navigation entries must preload the deferred route for keyboard users."
-);
+for (const component of ["PortalTopbar", "PortalSiteMenu"]) {
+  const source = fs.readFileSync(path.join(repoRoot, `apps/web/src/components/${component}.tsx`), "utf8");
+  assert.match(source, /onPointerEnter=\{preloadFriends\}/u, `${component} must preload Friends on pointer intent.`);
+  assert.match(source, /onFocus=\{preloadFriends\}/u, `${component} must preload Friends for keyboard users.`);
+}
+assert.equal(appSource.match(/preloadFriends=\{preloadFriendsExperience\}/gu)?.length, 2);
+assert.match(mainSource, /<PreparedSkyEntry[^>]*preloadFriends=\{preloadFriendsExperience\}/u);
+const preparedSkySource = fs.readFileSync(path.join(repoRoot, "apps/web/src/PreparedSkyEntry.tsx"), "utf8");
+assert.equal(preparedSkySource.match(/preloadFriends=\{preloadFriends\}/gu)?.length, 2);
 assert.doesNotMatch(
   appSource,
   /function (?:apiSubjectFromManualChart|buildFriendChartListItems|buildRelationshipComparisonOptions|groupFriendNatalAspects|isSocialBigThreeRow|manualChartBigThree|manualChartSubtitle|planetPositionFromSocialRow)/u,

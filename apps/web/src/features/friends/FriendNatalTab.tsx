@@ -4,11 +4,10 @@ import type { NatalInsightId } from "../../content/natalInsightCatalog";
 import type { CmsGeneratedContentMap } from "../../content/cmsSurfaceOverrides";
 import type { NatalAspectPatternReaderItem } from "../../services/natalAspectPatterns";
 import type { SocialPlacementRow } from "../../components/charts/PlacementRows";
+import { dignitiesFor, friendPlacementDescription } from "../../components/charts/placementRowCopy";
 import type { NatalAspectPatternsSectionStatus } from "../you/NatalAspectPatternsSection";
 import {
   PlacementTableRow,
-  dignitiesFor,
-  friendPlacementDescription,
   placementTitleFromParts
 } from "../../components/charts/PlacementRows";
 import { NatalPatternsInsights } from "../you/NatalPatternsInsights";

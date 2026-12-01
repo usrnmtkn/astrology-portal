@@ -1,8 +1,37 @@
 import { expect, test, type Page } from "@playwright/test";
+import { resolve } from "node:path";
+import { build } from "vite";
 import { readerResponse } from "../helpers/reader-response";
 
 const playerAsset = /\/assets\/lottie_light\.min-.*\.js$/;
 const appAsset = /\/assets\/App-.*\.js$/;
+const celestialModule = "/assets/test-startup-celestial.js";
+const celestialFiles = new Map<string, string | Buffer>();
+
+test.beforeAll(async () => {
+  // Compile the real optional entry separately. The default Orbit build does
+  // not deploy the Celestial player or its animation data.
+  const webRoot = resolve("apps/web");
+  const result = await build({
+    configFile: false,
+    root: webRoot,
+    publicDir: false,
+    logLevel: "error",
+    build: {
+      write: false,
+      assetsInlineLimit: 0,
+      rollupOptions: {
+        input: resolve(webRoot, "src/startupAnimation.ts"),
+        output: { entryFileNames: celestialModule.slice(1) }
+      }
+    }
+  });
+  if (Array.isArray(result) || !("output" in result)) throw new Error("Expected one Celestial build");
+  for (const file of result.output) {
+    const source = file.type === "chunk" ? file.code : file.source;
+    celestialFiles.set(`/${file.fileName}`, typeof source === "string" ? source : Buffer.from(source));
+  }
+});
 
 async function holdApp(page: Page) {
   let release!: () => void;
@@ -24,10 +53,18 @@ async function useMoonDocument(page: Page) {
 test.beforeEach(async ({ page }) => {
   // The production orbit has separate handoff coverage. Keep the optional
   // four-symbol player and its recovery lifecycle under explicit selection.
+  await page.route(url => celestialFiles.has(url.pathname), route => {
+    const path = new URL(route.request().url()).pathname;
+    const contentType = path.endsWith(".js") ? "text/javascript" : "application/json";
+    return route.fulfill({ contentType, body: celestialFiles.get(path)! });
+  });
   await page.route("**/", async route => {
     if (route.request().resourceType() !== "document") return route.continue();
     const response = await route.fetch();
-    await route.fulfill({ response, body: (await response.text()).replace('data-loader="orbit"', 'data-loader="celestial"') });
+    const body = (await response.text())
+      .replace('data-loader="orbit"', 'data-loader="celestial"')
+      .replace("</body>", `<script type="module" src="${celestialModule}"></script></body>`);
+    await route.fulfill({ response, body });
   });
   await page.addInitScript(() => { if (!localStorage.getItem("tldrastro:pageAnimations")) localStorage.setItem("tldrastro:pageAnimations", "system"); });
   await page.route("**/rest/v1/**", route => route.fulfill({ json: [] }));
