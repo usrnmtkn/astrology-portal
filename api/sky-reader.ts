@@ -122,8 +122,12 @@ return async function handler(req: IncomingMessage, res: ServerResponse) {
     const previews = await timed("render", renderInitialSkyReader(sky, rows, ledger));
     const sources = rows.filter(row => sharedKey(row.content_key));
     const digest = createHash("sha256").update(JSON.stringify([sky, previews, ledger, sources])).digest("hex");
-    return { schema: "tldr-initial-sky-reader/v1", previews, publications: ledger,
-      publicationTag: await publicationLedgerTag(ledger), sources, digest };
+    const sourceBundleTag = createHash("sha256").update(JSON.stringify([ledger, sources])).digest("hex");
+    const sourceBundle = req.headers["x-sky-reader-bundle"] === sourceBundleTag
+      ? { reuseSourceBundle: true }
+      : { publications: ledger, sources };
+    return { schema: "tldr-initial-sky-reader/v1", previews, ...sourceBundle,
+      publicationTag: await publicationLedgerTag(ledger), sourceBundleTag, digest };
     })();
     // Optional assembly cannot consume the existing eight-second facts deadline.
     // Failure returns verified facts and leaves ordinary source readiness intact.

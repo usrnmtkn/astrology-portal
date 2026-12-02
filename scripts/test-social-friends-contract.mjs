@@ -576,11 +576,13 @@ assert.match(
   /friends-received-title">Wants to join your circle[\s\S]*incomingRequests\.map[\s\S]*Accept[\s\S]*Decline/,
   "The Requests panel must render incoming requests and their two actions."
 );
-assert.match(
-  app,
-  /pendingFriendRequestCount[\s\S]*friends-nav-badge/,
-  "Primary navigation must display incoming friend requests."
-);
+for (const component of ["PortalTopbar", "PortalSiteMenu"]) {
+  assert.match(app, new RegExp(`<${component}\\b[\\s\\S]*?pendingFriendRequestCount=\\{pendingFriendRequestCount\\}`),
+    `${component} must receive the incoming friend request count from App.`);
+  const source = fs.readFileSync(path.join(repoRoot, `apps/web/src/components/${component}.tsx`), "utf8");
+  assert.match(source, /pendingFriendRequestCount > 0 && \([\s\S]*?friends-nav-badge/,
+    `${component} must display a badge for incoming friend requests.`);
+}
 assert.match(
   sunSignDiscoveryMigration,
   /search_social_profiles_public\(name_input text\)[\s\S]*sun_sign text[\s\S]*lower\(position ->> 'planet'\) = 'sun'/,

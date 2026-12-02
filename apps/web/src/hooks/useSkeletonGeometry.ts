@@ -14,6 +14,7 @@ export function useSkeletonGeometry(key: string, loading: boolean, selector: str
     // different cached height. Use its initial font state for this loading cycle.
     const loadingFontStatus = document.fonts.status;
     const measure = () => {
+      if (loading && layouts.size === 0) return;
       // Resolved geometry is reusable only after final font metrics exist.
       // The existing loadingdone listener captures it then; avoid forcing a
       // complete 14-reading layout before the first readable frame.

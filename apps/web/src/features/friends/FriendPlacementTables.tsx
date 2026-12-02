@@ -3,12 +3,11 @@ import { SKY_BODY_ORDER, normalizeSkyBodyName } from "../../astrologyConfig";
 import { isDisplayRetrograde } from "../../services/astrologyDisplay";
 import {
   PlanetPlacementRow,
-  dignitiesFor,
-  friendPlacementDescription,
   placementTitleFromParts,
   socialPlacementDegree,
   type SocialPlacementRow
 } from "../../components/charts/PlacementRows";
+import { dignitiesFor, friendPlacementDescription } from "../../components/charts/placementRowCopy";
 import {
   pointGlyph,
   pointIconFiles,

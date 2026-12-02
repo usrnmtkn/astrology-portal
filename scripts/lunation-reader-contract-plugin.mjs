@@ -10,6 +10,7 @@ export function lunationReaderContractPlugin() {
   return { name: 'shared-lunation-reader-contract', enforce: 'pre',
     resolveId(id, importer) {
       if (!importer || !id.endsWith('/lunationStudioRevision.mjs')) return null;
+      if (importer.split('?')[0] === reader) return null;
       // The Studio catalog needs only the small identity predicate. Loading
       // the shipped renderer here would also retain its unrelated setup data.
       if (importer.endsWith('/apps/admin/src/fallbackHoroscopeSources.ts')

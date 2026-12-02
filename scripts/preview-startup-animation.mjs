@@ -1,15 +1,16 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
 // Run after the web build. This comparison page is only generated locally;
 // a normal production build clears it from dist.
 const dist = process.env.PLAYWRIGHT_DIST_ROOT ? pathToFileURL(`${resolve(process.env.PLAYWRIGHT_DIST_ROOT)}/`) : new URL("../apps/web/dist/", import.meta.url);
-const player = readdirSync(new URL("assets/", dist)).find(name => /^lottie_light\.min-.*\.js$/u.test(name));
-if (!player) throw new Error("Build @tldr/web before creating the startup preview.");
+const player = createRequire(new URL("../apps/web/package.json", import.meta.url))
+  .resolve("lottie-web/build/player/lottie_light.min.js");
 // Keep the playground's player in the document: an old open preview must not
 // depend on a second asset request before the approved motion can start.
-const playerSource = readFileSync(new URL(`assets/${player}`, dist), "utf8").replace(/<\/script/giu, "<\\/script");
+const playerSource = readFileSync(player, "utf8").replace(/<\/script/giu, "<\\/script");
 const data = readFileSync(new URL("../apps/web/src/assets/startup-celestial.json", import.meta.url), "utf8").replaceAll("<", "\\u003c");
 const html = readFileSync(new URL("index.html", dist), "utf8")
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gu, "")

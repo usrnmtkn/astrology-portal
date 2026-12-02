@@ -1757,6 +1757,12 @@ function placementStationStepDays(planet: string) {
   return 10;
 }
 
+const residencyStationScans = new WeakMap<SwissEphInstance, Map<number, {
+  boundaries: string;
+  stepMs: number;
+  stations: SignResidencyStation[];
+}>>();
+
 function residencyStationsFor(
   swe: SwissEphInstance,
   planet: string,
@@ -1766,6 +1772,15 @@ function residencyStationsFor(
   if (["Sun", "Moon"].includes(planet)) return [];
   const stations: SignResidencyStation[] = [];
   const stepMs = placementStationStepDays(planet) * 86_400_000;
+  // Station searches depend on the exact pass boundaries, not the requested instant.
+  const boundaries = JSON.stringify(passes.map(pass => [pass.entryDate, pass.exitDate]));
+  let scans = residencyStationScans.get(swe);
+  if (!scans) {
+    scans = new Map();
+    residencyStationScans.set(swe, scans);
+  }
+  const previous = scans.get(planetId);
+  if (previous?.boundaries === boundaries && previous.stepMs === stepMs) return structuredClone(previous.stations);
 
   for (const pass of passes) {
     const start = new Date(pass.entryDate);
@@ -1792,7 +1807,9 @@ function residencyStationsFor(
       previousSpeed = currentSpeed;
     }
   }
-  return stations.sort((left, right) => left.occursAt.localeCompare(right.occursAt));
+  stations.sort((left, right) => left.occursAt.localeCompare(right.occursAt));
+  scans.set(planetId, { boundaries, stepMs, stations: structuredClone(stations) });
+  return stations;
 }
 
 function skyPointBodies(swe: SwissEphInstance) {

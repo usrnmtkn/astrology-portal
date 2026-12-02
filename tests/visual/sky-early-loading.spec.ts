@@ -13,9 +13,11 @@ const publishedAspect = JSON.parse(readFileSync('apps/web/public/content-studio-
 
 test.use({ timezoneId: 'America/New_York', viewport: { width: 390, height: 844 } });
 for (const initialRoute of ["", "#sky", "#sky/placement/sun/virgo", "#sky/retrograde/neptune"]) for (const warm of [false, true]) for (const changeSelection of [false, true]) {
-  test(`${warm ? 'Cached' : 'Cold'} Sky ${initialRoute || "/"} starts before App and ${changeSelection ? 'rejects a changed selection' : 'reuses the exact initial response'}`, async ({ page }) => {
+  test(`${warm ? 'Cached' : 'Cold'} Sky ${initialRoute || "/"} starts before the reader view and ${changeSelection ? 'rejects a changed selection' : 'reuses the exact initial response'}`, async ({ page }) => {
     test.setTimeout(90_000);
     const initialList = !initialRoute || initialRoute === '#sky';
+    const appAsset = /\/assets\/App-[^/]+\.js$/u;
+    const viewAsset = initialList ? /\/assets\/PreparedSkyEntry-[^/]+\.js$/u : appAsset;
     const isSkyRequest=(url:URL)=>url.pathname==='/api/sky'||url.pathname==='/api/sky-reader';
     const newsreaderPath='/'+JSON.parse(readFileSync('apps/web/dist/.vite/manifest.json','utf8'))['src/assets/fonts/newsreader.woff2'].file;
     await bundledPublications(page);
@@ -45,14 +47,14 @@ for (const initialRoute of ["", "#sky", "#sky/placement/sun/virgo", "#sky/retrog
         }
       };
     });
-    let releaseApp!: () => void;
-    const appGate = new Promise<void>(resolve => { releaseApp = resolve; });
+    let releaseView!: () => void;
+    const viewGate = new Promise<void>(resolve => { releaseView = resolve; });
     let releaseReact!: () => void;
     const reactGate = new Promise<void>(resolve => { releaseReact = resolve; });
     let releasePlacement!: () => void;
     const placementGate = new Promise<void>(resolve => { releasePlacement = resolve; });
     await page.route(/\/assets\/fallback-content-sky-placement-(?!manifest-)[^/]+\.js$/, async route => { await placementGate; await route.continue(); });
-    await page.route(/\/assets\/App-[^/]+\.js$/, async route => { await appGate; await route.continue(); });
+    await page.route(viewAsset, async route => { await viewGate; await route.continue(); });
     await page.route(/\/assets\/react-[^/]+\.js$/, async route => { await reactGate; await route.continue(); });
     const requests: URL[] = [];
     const wasmPaths = () => requests.filter(url => url.pathname.startsWith('/wasm/')).map(url => url.pathname).sort();
@@ -80,7 +82,7 @@ for (const initialRoute of ["", "#sky", "#sky/placement/sun/virgo", "#sky/retrog
     await page.route('**/api/calendar?**', route => route.fulfill({ json: { ok: true, calendar: { days: [] } } }));
     try {
       await page.goto(`/${initialRoute}`, { waitUntil: 'commit' });
-      await expect.poll(() => requests.some(url => /\/assets\/App-[^/]+\.js$/.test(url.pathname))).toBe(true);
+      await expect.poll(() => requests.some(url => viewAsset.test(url.pathname))).toBe(true);
       if (!initialList) await expect.poll(() => requests.some(url => /\/assets\/fallback-content-sky-placement-(?!manifest-)[^/]+\.js$/.test(url.pathname))).toBe(true);
       else expect(requests.some(url => /\/assets\/fallback-content-sky-placement-(?!manifest-)[^/]+\.js$/.test(url.pathname))).toBe(false);
       releaseReact();
@@ -105,7 +107,7 @@ for (const initialRoute of ["", "#sky", "#sky/placement/sun/virgo", "#sky/retrog
           localStorage.setItem('tldrastro:selectedLocation', JSON.stringify({ label: 'Synthetic Tokyo', latitude: 35.6762, longitude: 139.6503, timeZone: 'Asia/Tokyo' }));
         });
       }
-    } catch (error) { releasePlacement(); throw error; } finally { releaseReact(); releaseApp(); }
+    } catch (error) { releasePlacement(); throw error; } finally { releaseReact(); releaseView(); }
     try {
       if(!initialList)await expect.poll(()=>requests.some(url=>/canonical-sky-reader-transport-v1.*\.json$/.test(url.pathname))).toBe(true);
       await expect(page.locator('.app-shell')).toBeVisible();
@@ -132,6 +134,7 @@ for (const initialRoute of ["", "#sky", "#sky/placement/sun/virgo", "#sky/retrog
     }
     await expect(page.getByLabel('Daily sky summary', { exact: true })).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('.planet-placement-row--sky')).toHaveCount(14);
+    if (initialList && !changeSelection) expect(requests.some(url => appAsset.test(url.pathname))).toBe(false);
     const skyRequests = requests.filter(isSkyRequest);
     expect(skyRequests).toHaveLength(changeSelection ? 2 : 1);
     if (changeSelection) {

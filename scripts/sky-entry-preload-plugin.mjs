@@ -1,4 +1,5 @@
 import { isInitialSkyReaderHash } from "../apps/web/src/services/initialSkyRoute.mjs";
+import { canOpenPreparedSky } from "../apps/web/src/services/preparedSkyRoute.mjs";
 import {buildSync} from 'esbuild';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
@@ -24,6 +25,9 @@ export function skyEntryPreloadPlugin(env = process.env) {
           && (chunk.facadeModuleId?.endsWith("/apps/web/src/App.tsx")
             || Object.keys(chunk.modules ?? {}).some(id => id.endsWith("/apps/web/src/App.tsx"))));
         if (!app) throw new Error("Sky preload could not locate the built App entry.");
+        const prepared = Object.values(bundle).find(chunk => chunk.type === "chunk"
+          && chunk.facadeModuleId?.endsWith("/PreparedSkyEntry.tsx"));
+        if (!prepared) throw new Error("Sky preload could not locate the prepared Sky entry.");
         const bootstrap = Object.values(bundle).find(chunk => chunk.type === "chunk"
           && chunk.facadeModuleId?.endsWith("/initialSkyBootstrap.ts"));
         if (!bootstrap) throw new Error("Sky preload could not locate the independent data entry.");
@@ -43,10 +47,15 @@ export function skyEntryPreloadPlugin(env = process.env) {
         if ([...files].some(file => Object.keys(bundle[file].modules ?? {}).some(id => /\/(?:main\.tsx|react(?:-dom)?\/)/u.test(id)))) {
           throw new Error("Sky data entry must start independently of the component entry.");
         }
-        visit(app.fileName);
         const writing = Object.values(bundle).find(chunk => chunk.type === "chunk"
           && Object.keys(chunk.modules ?? {}).some(id => id.endsWith("/shared/components/FormattedWritingContent.tsx")));
         if (!writing) throw new Error("Sky preload could not locate the complete writing renderer.");
+        visit(prepared.fileName);
+        visit(writing.fileName);
+        const preparedFiles = [...files].map(file => deploymentAssetUrl(file, env));
+        files.clear();
+        visit(bootstrap.fileName);
+        visit(app.fileName);
         visit(writing.fileName);
         const appFiles = [...files].map(file => deploymentAssetUrl(file, env));
         const readerStyles = Object.values(bundle).find(asset => asset.type === "asset"
@@ -57,7 +66,7 @@ export function skyEntryPreloadPlugin(env = process.env) {
         if (!placements) throw new Error("Sky preload could not locate the built placement rows.");
         visit(placements.fileName);
         return [{ tag: "script", injectTo: "head-prepend", children:
-          `(()=>{if(location.pathname!=="/"||!(${isInitialSkyReaderHash.toString()})(location.hash))return;const boot=${JSON.stringify(bootstrapFiles)};const files=!location.hash||/^#\\/?sky\\/?$/.test(location.hash)?${JSON.stringify(appFiles)}:${JSON.stringify([...files].map(file => deploymentAssetUrl(file, env)))};const preload=(items,priority)=>{for(const file of items){const href="/"+file;if([...document.querySelectorAll('link[rel="modulepreload"]')].some(link=>link.getAttribute("href")===href))continue;const link=document.createElement("link");link.rel="modulepreload";link.crossOrigin="";link.fetchPriority=priority;link.href=href;document.head.appendChild(link);}};preload(boot,"high");window.addEventListener("tldr:sky-bootstrap-started",()=>{const style=document.createElement("link");style.rel="preload";style.as="style";style.crossOrigin="";style.fetchPriority="high";style.href="/${deploymentAssetUrl(readerStyles.fileName, env)}";document.head.appendChild(style);preload(files,"low");},{once:true});})();`
+          `(()=>{if(location.pathname!=="/"||!(${isInitialSkyReaderHash.toString()})(location.hash))return;const boot=${JSON.stringify(bootstrapFiles)};const files=(${canOpenPreparedSky.toString()})()?${JSON.stringify(preparedFiles)}:!location.hash||/^#\\/?sky\\/?$/.test(location.hash)?${JSON.stringify(appFiles)}:${JSON.stringify([...files].map(file => deploymentAssetUrl(file, env)))};const preload=(items,priority)=>{for(const file of items){const href="/"+file;if([...document.querySelectorAll('link[rel="modulepreload"]')].some(link=>link.getAttribute("href")===href))continue;const link=document.createElement("link");link.rel="modulepreload";link.crossOrigin="";link.fetchPriority=priority;link.href=href;document.head.appendChild(link);}};preload(boot,"high");window.addEventListener("tldr:sky-bootstrap-started",()=>{const style=document.createElement("link");style.rel="preload";style.as="style";style.crossOrigin="";style.fetchPriority="high";style.href="/${deploymentAssetUrl(readerStyles.fileName, env)}";document.head.appendChild(style);preload(files,"low");},{once:true});})();`
         }, {tag:"script",injectTo:"head-prepend",children:primer.outputFiles[0].text}, { tag: "script", injectTo: "head-prepend", children:
           `if(location.pathname==="/"&&(${isInitialSkyReaderHash.toString()})(location.hash)&&!new URL(location.href).searchParams.has("code"))void import("/${deploymentAssetUrl(bootstrap.fileName, env)}").catch(()=>{});`
         }];
