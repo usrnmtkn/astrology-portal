@@ -192,7 +192,8 @@ for (const stage of ['startup', 'mounted'] as const) {
     page.on('request', request => {
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
     });
-    await page.route(stage === 'startup' ? '**/assets/App-*.js' : '**/assets/sky-*.js', route => route.abort('failed'));
+    await page.route(stage === 'startup' ? /\/assets\/(?:App|PreparedSkyEntry)-[^/]+\.js$/u : '**/assets/sky-*.js',
+      route => route.abort('failed'));
     await page.goto('/#sky', { waitUntil: 'commit' });
     await expect.poll(() => documents).toBe(2);
     await expect(page.getByRole('alert').first()).toBeVisible();

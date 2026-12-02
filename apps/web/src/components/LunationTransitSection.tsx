@@ -15,12 +15,11 @@ function LunationMacroView({ body }: { body: string }) {
   const [expanded, setExpanded] = useState(false);
   const bodyId = useId();
   const hasMore = body.length > 575;
-  const preview = hasMore ? `${body.slice(0, 575).replace(/\s+\S*$/u, "").trimEnd()}…` : body;
   return (
     <article className="weekly-horoscope__macro daily-horoscope-summary you-horoscope-card">
-      <span className="eyebrow section-label">The macro view</span>
-      <div id={bodyId} className="weekly-horoscope__macro-body">
-        {(expanded ? body : preview).split(/\n{2,}/).map((paragraph, index) => <FormattedProse key={index} text={paragraph} />)}
+      <span className="type-meta">The macro view</span>
+      <div id={bodyId} className={`weekly-horoscope__macro-body${hasMore && !expanded ? " weekly-horoscope__macro-body--collapsed" : ""}`}>
+        {body.split(/\n{2,}/).map((paragraph, index) => <FormattedProse key={index} text={paragraph} />)}
       </div>
       {hasMore ? <button type="button" className="card-read-more weekly-horoscope__toggle" aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(current => !current)}>
         {expanded ? "Read less" : "Read more"}
@@ -46,7 +45,7 @@ export function LunationTransitCard({ reading, preview, house = reading.house, o
   return <button type="button" className="updates-aspect-row weekly-transit-row" onClick={onOpen} aria-label={`Open full entry for ${title}`}>
     {aspect ? <AspectBadge aspect={aspect} className="updates-aspect-row__glyphs" /> : <span className="updates-aspect-row__glyphs" aria-hidden="true">
       <span className="planet-glyph">{isLunation ? "○" : glyph}</span>
-      {isLunation && house ? <span className="lunation-transit__house">{house}H</span> : null}
+      {isLunation && house ? <span className="updates-aspect-row__house">{house}H</span> : null}
     </span>}
     <span className="updates-aspect-row__title">{title}</span>
     {!isLunation && timingLabel ? <span className="updates-aspect-row__meta-line">{timingLabel}</span> : null}

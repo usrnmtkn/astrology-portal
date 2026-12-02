@@ -72,9 +72,11 @@ async function run({ href = valid, holdMetadata = false, rejectMetadata = false,
   let metadataImports = 0, captures = 0, apiReads = 0, assetImports = 0, assetReads = 0, localReads = 0, captured;
   const context = vm.createContext({ URL, Date, performance, window: { location, localStorage: { getItem: () => storedMode } },
     rememberStudioReturnPath: () => studioReturn,
-    getInitialTransitDate: () => { if (throwCapture) throw Error('Synthetic capture failure'); return '2026-10-16'; },
-    getInitialLocation: () => ({ location: selectedLocation }), withTimeZone: value => value,
-    skyDateTimeFromInput: () => date, liveSkyReference: () => true,
+    getInitialSkySelection: () => {
+      if (throwCapture) throw Error('Synthetic capture failure');
+      return { day: '2026-10-16', location: selectedLocation, live: true, date };
+    },
+    liveSkyReference: () => true,
     matchingInitialSkyTransport: () => null,
     getSkyFromApi: (value, at) => { assert.equal(value, selectedLocation); assert.equal(at, date); apiReads++; return api.promise; },
     getSkyLocally: () => { localReads++; throw Error('Speculative local calculation forbidden'); },

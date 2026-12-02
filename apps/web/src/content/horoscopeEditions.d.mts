@@ -17,6 +17,13 @@ export function emptyHoroscopeEdition(window:HoroscopeWindow):HoroscopeEdition;
 export function horoscopeEditionBody(edition:HoroscopeEdition):string;
 export function horoscopeEditionFromRow(row:unknown):HoroscopeEdition|null;
 export function horoscopeEditionAt(rows:unknown[],period:HoroscopePeriod,at:string,timeZone?:string):HoroscopeEdition|null;
+export function horoscopeReadingEdition<T extends { id: string }>(
+  rows: T[],
+  period: HoroscopePeriod,
+  at: string,
+  timeZone: string,
+  editionId: string | null
+): { edition: HoroscopeEdition; row: T | undefined } | null;
 export function horoscopeWindowLabel(window:HoroscopeWindow):string;
 
 export function horoscopeReadingSigns(edition:HoroscopeEdition):string[];
