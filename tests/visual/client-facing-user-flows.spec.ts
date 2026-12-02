@@ -7142,7 +7142,19 @@ for (const [width, theme] of [[390, 'dark'], [1440, 'light']] as const) for (con
     let unavailable = failure;
     if (failure === 'stall') await page.addInitScript(() => {
       const schedule = window.setTimeout.bind(window);
-      window.setTimeout = ((handler, delay, ...args) => schedule(handler, delay === 20_000 ? 1_000 : delay, ...args)) as typeof window.setTimeout;
+      const cancel = window.clearTimeout.bind(window);
+      const deadlines = new Map<number, () => void>();
+      window.setTimeout = ((handler, delay, ...args) => {
+        if (delay !== 20_000 || typeof handler !== 'function') return schedule(handler, delay, ...args);
+        const run = () => { deadlines.delete(timer); handler(...args); };
+        const timer = schedule(run, delay);
+        deadlines.set(timer, run);
+        return timer;
+      }) as typeof window.setTimeout;
+      window.clearTimeout = timer => { deadlines.delete(timer!); cancel(timer); };
+      Object.assign(window, { expireNatalReadingDeadlines: () => {
+        for (const [timer, run] of [...deadlines]) { cancel(timer); run(); }
+      } });
     });
     let targeted = 0;
     await page.route('**/api/content-reader', async route => {
@@ -7159,6 +7171,7 @@ for (const [width, theme] of [[390, 'dark'], [1440, 'light']] as const) for (con
       await page.goto('/#you/placement/saturn-virgo-4h');
       await expect(page.locator('#you-transit-article-title')).toHaveText('Saturn Rx in Virgo in the 4th house');
       await expect(page.getByText('Loading natal reading…', { exact: true })).toBeVisible();
+      if (failure === 'stall') await page.evaluate(() => (window as any).expireNatalReadingDeadlines());
       if (failure !== 'none') {
         await expect(page.getByText('The natal reading could not load. Please try again.', { exact: true })).toBeVisible();
         unavailable = 'none';

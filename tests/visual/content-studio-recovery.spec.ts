@@ -742,7 +742,10 @@ test('reader startup keeps its guarded reload and manual recovery', async ({ pag
     sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) || 0) + 1));
   });
   page.on('request', request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++; });
-  await page.route('**/App-*.js', route => missing ? route.abort('failed') : route.continue());
+  // A guest Sky visit can mount either reader entry. Keep both unavailable
+  // until the explicit retry so this exercises document-level recovery.
+  await page.route(/\/assets\/(?:App|PreparedSkyEntry)-[^/]+\.js$/u,
+    route => missing ? route.abort('failed') : route.continue());
   await page.goto('/#sky', { waitUntil: 'commit' });
   // The first failure can announce an alert just before the guarded reload.
   // Wait for that replacement document to fail before enabling recovery.

@@ -3,6 +3,7 @@ import type { GeneratedContentRow } from "./generatedContent";
 import { contentPublicationGeneration, contentPublicationRecords, publicationAllowsContent } from "../content/contentPublicationState";
 import { isSkyListPublicationKey } from "../content/skyListPublicationScope";
 import { canonicalPublicationLedger, publicationLedgerTag, publicationLedgerTagMatches } from "./publicationLedgerTransport";
+import { retainInitialSkySourceBundle } from "./initialSkySourceBundleCache";
 
 export type InitialReaderPreviewContext = {
   displayPositions: PlanetPosition[]; aspects: SkySnapshot["aspects"]; generatedAt: string;
@@ -13,6 +14,7 @@ type InitialReader = {
   previews: Array<{ planet: string; body: string }>;
   publications: ReturnType<typeof canonicalPublicationLedger>;
   publicationTag: string; sources: GeneratedContentRow[]; digest: string;
+  sourceBundleTag?: string;
 };
 let stored: { value: InitialReader; key: string; context: string; receivedAt: number; ledger: string } | null = null;
 let pending: Promise<unknown> | null = null;
@@ -72,6 +74,7 @@ export async function acceptInitialSkyReader(sky: SkySnapshot, input: unknown) {
       ledger: JSON.stringify(publications), context: contextKey({ displayPositions: sky.positions,
         aspects: sky.aspects, generatedAt: sky.generatedAt, locationLatitude: sky.location.latitude, moonEvent: sky.moonEvent }) };
     checkedGeneration = -1;
+    retainInitialSkySourceBundle(value.sourceBundleTag, publications, value.sources);
     return true;
   } catch { return false; }
 }

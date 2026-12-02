@@ -123,7 +123,8 @@ Reduced motion and error states show a static phase. The shadow matches the
 page background during loading and the recovery card surface on error.
 
 To select it for the app, set `data-loader="moon"` on `#app-startup` in
-`apps/web/index.html`; omit the attribute for the current four-icon default.
+`apps/web/index.html`; set `data-loader="celestial"` or omit the attribute to
+select the four-icon alternative. The default Orbit build omits the Lottie player.
 The moon uses inline SVG/CSS and skips the Lottie player entirely. Both variants
 use the same accessible loading text, recovery controls, and React handoff.
 

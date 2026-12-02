@@ -1,6 +1,10 @@
+import type { OpeningSkyAction } from "./PreparedSkyEntry";
+import { PortalAuthDialog } from "./components/PortalAuthDialog";
+import { applyReaderTheme, selectedThemeStorageKey } from "./services/readerThemePreference";
+import { normalizeContentIdPart, skyPlacementRoutePath, skyAspectRoutePath, positionFromLongitude, averageDailyMotion, formatEditorialDate, formatEditorialTime, formatTransitRange, verifiedPlacementResidencyPasses, placementTransitEndpoints, placementTransitRangeLabel, skyPlacementPlanetOrder, retrogradePlacementTitle, retrogradeRangeText, activeRetrogradePositions, type SkyOpeningPlacementInput, type SkyOpeningArticleInput, SkyCards, SkyChartPanel, TodayView, placementDetailTitle } from "./SkyOpeningView";
 import { EphemerisStatus } from "./components/EphemerisStatus";
 import { articleTransitKeyDates } from "./services/articleTransitDates";
-import {dateFromDurationInput,differenceInCalendarDays,differenceInCalendarParts,exactDateFromInput,formatCountdown,formatRemainingClockCompact,placementCardCountdowns} from "./services/placementCardTiming";
+import { dateFromDurationInput, differenceInCalendarDays, exactDateFromInput, formatCountdown, formatRemainingClockCompact } from "./services/placementCardTiming";
 import { emptyHouseRulerName, emptyHouseRulerSystems, type EmptyHouseRulerSystem } from "./content/emptyHouseRulership.js";
 import { emptyNatalHouseNumbers, natalHouseCardRuler } from "./services/natalHouseCards";
 import { isNatalRetrogradeModifierKey } from './content/natalRetrogradeModifier.js';
@@ -13,50 +17,36 @@ import type { NatalInsightId } from "./content/natalInsightCatalog";
 import { natalInsightTitle } from "./content/natalInsightTitle";
 import { CalendarDaySkeleton } from "./features/calendar/CalendarDaySkeleton";
 import { skyIngressEssayPublicationKeys, skyIngressEssayReaderSection } from "./content/skyIngressEssayReader";
-import {
-  defaultLocation, selectedLocationStorageKey, isLocationInput, profileCurrentLocation, skyMatchesSelection, dateInputValue, dateFromInput,
-  isDateInputValue, transitDateFromUrl, getInitialTransitDate, skyDateTimeFromInput, getInitialLocation
-} from "./services/skySelection";
+import { defaultLocation, selectedLocationStorageKey, isLocationInput, profileCurrentLocation, skyMatchesSelection, dateInputValue, dateFromInput, isDateInputValue, transitDateFromUrl, getInitialTransitDate, skyDateTimeFromInput, getInitialLocation } from "./services/skySelection";
 import type { InitialSkyLoad } from "./services/skyApi";
 import { skyPlacementArticleSelection, skyPlacementSelection } from "./services/skyPlacementSourceScope";
-import { FormattedParagraph, FormattedProse, FormattedText } from "./components/FormattedProse";
+import { FormattedProse } from "./components/FormattedProse";
 import { weeklyHoroscopeTagItems } from "./utils/weeklyFocusTags";
-import {
-  loadManualChartsPanel,
-  loadFriendsExperience,
-  preloadFriendsExperience
-} from "./features/friends/friendsExperienceLoader";
-import { skySummaryEventPlacements } from "./content/skySummaryEventPlacements";
+import { loadManualChartsPanel, loadFriendsExperience, preloadFriendsExperience } from "./features/friends/friendsExperienceLoader";
+
 import type { ArticlePillData } from "./components/ArticlePills";
 import { articleHistoryChangeEvent, pushArticleUrl, returnToArticleParent } from "./services/articleNavigation";
 import { CardReadMore } from "./components/CardReadMore";
-import { NavigationPill } from "./components/NavigationPill";
+import { FriendsNavIcon, PortalTopbar, SkyNavIcon } from "./components/PortalTopbar";
 import { isContentRetired, publicationRestoresBaseline, contentPublication, contentPublicationRecords, contentPublicationGeneration, subscribeToContentPublications } from "./content/contentPublicationState";
 import { personalTransitPublicationIdentity } from "./services/personalTransitPublication";
-import { installPersonalTransitFallbackArchitectureV3Bundle } from "./content/fallbackArchitectureV3Runtime";
+import {
+  fallbackV3HouseTopic,
+  installPersonalTransitFallbackArchitectureV3Bundle
+} from "./content/fallbackArchitectureV3Runtime";
 import { prefetchColdSkyPlacementSources, prepareSkyPlacementSources, skyPlacementPublicationIdentity } from "./services/skyPlacementHydration";
 import { skyPlacementInSignAspectContentKeys } from "./services/skyPlacementAspectContentKeys";
-import {
-  dateRangeContainedInWindow,
-  filterPlacementTimelineEvents,
-  placementArticleTimelineWindow,
-  timestampInInclusiveWindow,
-  type PlacementArticleTimelineWindow
-} from "./services/skyPlacementArticleTimeline";
+import { dateRangeContainedInWindow, filterPlacementTimelineEvents, placementArticleTimelineWindow, timestampInInclusiveWindow, type PlacementArticleTimelineWindow } from "./services/skyPlacementArticleTimeline";
 import { usePageTransition, readAnimationPreference, animationPreferenceKey } from "./hooks/usePageTransition";
 import { skyBodyLabel } from "./content/skyMotionLabels";
 import { skyPlacementMotionCopy, skyPlacementMotionParts } from "./content/skyPlacementMotion";
 import { initialSkyReaderKey, initialSkyReaderAvailable, initialSkyReaderPreview, pendingInitialSkyReaderRequest } from "./services/initialSkyReader";
-import { calendarDayDistance } from "./services/calendarDayDistance";
+
 import { liveSkyReference, skyCivilDate } from "./services/skyClock";
-import { skySummaryParagraphs } from "./content/skyDailySummary";
-import { calendarSeasonTransitionFactsFromSun } from "./features/calendar/calendarSeasonTransitionFacts";
-import { PublishedSkySummary } from "./features/sky/PublishedSkySummary";
-import { skySunTransition } from "./content/skySunTransition";
-import { useMinimumLoading } from "./hooks/useMinimumLoading";
-import { LoadingStatus } from "./components/CardSkeleton";
-import {loadFormattedWriting} from '../../../src/shared/components/formattedWritingLoader.js';
-import { SkyReadingLayout, useSkyCardsSettled } from "./features/sky/SkyReadingLayout";
+
+
+import { loadFormattedWriting } from '../../../src/shared/components/formattedWritingLoader.js';
+import { SkyReadingLayout } from "./features/sky/SkyReadingLayout";
 import { SkyRoute } from "./routes/SkyRoute";
 import { YouRoute } from "./routes/YouRoute";
 import { loadYouPage, readYouPage } from "./features/you/youExperienceLoader";
@@ -64,382 +54,113 @@ import type { YouPageProps } from "./features/you/YouPage";
 import { isStandaloneLearnPath } from "./content/learnRoutePath";
 import { subscribeToContentPublicationAvailability, contentPublicationsAvailableOnline, contentPublicationsResolved, refreshContentPublications, refreshContentPublicationsAfterUpdate, refreshSkyListPublications } from "./services/contentPublications";
 import { preparePersonalReportTiming } from "./services/personalReportTiming";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  CalendarDays,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  LogOut,
-  MapPin,
-  Maximize2,
-  Moon,
-  Settings,
-  Sparkles,
-  Sun,
-  User,
-  X,
-} from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, ChevronRight, Maximize2, Moon, Settings, Sparkles, User } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PageLoading, PageLoadBoundary, PageLoadError, PageLoadState, reloadReaderRouteOnce } from "./components/PageLoading";
-import type { FormEvent, MouseEvent as ReactMouseEvent, ReactNode, Ref } from "react";
+import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { buildAnnualTimingContext, rankTransits } from "@tldr/astro-knowledge/timing-engine";
 import type { TraditionalPlanet, ZodiacSign } from "@tldr/astro-knowledge/timing-engine";
-import { SiteMenuSheet } from "./components/SiteMenuSheet";
+import { PortalSiteMenu, type PortalMenuAction } from "./components/PortalSiteMenu";
 import { ModalPortal } from "./components/ModalPortal";
 import { natalReadingRoute } from "./services/natalReadingPath";
 import { PortalVisibility } from "./components/portalVisibility";
 import { ProfileAvatar, profileInitials } from "./components/ProfileAvatar";
-import { CitySearchField, CitySuggestions } from "./components/CitySearchField";
-import { AspectBadge } from "./components/charts/AspectBadge";
+import { CitySuggestions } from "./components/CitySearchField";
+
 import { PersonalTransitCard } from "./components/PersonalTransitCard";
 import { useReaderRouteIssue } from "./hooks/useReaderRouteIssue";
-import {
-  AspectGlyphs,
-  dignitiesFor,
-  PlanetPlacementRow,
-  PlacementGlyphIcon,
-  PlacementTableRow,
-  placementDignity
-} from "./components/charts/PlacementRows";
+import { AspectGlyphs, PlanetPlacementRow, PlacementGlyphIcon, PlacementTableRow } from "./components/charts/PlacementRows";
 import type { PlacementHouseInsight } from "./components/charts/PlacementRows";
-import {
-  completeNatalChartTableRows,
-  natalChartTableRowFromPosition
-} from "./components/charts/natalChartTableRows";
-import {
-  aspectGlyph,
-  aspectIconFiles,
-  normalizeAspectType,
-  pointGlyph,
-  pointIconFiles,
-  pointRetrogradeIconFiles,
-  signGlyph,
-  zodiacAssetHref,
-  zodiacSignIconFiles,
-} from "./components/charts/chartAssets";
+import { dignitiesFor, placementDignity } from "./components/charts/placementRowCopy";
+import { completeNatalChartTableRows, natalChartTableRowFromPosition } from "./components/charts/natalChartTableRows";
+import { aspectGlyph, normalizeAspectType, pointGlyph, signGlyph } from "./components/charts/chartAssets";
 import { type InterChartAspectLine } from "./components/charts/Wheels";
 import { InteractiveZodiacWheel, InteractiveWheelLoading } from "./components/charts/LazyInteractiveZodiacWheel";
 import { FullChartView } from "./components/charts/LazyFullChartView";
-import {
-  normalizeAspect as normalizeFallbackV3Aspect,
-  SourceGapError as FallbackV3SourceGapError
-} from "./content/fallbackArchitectureV3Runtime";
-import {
-  installCompatibilityFallbackArchitectureV3Bundle,
-  installFallbackArchitectureV3Bundle,
-  installSkyPlacementFallbackArchitectureV3Bundle,
-  installSkyCoreFallbackArchitectureV3Bundle,
-  isDeferredFallbackArchitectureV3BundleLoaded,
-  isRelationshipFallbackArchitectureV3BundleLoaded,
-  loadDeferredFallbackArchitectureV3Bundle,
-  loadEmptyHouseFallbackArchitectureV3Bundle,
-  loadLunationBookFallbackArchitectureV3Bundle,
-  loadCalendarFallbackArchitectureV3Bundle,
-  loadRelationshipFallbackArchitectureV3Bundle,
-  loadSkyPlacementFallbackArchitectureV3Bundle,
-  loadInitialSkyListFallbackArchitectureV3Bundle,
-  fallbackArchitectureV3PackageVersion,
-  skyV4ReaderRenderer,
-  fallbackRendererV3,
-  transitSynastryFallbackRendererV3,
-  fallbackV3AspectFeel,
-  fallbackV3HouseTopic,
-  fallbackV3HookBody,
-  fallbackV3PlanetTopic,
-  fallbackV3SignRuler,
-  fallbackV3SignStyle,
-  renderHouseGlossaryV3,
-  transitV3AuthoredCardForContentKey,
-  transitV3SameBeatKeyForContentKey
-} from "./content/fallbackArchitectureV3Runtime";
+import { normalizeAspect as normalizeFallbackV3Aspect, SourceGapError as FallbackV3SourceGapError } from "./content/fallbackArchitectureV3Runtime";
+import { installCompatibilityFallbackArchitectureV3Bundle, installFallbackArchitectureV3Bundle, installSkyPlacementFallbackArchitectureV3Bundle, installSkyCoreFallbackArchitectureV3Bundle, isDeferredFallbackArchitectureV3BundleLoaded, isRelationshipFallbackArchitectureV3BundleLoaded, loadDeferredFallbackArchitectureV3Bundle, loadEmptyHouseFallbackArchitectureV3Bundle, loadLunationBookFallbackArchitectureV3Bundle, loadCalendarFallbackArchitectureV3Bundle, loadRelationshipFallbackArchitectureV3Bundle, loadSkyPlacementFallbackArchitectureV3Bundle, loadInitialSkyListFallbackArchitectureV3Bundle, skyV4ReaderRenderer, fallbackRendererV3, transitSynastryFallbackRendererV3, fallbackV3AspectFeel, fallbackV3HookBody, fallbackV3PlanetTopic, fallbackV3SignRuler, fallbackV3SignStyle, renderHouseGlossaryV3, transitV3AuthoredCardForContentKey, transitV3SameBeatKeyForContentKey } from "./content/fallbackArchitectureV3Runtime";
 import { natalPlacementReaderSectionCopy } from "./content/natalPlacementReaderSections";
 import { useNatalPlacementSources } from "./features/you/useNatalPlacementSources";
 import { skyPlacementAspectBridgeKey, skyPlacementAspectBridgeErrors } from './content/skyPlacementAspectBridge';
 import { preserveProtectedOwnerSkyPlacementPassage } from "./content/protectedOwnerSkyPlacementPassages";
-import {
-  firstReaderFacingCopy,
-  fullDetailReaderFacingCopy,
-  isReaderFacingCopy,
-  readerFacingParagraphs
-} from "./content/readerSafety";
+import { firstReaderFacingCopy, fullDetailReaderFacingCopy, isReaderFacingCopy, readerFacingParagraphs } from "./content/readerSafety";
 import type { ContentBundle } from "./content/types";
-import {
-  astrologyDateRangeLabel,
-  hasBackgroundRetrogradeMotion,
-  isDisplayRetrograde,
-  lunarNodeTransitRangeLabel,
-  skyPointDisplayName as skyDisplayPlanetName
-} from "./services/astrologyDisplay";
-import { normalizeBirthTime, twentyFourHourTimeToDisplay } from "./services/chartTime";
+import { hasBackgroundRetrogradeMotion, isDisplayRetrograde, lunarNodeTransitRangeLabel, skyPointDisplayName as skyDisplayPlanetName } from "./services/astrologyDisplay";
+import { normalizeBirthTime } from "./services/chartTime";
 import { natalSnapshotWithBirthTimeReliability } from "./services/birthTimeReliability";
-import {resolveLunationReaderSource,lunationReaderContentKeys} from './content/lunationReaderSource';
-import {lunationAspectCandidates} from './content/lunationAspectCandidates';
+import { resolveLunationReaderSource, lunationReaderContentKeys } from './content/lunationReaderSource';
+import { lunationAspectCandidates } from './content/lunationAspectCandidates';
 import { lunationEventOccursOnLocalDate } from "./services/lunationEventDay";
-import {
-  formatSignupBirthDate,
-  formatSignupBirthTime,
-  signupProviderLabel as providerLabel,
-  splitSignupBirthDate,
-  splitSignupBirthTime,
-  type AuthMode,
-  type SignupDateParts,
-  type SignupForm,
-  type SignupProvider,
-  type SignupTimeParts
-} from "./features/auth/signupModel";
-import {
-  friendDetailRoutePath,
-  friendsHashParts,
-  friendsRouteStateFromHref,
-  friendsRouteStateFromUrl,
-  initialFriendProfileContentRequest,
-  initialFriendsTab,
-  isFriendsUrl,
-  parseFriendProfileTab,
-  storeFriendsTab,
-  updateFriendProfileUrl,
-  updateFriendsTabUrl,
-  type FriendProfileTab
-} from "./features/friends/friendsRouting";
+import { formatSignupBirthDate, formatSignupBirthTime, signupProviderLabel as providerLabel, splitSignupBirthDate, splitSignupBirthTime, type AuthMode, type SignupForm, type SignupProvider } from "./features/auth/signupModel";
+import { friendDetailRoutePath, friendsHashParts, friendsRouteStateFromHref, friendsRouteStateFromUrl, initialFriendProfileContentRequest, initialFriendsTab, isFriendsUrl, parseFriendProfileTab, storeFriendsTab, updateFriendProfileUrl, updateFriendsTabUrl, type FriendProfileTab } from "./features/friends/friendsRouting";
 import { resolveFriendChartLoadingState } from "./features/friends/friendChartLoading";
-import {
-  initialFriendCalculationReadiness,
-  shouldRunCurrentSkyCalculation,
-  shouldRunProfileNatalCalculation,
-  type FriendCalculationReadiness
-} from "./features/friends/friendCalculationReadiness";
+import { initialFriendCalculationReadiness, shouldRunCurrentSkyCalculation, shouldRunProfileNatalCalculation, type FriendCalculationReadiness } from "./features/friends/friendCalculationReadiness";
 import { manualChartBigThree } from "./features/friends/friendChartModel";
-import {
-  friendTransitsCopyReady,
-  shouldHydrateCompatibilityDashboardContent,
-  shouldHydrateFallbackDashboardContent,
-  shouldLoadDeferredFallbackContent,
-  shouldLoadEmptyHouseFallbackContent,
-  shouldStartRelationshipFallbackEnhancement
-} from "./features/friends/friendsContentLoading";
+import { friendTransitsCopyReady, shouldHydrateCompatibilityDashboardContent, shouldHydrateFallbackDashboardContent, shouldLoadDeferredFallbackContent, shouldLoadEmptyHouseFallbackContent, shouldStartRelationshipFallbackEnhancement } from "./features/friends/friendsContentLoading";
 import { usePersonalTiming, type PersonalTimingStatus } from "./features/you/usePersonalTiming";
 import { settingsRouteChangeEvent } from "./features/settings/settingsRouting";
 import type { LunarCalendarEvent, MatchingNewMoonFact } from "./services/ephemeris";
 import { calendarSkyEventRoute } from "./services/calendarSkyEventIdentity";
 import type { CalendarSkyEventPublicationStamp } from "./services/calendarSkyEventReading";
 
-import {
-  calendarEventGeneratedContentKeys,
-  calendarTransitDetailContentKeys
-} from "./features/calendar/calendarContentKeys";
+import { calendarEventGeneratedContentKeys, calendarTransitDetailContentKeys } from "./features/calendar/calendarContentKeys";
 import type { WeeklyHoroscopeAssembly, WeeklyHoroscopeReading } from "./services/weeklyHoroscope";
 import { assertLunationBodyMatchesEventSky, lunationBlendFacts } from "./services/lunationEphemerisFacts";
-import { reportLiveOmittedSections } from "./services/conditionalSectionReviewReporter";
 import { SKY_BODY_ORDER, skyBodyOrderIndex, transitToNatalOrbLimit } from "./astrologyConfig";
-const SkyDebilityCard = lazy(() => import("./features/sky/SkyDebilityCard").then(module => ({ default: module.SkyDebilityCard })));
-import {
-  SkyPlacementList,
-  SkyPlacementListSkeleton,
-  SkyPlacementListItem,
-  SkyTodayView
-} from "./features/sky/SkyToday";
+
+
 import type { AspectToneBucket, SkyDetail, SkyDetailKeyDate, SkyDetailRelatedAspectRow, SkyDetailSection, SkyHistoricalLookback } from "./features/sky/SkyDetailArticle";
-import {
-  aspectTone,
-  detailGlyphForPlacement,
-  formatPlacementPosition,
-  formatPlanetDegree,
-  natalPlacementTitle,
-  placementStatuses,
-  skyNodeDisplayPositions,
-  solarPhaseStatusFor,
-  wholeDegreeOrb
-} from "./features/sky/skyHelpers";
-import {
-  shouldLoadSkyPlacementContent,
-  skyPlacementCardsSettled,
-  skyPlacementDescriptionState,
-  skySnapshotHasTransitWindows,
-  type SkyPlacementContentStatus
-} from "./features/sky/skyPlacementContentState";
-import {
-  composeSkyPlacementFallbackParagraphs,
-  isFallbackOnlySkyPlacementPreview
-} from "./features/sky/skyPlacementPreviewMode";
-import {
-  skyV4Hemisphere,
-  skyV4LunationContexts,
-  skyV4LunationRoute,
-  skyV4NodeAxis,
-  skyV4PlacementContexts,
-  skyV4StationSupported
-} from "./features/sky/skyV4ProductSurface";
-import {
-  getAuthAccount,
-  isAuthConfigured,
-  isAuthSessionStorageKey,
-  loadPersistedProfile,
-  normalizePersistedProfileBirthTimes,
-  onAuthAccountChange,
-  onAuthClientRequested,
-  signOutAuth,
-  upsertPersistedProfile
-} from "./services/auth";
+import { aspectTone, detailGlyphForPlacement, formatPlacementPosition, formatPlanetDegree, natalPlacementTitle, placementStatuses, skyNodeDisplayPositions, solarPhaseStatusFor, wholeDegreeOrb } from "./features/sky/skyHelpers";
+import { shouldLoadSkyPlacementContent, skySnapshotHasTransitWindows, type SkyPlacementContentStatus } from "./features/sky/skyPlacementContentState";
+import { composeSkyPlacementFallbackParagraphs, isFallbackOnlySkyPlacementPreview } from "./features/sky/skyPlacementPreviewMode";
+import { skyV4Hemisphere, skyV4LunationContexts, skyV4LunationRoute, skyV4NodeAxis, skyV4PlacementContexts, skyV4StationSupported } from "./features/sky/skyV4ProductSurface";
+import { getAuthAccount, isAuthConfigured, isAuthSessionStorageKey, loadPersistedProfile, normalizePersistedProfileBirthTimes, onAuthAccountChange, onAuthClientRequested, signOutAuth, upsertPersistedProfile } from "./services/auth";
 import type { AuthAccount } from "./services/auth";
 import type { YouAccountRecovery } from "./features/you/YouReportActions";
 import { rememberReaderReturnPath, clearReaderReturnPath } from "./services/readerAuthReturn";
 import { rememberStudioReturnPath, returnToStudioAfterSignIn } from "./services/studioAuthReturn";
-import {
-  generatedContentSections,
-  generatedContentParagraphs,
-  generatedContentPreviewModeChangeEvent,
-  loadFallbackArchitectureV3CompatibilityDashboardBundle,
-  loadFallbackArchitectureV3DashboardBundle,
-  loadLiveGeneratedContentForKeys,
-  prefetchColdSkyContentForKeys,
-  loadLiveGeneratedContentForSurfaces,
-  readCachedFallbackArchitectureV3Bundle,
-  readGeneratedContentPreviewMode,
-  renderGeneratedContentTemplate,
-  type GeneratedContentPreviewMode,
-  type GeneratedContentDrilldown,
-  type LiveGeneratedContent
-} from "./services/generatedContent";
-import {
-  clearSharedGeneratedContentCache,
-  loadSharedGeneratedContent
-} from "./services/sharedGeneratedContentCache";
+import { generatedContentSections, generatedContentParagraphs, generatedContentPreviewModeChangeEvent, loadFallbackArchitectureV3CompatibilityDashboardBundle, loadFallbackArchitectureV3DashboardBundle, loadLiveGeneratedContentForKeys, prefetchColdSkyContentForKeys, loadLiveGeneratedContentForSurfaces, readCachedFallbackArchitectureV3Bundle, readGeneratedContentPreviewMode, renderGeneratedContentTemplate, type GeneratedContentPreviewMode, type LiveGeneratedContent } from "./services/generatedContent";
+import { clearSharedGeneratedContentCache, loadSharedGeneratedContent } from "./services/sharedGeneratedContentCache";
 import { subscribeToContentUpdates, subscribeToContentRevalidation, type ContentUpdateNotice } from "./services/contentUpdateSignal";
-import {
-  cmsSurfaceKeys,
-  resolveCmsSurfaceOverride
-} from "./content/cmsSurfaceOverrides";
+import { cmsSurfaceKeys, resolveCmsSurfaceOverride } from "./content/cmsSurfaceOverrides";
 import { eligibleSkyDetailContent, loadSkyDetailContent, prefetchSkyPlacementAspectContent, skyDetailRequiredAspectKeys, skySnapshotAspectContentKeys, type ColdSkyAspectRead } from "./services/skyDetailContent";
 import { skyAspectReadingDateLine, skyAspectPackageCandidates } from "./services/skyAspectReaderFacts";
-import { localDateParts as eventCalendarParts, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
+import { createCalendarDateFormatter, localDateParts as eventCalendarParts, sameLocalDate, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
 import { transitArticleDescription } from "./services/transitArticleDescription";
 import { natalTransitGeometry, natalTransitWindowDays } from "./services/natalTransitGeometry";
 import { isEligibleTransitReturn } from "./services/transitReturns";
 import { validateAstrologyFacts } from "./services/astrologyFacts";
-import {
-  angularDistance,
-  compatibilityHighlightContact,
-  comparisonPointRole,
-  natalElementBalance,
-  normalizedAngle,
-  selectDailyGlanceCivilDayDriver,
-  transitAspectDefinitions,
-  wholeSignHouseForSign,
-  zodiacLongitude,
-  zodiacSignForLongitude,
-  zodiacSignGlyphs,
-  zodiacSigns,
-  type CalculatedSynastryContact
-} from "./services/chartMath";
-import {
-  natalSkySnapshotCacheKey,
-  readCachedSkySnapshot,
-  skySnapshotCacheKey,
-  scopedSkySnapshotCacheKey,
-  VERIFIED_NATAL_SKY_CACHE_MAX_AGE_MS,
-  VERIFIED_SKY_CACHE_MAX_AGE_MS,
-  writeCachedSkySnapshot
-} from "./services/verifiedSkyCache";
-import {
-  aspectGiftOrLesson,
-  groupAspectsByGiftLesson,
-  type AspectGiftLessonKey,
-  type AspectGiftLessonGroup as GiftLessonGroup
-} from "./services/aspectGiftLesson";
+import { angularDistance, compatibilityHighlightContact, comparisonPointRole, natalElementBalance, normalizedAngle, selectDailyGlanceCivilDayDriver, transitAspectDefinitions, wholeSignHouseForSign, zodiacLongitude, zodiacSignForLongitude, zodiacSignGlyphs, zodiacSigns, type CalculatedSynastryContact } from "./services/chartMath";
+import { natalSkySnapshotCacheKey, readCachedSkySnapshot, skySnapshotCacheKey, scopedSkySnapshotCacheKey, VERIFIED_NATAL_SKY_CACHE_MAX_AGE_MS, VERIFIED_SKY_CACHE_MAX_AGE_MS, writeCachedSkySnapshot } from "./services/verifiedSkyCache";
+import { aspectGiftOrLesson, type AspectGiftLessonKey } from "./services/aspectGiftLesson";
 import { clearNatalCardTaglineCache, loadNatalCardTaglines, natalCardTagline } from "./services/natalPlacementTaglines";
-import {
-  completeNatalAspectsForPlacement,
-  uniqueDisplayableNatalAspects as uniqueNatalAspectRows
-} from "./services/natalAspectDisplay";
-import { clearPlanetTopicVocabularyCache, loadPlanetTopicVocabulary, planetTopicPhrase, signNeedPhrase, signStylePhrase, signStyleShortPhrase, type PlanetTopicVariant } from "./services/planetTopicVocabulary";
+import { completeNatalAspectsForPlacement, uniqueDisplayableNatalAspects as uniqueNatalAspectRows } from "./services/natalAspectDisplay";
+import { clearPlanetTopicVocabularyCache, loadPlanetTopicVocabulary, planetTopicPhrase, signNeedPhrase, signStylePhrase, type PlanetTopicVariant } from "./services/planetTopicVocabulary";
 import { canonicalNatalAspectsForSnapshot } from "./services/natalAspectFacts";
-import { interpolateTemplateString, type TemplateSlotValues } from "./services/templateInterpolation";
-import {
-  compositeAspectContentKey,
-  compositeHouseContentKey,
-  compositePointContentKey,
-  compositeSignContentKey,
-  natalAspectContentKey,
-  synastryAspectContentKey,
-  transitHouseContentKey
-} from "./services/generatedContentKeys";
-import {
-  listLocalManualChartUserIds,
-  manualChartHasReliableBirthTime,
-  migrateLocalManualChartsToRemote
-} from "./services/manualCharts";
+import { type TemplateSlotValues } from "./services/templateInterpolation";
+import { compositeAspectContentKey, compositeHouseContentKey, compositePointContentKey, compositeSignContentKey, natalAspectContentKey, synastryAspectContentKey, transitHouseContentKey } from "./services/generatedContentKeys";
+import { listLocalManualChartUserIds, manualChartHasReliableBirthTime, migrateLocalManualChartsToRemote } from "./services/manualCharts";
 import type { ManualChart } from "./services/manualCharts";
-import {
-  accountProfileBootstrapAction,
-  profileBootstrapLocalOwnerIds,
-  revealProfileAndScheduleEnhancements
-} from "./services/profileBootstrap";
-import {
-  captureSocialInvitationFromUrl,
-  clearPendingSocialInvitation,
-  claimPendingSocialInvitation,
-  declinePendingSocialInvitation,
-  hasPendingSocialInvitation,
-  listSocialFriendRequests,
-  loadOwnSocialProfile,
-  previewPendingSocialInvitation,
-  preservePendingSocialInvitationForEmailConfirmation,
-  subscribeToSocialChanges,
-  syncOwnSocialProfile
-} from "./services/socialFriends";
+import { accountProfileBootstrapAction, profileBootstrapLocalOwnerIds, revealProfileAndScheduleEnhancements } from "./services/profileBootstrap";
+import { captureSocialInvitationFromUrl, clearPendingSocialInvitation, claimPendingSocialInvitation, declinePendingSocialInvitation, hasPendingSocialInvitation, listSocialFriendRequests, loadOwnSocialProfile, previewPendingSocialInvitation, preservePendingSocialInvitationForEmailConfirmation, subscribeToSocialChanges, syncOwnSocialProfile } from "./services/socialFriends";
 import type { SocialInvitationPreview, SocialProfile } from "./services/socialFriends";
 import "./hooks/useChartSyncFlush";
-import {
-  fetchNatalAspectPatternsWithCopy,
-  natalAspectPatternActivationEnabled,
-  natalAspectPatternReaderEnabled,
-  natalAspectPatternReaderItems,
-  natalAspectPatternReaderStatus,
-  skyWithNatalAspectPatternCopy
-} from "./services/natalAspectPatterns";
+import { fetchNatalAspectPatternsWithCopy, natalAspectPatternActivationEnabled, natalAspectPatternReaderEnabled, natalAspectPatternReaderItems, natalAspectPatternReaderStatus, skyWithNatalAspectPatternCopy } from "./services/natalAspectPatterns";
 import type { NatalAspectPatternActivationTimingWindow, NatalAspectPatternReaderItem } from "./services/natalAspectPatterns";
-import { relationshipContextLabel, normalizeRelationshipContextKey, isExplicitRomanticRelationship } from "./services/relationshipContext";
-import {
-  genericPersonReferenceSlots,
-  personReferenceSlots,
-  possessiveName,
-  resolvePersonReference,
-  resolveThirdPersonReference,
-  type PersonReference,
-  type PronounChoice
-} from "./services/personReferences";
+import { relationshipContextLabel, normalizeRelationshipContextKey } from "./services/relationshipContext";
+import { genericPersonReferenceSlots, personReferenceSlots, possessiveName, resolvePersonReference, resolveThirdPersonReference, type PersonReference, type PronounChoice } from "./services/personReferences";
 import { hasMapboxToken, reverseGeocodeCity, searchCities, type CitySuggestion } from "./services/mapbox";
+import { requestCurrentSkyLocation, useSkyLocationSearch } from "./services/skyLocationControls";
 import { getInitialAccountMode } from "./services/session";
 import { browserTimeZone, withTimeZone, zonedDateTimeToUtc } from "./services/timezones";
-import {
-  apiSettingsFromChartSettings,
-  apiSubjectFromUserChart,
-  natalBigThreeFromSky,
-  chartBirthTimeIsKnown,
-  validChartBirthDate,
-  validChartBirthTime,
-  zodiacFromBirthDate
-} from "./services/chartProfile";
-import {
-  type PersonalTimingResponse
-} from "./services/tldrastroApi";
+import { apiSettingsFromChartSettings, apiSubjectFromUserChart, natalBigThreeFromSky, chartBirthTimeIsKnown, validChartBirthDate, validChartBirthTime, zodiacFromBirthDate } from "./services/chartProfile";
+import { type PersonalTimingResponse } from "./services/tldrastroApi";
 const loadUserGeneratedInterpretation: typeof import("./services/userGeneratedContent").loadUserGeneratedInterpretation = (...args) =>
   import("./services/userGeneratedContent").then(module => module.loadUserGeneratedInterpretation(...args));
 import type { AccountMode, LocationInput, PlanetPosition, SkySnapshot } from "./types";
 import { normalizedArticleAspectToneBucket } from "./utils/articleAspects";
-import {
-  cleanGeneratedSectionBody,
-  cleanGeneratedSectionHeading,
-  comparableText,
-  escapeRegExpLiteral,
-  stripLegacySkyArticleScaffoldPrefix,
-  stripTldrPrefix
-} from "./utils/articleText";
+import { cleanGeneratedSectionBody, cleanGeneratedSectionHeading, comparableText, escapeRegExpLiteral, stripLegacySkyArticleScaffoldPrefix, stripTldrPrefix } from "./utils/articleText";
 import { compactCityLabel } from "./utils/locationLabels";
 
 type FriendRelationshipContentTab = Exclude<FriendProfileTab, "natal">;
@@ -468,19 +189,6 @@ type ChartSettings = {
 
 type HouseSignLabelStyle = "text" | "glyph";
 
-export type LifeAreaFocus =
-  | "career"
-  | "relationships"
-  | "friends"
-  | "family"
-  | "health"
-  | "money"
-  | "home"
-  | "communication"
-  | "creativity"
-  | "emotional-needs"
-  | "growth"
-  | "spirituality";
 
 export type UserProfile = {
   id: string;
@@ -869,9 +577,6 @@ function useContentRegistryRevision() {
   return version;
 }
 
-function normalizeContentIdPart(value: string) {
-  return value.trim().toLowerCase().replace(/\s+/g, "-");
-}
 
 function contentRegistryFor(domain: ContentDomain) {
   return loadedContentRegistries[domain] ?? null;
@@ -1094,6 +799,116 @@ function normalizedSkySnapshotContentMap() {
 }
 
 const normalizedSkySnapshotContent = normalizedSkySnapshotContentMap();
+
+export type LifeAreaFocus =
+  | "career"
+  | "relationships"
+  | "friends"
+  | "family"
+  | "health"
+  | "money"
+  | "home"
+  | "communication"
+  | "creativity"
+  | "emotional-needs"
+  | "growth"
+  | "spirituality";
+
+const houseLifeAreas: Record<number, string> = {
+  1: fallbackV3HouseTopic(1),
+  2: fallbackV3HouseTopic(2),
+  3: fallbackV3HouseTopic(3),
+  4: fallbackV3HouseTopic(4),
+  5: fallbackV3HouseTopic(5),
+  6: fallbackV3HouseTopic(6),
+  7: fallbackV3HouseTopic(7),
+  8: fallbackV3HouseTopic(8),
+  9: fallbackV3HouseTopic(9),
+  10: fallbackV3HouseTopic(10),
+  11: fallbackV3HouseTopic(11),
+  12: fallbackV3HouseTopic(12)
+};
+
+const lifeAreaFocusKeywords: Record<LifeAreaFocus, string[]> = {
+  career: ["career", "work", "calling", "visibility", "reputation", "ambition", "public", "authority", "profession"],
+  relationships: ["relationship", "relationships", "partner", "partnership", "partners", "dating", "romance", "love", "intimacy", "agreement", "agreements", "trust"],
+  friends: ["friend", "friends", "friendship", "network", "networks", "community", "belonging", "group", "circle"],
+  family: ["family", "parents", "parent", "roots", "ancestry", "relatives", "childhood"],
+  health: ["health", "body", "routine", "routines", "maintenance", "service", "stress", "energy", "workflow", "workflows", "rest"],
+  money: ["money", "resources", "income", "spending", "debt", "assets", "shared resources", "security", "self-worth"],
+  home: ["home", "family", "roots", "living", "privacy", "foundation", "security", "belonging"],
+  communication: ["communication", "conversation", "conversations", "message", "messages", "writing", "learning", "siblings", "daily movement", "language"],
+  creativity: ["creativity", "creative", "pleasure", "romance", "children", "play", "art", "expression"],
+  "emotional-needs": ["emotion", "emotional", "mood", "memory", "care", "need", "needs", "safety", "feeling", "feelings"],
+  growth: ["growth", "study", "travel", "belief", "beliefs", "perspective", "meaning", "future", "learning"],
+  spirituality: ["spirituality", "spiritual", "dream", "dreams", "retreat", "hidden", "solitude", "privacy", "rest", "unconscious"]
+};
+
+const lifeAreaFocusAstrology: Record<LifeAreaFocus, {
+  houses: number[];
+  planets: string[];
+  aspects?: string[];
+}> = {
+  career: { houses: [10, 6, 2], planets: ["Sun", "Saturn", "Mars", "Mercury"], aspects: ["conjunction", "square", "trine", "sextile"] },
+  relationships: { houses: [7, 5, 8], planets: ["Venus", "Mars", "Moon", "Pluto"], aspects: ["conjunction", "opposition", "square", "trine"] },
+  friends: { houses: [11, 3, 7], planets: ["Venus", "Mercury", "Jupiter", "Moon"], aspects: ["conjunction", "trine", "sextile"] },
+  family: { houses: [4, 10, 8], planets: ["Moon", "Saturn", "Sun", "Pluto"], aspects: ["conjunction", "opposition", "square"] },
+  health: { houses: [6, 1, 12], planets: ["Moon", "Mars", "Saturn", "Mercury"], aspects: ["conjunction", "square", "opposition"] },
+  money: { houses: [2, 8, 10], planets: ["Venus", "Jupiter", "Saturn", "Pluto"], aspects: ["conjunction", "square", "trine", "sextile"] },
+  home: { houses: [4, 12, 2], planets: ["Moon", "Venus", "Saturn"], aspects: ["conjunction", "trine", "square"] },
+  communication: { houses: [3, 9, 11], planets: ["Mercury", "Moon", "Jupiter", "Uranus"], aspects: ["conjunction", "square", "trine", "sextile"] },
+  creativity: { houses: [5, 1, 9], planets: ["Sun", "Venus", "Mars", "Neptune"], aspects: ["conjunction", "trine", "sextile"] },
+  "emotional-needs": { houses: [4, 8, 12, 1], planets: ["Moon", "Venus", "Saturn", "Neptune"], aspects: ["conjunction", "opposition", "square", "trine"] },
+  growth: { houses: [9, 11, 1], planets: ["Jupiter", "Sun", "Saturn", "North Node"], aspects: ["conjunction", "trine", "sextile", "square"] },
+  spirituality: { houses: [12, 9, 8], planets: ["Neptune", "Jupiter", "Moon", "Pluto"], aspects: ["conjunction", "trine", "sextile", "opposition"] }
+};
+
+function lifeAreaFocusScore(text: string, focusAreas: LifeAreaFocus[]) {
+  if (focusAreas.length === 0) {
+    return 0;
+  }
+
+  const normalizedText = text.toLowerCase();
+
+  return focusAreas.reduce((score, area) => {
+    const keywords = lifeAreaFocusKeywords[area] ?? [];
+    const matches = keywords.filter((keyword) => normalizedText.includes(keyword)).length;
+
+    return score + matches;
+  }, 0);
+}
+
+function skyPositionLifeAreaFocusScore(position: PlanetPosition, focusAreas: LifeAreaFocus[]) {
+  if (focusAreas.length === 0) {
+    return 0;
+  }
+
+  return focusAreas.reduce((score, area) => {
+    const astrology = lifeAreaFocusAstrology[area];
+    const houseScore = astrology.houses.includes(position.house) ? 8 : 0;
+    const planetScore = astrology.planets.includes(position.planet) ? 3 : 0;
+    const keywordScore = lifeAreaFocusScore(`${position.planet} ${position.sign} ${houseLifeAreas[position.house] ?? ""}`, [area]);
+
+    return score + houseScore + planetScore + keywordScore;
+  }, 0);
+}
+
+function rankSkyPositionsByLifeAreaFocus(positions: PlanetPosition[], focusAreas: LifeAreaFocus[]) {
+  if (focusAreas.length === 0) {
+    return positions;
+  }
+
+  return [...positions].sort((first, second) => {
+    const firstScore = skyPositionLifeAreaFocusScore(first, focusAreas);
+    const secondScore = skyPositionLifeAreaFocusScore(second, focusAreas);
+
+    if (firstScore !== secondScore) {
+      return secondScore - firstScore;
+    }
+
+    return skyBodyOrderIndex(first.planet) - skyBodyOrderIndex(second.planet);
+  });
+}
 
 function relationshipKnowledgeFallbackByKeys(
   contentKeys: string[],
@@ -2081,7 +1896,6 @@ const pairDailyAspectGroups: Record<string, string> = {
 };
 
 
-
 function dailyGlanceGeneratedContent(
   profile: UserProfile,
   currentSky: SkySnapshot,
@@ -2210,7 +2024,6 @@ type ProfilePersistencePayload = {
 type SkyLoadStatus = "loading" | "ready" | "cached" | "stale" | "error";
 type NatalChartCalculationStatus = "idle" | "loading" | "ready" | "error";
 
-const selectedThemeStorageKey = "tldrastro:theme";
 const sunriseOrbStorageKey = "tldrastro:sunriseOrb";
 const dyslexiaFontStorageKey = "tldrastro:dyslexiaFont";
 const houseSignLabelStyleStorageKey = "tldrastro:houseSignLabelStyle";
@@ -2255,20 +2068,7 @@ function storeAccountIntent(intent: AuthMode) {
     // Storage can be unavailable in privacy-restricted browser contexts.
   }
 }
-const houseLifeAreas: Record<number, string> = {
-  1: fallbackV3HouseTopic(1),
-  2: fallbackV3HouseTopic(2),
-  3: fallbackV3HouseTopic(3),
-  4: fallbackV3HouseTopic(4),
-  5: fallbackV3HouseTopic(5),
-  6: fallbackV3HouseTopic(6),
-  7: fallbackV3HouseTopic(7),
-  8: fallbackV3HouseTopic(8),
-  9: fallbackV3HouseTopic(9),
-  10: fallbackV3HouseTopic(10),
-  11: fallbackV3HouseTopic(11),
-  12: fallbackV3HouseTopic(12)
-};
+
 
 function houseLifeAreaKeywords(house: number) {
   return (houseLifeAreas[house] ?? "house topic")
@@ -2344,38 +2144,8 @@ const lifeAreaFocusValues = new Set<LifeAreaFocus>([
   "growth",
   "spirituality"
 ]);
-const lifeAreaFocusKeywords: Record<LifeAreaFocus, string[]> = {
-  career: ["career", "work", "calling", "visibility", "reputation", "ambition", "public", "authority", "profession"],
-  relationships: ["relationship", "relationships", "partner", "partnership", "partners", "dating", "romance", "love", "intimacy", "agreement", "agreements", "trust"],
-  friends: ["friend", "friends", "friendship", "network", "networks", "community", "belonging", "group", "circle"],
-  family: ["family", "parents", "parent", "roots", "ancestry", "relatives", "childhood"],
-  health: ["health", "body", "routine", "routines", "maintenance", "service", "stress", "energy", "workflow", "workflows", "rest"],
-  money: ["money", "resources", "income", "spending", "debt", "assets", "shared resources", "security", "self-worth"],
-  home: ["home", "family", "roots", "living", "privacy", "foundation", "security", "belonging"],
-  communication: ["communication", "conversation", "conversations", "message", "messages", "writing", "learning", "siblings", "daily movement", "language"],
-  creativity: ["creativity", "creative", "pleasure", "romance", "children", "play", "art", "expression"],
-  "emotional-needs": ["emotion", "emotional", "mood", "memory", "care", "need", "needs", "safety", "feeling", "feelings"],
-  growth: ["growth", "study", "travel", "belief", "beliefs", "perspective", "meaning", "future", "learning"],
-  spirituality: ["spirituality", "spiritual", "dream", "dreams", "retreat", "hidden", "solitude", "privacy", "rest", "unconscious"]
-};
-const lifeAreaFocusAstrology: Record<LifeAreaFocus, {
-  houses: number[];
-  planets: string[];
-  aspects?: string[];
-}> = {
-  career: { houses: [10, 6, 2], planets: ["Sun", "Saturn", "Mars", "Mercury"], aspects: ["conjunction", "square", "trine", "sextile"] },
-  relationships: { houses: [7, 5, 8], planets: ["Venus", "Mars", "Moon", "Pluto"], aspects: ["conjunction", "opposition", "square", "trine"] },
-  friends: { houses: [11, 3, 7], planets: ["Venus", "Mercury", "Jupiter", "Moon"], aspects: ["conjunction", "trine", "sextile"] },
-  family: { houses: [4, 10, 8], planets: ["Moon", "Saturn", "Sun", "Pluto"], aspects: ["conjunction", "opposition", "square"] },
-  health: { houses: [6, 1, 12], planets: ["Moon", "Mars", "Saturn", "Mercury"], aspects: ["conjunction", "square", "opposition"] },
-  money: { houses: [2, 8, 10], planets: ["Venus", "Jupiter", "Saturn", "Pluto"], aspects: ["conjunction", "square", "trine", "sextile"] },
-  home: { houses: [4, 12, 2], planets: ["Moon", "Venus", "Saturn"], aspects: ["conjunction", "trine", "square"] },
-  communication: { houses: [3, 9, 11], planets: ["Mercury", "Moon", "Jupiter", "Uranus"], aspects: ["conjunction", "square", "trine", "sextile"] },
-  creativity: { houses: [5, 1, 9], planets: ["Sun", "Venus", "Mars", "Neptune"], aspects: ["conjunction", "trine", "sextile"] },
-  "emotional-needs": { houses: [4, 8, 12, 1], planets: ["Moon", "Venus", "Saturn", "Neptune"], aspects: ["conjunction", "opposition", "square", "trine"] },
-  growth: { houses: [9, 11, 1], planets: ["Jupiter", "Sun", "Saturn", "North Node"], aspects: ["conjunction", "trine", "sextile", "square"] },
-  spirituality: { houses: [12, 9, 8], planets: ["Neptune", "Jupiter", "Moon", "Pluto"], aspects: ["conjunction", "trine", "sextile", "opposition"] }
-};
+
+
 const portalModes: PortalMode[] = ["horoscopes", "guest", "member", "profile", "friends", "calendar", "account", "settings", "learn", "articles"];
 const authenticatedPortalModes: PortalMode[] = ["horoscopes", "member", "profile", "friends", "calendar", "account", "settings", "learn", "articles"];
 
@@ -2574,15 +2344,6 @@ function decodeSkyRouteParts(routePath: string) {
   return routePath.split("/").map((part) => decodeURIComponent(part));
 }
 
-function skyPlacementRoutePath(position: Pick<PlanetPosition, "planet"> & Partial<Pick<PlanetPosition, "sign">>) {
-  const parts = ["sky", "placement", normalizeContentIdPart(position.planet)];
-
-  if (position.sign) {
-    parts.push(normalizeContentIdPart(position.sign));
-  }
-
-  return parts.map(encodeURIComponent).join("/");
-}
 
 function skyArticleArchiveRoutePath(contentKey: string) {
   const [prefix, planet, sign, entryYear] = contentKey.split("/");
@@ -2598,15 +2359,6 @@ function skyRetrogradeRoutePath(position: Pick<PlanetPosition, "planet">) {
   return `sky/retrograde/${encodeURIComponent(normalizeContentIdPart(position.planet))}`;
 }
 
-function skyAspectRoutePath(aspect: Pick<SkySnapshot["aspects"][number], "from" | "type" | "to">) {
-  return [
-    "sky",
-    "aspect",
-    normalizeContentIdPart(aspect.from),
-    normalizeContentIdPart(aspect.type),
-    normalizeContentIdPart(aspect.to)
-  ].map(encodeURIComponent).join("/");
-}
 
 function updateSkyDetailRouteUrl(routePath: string, mode: "push" | "replace" = "push") {
   try {
@@ -2986,28 +2738,6 @@ function formatPlacementDegree(position?: PlanetPosition) {
   return formatPlanetDegree(position);
 }
 
-function positionFromLongitude({
-  planet,
-  glyph,
-  longitude
-}: {
-  planet: string;
-  glyph: string;
-  longitude: number;
-}): PlanetPosition {
-  const normalizedLongitude = normalizedAngle(longitude);
-  const sign = zodiacSignForLongitude(normalizedLongitude);
-
-  return {
-    planet,
-    glyph,
-    sign,
-    signGlyph: zodiacGlyphText(sign),
-    degree: normalizedLongitude % 30,
-    house: 0,
-    motion: "direct"
-  };
-}
 
 function nextMoonEvent(sky: SkySnapshot) {
   if (sky.moonEvent) {
@@ -3050,29 +2780,11 @@ function formatMoonCountdown(days: number) {
   return `${Math.round(days)} days`;
 }
 
-function zodiacGlyphText(sign: string) {
-  const glyph = zodiacSignGlyphs[sign];
-
-  return glyph ? `${glyph}\uFE0E` : "";
-}
 
 function localDayStart(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function lunationCountdownLabel(selectedDate: Date, exactAt: Date, timeZone?: string) {
-  const daysUntil = Math.max(0, calendarDayDistance(selectedDate, exactAt, timeZone));
-
-  if (daysUntil === 0) {
-    return "TODAY";
-  }
-
-  if (daysUntil === 1) {
-    return "TOMORROW";
-  }
-
-  return `IN ${daysUntil} DAYS`;
-}
 
 function formatLunationDateTime(exactAt: Date) {
   const date = exactAt.toLocaleDateString(undefined, {
@@ -3319,84 +3031,14 @@ function chartFlowStepsLeft(profile: UserProfile) {
   ].filter(Boolean).length;
 }
 
-function SkyNavIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M12 3.75 14.35 9.65 20.25 12 14.35 14.35 12 20.25 9.65 14.35 3.75 12 9.65 9.65 12 3.75Z"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
 
-function SmileNavIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} xmlns="http://www.w3.org/2000/svg">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-      <path d="M8.5 14q3.5 3 7 0" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-      <path d="M9.5 10h.01" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-      <path d="M14.5 10h.01" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-    </svg>
-  );
-}
 
-function FriendsNavIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 28 18" width={size} xmlns="http://www.w3.org/2000/svg">
-      <circle cx="10" cy="9" r="6.25" stroke="currentColor" strokeWidth="2" />
-      <circle cx="18" cy="9" r="6.25" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
 
-function BrandAsterisk({ size = 28 }: { size?: number }) {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      width={size}
-      height={size}
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g stroke="currentColor" strokeWidth="13" strokeLinecap="round">
-        <line x1="50" y1="87" x2="50" y2="13" />
-        <line x1="82.04" y1="68.5" x2="17.96" y2="31.5" />
-        <line x1="82.04" y1="31.5" x2="17.96" y2="68.5" />
-      </g>
-    </svg>
-  );
-}
 
-const averageDailyMotion: Record<string, number> = {
-  Sun: 0.9856,
-  Moon: 13.176,
-  Mercury: 1.25,
-  Venus: 1,
-  Mars: 0.52,
-  Jupiter: 0.083,
-  Saturn: 0.033,
-  Uranus: 0.012,
-  Neptune: 0.006,
-  Pluto: 0.004,
-  "North Node": 0.053,
-  "True Node": 0.053
-};
 
-function daysFrom(dateValue: string, days: number) {
-  const date = new Date(dateValue);
 
-  if (Number.isNaN(date.getTime())) {
-    return new Date();
-  }
 
-  date.setUTCDate(date.getUTCDate() + Math.round(days));
-  return date;
-}
+
 
 function dateFromOffsetDays(dateValue: string, days: number) {
   const date = new Date(dateValue);
@@ -3408,69 +3050,26 @@ function dateFromOffsetDays(dateValue: string, days: number) {
   return new Date(date.getTime() + days * 86_400_000);
 }
 
-function sameLocalDate(first: Date, second: Date, timeZone = "UTC") {
-  const a = eventCalendarParts(first, timeZone), b = eventCalendarParts(second, timeZone);
-  return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
-function formatEditorialDate(date: Date, includeYear = false, timeZone = "UTC") {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", timeZone,
-    ...(includeYear ? { year: "numeric" } : {})
-  }).format(date);
-}
 
 function formatPlacementTransitEndpoint(
   position: Pick<PlanetPosition, "transitTimeZone">,
   date: Date,
   includeYear = false
 ) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone: position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    ...(includeYear ? { year: "numeric" } : {})
-  }).format(date);
+  const timeZone = position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return createCalendarDateFormatter("en-US", timeZone, includeYear, "long").format(date);
 }
 
-function formatEditorialTime(date: Date, timeZone = "UTC") {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "numeric", minute: "numeric", timeZone
-  }).format(date).replace(":00", "");
-}
 
 function formatEditorialDateRange(start: Date, end: Date, referenceDate = new Date(), timeZone = "UTC") {
   return formatTransitRange(start, end, { transitTimeZone: timeZone }, referenceDate);
 }
 
-function formatTransitRange(
-  start: Date,
-  end: Date,
-  position: Pick<PlanetPosition, "transitTimeZone">,
-  referenceDate = new Date()
-) {
-  // Match the article facts: compare calendar parts in the calculated location's
-  // zone as well as formatting there. UTC parts can cross a different day/year.
-  const timeZone = position.transitTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const first = eventCalendarParts(start, timeZone), last = eventCalendarParts(end, timeZone), reference = eventCalendarParts(referenceDate, timeZone);
-  const formatDate = (date: Date, includeYear = false) => formatEditorialDate(date, includeYear, timeZone);
-  const sameYear = first.year === last.year;
-  const sameMonth = sameYear && first.month === last.month;
-  if (sameMonth && first.day === last.day) {
-    const today = first.year === reference.year && first.month === reference.month && first.day === reference.day;
-    const time = (date: Date) => formatEditorialTime(date, timeZone);
-    return `${today ? "Today" : formatDate(start)} · ${time(start)} - ${time(end)}`;
-  }
-  const showYear = !sameYear || first.year !== reference.year;
-  if (sameMonth) return `${formatDate(start, showYear)} - ${last.day}${showYear ? `, ${last.year}` : ""}`;
-  return `${formatDate(start, showYear)} - ${formatDate(end, showYear)}`;
-}
 
 function formatSkyAspectDateRange(start: Date, end: Date, referenceDate = new Date(), timeZone = "UTC") {
   if (sameLocalDate(start, end, timeZone) && sameLocalDate(start, referenceDate, timeZone)) return "Today";
   return skyAspectDateRange({ timing: { timeZone } }, start, end);
 }
-
 
 
 function calendarMonthDiff(start: Date, end: Date) {
@@ -3482,9 +3081,6 @@ function calendarMonthDiff(start: Date, end: Date) {
 
   return Math.max(0, months);
 }
-
-
-
 
 
 function getDurationParts(startInput: string | Date, endInput: string | Date) {
@@ -3592,50 +3188,6 @@ function formatDurationLong(startInput: string | Date, endInput: string | Date, 
   return `${prefix}${yearsText}${monthsText}`;
 }
 
-function placementTransitRange(position: PlanetPosition, generatedAt: string) {
-  const { start, end } = placementTransitEndpoints(position, generatedAt);
-
-  return formatTransitRange(start, end, position);
-}
-
-function verifiedPlacementResidencyPasses(position: PlanetPosition) {
-  return (position.residencyPasses ?? [])
-    .map((pass) => ({ start: new Date(pass.entryDate), end: new Date(pass.exitDate) }))
-    .filter((pass) => (
-      !Number.isNaN(pass.start.getTime())
-      && !Number.isNaN(pass.end.getTime())
-      && pass.start <= pass.end
-    ))
-    .sort((left, right) => left.start.getTime() - right.start.getTime());
-}
-
-export function placementTransitEndpoints(position: PlanetPosition, generatedAt: string) {
-  const generatedDate = new Date(generatedAt);
-  const currentPass = verifiedPlacementResidencyPasses(position)
-    .find((pass) => generatedDate >= pass.start && generatedDate <= pass.end);
-  if (currentPass) return currentPass;
-
-  if (position.transitStart && position.transitEnd) {
-    return {
-      start: new Date(position.transitStart),
-      end: new Date(position.transitEnd)
-    };
-  }
-
-  const speed = averageDailyMotion[position.planet] ?? 1;
-  const isRetrograde = isDisplayRetrograde(position);
-  const entryOffset = isRetrograde
-    ? 30 - position.degree
-    : position.degree;
-  const exitOffset = isRetrograde
-    ? position.degree
-    : 30 - position.degree;
-
-  return {
-    start: daysFrom(generatedAt, -(entryOffset / speed)),
-    end: daysFrom(generatedAt, exitOffset / speed)
-  };
-}
 
 export function placementFinalResidencyExit(position: PlanetPosition, fallback: Date) {
   return verifiedPlacementResidencyPasses(position).at(-1)?.end ?? fallback;
@@ -3667,19 +3219,6 @@ function placementArticleDateLine(position: PlanetPosition, start: Date, end: Da
     : `${entry} to ${exit}`;
 }
 
-function placementTransitRangeLabel(position: PlanetPosition, generatedAt: string) {
-  if (position.transitStart && position.transitEnd) {
-    const { start, end } = placementTransitEndpoints(position, generatedAt);
-    return formatTransitRange(start, end, position);
-  }
-
-  const nodeRangeLabel = lunarNodeTransitRangeLabel(position);
-  if (nodeRangeLabel) {
-    return nodeRangeLabel;
-  }
-
-  return placementTransitRange(position, generatedAt);
-}
 
 function placementTransitDurationLabel(position: PlanetPosition, generatedAt: string) {
   const { start, end } = placementTransitEndpoints(position, generatedAt);
@@ -5950,11 +5489,7 @@ function transitItemExactDate(transit: TransitItem, generatedAt: string) {
 }
 
 function formatActivationWindowDate(date: Date, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone
-  }).format(date);
+  return createCalendarDateFormatter("en-US", timeZone, false, "long").format(date);
 }
 
 function transitItemActivationTimingWindow(transit: TransitItem, generatedAt: string): NatalAspectPatternActivationTimingWindow {
@@ -7415,20 +6950,6 @@ function transitLifeAreaTheme(transit: TransitItem, chart: ManualChart) {
   return natalPoint?.house ? houseLifeAreas[natalPoint.house] ?? "life area" : "life area pending";
 }
 
-function lifeAreaFocusScore(text: string, focusAreas: LifeAreaFocus[]) {
-  if (focusAreas.length === 0) {
-    return 0;
-  }
-
-  const normalizedText = text.toLowerCase();
-
-  return focusAreas.reduce((score, area) => {
-    const keywords = lifeAreaFocusKeywords[area] ?? [];
-    const matches = keywords.filter((keyword) => normalizedText.includes(keyword)).length;
-
-    return score + matches;
-  }, 0);
-}
 
 function transitFocusText(transit: TransitItem) {
   const houseTheme = transit.natalHouse ? houseLifeAreas[transit.natalHouse] ?? "" : "";
@@ -7523,39 +7044,6 @@ function rankHouseOverlaysByLifeAreaFocus(overlays: HouseOverlay[], focusAreas: 
   });
 }
 
-function skyPositionLifeAreaFocusScore(position: PlanetPosition, focusAreas: LifeAreaFocus[]) {
-  if (focusAreas.length === 0) {
-    return 0;
-  }
-
-  return focusAreas.reduce((score, area) => {
-    const astrology = lifeAreaFocusAstrology[area];
-    const houseScore = astrology.houses.includes(position.house) ? 8 : 0;
-    const planetScore = astrology.planets.includes(position.planet) ? 3 : 0;
-    const keywordScore = lifeAreaFocusScore(`${position.planet} ${position.sign} ${houseLifeAreas[position.house] ?? ""}`, [area]);
-
-    return score + houseScore + planetScore + keywordScore;
-  }, 0);
-}
-
-const skyPlacementPlanetOrder = [...SKY_BODY_ORDER];
-
-function rankSkyPositionsByLifeAreaFocus(positions: PlanetPosition[], focusAreas: LifeAreaFocus[]) {
-  if (focusAreas.length === 0) {
-    return positions;
-  }
-
-  return [...positions].sort((first, second) => {
-    const firstScore = skyPositionLifeAreaFocusScore(first, focusAreas);
-    const secondScore = skyPositionLifeAreaFocusScore(second, focusAreas);
-
-    if (firstScore !== secondScore) {
-      return secondScore - firstScore;
-    }
-
-    return skyBodyOrderIndex(first.planet) - skyBodyOrderIndex(second.planet);
-  });
-}
 
 type CurrentSkyHouseActivation = {
   id: string;
@@ -9821,8 +9309,6 @@ function synastryContactSummary(
 }
 
 
-
-
 function synastryDetailCopy(
   friendName: string,
   comparisonName: string,
@@ -10063,7 +9549,6 @@ function normalizeCompositePlacementSurface(position: { planet: string; sign: st
     sections
   };
 }
-
 
 
 function relationshipTimingSummary(
@@ -10834,7 +10319,7 @@ function FeatureLoadingFallback({ message = "Loading reading…" }: { message?: 
   return <PageLoading message={message} />;
 }
 
-export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad | null } = {}) {
+export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?: InitialSkyLoad | null; openingAction?: OpeningSkyAction } = {}) {
   if (isAdminContentPath()) {
     return (
       <Suspense fallback={<main className="admin-loading-fallback"><PageLoading message="Loading Content Studio…" /></main>}>
@@ -10896,8 +10381,7 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
   const cityPickerRef = useRef<HTMLFormElement | null>(null);
   const cityPickerInputRef = useRef<HTMLInputElement | null>(null);
   const cityPickerTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [citySuggestions, setCitySuggestions] = useState<CitySuggestion[]>([]);
-  const [citySearchStatus, setCitySearchStatus] = useState<"idle" | "loading" | "ready" | "empty" | "error">("idle");
+  const { citySuggestions, setCitySuggestions, citySearchStatus, setCitySearchStatus } = useSkyLocationSearch(manualLocation, cityPickerOpen);
   const [transitForm, setTransitForm] = useState<TransitForm>(createBlankTransitForm);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(getInitialUserProfile);
   const currentProfileId = useRef(userProfile?.id ?? null);
@@ -11096,6 +10580,7 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
     description?: string;
   } | null>(null);
   const userLifeAreaFocus = userProfile ? normalizeChartSettings(userProfile.settings).lifeAreaFocus : [];
+  const orderSkyPlacements = useCallback((positions: PlanetPosition[]) => rankSkyPositionsByLifeAreaFocus(positions, userLifeAreaFocus), [userLifeAreaFocus]);
   const activeHouseSignLabelStyle = userProfile
     ? normalizeChartSettings(userProfile.settings).houseSignLabelStyle
     : guestHouseSignLabelStyle;
@@ -11365,6 +10850,19 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
       unsubscribeFromSocialChanges();
     };
   }, [mode, remoteAccountId, remoteProfileReady, userProfile?.id]);
+
+  function previewSkyListPlacement(input: SkyOpeningPlacementInput) {
+    return skyListPlacementPreview({ ...input, generatedContent: skyGeneratedContent });
+  }
+
+  function openSkyListPlacement({ displayPositions, ...input }: SkyOpeningArticleInput) {
+    openSkyDetail(currentSkyPlacementDetailArticle({
+      ...input,
+      positions: displayPositions,
+      generatedContent: skyGeneratedContent,
+      onOpenDetail: openSkyDetail
+    }));
+  }
 
   function openSkyDetail(detail: SkyDetail) {
     selectedCalendarTransitEventRef.current = null;
@@ -13079,15 +12577,7 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
     };
   }, [mode, skyDate, location, sky?.moonStatus?.until, sunSeasonEnd]);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-
-    try {
-      window.localStorage.setItem(selectedThemeStorageKey, theme);
-    } catch {
-      return;
-    }
-  }, [theme]);
+  useEffect(() => { applyReaderTheme(theme); }, [theme]);
 
   useEffect(() => {
     try {
@@ -13944,63 +13434,19 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    const query = manualLocation.trim();
-
-    if (!cityPickerOpen || !hasMapboxToken() || query.length < 2) {
-      setCitySuggestions([]);
-      setCitySearchStatus("idle");
-      return;
-    }
-
-    setCitySearchStatus("loading");
-    const searchTimer = window.setTimeout(() => {
-      searchCities(query)
-        .then((suggestions) => {
-          if (cancelled) {
-            return;
-          }
-
-          setCitySuggestions(suggestions);
-          setCitySearchStatus(suggestions.length > 0 ? "ready" : "empty");
-        })
-        .catch(() => {
-          if (cancelled) {
-            return;
-          }
-
-          setCitySuggestions([]);
-          setCitySearchStatus("error");
-        });
-    }, 260);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(searchTimer);
-    };
-  }, [cityPickerOpen, manualLocation]);
-
   function applyManualLocation() {
     const suggestion = citySuggestions.find(city => city.label === manualLocation.trim());
     if (suggestion) applyCitySuggestion(suggestion);
   }
 
-  function applyCurrentLocation(): Promise<void> {
+  async function applyCurrentLocation(): Promise<void> {
     const version = ++locationChangeVersion.current;
     const accountId = appliedAuthAccountIdRef.current ?? currentProfileId.current;
-    return new Promise((resolve, reject) => {
-      if (!navigator.geolocation) { reject(new Error("Location unavailable")); return; }
-      navigator.geolocation.getCurrentPosition(position => {
-        const coordinates = { label: "Current location", latitude: position.coords.latitude, longitude: position.coords.longitude };
-        void reverseGeocodeCity(coordinates.latitude, coordinates.longitude).catch(() => null).then(mapped => {
-          if (version !== locationChangeVersion.current || accountId !== (appliedAuthAccountIdRef.current ?? currentProfileId.current)) { resolve(); return; }
-          const next = withTimeZone(mapped ?? coordinates);
-          applyLocation(next);
-          setCityPickerOpen(false); setCityPickerOpenedFromMobileControls(false); resolve();
-        });
-      }, reject, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
-    });
+    const next = await requestCurrentSkyLocation();
+    if (version !== locationChangeVersion.current || accountId !== (appliedAuthAccountIdRef.current ?? currentProfileId.current)) return;
+    applyLocation(next);
+    setCityPickerOpen(false);
+    setCityPickerOpenedFromMobileControls(false);
   }
 
   function applyCitySuggestion(suggestion: CitySuggestion) {
@@ -14416,6 +13862,50 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
       const url = new URL(window.location.href); url.searchParams.delete("auth"); window.history.replaceState(window.history.state, "", url);
     }
   }
+  function openFullSkyChart() {
+    setCityPickerOpen(false);
+    setCityPickerOpenedFromMobileControls(false);
+    setMobileSkyControlsOpen(false);
+    setSkyFullChartOpen(true);
+  }
+
+  function selectSiteMenuAction(action: PortalMenuAction) {
+    switch (action) {
+      case "home":
+        setSelectedSkyDetail(null); navigateToPortalMode(userProfile ? "member" : "guest"); break;
+      case "calendar":
+      case "horoscopes":
+      case "learn":
+      case "account":
+      case "settings":
+        setSelectedSkyDetail(null); navigateToPortalMode(action); break;
+      case "guide": navigateToPortalMode("articles"); break;
+      case "profile": openYouPage(); break;
+      case "friends": setSelectedSkyDetail(null); navigateToFriends(); break;
+      case "login":
+      case "create": openAuthDialog(action); break;
+    }
+  }
+
+  const openingActionHandled = useRef(false);
+  useLayoutEffect(() => {
+    if (!openingAction || openingActionHandled.current) return;
+    openingActionHandled.current = true;
+    switch (openingAction.kind) {
+      case "profile":
+      case "login":
+      case "create":
+        if (!openingAction.signal?.aborted) selectSiteMenuAction(openingAction.kind);
+        break;
+      case "select-date": selectTransitDate(openingAction.date); break;
+      case "select-location": applyLocation(openingAction.location); break;
+      case "chart": openFullSkyChart(); break;
+      case "placement": openSkyListPlacement(openingAction.input); break;
+      case "event": openCalendarTransitDetail(openingAction.event); break;
+      default: selectSiteMenuAction(openingAction.kind);
+    }
+  }, [openingAction]);
+
   function renderSignupView(presentation?: "dialog") {
     return <SignupView key={authDialogIntent ?? accountIntent} hasPendingInvitation={pendingInvitationForSignup}
       initialForm={readPendingSignupForm()} initialMode={authDialogIntent ?? accountIntent} initialAccount={authSetupAccount}
@@ -14427,86 +13917,25 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
   return (
     <main onClick={selectedSkyDetail ? navigateSkyArticle : undefined} className={`app-shell theme-${theme} mode-${selectedSkyDetail ? "detail" : mode} ${sunriseOrbEnabled ? "sunrise-orb-enabled" : "sunrise-orb-disabled"} ${dyslexiaFriendlyFont ? "dyslexia-font-enabled" : "dyslexia-font-disabled"} `}>
       {!isSignupMode && <EphemerisStatus retainedAt={skyStatus === "stale" && !sky?.cacheState ? sky?.generatedAt : undefined} timeZone={sky?.location.timeZone} />}
-      {(authDialogIntent || isSignupMode) && <ModalPortal onClose={closeAuthentication} closeOnBackdrop titleId="auth-flow-title" className="auth-flow-modal" panelClassName="auth-dialog">
-        <Suspense fallback={<PageLoading message="Loading sign-in…" />}>{renderSignupView("dialog")}</Suspense>
-      </ModalPortal>}
+      {(authDialogIntent || isSignupMode) && <PortalAuthDialog onClose={closeAuthentication}>{renderSignupView("dialog")}</PortalAuthDialog>}
       {(
-        <header className="topbar">
-          <NavigationPill>
-            <button
-              className="brand-dot"
-              type="button"
-              aria-label="Home"
-              onClick={() => navigateToPortalMode(userProfile ? "member" : "guest")}
-            >
-              <BrandAsterisk size={22} />
-            </button>
-            <button
-              className="brand-word"
-              type="button"
-              aria-label="TLDR Astro home"
-              onClick={() => navigateToPortalMode(userProfile ? "member" : "guest")}
-            >
-              <span>TLDR<span className="brand-word__suffix"> Astro</span></span>
-            </button>
-
-            <nav className="site-nav" aria-label="Primary navigation">
-              <button className={isTodayMode && routeIssue !== "page" ? "active" : ""} onClick={() => navigateToPortalMode(userProfile ? "member" : "guest")}>
-                <SkyNavIcon size={18} />
-                <span>Sky</span>
-              </button>
-              <button className={navigationMode === "calendar" ? "active" : ""} type="button" onFocus={preloadCalendarExperience} onPointerEnter={preloadCalendarExperience} onClick={() => navigateToPortalMode("calendar")}>
-                <CalendarDays size={18} aria-hidden="true" />
-                <span>Calendar</span>
-              </button>
-              <button className={navigationMode === "horoscopes" ? "active" : ""} type="button" onClick={() => navigateToPortalMode("horoscopes")}><Moon size={18} aria-hidden="true" /><span>Horoscopes</span></button>
-              <button className={navigationMode === "articles" ? "active" : ""} type="button" onClick={() => navigateToPortalMode("articles")}><BookOpen size={18} aria-hidden="true" /><span>Guide</span></button>
-              {(
-                <>
-                  <button
-                    className={`primary-friends-nav ${navigationMode === "friends" ? "active" : ""}`}
-                    type="button"
-                    aria-label={`Friends${pendingFriendRequestCount > 0 ? `, ${pendingFriendRequestCount} pending ${pendingFriendRequestCount === 1 ? "request" : "requests"}` : ""}`}
-                    onFocus={preloadFriendsExperience}
-                    onClick={navigateToFriends}
-                    onPointerEnter={preloadFriendsExperience}
-                  >
-                    <FriendsNavIcon size={22} />
-                    <span>Friends</span>
-                    {pendingFriendRequestCount > 0 && (
-                      <span className="friends-nav-badge" aria-hidden="true">
-                        {pendingFriendRequestCount > 9 ? "9+" : pendingFriendRequestCount}
-                      </span>
-                    )}
-                  </button>
-                </>
-              )}
-            </nav>
-          </NavigationPill>
-
-        <div className="topbar-actions">
-          {showTransitDateControls && (
-            <button
-              className="sky-header-date-button"
-              id="header-date-trigger"
-              type="button"
-              ref={mobileDatePickerTriggerRef}
-              aria-haspopup="dialog"
-              aria-expanded={mobileSkyControlsOpen}
-              aria-controls="mobile-sky-controls"
-              aria-label={showSkyLocationControl
-                ? `${transitDateButtonLabel}, ${compactCityLabel(location.label)}`
-                : `Pick Date. Viewing transits for ${formatSkyFullChartDate(skyDate)}`}
-              onClick={() => {
-                setCityPickerOpen(false); setCityPickerOpenedFromMobileControls(false); setMenuOpen(false);
-                setMobileSkyControlsOpen(open => !open);
-              }}
-            >
-              <span className="sky-header-date-button__date">{transitDateButtonLabel}</span>
-              <ChevronDown className="sky-header-date-button__chevron" size={16} aria-hidden="true" />
-            </button>
-          )}
-          {showTransitDateControls && mobileSkyControlsOpen && <Suspense fallback={<span className="sr-only" role="status">Loading date controls…</span>}>
+        <PortalTopbar
+          skyActive={isTodayMode && routeIssue !== "page"} navigationMode={navigationMode}
+          onHome={() => navigateToPortalMode(userProfile ? "member" : "guest")}
+          onCalendar={() => navigateToPortalMode("calendar")}
+          onHoroscopes={() => navigateToPortalMode("horoscopes")}
+          onGuide={() => navigateToPortalMode("articles")}
+          onFriends={navigateToFriends} pendingFriendRequestCount={pendingFriendRequestCount}
+          preloadCalendar={preloadCalendarExperience} preloadFriends={preloadFriendsExperience}
+          showDate={showTransitDateControls} dateOpen={mobileSkyControlsOpen} dateRef={mobileDatePickerTriggerRef}
+          dateLabel={transitDateButtonLabel} dateAriaLabel={showSkyLocationControl
+            ? `${transitDateButtonLabel}, ${compactCityLabel(location.label)}`
+            : `Pick Date. Viewing transits for ${formatSkyFullChartDate(skyDate)}`}
+          onDate={() => {
+            setCityPickerOpen(false); setCityPickerOpenedFromMobileControls(false); setMenuOpen(false);
+            setMobileSkyControlsOpen(open => !open);
+          }}
+          dateDialog={showTransitDateControls && mobileSkyControlsOpen && <Suspense fallback={<span className="sr-only" role="status">Loading date controls…</span>}>
             <HeaderSkyControls value={skyDate} today={todaySkyDate} tomorrow={tomorrowSkyDate} onSelect={selectTransitDate}
               anchorRef={mobileDatePickerTriggerRef} onClose={() => { setMobileSkyControlsOpen(false); setCityPickerOpen(false); setCityPickerOpenedFromMobileControls(false); }}
               locationLabel={showSkyLocationControl ? compactCityLabel(location.label) : undefined}
@@ -14515,168 +13944,28 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
               onSubmitLocation={applyManualLocation} onCurrentLocation={applyCurrentLocation}
               results={hasMapboxToken() ? <CitySuggestions suggestions={citySuggestions.slice(0,3)} status={citySearchStatus} mapboxEnabled onSelect={applyCitySuggestion} /> : <p role="status">City search is unavailable right now.</p>} />
           </Suspense>}
-          <button
-            className={`topbar-icon profile-nav-button ${navigationMode === "profile" ? "active" : ""}`}
-            type="button"
-            aria-label="Your profile"
-            aria-current={navigationMode === "profile" ? "page" : undefined}
-            onFocus={preloadYouExperience}
-            onPointerEnter={preloadYouExperience}
-            onClick={openYouPage}
-          >
-            {headerProfile ? <ProfileAvatar name={headerProfile.name} email={headerProfile.email} avatarUrl={headerProfile.avatarUrl} /> : <User size={22} aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            className="topbar-icon menu-toggle"
-            id="site-menu-toggle"
-            ref={menuTriggerRef}
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            aria-controls="site-overflow-menu"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            onClick={() => {
-              setMobileSkyControlsOpen(false);
-              setMenuOpen((isOpen) => {
-                if (!isOpen && userProfile) {
-                  preloadYouExperience();
-                  preloadFriendsExperience();
-                }
-                return !isOpen;
-              });
-            }}
-          >
-            <span className="hamburger-icon" aria-hidden="true">
-              <span className="hamburger-line hamburger-line-top" />
-              <span className="hamburger-line hamburger-line-middle" />
-              <span className="hamburger-line hamburger-line-bottom" />
-            </span>
-          </button>
-          {menuOpen && (
-            <SiteMenuSheet onClose={() => setMenuOpen(false)} restoreFocusId="site-menu-toggle" menuRef={menuRef}
-              theme={theme} onThemeChange={setTheme} profile={remoteAccountId && !authAccountError ? userProfile : null} handle={ownSocialProfile?.handle}>
-            <div className="site-menu" id="site-overflow-menu" role="menu" aria-label="Site menu">
-              <button
-                className={isTodayMode && routeIssue !== "page" ? "active" : ""}
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setSelectedSkyDetail(null);
-                  navigateToPortalMode(userProfile ? "member" : "guest");
-                  setMenuOpen(false);
-                }}
-              >
-                <SkyNavIcon size={20} />
-                <span>Sky</span>
-              </button>
-              <button
-                className={navigationMode === "calendar" ? "active" : ""}
-                type="button"
-                role="menuitem"
-                onFocus={preloadCalendarExperience}
-                onPointerEnter={preloadCalendarExperience}
-                onClick={() => {
-                  setSelectedSkyDetail(null);
-                  navigateToPortalMode("calendar");
-                  setMenuOpen(false);
-                }}
-              >
-                <CalendarDays size={20} aria-hidden="true" />
-                <span>Calendar</span>
-              </button>
-              <button type="button" role="menuitem" className={navigationMode === "horoscopes" ? "active" : ""} onClick={() => { setSelectedSkyDetail(null); navigateToPortalMode("horoscopes"); setMenuOpen(false); }}><Moon size={20} aria-hidden="true" /><span>Horoscopes</span></button>
-              <button className={navigationMode === "articles" ? "active" : ""} type="button" role="menuitem" onClick={() => { navigateToPortalMode("articles"); setMenuOpen(false); }}><BookOpen size={20} aria-hidden="true" /><span>Guide</span></button>
-              {(
-                <>
-                  <button
-                    className={navigationMode === "profile" ? "active" : ""}
-                    type="button"
-                    role="menuitem"
-                    onFocus={preloadYouExperience}
-                    onClick={() => {
-                      openYouPage();
-                      setMenuOpen(false);
-                    }}
-                    onPointerEnter={preloadYouExperience}
-                  >
-                    <SmileNavIcon />
-                    <span>You</span>
-                  </button>
-                  <button
-                    className={`site-menu-friends ${navigationMode === "friends" ? "active" : ""}`}
-                    type="button"
-                    role="menuitem"
-                    aria-label={`Friends${pendingFriendRequestCount > 0 ? `, ${pendingFriendRequestCount} pending ${pendingFriendRequestCount === 1 ? "request" : "requests"}` : ""}`}
-                    onFocus={preloadFriendsExperience}
-                    onClick={() => { setSelectedSkyDetail(null); navigateToFriends(); setMenuOpen(false); }}
-                    onPointerEnter={preloadFriendsExperience}
-                  >
-                    <FriendsNavIcon size={22} />
-                    <span>Friends</span>
-                    {pendingFriendRequestCount > 0 && (
-                      <span className="friends-nav-badge friends-nav-badge-menu" aria-hidden="true">
-                        {pendingFriendRequestCount > 9 ? "9+" : pendingFriendRequestCount}
-                      </span>
-                    )}
-                  </button>
-                </>
-              )}
-              <button
-                className={navigationMode === "learn" ? "active" : ""}
-                type="button"
-                role="menuitem"
-                onFocus={preloadLearnExperience}
-                onPointerEnter={preloadLearnExperience}
-                onClick={() => {
-                  setSelectedSkyDetail(null);
-                  navigateToPortalMode("learn");
-                  setMenuOpen(false);
-                }}
-              >
-                <BookOpen size={20} aria-hidden="true" />
-                <span>Learn</span>
-              </button>
-              {userProfile && (
-                <button className={navigationMode === "account" ? "active" : ""} type="button" role="menuitem" onClick={() => { setSelectedSkyDetail(null); navigateToPortalMode("account"); setMenuOpen(false); }}>
-                  <User size={20} aria-hidden="true" />
-                  <span>Account</span>
-                </button>
-              )}
-              <button className={navigationMode === "settings" ? "active" : ""} type="button" role="menuitem" onClick={() => { setSelectedSkyDetail(null); navigateToPortalMode("settings"); setMenuOpen(false); }}>
-                <Settings size={20} aria-hidden="true" />
-                <span>Settings</span>
-              </button>
-              {!(isAuthConfigured && !authAccountChecked) && !remoteAccountId && (
-                <div className="site-menu-auth" aria-label="Account actions">
-                  <button
-                    className="site-menu-join"
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      openAuthDialog("create");
-                      setMenuOpen(false);
-                    }}
-                  >
-                    Join tldr astro
-                  </button>
-                  <button
-                    className="site-menu-login"
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      openAuthDialog("login");
-                      setMenuOpen(false);
-                    }}
-                  >
-                    Login
-                  </button>
-                </div>
-              )}
-            </div>
-            </SiteMenuSheet>
-          )}
-        </div>
-        </header>
+          profileAvatar={headerProfile ? <ProfileAvatar name={headerProfile.name} email={headerProfile.email} avatarUrl={headerProfile.avatarUrl} /> : undefined}
+          onProfile={openYouPage} preloadProfile={preloadYouExperience}
+          menuOpen={menuOpen} menuRef={menuTriggerRef}
+          onMenu={() => {
+            setMobileSkyControlsOpen(false);
+            setMenuOpen((isOpen) => {
+              if (!isOpen && userProfile) {
+                preloadYouExperience();
+                preloadFriendsExperience();
+              }
+              return !isOpen;
+            });
+          }}
+          menu={menuOpen && <PortalSiteMenu
+            skyActive={isTodayMode && routeIssue !== "page"} navigationMode={navigationMode}
+            hasProfile={Boolean(userProfile)} showAuth={!(isAuthConfigured && !authAccountChecked) && !remoteAccountId}
+            pendingFriendRequestCount={pendingFriendRequestCount}
+            onSelect={selectSiteMenuAction} onClose={() => setMenuOpen(false)} menuRef={menuRef}
+            theme={theme} onThemeChange={setTheme} profile={remoteAccountId && !authAccountError ? userProfile : null}
+            handle={ownSocialProfile?.handle} preloadCalendar={preloadCalendarExperience} preloadProfile={preloadYouExperience}
+            preloadFriends={preloadFriendsExperience} preloadLearn={preloadLearnExperience} />}
+        />
       )}
 
       <PageLoadBoundary resetKey={`${mode}:${skyDetailRoutePath ?? ""}`}>
@@ -14753,19 +14042,7 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
                   </section>
             )}
             {!isSignupMode && !usesFullPageLayout && !isSkyLoading && sky && (
-              <section className="sky-panel sky-chart-column chart-layout__visual" aria-label="Current sky">
-                <div className="chart-shell sky-chart-shell">
-                  <div className="chart-frame">
-                    <InteractiveZodiacWheel snapshot={sky} />
-                  </div>
-                </div>
-                <button id={`${skyFullChartTitleId}-open`} type="button" className="sky-chart-expand" aria-label="Open full current sky chart" onClick={() => {
-                                                setCityPickerOpen(false);
-                          setCityPickerOpenedFromMobileControls(false);
-                          setMobileSkyControlsOpen(false);
-                          setSkyFullChartOpen(true);
-                        }}><Maximize2 size={24} aria-hidden="true" /></button>
-              </section>
+              <SkyChartPanel sky={sky} onOpen={openFullSkyChart} />
             )}
             {!isSignupMode && !usesFullPageLayout && isSkyLoading && (
               <section className="sky-panel sky-chart-column chart-layout__visual" aria-label="Loading current sky chart">
@@ -14808,7 +14085,7 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
                     {isSkyLoading ? null : sky ? (
                       <SkyCards
                         onOpenEvent={openCalendarTransitDetail}
-                        onOpenDetail={openSkyDetail}
+                        onOpenPlacement={openSkyListPlacement}
                         generatedContent={skyGeneratedContent}
                         sky={sky}
                         dateLabel={formatSkyFullChartDate(skyDate)}
@@ -14821,32 +14098,18 @@ export function App({ initialSkyLoad = null }: { initialSkyLoad?: InitialSkyLoad
                     <PageLoadError message="The placement readings could not load. Please try again."
                       onRetry={() => setSkyPlacementFallbackRetryKey(value => value + 1)} />
                   )}
-                  {!isSkyLoading && sky && mode === "guest" && (
+                  {!isSkyLoading && sky && (
                     <TodayView
                       sky={sky}
                       positions={sky.positions}
                       aspects={sky.aspects}
                       generatedAt={sky.generatedAt}
-                      generatedContent={skyGeneratedContent}
+                      previewPlacement={previewSkyListPlacement}
                       contentStatus={skyPlacementFallbackStatus}
                       locationLatitude={sky.location.latitude}
                       moonEvent={sky.moonEvent}
-                      lifeAreaFocus={[]}
-                      onOpenDetail={openSkyDetail}
-                    />
-                  )}
-                  {!isSkyLoading && sky && mode === "member" && (
-                    <TodayView
-                      sky={sky}
-                      positions={sky.positions}
-                      aspects={sky.aspects}
-                      generatedAt={sky.generatedAt}
-                      generatedContent={skyGeneratedContent}
-                      contentStatus={skyPlacementFallbackStatus}
-                      locationLatitude={sky.location.latitude}
-                      moonEvent={sky.moonEvent}
-                      lifeAreaFocus={userLifeAreaFocus}
-                      onOpenDetail={openSkyDetail}
+                      orderPlacements={mode === "member" ? orderSkyPlacements : undefined}
+                      onOpenPlacement={openSkyListPlacement}
                     />
                   )}
                   {!isSkyLoading && sky && (import.meta.env.DEV || String(import.meta.env.VITE_ASTRO_DIAGNOSTICS ?? "false").toLowerCase() === "true") && (
@@ -15913,29 +15176,11 @@ function retrogradeSummaryCaption(
   )?.body ?? retrogradeSummaryFallback();
 }
 
-function retrogradePlacementTitle(position: PlanetPosition) {
-  return `${skyDisplayPlanetName(position.planet)} Rx in ${position.sign}`;
-}
-
-function retrogradeRangeText(position: PlanetPosition) {
-  if (!position.retrogradeStart || !position.retrogradeEnd) {
-    return null;
-  }
-
-  return astrologyDateRangeLabel(
-    position.retrogradeStart,
-    position.retrogradeEnd,
-    position.transitTimeZone || "UTC"
-  );
-}
 
 function formatSignChapter(sign: string, signTransitEndDate?: string | null) {
   return signTransitEndDate ? `${sign} chapter until ${formatRetrogradeDate(signTransitEndDate)}` : null;
 }
 
-function activeRetrogradePositions(positions: PlanetPosition[]) {
-  return positions.filter((position) => isDisplayRetrograde(position));
-}
 
 function retrogradeRemainingCountLabel(generatedAt: string, position: PlanetPosition) {
   const count = formatRetrogradeCountChip(generatedAt, position.retrogradeEnd ?? undefined, position.transitTimeZone || "UTC");
@@ -15951,184 +15196,6 @@ export function primaryPlacementDurationLabel(position: PlanetPosition, generate
   return compactTransitDurationLabel(position, generatedAt);
 }
 
-function SkyCards({
-  onOpenEvent,
-  onOpenDetail,
-  generatedContent,
-  sky,
-  dateLabel,
-  locationLabel
-}: {
-  onOpenEvent: (event: LunarCalendarEvent) => void;
-  onOpenDetail: (detail: SkyDetail) => void;
-  generatedContent: Map<string, LiveGeneratedContent>;
-  sky: SkySnapshot;
-  dateLabel: string;
-  locationLabel: string;
-}) {
-  const [dailyEvents, setDailyEvents] = useState<{ key: string; events: LunarCalendarEvent[] }>({ key: "", events: [] });
-  const [summaryFactsError, setSummaryFactsError] = useState<string | null>(null);
-  const [summaryFactsRetry, setSummaryFactsRetry] = useState(0);
-  const timeZone = sky.location.timeZone || "UTC";
-  const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(sky.generatedAt));
-  const requestKey = `${dayKey}:${sky.location.latitude}:${sky.location.longitude}:${timeZone}`;
-  useEffect(() => {
-    let active = true;
-    setSummaryFactsError(null);
-    if (sky.dailyEvents) return;
-    const anchor = new Date(sky.generatedAt);
-    void import("./services/calendarApi").then(({ getLunarCalendarFromApi }) => getLunarCalendarFromApi(sky.location, "week", anchor, "full"))
-      .catch(() => import("./services/skyCalculationClient").then(({ getLunarCalendarWeekOffMainThread }) => getLunarCalendarWeekOffMainThread(sky.location, anchor, { detail: "full" })))
-      .then(async calendar => {
-        const events = calendar.days.find(day => day.dateKey === dayKey)?.events.filter(event => event.type === "aspect" || event.type === "ingress" || event.type === "station" || event.type === "lunation") ?? [];
-        if (!active) return;
-        setDailyEvents({ key: requestKey, events });
-
-      }).catch(error => {
-        console.warn("Daily sky events could not load.", error);
-        if (active) setSummaryFactsError(requestKey);
-      });
-    return () => { active = false; };
-  }, [requestKey, summaryFactsRetry, sky.dailyEvents]);
-  const events = sky.dailyEvents ?? (dailyEvents.key === requestKey ? dailyEvents.events : []);
-  const sun = sky.positions.find((position) => position.planet === "Sun");
-  const moon = sky.positions.find((position) => position.planet === "Moon");
-  // Use the event-time ephemeris event supplied by the snapshot. Do not infer
-  // a future event sign from the Moon's mean motion for this narrative.
-  const todayLunation = events.filter(event => event.type === "lunation" && event.primary !== false && event.sign).sort((a, b) => (a.eclipseType === "solar" ? 0 : a.eclipseType === "lunar" ? 1 : a.title.includes("New") ? 2 : 3) - (b.eclipseType === "solar" ? 0 : b.eclipseType === "lunar" ? 1 : b.title.includes("New") ? 2 : 3))[0];
-  const event = todayLunation ? { name: todayLunation.title.includes("Full") ? "Full Moon" : "New Moon", sign: todayLunation.sign!, occursAt: todayLunation.startsAt, eclipseType: todayLunation.eclipseType } : sky.moonEvent;
-  const selectedDate = new Date(sky.generatedAt);
-  const eventDate = event ? new Date(event.occursAt) : null;
-  const validEvent = event && eventDate && Number.isFinite(eventDate.getTime())
-    && Number.isFinite(selectedDate.getTime()) && (Boolean(todayLunation) || eventDate >= selectedDate);
-  const eventIsToday = Boolean(validEvent && eventDate && new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(eventDate) === dayKey);
-  const exactEventKey = eventIsToday && event ? `${requestKey}:${event.occursAt}:${event.name}:${event.eclipseType ?? ""}` : "";
-  const [summaryEventSky, setSummaryEventSky] = useState<{ key: string; placements: ReturnType<typeof skySummaryEventPlacements> | null } | null>(null);
-  useEffect(() => {
-    if (!exactEventKey || !event) return;
-    let active = true;
-    void import("./services/skyApi").then(({ getSkyOnlineFirst }) =>
-      getSkyOnlineFirst(sky.location, new Date(event.occursAt), false))
-      .then(exactSky => {
-        const placements = skySummaryEventPlacements(event, exactSky.positions);
-        if (active) setSummaryEventSky({ key: exactEventKey, placements });
-      }).catch(error => {
-        console.warn("Daily sky lunation placements could not be verified.", error);
-        if (!active) return;
-        // A disproven calendar event is resolved and omitted. A failed
-        // calculation still needs Retry before its facts can be used.
-        if (error instanceof Error && error.message.startsWith("IMPOSSIBLE_SKY:")) {
-          setSummaryEventSky({ key: exactEventKey, placements: null });
-        } else setSummaryFactsError(exactEventKey);
-      });
-    return () => { active = false; };
-  }, [exactEventKey, summaryFactsRetry]);
-  const eventResolved = summaryEventSky?.key === exactEventKey;
-  const verifiedEventSky = eventResolved ? summaryEventSky.placements : null;
-  const sunTransition = skySunTransition(events, sky.generatedAt, timeZone);
-  const summaryFacts = {
-    sun,
-    sunTransition,
-    moon,
-    moonIsVoid: sky.moonStatus?.kind === "void",
-    retrogradePlacements: activeRetrogradePositions(sky.positions).map(position => ({ ...position, planet: skyDisplayPlanetName(position.planet) })),
-    asOf: sky.generatedAt,
-    voidRemainingLabel: sky.moonStatus?.remainingLabel,
-    voidNextSign: sky.moonStatus?.nextSign,
-    event: validEvent && (!eventIsToday || verifiedEventSky) ? {
-      name: event.name,
-      sun: verifiedEventSky?.sun,
-      degree: verifiedEventSky?.moon.degree,
-      eclipseType: event.eclipseType,
-      sign: event.sign,
-      isToday: eventIsToday,
-      countdown: lunationCountdownLabel(selectedDate, eventDate, sky.location.timeZone).toLowerCase()
-    } : undefined,
-    ...calendarSeasonTransitionFactsFromSun({
-      sunSign: sun?.sign,
-      transitEnd: sun?.transitEnd,
-      asOf: sky.generatedAt,
-      timeZone
-    })
-  };
-
-  return (
-    <>
-      <section className="sky-today-ledger sky-daily-summary" aria-label="The sky today">
-        <header className="sky-today-ledger__head">
-          <h3>
-            <span>The sky</span>
-            {" "}
-            <span className="soft">today</span>
-          </h3>
-          <p>
-            <span>{dateLabel}</span>
-            <span>{locationLabel}</span>
-          </p>
-        </header>
-
-        <PublishedSkySummary facts={summaryFacts} events={events}
-          factsReady={(Boolean(sky.dailyEvents) || dailyEvents.key === requestKey) && (!exactEventKey || eventResolved)}
-          factsError={summaryFactsError === requestKey || Boolean(exactEventKey && summaryFactsError === exactEventKey)}
-          onRetryFacts={() => setSummaryFactsRetry(value => value + 1)}>
-          {summaryParts => skySummaryParagraphs(summaryParts).map((paragraph, paragraphIndex) => <FormattedParagraph key={paragraphIndex} parts={paragraph} renderPart={(part, index) => {
-            if (part.action === "event") {
-              const item = events.find(event => event.id === part.eventId);
-              if (!item) return null;
-              const route = item.type === "aspect" && item.planets && item.aspect
-                ? `${skyAspectRoutePath({ from: item.planets[0], to: item.planets[1], type: item.aspect })}/at/${encodeURIComponent(item.startsAt)}`
-                : skyPlacementRoutePath({ planet: item.planet!, sign: item.toSign || item.sign });
-              return <a key={index} className="sky-daily-summary__link" href={`#${route}`} onClick={click => {
-                if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
-                click.preventDefault(); onOpenEvent(item);
-              }}><FormattedText text={part.text} /></a>;
-            }
-            const placement = part.action === "sun" ? sunTransition ? sun : verifiedEventSky?.sun ?? sun : part.action === "moon" ? moon
-              : part.action === "retrograde" ? sky.positions.find(position => skyDisplayPlanetName(position.planet) === part.planet) : undefined;
-            if (placement) {
-              return (
-                <a key={index} className="sky-daily-summary__link" href={`#${skyPlacementRoutePath(placement)}`}
-                  aria-label={`Read about ${placement.planet} in ${placement.sign}`}
-                  onClick={click => {
-                    if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
-                    click.preventDefault();
-                    onOpenDetail(currentSkyPlacementDetailArticle({
-                      aspects: sky.aspects,
-                      aspectFacts: sky.placementAspectFacts,
-                      generatedAt: sky.generatedAt,
-                      generatedContent,
-                      locationLatitude: sky.location.latitude,
-                      locationTimeZone: sky.location.timeZone,
-                      moonEvent: sky.moonEvent,
-                      onOpenDetail,
-                      position: placement,
-                      positions: skyNodeDisplayPositions(sky.positions)
-                    }));
-                  }}>
-                  <FormattedText text={part.text} />
-                </a>
-              );
-            }
-            if (part.action === "lunation" && event) {
-              return (
-                <a key={index} className="sky-daily-summary__link"
-                  href={`#sky/lunation/${event.occursAt.slice(0, 10)}/${normalizeContentIdPart(event.sign)}`}>
-                  <FormattedText text={part.text} />
-                </a>
-              );
-            }
-            if (part.highlight) return <mark key={index} className="content-highlight"><FormattedText text={part.text} /></mark>;
-            return undefined;
-          }} />)}
-        </PublishedSkySummary>
-
-
-      </section>
-      <Suspense fallback={null}><SkyDebilityCard generatedContent={generatedContent} positions={sky.positions} /></Suspense>
-
-    </>
-  );
-}
 
 function RetrogradeCallout({
   aspects,
@@ -16317,206 +15384,10 @@ function RetrogradeCallout({
   );
 }
 
-function TodayView({
-  sky,
-  positions,
-  aspects,
-  generatedAt,
-  generatedContent,
-  contentStatus,
-  locationLatitude,
-  moonEvent,
-  lifeAreaFocus,
-  onOpenDetail
-}: {
-  sky: SkySnapshot;
-  positions: PlanetPosition[];
-  aspects: SkySnapshot["aspects"];
-  generatedAt: string;
-  generatedContent: GeneratedContentMap;
-  contentStatus: SkyPlacementContentStatus;
-  locationLatitude?: number | null;
-  moonEvent?: SkySnapshot["moonEvent"] | null;
-  lifeAreaFocus: LifeAreaFocus[];
-  onOpenDetail: (detail: SkyDetail) => void;
-}) {
-  return (
-    <SkyTodayView
-      placements={<>
-        <PlacementTable
-          positions={positions}
-          aspects={aspects}
-          generatedAt={generatedAt}
-          generatedContent={generatedContent}
-          contentStatus={contentStatus}
-          locationLatitude={locationLatitude}
-          moonEvent={moonEvent}
-          lifeAreaFocus={lifeAreaFocus}
-          onOpenDetail={onOpenDetail}
-        />
-        <SkyAngles sky={sky} />
-      </>}
-      aspects={null}
-    />
-  );
-}
-
-function SkyAngles({ sky }: { sky: SkySnapshot }) {
-  const angles = [
-    { planet: "Ascendant", glyph: "AC", longitude: sky.ascendantLongitude },
-    { planet: "Midheaven", glyph: "MC", longitude: sky.midheavenLongitude }
-  ].flatMap(angle => typeof angle.longitude === "number" && Number.isFinite(angle.longitude)
-    ? [positionFromLongitude({ ...angle, longitude: angle.longitude })] : []);
-  if (!angles.length) return null;
-  return <section className="sky-placement-group sky-angle-group" aria-label="Angles">
-    <h3>Angles</h3>
-    <div className="placement-table">
-      {angles.map(angle => <PlacementTableRow key={angle.planet} asButton disabled
-        title={`${angle.planet} in ${angle.sign}`} pointName={angle.planet}
-        glyph={angle.glyph} sign={angle.sign} metadata={formatPlanetDegree(angle)} />)}
-    </div>
-  </section>;
-}
 
 function placementDetailKicker(position: PlanetPosition, activeAspects: SkySnapshot["aspects"]) {
   return "";
 }
-
-function placementDetailTitle(position: PlanetPosition, _activeAspects: SkySnapshot["aspects"]) {
-  if (isDisplayRetrograde(position)) {
-    return retrogradePlacementTitle(position);
-  }
-
-  return `${skyDisplayPlanetName(position.planet)} in ${position.sign}`;
-}
-
-function PlacementTable({
-  positions,
-  aspects,
-  generatedAt,
-  generatedContent,
-  contentStatus,
-  locationLatitude,
-  moonEvent,
-  lifeAreaFocus,
-  onOpenDetail
-}: {
-  positions: PlanetPosition[];
-  aspects: SkySnapshot["aspects"];
-  generatedAt: string;
-  generatedContent: GeneratedContentMap;
-  contentStatus: SkyPlacementContentStatus;
-  locationLatitude?: number | null;
-  moonEvent?: SkySnapshot["moonEvent"] | null;
-  lifeAreaFocus: LifeAreaFocus[];
-  onOpenDetail: (detail: SkyDetail) => void;
-}) {
-  const displayPositions = useMemo(() => skyNodeDisplayPositions(positions), [positions]);
-  const orderedPositions = useMemo(
-    () => rankSkyPositionsByLifeAreaFocus(
-      skyPlacementPlanetOrder
-        .map((planet) => displayPositions.find((position) => position.planet === planet))
-        .filter((position): position is PlanetPosition => Boolean(position)),
-      lifeAreaFocus
-    ),
-    [displayPositions, lifeAreaFocus]
-  );
-  const cardsSettled = skyPlacementCardsSettled(orderedPositions, contentStatus, skyPlacementPlanetOrder.length);
-  const holdingCards = useMinimumLoading(!cardsSettled);
-  const cardsLoading = contentStatus !== "error" && holdingCards;
-  const factsSettled = skyPlacementCardsSettled(orderedPositions, "ready", skyPlacementPlanetOrder.length);
-  const hasShownCards = useRef(false);
-  useLayoutEffect(() => {
-    if (!cardsLoading) hasShownCards.current = true;
-  }, [cardsLoading]);
-  useSkyCardsSettled(cardsSettled && !cardsLoading);
-  const aspectsByPlacement = useMemo(() => {
-    const nextAspects = new Map<string, SkySnapshot["aspects"]>();
-
-    aspects.forEach((aspect) => {
-      const fromAspects = nextAspects.get(aspect.from) ?? [];
-      fromAspects.push(aspect);
-      nextAspects.set(aspect.from, fromAspects);
-
-      const toAspects = nextAspects.get(aspect.to) ?? [];
-      toAspects.push(aspect);
-      nextAspects.set(aspect.to, toAspects);
-    });
-
-    nextAspects.forEach((placementAspects, planet) => {
-      nextAspects.set(planet, placementAspects.slice().sort((a, b) => a.orb - b.orb).slice(0, 2));
-    });
-
-    return nextAspects;
-  }, [aspects]);
-
-  // Initial loading remains complete. Later publication changes keep the native
-  // controls mounted so a press can finish while their old prose is withdrawn.
-  if (cardsLoading && (!hasShownCards.current || !factsSettled)) return <SkyPlacementListSkeleton count={skyPlacementPlanetOrder.length} grouped />;
-
-  return (
-    <>{cardsLoading ? <LoadingStatus>Loading description</LoadingStatus> : null}{[
-      { label: "Planets", positions: orderedPositions.filter(position => !["North Node", "South Node", "Lilith", "Chiron"].includes(position.planet)) },
-      { label: "Points", positions: ["North Node", "South Node", "Lilith", "Chiron"].flatMap(planet => orderedPositions.filter(position => position.planet === planet)) }
-    ].filter(group => group.positions.length).map(group => <section className="sky-placement-group" aria-label={group.label} key={group.label}>
-      <h3>{group.label}</h3>
-      <SkyPlacementList loading={cardsLoading}>
-        {group.positions.map((position) => {
-          const activeAspects = aspectsByPlacement.get(position.planet) ?? [];
-          const title = placementDetailTitle(position, activeAspects);
-          const solarPhase = solarPhaseStatusFor(position, positions);
-          const statuses = placementStatuses(position);
-          const isRetrograde = isDisplayRetrograde(position);
-          const transitRangeLabel = isRetrograde
-            ? retrogradeRangeText(position)
-            : placementTransitRangeLabel(position, generatedAt);
-          const placementReady = contentStatus === "ready" && Boolean(position.transitStart && position.transitEnd);
-          const rowSummary = placementReady ? skyListPlacementPreview({
-            position, displayPositions, aspects, generatedAt, generatedContent, locationLatitude, moonEvent
-          }) : "";
-          const descriptionState = skyPlacementDescriptionState(rowSummary,
-            contentStatus === "ready" && !placementReady ? "loading" : contentStatus);
-          const openDetail = () => onOpenDetail(currentSkyPlacementDetailArticle({
-            aspects,
-            generatedAt,
-            generatedContent,
-            locationLatitude,
-            moonEvent,
-            onOpenDetail,
-            position,
-            positions: displayPositions
-          }));
-
-          return (
-            <SkyPlacementListItem id={position.planet} key={position.planet}>
-              <PlanetPlacementRow
-                ariaLabel={`Read more about ${title}`}
-                degree={formatPlanetDegree(position)}
-                description={rowSummary}
-                descriptionLoading={cardsLoading || descriptionState === "loading"}
-                dignity={placementDignity(position, "sky")}
-                {...placementCardCountdowns(position, generatedAt)}
-                glyph={position.glyph}
-                onClick={openDetail}
-                pointName={position.planet}
-                progress={position.transitStart && position.transitEnd
-                  ? (Date.parse(generatedAt) - Date.parse(position.transitStart)) / (Date.parse(position.transitEnd) - Date.parse(position.transitStart))
-                  : undefined}
-                rangeLabel={transitRangeLabel}
-                retrograde={isRetrograde}
-                sign={position.sign}
-                statuses={solarPhase ? [...statuses, solarPhase] : statuses}
-                title={title}
-                variant="sky"
-              />
-            </SkyPlacementListItem>
-          );
-        })}
-      </SkyPlacementList>
-    </section>)}</>
-  );
-}
-
 
 
 function TransitResults({
@@ -16757,7 +15628,10 @@ function ProfileView({
   }, [targetDate, currentSky?.location.timeZone]);
 
   const [activePlacementRouteId, setActivePlacementRouteId] = useState<string | null>(null);
-  const [weeklyHoroscopeAssembly, setWeeklyHoroscopeAssembly] = useState<WeeklyHoroscopeAssembly | null>(null);
+  const [weeklyHoroscopeResult, setWeeklyHoroscopeResult] = useState<{
+    selection: string;
+    assembly: WeeklyHoroscopeAssembly;
+  } | null>(null);
   const [dailyMatchingNewMoon, setDailyMatchingNewMoon] = useState<{
     fullMoonEventDate: string;
     fact: MatchingNewMoonFact;
@@ -16785,22 +15659,26 @@ function ProfileView({
   const safeMoon = displayMoon || "your Moon";
   const safeRising = displayRising || "your rising sign";
   const natalPositions = natalSky?.positions ?? [];
+  const weeklyLocation = currentSky?.location ?? profileCurrentLocation(profile);
+  const weeklyContentIdentity = useMemo(() => JSON.stringify(
+    [...generatedContent].map(([key, row]) => [key, row.updatedAt]).sort((a, b) => a[0].localeCompare(b[0]))
+  ), [generatedContent]);
+  const weeklySelection = JSON.stringify([
+    profile.id, natalSky?.generatedAt, targetDate, displayRising, unknownBirthTime,
+    weeklyLocation?.latitude, weeklyLocation?.longitude, weeklyLocation?.timeZone,
+    contentPublicationGeneration,
+    weeklyContentIdentity
+  ]);
+  const weeklyHoroscopeAssembly = weeklyHoroscopeResult?.selection === weeklySelection
+    ? weeklyHoroscopeResult.assembly : null;
   useEffect(() => {
-    if (!natalSky || !displayRising || displayRising === "Rising pending") {
-      setWeeklyHoroscopeAssembly(null);
-      return;
-    }
-
-    const currentLocation = currentSky?.location ?? profileCurrentLocation(profile);
-    if (!currentLocation) {
-      setWeeklyHoroscopeAssembly(null);
+    if (!natalSky || !displayRising || displayRising === "Rising pending" || !weeklyLocation) {
       return;
     }
 
     let cancelled = false;
-    setWeeklyHoroscopeAssembly((current) => current
-      ? { ...current, status: "loading" }
-      : null);
+    // Revalidating unchanged facts and publications must not unmount the cards.
+    // A different selection is hidden synchronously until its own result arrives.
     const dailyDriver = currentSky ? dailyGlanceDriver(currentSky, natalSky, unknownBirthTime) : null;
     const dailyServedUnitsByDate = dailyDriver
       ? {
@@ -16819,21 +15697,16 @@ function ProfileView({
           userId: profile.id,
           natalSky,
           risingSign: displayRising,
-          location: currentLocation,
+          location: weeklyLocation,
           now: dateFromInput(targetDate),
           dailyServedUnitsByDate,
           generatedContent
         })
           .then((assembly) => {
-            if (!cancelled) setWeeklyHoroscopeAssembly(assembly);
+            if (!cancelled) setWeeklyHoroscopeResult({ selection: weeklySelection, assembly });
           })
           .catch((error) => {
-            console.warn("Weekly horoscope assembly failed; hiding unavailable cards.", error);
-            if (!cancelled) {
-              setWeeklyHoroscopeAssembly((current) => current
-                ? { ...current, status: "error" }
-                : null);
-            }
+            console.warn("Weekly horoscope refresh failed.", error);
           });
       }, 0);
     });
@@ -16844,22 +15717,9 @@ function ProfileView({
       window.clearTimeout(weeklyAssemblyTimer);
     };
   }, [
-    profile.id,
-    profile.currentLocation,
-    profile.currentLocationData?.label,
-    profile.currentLocationData?.latitude,
-    profile.currentLocationData?.longitude,
-    profile.currentLocationData?.timeZone,
-    natalSky?.generatedAt,
     currentSky?.generatedAt,
-    currentSky?.location.latitude,
-    currentSky?.location.longitude,
-    currentSky?.location.timeZone,
-    displayRising,
     fallbackArchitectureV3Version,
-    generatedContent,
-    unknownBirthTime,
-    targetDate
+    weeklySelection
   ]);
   const lunationBlendYouFallbackEnabled = String(
     import.meta.env.VITE_ENABLE_LUNATION_BLEND_YOU_FALLBACK ?? "true"
@@ -17849,7 +16709,7 @@ function ProfileView({
       : moonEvent.name === "New Moon"
         ? "new-moon"
         : "full-moon";
-    void reportLiveOmittedSections(JSON.parse(dailyOmittedReviewFlagsJson), {
+    void loadYouPage().then(({ reportLiveOmittedSections }) => reportLiveOmittedSections(JSON.parse(dailyOmittedReviewFlagsJson), {
       surface: "you-daily",
       headline: dailySpecialSections[0]?.headline ?? `${moonEvent.name} for ${displayRising} Rising`,
       eventDate: moonEvent.occursAt,
@@ -17857,7 +16717,7 @@ function ProfileView({
       sign: normalizeContentIdPart(moonEvent.sign),
       risingSign: normalizeContentIdPart(displayRising),
       timeZone: currentSky.location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-    });
+    }));
   }, [
     currentSky?.moonEvent?.eclipseType,
     currentSky?.moonEvent?.name,
@@ -18060,3 +16920,5 @@ export const friendsViewModelDependencies = {
   transitOrbValue,
   transitWheelAspectLines
 };
+
+export { placementTransitEndpoints } from "./SkyOpeningView";

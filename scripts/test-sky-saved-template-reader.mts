@@ -30,6 +30,18 @@ await test('approved saved-template delivers its complete general copy and twelv
   assert.ok(selected.sourceKeys.includes(edition.contentKey));
 });
 
+await test('planet filtering preserves duplicate identity ordering and complete selected copy', async () => {
+  const other = await compiledReaderFixture({ planet: 'venus', sign: 'taurus' });
+  const foreign = compiledReaderRow(other, saved.id);
+  assert.equal(select([foreign, saved]), null, 'An earlier eligible duplicate still owns the identity.');
+  assert.deepEqual(select([saved, foreign]), select([saved]), 'A selected first identity keeps every field.');
+  const invalid = structuredClone(foreign);
+  invalid.source_snapshot.ownerApproval.compiledHash = 'changed';
+  assert.deepEqual(select([invalid, saved]), select([saved]), 'An unapproved duplicate cannot hide approved copy.');
+  const unrelated = compiledReaderRow(other, '00000000-0000-4000-8000-000000000088');
+  assert.deepEqual(select([unrelated, saved]), select([saved]), 'Unrelated editions cannot change the complete reading.');
+});
+
 await test('standalone article renders the complete approved markdown with its title once', () => {
   const markdown = skyArticleReaderMarkdown(edition);
   assert.equal(markdown, edition.compiledMarkdown.replace(/^# Synthetic saved-template article\n/u, ''));

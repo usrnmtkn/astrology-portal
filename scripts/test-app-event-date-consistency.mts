@@ -14,7 +14,7 @@ const vite = await createServer({
     if (baseline && /\/src\/(?:App\.tsx|services\/ephemeris\.ts|features\/calendar\/(?:seasonWindow|lunarDayResolver)\.ts)$/.test(id)) {
       code = execFileSync("git", ["show", `HEAD:${path.relative(process.cwd(), id)}`], { encoding: "utf8" });
     }
-    if (id.endsWith("/src/App.tsx")) return code + "\nexport { formatCountdown, transitItemTimingDisplay, formatPlacementTransitEndpoint, formatEditorialDateRange, formatEditorialTime, personalTransitPackageWindow, transitItemActivationTimingWindow, skyPlacementAspectExactDate, skyPlacementEgressDateLabel };";
+    if (id.endsWith("/src/App.tsx")) return code + "\nexport { formatCountdown, transitItemTimingDisplay, formatPlacementTransitEndpoint, formatEditorialDate, formatEditorialDateRange, formatEditorialTime, personalTransitPackageWindow, transitItemActivationTimingWindow, skyPlacementAspectExactDate, skyPlacementEgressDateLabel };";
     if (id.endsWith("/src/features/calendar/LunarCalendar.tsx")) return code + "\nexport { monthAnchorFromDateKey, calendarStorageKey };";
     if (id.includes("/fallbackArchitectureV3/authored-inputs/") && id.endsWith(".json?url")) return `export default ${fs.readFileSync(id.slice(0, -4), "utf8")};`;
     return code;
@@ -34,8 +34,53 @@ try {
   const { sunIngressSeasonWindow, sunIngressSeasonSign } = await vite.ssrLoadModule("/src/features/calendar/seasonWindow.ts");
   const { resolveLunarDay } = await vite.ssrLoadModule("/src/features/calendar/lunarDayResolver.ts");
   const calendarUi = await vite.ssrLoadModule("/src/features/calendar/LunarCalendar.tsx");
+  const aspectTiming = await vite.ssrLoadModule("/src/services/skyAspectTiming.ts");
   const { skySunTransition } = await vite.ssrLoadModule("/src/content/skySunTransition.ts");
   const zones = ["America/New_York", "UTC", "Asia/Tokyo"];
+  const labelZones = [...zones, "Pacific/Kiritimati", "Etc/GMT+12"];
+  const labelInstants = ["1901-11-01T12:00:00Z", "2026-03-08T06:30:00Z", "2026-03-08T07:30:00Z", "2026-11-01T05:30:00Z", "2027-01-01T01:00:00Z"];
+  const nativeDateTimeFormat = Intl.DateTimeFormat;
+  for (const timeZone of labelZones) for (const year of [false, true]) app.formatEditorialDate(new Date(labelInstants[0]), year, timeZone);
+  let constructed = 0;
+  Intl.DateTimeFormat = new Proxy(nativeDateTimeFormat, { construct(target, args) { constructed++; return Reflect.construct(target, args); } });
+  try {
+    for (const timeZone of labelZones) for (const year of [false, true]) for (const instant of labelInstants) {
+      const expected = new nativeDateTimeFormat("en-US", { month: "short", day: "numeric", timeZone, ...(year ? { year: "numeric" } : {}) }).format(new Date(instant));
+      assert.equal(app.formatEditorialDate(new Date(instant), year, timeZone), expected);
+    }
+    assert.equal(constructed, 0, "Repeated labels reuse locale rules while preserving each instant and zone.");
+  } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
+  assert.throws(() => app.formatEditorialDate(new Date(), false, "Invalid/TimeZone"), RangeError);
+  assert.throws(() => app.formatEditorialDate(new Date("invalid"), false, "UTC"), RangeError);
+  const boundedZones = [...labelZones, "Europe/London", "Europe/Paris", "America/Los_Angeles", "America/Chicago", "America/Anchorage", "Pacific/Honolulu", "Australia/Sydney", "Pacific/Auckland", "Asia/Kolkata", "Asia/Singapore", "Africa/Johannesburg"];
+  const styles = boundedZones.flatMap(timeZone => [false, true].map(year => ({ timeZone, year })));
+  const checkLabel = ({ timeZone, year }: { timeZone: string; year: boolean }) => {
+    const date = new Date(labelInstants[3]);
+    const expected = new nativeDateTimeFormat("en-US", { month: "short", day: "numeric", timeZone, ...(year ? { year: "numeric" } : {}) }).format(date);
+    assert.equal(app.formatEditorialDate(date, year, timeZone), expected);
+  };
+  const partDate = new Date(labelInstants[3]);
+  const expectedParts = (timeZone?: string) => Object.fromEntries(new nativeDateTimeFormat("en-US", { year: "numeric", month: "numeric", day: "numeric", timeZone }).formatToParts(partDate).map(part => [part.type, part.value]));
+  assert.deepEqual(aspectTiming.localDateParts(partDate, "America/New_York"), expectedParts("America/New_York"));
+  checkLabel({ timeZone: "America/New_York", year: false });
+  constructed = 0;
+  Intl.DateTimeFormat = new Proxy(nativeDateTimeFormat, { construct(target, args) { constructed++; return Reflect.construct(target, args); } });
+  try {
+    for (let i = 0; i < 2; i++) assert.deepEqual(aspectTiming.localDateParts(partDate, "Invalid/SharedFormatterFixture"), expectedParts());
+    assert.equal(constructed, 3, "Invalid-zone validation is cached while implicit-zone formatters remain fresh.");
+  } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
+  assert.equal(styles.length, 32);
+  styles.forEach(checkLabel);
+  constructed = 0;
+  Intl.DateTimeFormat = new Proxy(nativeDateTimeFormat, { construct(target, args) { constructed++; return Reflect.construct(target, args); } });
+  try {
+    styles.forEach(checkLabel);
+    assert.equal(constructed, 0, "A complete 32-rule working set stays reusable.");
+    checkLabel({ timeZone: "Europe/Berlin", year: false });
+    constructed = 0;
+    styles.forEach(checkLabel);
+    assert.ok(constructed > 0, "A 33rd rule evicts cached rules rather than growing an unbounded cache.");
+  } finally { Intl.DateTimeFormat = nativeDateTimeFormat; }
   for (const [dateKey, signIndex] of [["2026-09-14", 5], ["2027-01-12", 9]] as const) {
     for (const timeZone of zones) {
       const location = { label: "Test location", latitude: 40.7, longitude: -74, timeZone };

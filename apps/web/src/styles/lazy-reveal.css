@@ -101,9 +101,9 @@
   animation: lazy-fade var(--lazy-fade-duration) ease both;
 }
 
-/* Initial Sky children are mounted for parallel loading before their reveal. */
-.sky-reading-layout__content[aria-hidden="true"] .is-revealing {
-  animation-play-state: paused;
+/* The shared layout reveals the summary and placement descriptions together. */
+.sky-reading-layout__content .is-revealing {
+  animation: none;
 }
 
 @keyframes lazy-fade {

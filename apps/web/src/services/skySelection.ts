@@ -89,6 +89,14 @@ export function getInitialTransitDate() {
   return transitDateFromUrl() ?? skyCivilDate(getInitialLocation().location.timeZone);
 }
 
+export function getInitialSkySelection(now = new Date()) {
+  const location = withTimeZone(getInitialLocation().location);
+  const today = skyCivilDate(location.timeZone, now);
+  const day = transitDateFromUrl() ?? today;
+  const live = day === today;
+  return { day, location, live, date: live ? now : skyDateTimeFromInput(day, location) };
+}
+
 export function skyDateTimeFromInput(value: string, location: LocationInput, live = false, now: Date = new Date()) {
   const resolvedLocation = withTimeZone(location);
   const current = live && liveSkyReference(value, resolvedLocation.timeZone, now);

@@ -4,8 +4,9 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { daySurfaceEvents } from '../apps/web/src/features/calendar/calendarSurfaceEvents.ts';
 
-const source = readFileSync('apps/web/src/App.tsx', 'utf8');
-const ast = ts.createSourceFile('App.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+const sourceFile = 'apps/web/src/SkyOpeningView.tsx';
+const source = readFileSync(sourceFile, 'utf8');
+const ast = ts.createSourceFile(sourceFile, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 assert.equal(ast.parseDiagnostics.length, 0);
 const names = ['todayLunation', 'event', 'selectedDate', 'eventDate', 'validEvent', 'eventIsToday', 'exactEventKey'];
 const declarations = new Map<string, ts.VariableDeclaration>();
