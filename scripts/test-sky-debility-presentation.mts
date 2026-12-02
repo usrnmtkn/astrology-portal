@@ -134,15 +134,16 @@ assert(html.includes("Saturn retrograde in Aries</a>"));
 assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, { positions: positions({}) })), "");
 assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, { positions: original.slice(1) })), "");
 const publishedSingleCases = [
-  { planet: "Saturn", sign: "Aries", motion: "retrograde", expected: "Saturn retrograde in Aries" },
-  { planet: "Venus", sign: "Scorpio", motion: "direct", expected: "Venus in Scorpio" },
-  { planet: "Saturn", sign: "Aries", motion: "direct", expected: "Saturn in Aries" },
-  { planet: "Mercury", sign: "Pisces", motion: "direct", expected: "Mercury in Pisces" }
+  { planet: "Saturn", sign: "Aries", motion: "retrograde" },
+  { planet: "Venus", sign: "Scorpio", motion: "direct" },
+  { planet: "Saturn", sign: "Aries", motion: "direct" },
+  { planet: "Mercury", sign: "Pisces", motion: "direct" }
 ] as const;
 for (const fixture of publishedSingleCases) {
   const input = positions({ [fixture.planet]: fixture.sign }).map(row => ({
     ...row, motion: row.planet === fixture.planet ? fixture.motion : row.motion
   }));
+  assert.equal(traditionalSkyDebilities(input).count, 1);
   const key = skyDebilityInterpretationKey(input)!;
   const row: LiveGeneratedContent = {
     id: "synthetic-single-reading", contentKey: key, surface: "sky", mode: "card",
@@ -154,12 +155,7 @@ for (const fixture of publishedSingleCases) {
   const markup = renderToStaticMarkup(createElement(SkyDebilityCard, {
     positions: input, generatedContent: new Map([[key, row]])
   }));
-  assert(markup.includes("<h3>" + row.headline + "</h3>"), "A published exact one-planet reading must be visible");
-  assert(markup.includes("Synthetic complete opening."));
-  assert(markup.includes("Synthetic complete ending."));
-  assert(markup.includes(fixture.expected + "</a>"));
-  assert.equal((markup.match(/class="sky-debility-card"/gu) ?? []).length, 1);
-  assert.equal((markup.match(/<p>/gu) ?? []).length, 3);
+  assert.equal(markup, "", `The Sky section stays hidden for ${fixture.planet} in ${fixture.sign} even with a published exact reading`);
   for (const status of ["DRAFT", "REVIEWED", "ARCHIVED"] as const) {
     assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, {
       positions: input, generatedContent: new Map([[key, { ...row, status }]])
@@ -169,4 +165,4 @@ for (const fixture of publishedSingleCases) {
     positions: input, generatedContent: new Map([[key, { ...row, body: "" }]])
   })), "", "Unavailable exact wording must remain hidden");
 }
-console.log(JSON.stringify({ result: "passed", combinations, directAndRetrogradePresentations: presentations, countCoverage: [...countCoverage].sort(), headingOnlyCoverage: [...headingOnlyCoverage].sort(), publishedSingleReadings: publishedSingleCases.length, exactOwnerDisplay: true, inlineLinksAndCalculatedCards: true, sourceMapParity: true }, null, 2));
+console.log(JSON.stringify({ result: "passed", combinations, directAndRetrogradePresentations: presentations, countCoverage: [...countCoverage].sort(), headingOnlyCoverage: [...headingOnlyCoverage].sort(), hiddenPublishedSingleReadings: publishedSingleCases.length, exactOwnerDisplay: true, inlineLinksAndCalculatedCards: true, sourceMapParity: true }, null, 2));
