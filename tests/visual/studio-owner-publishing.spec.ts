@@ -50,8 +50,15 @@ for(const width of [390,1440])test(`Owner creates a missing exact Friends openin
     await editor.locator('[data-sky-field="body_they"]').fill(they);
     await expect(publish).toBeEnabled();
     const box=await publish.boundingBox();expect(box!.y+box!.height).toBeLessThanOrEqual(1000);
+    const openingReply = page.waitForResponse(response => response.request().method() === 'PATCH' && response.url().endsWith('/api/admin/generated-content'));
     await publish.click();
     await expect.poll(async()=>(await store.call({method:'rows'})).find((row:any)=>row.content_key===key)?.status).toBe('LIVE');
+    const openingResponse = await openingReply;
+    expect(openingResponse.status()).toBe(200);
+    expect(await openingResponse.finished()).toBeNull();
+    // A committed row does not mean the browser has acknowledged publication.
+    // Finish that acknowledgement before reloading into the next source editor.
+    await expect(editor.locator('.admin-editor-savebar')).toHaveAttribute('aria-busy','false');
     const read=await store.call({method:'POST',url:'/api/content-reader',body:{keys:[key]}});
     expect(read.payload.rows[0].sections.packageRecord).toMatchObject({body_you:you,body_they:they});
     await page.reload();
