@@ -5,7 +5,8 @@ import { PageLoading, PageLoadError } from "../../components/PageLoading";
 import { skyDailySummaryParts, type SkyDailySummaryFacts, type SummaryPart } from "../../content/skyDailySummary";
 import { skySummaryEventFacts } from "../../content/skySummaryEvents";
 import { skyListPublicationsResolved, refreshSkyListPublications } from "../../services/contentPublications";
-import { generatedContentMapFromRows, loadLiveGeneratedContentForKeys, type LiveGeneratedContent } from "../../services/generatedContent";
+import type { LiveGeneratedContent } from "../../services/generatedContent";
+import { generatedContentMapFromRows } from "../../services/generatedContentProjection";
 import { initialSkyReaderRows } from "../../services/initialSkyReader";
 import { subscribeToContentUpdates, subscribeToContentRevalidation } from "../../services/contentUpdateSignal";
 import { contentPublicationGeneration, subscribeToContentPublications } from "../../content/contentPublicationState";
@@ -14,6 +15,13 @@ import { useSkySummarySettled } from "./SkyReadingLayout";
 
 type Content = Map<string, LiveGeneratedContent>;
 type LoadState = { key: string; content: Content; status: "loading" | "ready" | "error" };
+
+function preparedSummary(keys: string[]) {
+  const rows = initialSkyReaderRows({keys});
+  if (!rows) return null;
+  const content = generatedContentMapFromRows(rows);
+  return missingPublishedSkySummaryKeys(keys, content).length ? null : content;
+}
 
 /** Resolve sources before the first prose paint, independently of the broader
  * Sky map that is cleared while unrelated placements/aspects revalidate.
@@ -38,10 +46,7 @@ export function PublishedSkySummary({ facts, events, factsReady, factsError, onR
   // the ordinary async owner still handles refresh, expiry, failure and Retry.
   const prepared = useMemo(() => {
     if (!factsReady || !skyListPublicationsResolved()) return null;
-    const rows = initialSkyReaderRows({keys: JSON.parse(sourceKey)});
-    if (!rows) return null;
-    const content = generatedContentMapFromRows(rows);
-    return missingPublishedSkySummaryKeys(JSON.parse(sourceKey), content).length ? null : content;
+    return preparedSummary(JSON.parse(sourceKey));
   }, [sourceKey, factsReady, refresh, contentPublicationGeneration]);
   const displayed: LoadState = prepared ? {key:sourceKey,content:prepared,status:"ready"} : state;
 
@@ -67,7 +72,8 @@ export function PublishedSkySummary({ facts, events, factsReady, factsError, onR
     const timeout = window.setTimeout(() => { if (active) { fail(); active = false; } }, 20_000);
     void (async () => {
       await refreshSkyListPublications();
-      const content = await loadLiveGeneratedContentForKeys(requestedKeys);
+      const content = preparedSummary(requestedKeys)
+        ?? await (await import("../../services/generatedContent")).loadLiveGeneratedContentForKeys(requestedKeys);
       const missing = missingPublishedSkySummaryKeys(requestedKeys, content);
       const publicationsResolved = skyListPublicationsResolved();
       if (!publicationsResolved || missing.length) {

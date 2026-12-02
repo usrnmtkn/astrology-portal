@@ -5,7 +5,7 @@ import {readFileSync,globSync} from 'node:fs';
 import {store} from '../tests/helpers/sky-article-save-api.mts';
 import {readerRouteResponse} from '../tests/helpers/content-reader-route.mjs';
 import {horoscopeCivilWindow,prepareHoroscopeBrief} from '../api/_lib/horoscope-editions';
-import {emptyHoroscopeEdition,horoscopeEditionBody,horoscopeEditionKey,horoscopeEditionAt,validateHoroscopeEdition,HOROSCOPE_SIGNS} from '../apps/web/src/content/horoscopeEditions.mjs';
+import {emptyHoroscopeEdition,horoscopeEditionBody,horoscopeEditionKey,horoscopeEditionAt,horoscopeReadingEdition,validateHoroscopeEdition,HOROSCOPE_SIGNS} from '../apps/web/src/content/horoscopeEditions.mjs';
 import {prepareHoroscopeWriting,writeHoroscopeSign} from '../src/astro-writing/horoscopeWriting.mjs';
 
 const briefUrl='/api/admin/generated-content?horoscopeBrief=true&period=weekly&date=2026-09-24&timeZone=America/New_York';
@@ -140,6 +140,15 @@ assert.equal(context.calculatedAt,brief.calculatedAt,'The public context retains
 const mercury=brief.positions.find((p:any)=>p.planet==='Mercury');
 assert.deepEqual(context.positions.find((p:any)=>p.planet==='Mercury'),{...mercury,houses:brief.signs.map((s:any)=>s.houses.find((h:any)=>h.planet==='Mercury').house)},'The actual reader handler exposes exact calculated positions and whole-sign houses.');
 assert.deepEqual(horoscopeEditionAt(publicData.rows,'weekly','2026-09-24T16:00:00.000Z'),edition);
+const publicEditionRow = publicData.rows[0];
+const duplicateWindowRow = { ...publicEditionRow, id: "fixture-same-window" };
+const selectPublicEdition = (rows: typeof publicData.rows, id: string | null) =>
+  horoscopeReadingEdition(rows, "weekly", "2026-09-24T16:00:00.000Z", edition.window.timeZone, id);
+assert.equal(selectPublicEdition(publicData.rows, null)?.row, publicEditionRow);
+assert.throws(() => selectPublicEdition([publicEditionRow, duplicateWindowRow], null), /More than one horoscope edition/);
+const linkedEdition = selectPublicEdition([publicEditionRow, duplicateWindowRow], duplicateWindowRow.id);
+assert.deepEqual(linkedEdition?.edition, edition);
+assert.equal(linkedEdition?.row, publicEditionRow, "An edition link retains the first approved context in the same window.");
 assert.equal((await read(brief.window.endsAt)).rows.length,0,'End is exclusive; old weeks cannot serve');
 assert.equal((await read('2026-09-20T16:00:00.000Z')).rows.length,0);
 const change={...edition,passages:edition.passages.map(p=>({...p,body:p.body+'Fixture revised.'}))};

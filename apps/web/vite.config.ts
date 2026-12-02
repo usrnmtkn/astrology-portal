@@ -299,6 +299,7 @@ export default defineConfig(({ mode }) => {
               || id.endsWith("/content/natalRetrogradeModifier.js")
               || id.endsWith("/services/templateInterpolation.ts")
               || id.endsWith("/services/generatedContentRendering.ts")
+              || id.endsWith("/services/generatedContentProjection.ts")
               || id.endsWith("/shared/components/formattedWritingLoader.ts")
               || id.endsWith("/content/fallbackArchitectureV3/resolver/readerEligibility.browser.ts")) return "reader-eligibility";
             // These shared readers already belong to boot. Keep them outside
@@ -306,6 +307,7 @@ export default defineConfig(({ mode }) => {
             // UI-only shared primitives travel with their existing React
             // dependency; pure eligibility/bootstrap code must not await it.
             if (/\/shared\/components\/(?:LoadingIndicator|PageLoading|FormattedProse)\.tsx$/u.test(id)
+              || id.endsWith("/hooks/useMinimumLoading.ts")
               || id.endsWith('/components/portalVisibility.ts')) return "react";
             // Calendar and Studio share these keys and timing templates. Keep
             // their reader dependency outside Studio's deferred editor workspace.
@@ -338,7 +340,8 @@ export default defineConfig(({ mode }) => {
               || /\/services\/(?:contentPublications|contentUpdateSignal|readerContentClient|anonymousReaderTransport|publicationLedgerTransport)\.ts$/u.test(id)) return "reader-eligibility";
             // Keep the shared reader/Studio return paths with their authentication callers.
             // A separate shared chunk adds a preload import to every auth consumer.
-            if (/\/services\/(?:auth|studioAuthReturn|readerAuthReturn)\.ts$/u.test(id)) {
+            if (/\/services\/(?:auth|studioAuthReturn|readerAuthReturn)\.ts$/u.test(id)
+              || id.endsWith("/features/auth/signupModel.ts")) {
               return "auth";
             }
             // Both pure relationship helpers are already part of reader startup.

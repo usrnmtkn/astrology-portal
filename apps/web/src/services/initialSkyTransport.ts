@@ -1,14 +1,33 @@
 import type {LocationInput} from '../types';
-import {getInitialLocation,getInitialTransitDate,skyDateTimeFromInput} from './skySelection';
-import {liveSkyReference} from './skyClock';
-import {withTimeZone} from './timezones';
+import {getInitialSkySelection} from './skySelection';
 import {isInitialSkyReaderHash} from './initialSkyRoute.mjs';
 import {rememberStudioReturnPath} from './studioAuthReturn';
 import {ASTROLOGY_CALCULATION_CONTRACT} from './astrologyFacts';
 import {withRequestDeadline} from './requestDeadline';
+import {takeInitialSkySourceBundle} from './initialSkySourceBundleCache';
 
 type Transport={day:string;location:LocationInput;at:string;live:boolean;key:string;startedAt:number;request:Promise<unknown>};
 type PrimedWindow=Window & {__tldrInitialSkyTransport?:Transport};
+
+async function fetchInitialSkyReader(key: string, signal: AbortSignal) {
+  const cached = takeInitialSkySourceBundle();
+  const response = await fetch("/api/sky-reader?" + key, {
+    signal,
+    priority: "high",
+    headers: cached ? { "x-sky-reader-bundle": cached.tag } : {}
+  });
+  if (!response.ok) throw new Error("Initial Sky transport unavailable.");
+  const payload = await response.json();
+  const reader = payload?.initialReader;
+  if (reader?.reuseSourceBundle === true && cached && reader.sourceBundleTag === cached.tag) {
+    try {
+      const [publications, sources] = JSON.parse(cached.rows);
+      Object.assign(reader, { publications, sources });
+    } catch { /* The existing content loader handles unverifiable reader data. */ }
+  }
+  return payload;
+}
+
 export function matchingInitialSkyTransport(day:string,location:LocationInput,live:boolean) {
   if(typeof window==='undefined')return null;
   const value=(window as PrimedWindow).__tldrInitialSkyTransport;
@@ -33,18 +52,13 @@ export function primeInitialSkyTransport(){
   if(url.pathname!=='/'||!isInitialSkyReaderHash(url.hash)||url.searchParams.get('auth')==='login'
     ||url.searchParams.has('code')||url.hash&&!/^#\/?sky\/?$/u.test(url.hash)||rememberStudioReturnPath())return;
   if((window as PrimedWindow).__tldrInitialSkyTransport)return;
-  const day=getInitialTransitDate(),location=withTimeZone(getInitialLocation().location),now=new Date();
-  const date=skyDateTimeFromInput(day,location,true,now);
-  const key=new URLSearchParams({at:date.toISOString(),lat:String(location.latitude),lon:String(location.longitude),
+  const {day,location,live,date}=getInitialSkySelection();
+  const at=date.toISOString();
+  const key=new URLSearchParams({at,lat:String(location.latitude),lon:String(location.longitude),
     timeZone:location.timeZone||'UTC',version:ASTROLOGY_CALCULATION_CONTRACT.calculationVersion,detail:'placements'}).toString();
   const startedAt=performance.now();
-  const request=withRequestDeadline(async signal=>{
-    const response=await fetch('/api/sky-reader?'+key,{signal,priority:'high'});
-    if(!response.ok)throw new Error('Initial Sky transport unavailable.');
-    return response.json();
-  },{timeoutMs:8_000,cancelOnNavigation:true});
-  const transport={day,location,at:date.toISOString(),
-    live:Boolean(liveSkyReference(day,location.timeZone,now)),key,startedAt,request};
+  const request=withRequestDeadline(signal=>fetchInitialSkyReader(key,signal),{timeoutMs:8_000,cancelOnNavigation:true});
+  const transport={day,location,at,live,key,startedAt,request};
   (window as PrimedWindow).__tldrInitialSkyTransport=transport;
   void request.catch(error=>{
     if(error?.name==='AbortError'&&(window as PrimedWindow).__tldrInitialSkyTransport===transport)

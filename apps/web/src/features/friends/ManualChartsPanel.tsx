@@ -55,10 +55,10 @@ import { FriendChartDeleteDialog } from "./FriendChartDeleteDialog";
 import { profileInitials } from "../../components/ProfileAvatar";
 import { CitySearchField } from "../../components/CitySearchField";
 import {
-  friendPlacementDescription,
   socialPlacementRows,
   type SocialPlacementRow
 } from "../../components/charts/PlacementRows";
+import { friendPlacementDescription } from "../../components/charts/placementRowCopy";
 import { aspectGlyph, pointGlyph } from "../../components/charts/chartAssets";
 import type { InterChartAspectLine } from "../../components/charts/Wheels";
 import {

@@ -46,6 +46,8 @@ import { updateYouTabUrl, youTabFromUrl, type YouTab } from "./youRouting";
 import { articleHistoryChangeEvent } from "../../services/articleNavigation";
 import { YouReportActions, type YouAccountRecovery } from "./YouReportActions";
 
+export { reportLiveOmittedSections } from "../../services/conditionalSectionReviewReporter";
+
 type NatalChartViewMode = "circle" | "table";
 type AspectToneBucket = "gifts" | "lessons";
 type RelatedAspectRow = {

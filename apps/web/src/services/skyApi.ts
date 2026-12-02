@@ -1,8 +1,7 @@
 import { observeEphemerisHealth } from "./ephemerisHealth";
 import { isInitialSkyReaderHash } from "./initialSkyRoute.mjs";
-import { getInitialLocation, getInitialTransitDate, skyDateTimeFromInput } from "./skySelection";
+import { getInitialSkySelection } from "./skySelection";
 import { liveSkyReference } from "./skyClock";
-import { withTimeZone } from "./timezones";
 import { rememberStudioReturnPath } from "./studioAuthReturn";
 
 import type { LocationInput, SkySnapshot } from "../types";
@@ -110,12 +109,10 @@ export function startInitialSkyLoad(): InitialSkyLoad | null {
   const url = new URL(window.location.href);
   if (url.pathname !== "/" || !isInitialSkyReaderHash(url.hash)
     || url.searchParams.get("auth") === "login" || rememberStudioReturnPath()) return null;
-  const day = getInitialTransitDate();
-  const location = withTimeZone(getInitialLocation().location);
-  const now = new Date();
+  const { day, location, live, date: selectedDate } = getInitialSkySelection();
   const detail = !url.hash || /^#\/?sky\/?$/u.test(url.hash) ? "placements" : "full";
-  const transport = detail === "placements" ? matchingInitialSkyTransport(day, location, Boolean(liveSkyReference(day, location.timeZone, now))) : null;
-  const date = transport ? new Date(transport.at) : skyDateTimeFromInput(day, location, true, now);
+  const transport = detail === "placements" ? matchingInitialSkyTransport(day, location, live) : null;
+  const date = transport ? new Date(transport.at) : selectedDate;
   const primed = matchingInitialSkyLoad(primedInitialSkyLoad, day, location, detail);
   if (primed) return primed;
   const result = getSkyFromApi(location, date, detail === "placements" ? detail : true).catch(error => {
@@ -131,7 +128,7 @@ export function startInitialSkyLoad(): InitialSkyLoad | null {
   }
   let calculation: Promise<SkySnapshot> | undefined;
   const initial: InitialSkyLoad = {
-    day, location, date, detail, live: Boolean(liveSkyReference(day, location.timeZone, now)), startedAt: performance.now(), result,
+    day, location, date, detail, live, startedAt: performance.now(), result,
     matches: (selectedDay, selectedLocation, selectedDetail) => matchingInitialSkyLoad(initial, selectedDay, selectedLocation, selectedDetail),
     resolve: () => calculation ??= result.then(async snapshot => {
       if (initial.cancelled) throw initial.cancelled;

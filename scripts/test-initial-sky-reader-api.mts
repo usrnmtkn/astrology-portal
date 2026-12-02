@@ -29,10 +29,10 @@ const handler = createInitialSkyReaderHandler(async query => {
     rows: query.keys.includes(publication.content_key) ? [{ id: publication.row_id, content_key: publication.content_key, updated_at: rowVersion, target_date: null,
       provider: 'synthetic-test', body: 'Complete synthetic vocabulary unit.', title: null, surface: 'modifier', review_status: 'approved' }] : [] } };
 });
-async function invoke(url = `/api/sky-reader?${query}`, method = 'GET', use = handler) {
+async function invoke(url = `/api/sky-reader?${query}`, method = 'GET', use = handler, extraHeaders: Record<string, string> = {}) {
   let body: any; const headers: Record<string,string> = {};
   const response = { statusCode: 200, setHeader(k:string,v:string){headers[k]=v;},end(value:string){body=JSON.parse(value);} };
-  await use({url,method,headers:{authorization:'Bearer synthetic-owner-token',cookie:'private=never-forward'}} as any,response as any);
+  await use({url,method,headers:{authorization:'Bearer synthetic-owner-token',cookie:'private=never-forward',...extraHeaders}} as any,response as any);
   return {status:response.statusCode,headers,body};
 }
 const sign = async (sky:any,value:any) => {
@@ -131,6 +131,25 @@ try {
   installContentPublications(current.body.initialReader.publications,'complete-sky-list');
   assert.equal(initialSkyReaderRows({keys:[publication.content_key]})?.[0].body,'Complete synthetic vocabulary unit.');
   for(const q of [{ids:[publication.row_id]},{prefix:'fallback-vocab/'},{latestVersion:true},{surfaces:['sky']},{keys:['authored/private/synthetic']},{keys:[publication.content_key],targetDate:'2026-10-23'}])assert.equal(initialSkyReaderRows(q),undefined);
+  const currentProof = current.body.initialReader.sourceBundleTag;
+  assert.match(currentProof, /^[a-f0-9]{64}$/u);
+  const stale = await invoke(undefined, 'GET', handler, {'x-sky-reader-bundle': initialReader.sourceBundleTag});
+  assert.deepEqual(stale.body, current.body, 'A changed ledger and source bundle require a complete response.');
+  const reloadQuery = new URLSearchParams(query);
+  const reloadInstant = '2026-10-23T16:00:01.000Z';
+  reloadQuery.set('at', reloadInstant);
+  const reload = await invoke(`/api/sky-reader?${reloadQuery}`, 'GET', handler, {'x-sky-reader-bundle': currentProof});
+  const reused = reload.body.initialReader;
+  assert.equal(reload.body.sky.generatedAt, reloadInstant, 'Reload calculates its own exact instant.');
+  assert.equal(reload.headers['cache-control'], 'private, no-store');
+  assert.equal(reused.reuseSourceBundle, true);
+  assert.equal(reused.sourceBundleTag, currentProof);
+  assert.equal(reused.publications, undefined);
+  assert.equal(reused.sources, undefined);
+  const restored = {...reused, publications: current.body.initialReader.publications, sources: current.body.initialReader.sources};
+  const modified = {...restored, sources: restored.sources.map((row: any) => ({...row, body: 'Modified cached unit.'}))};
+  assert.equal(await acceptInitialSkyReader(reload.body.sky, modified), false, 'Cached rows still require the complete fresh response digest.');
+  assert.equal(await acceptInitialSkyReader(reload.body.sky, restored), true, 'Matching cached rows reconstruct the complete verified response.');
   installContentPublications([{...publication,state:'retired',row_id:null,revision:2}],'complete-sky-list');
   assert.equal(initialSkyReaderAvailable(),false,'Retirement invalidates every cached preview and projected source.');
   assert.equal(initialSkyReaderPreview('Sun',context),null);assert.equal(initialSkyReaderRows({keys:[publication.content_key]}),undefined);
