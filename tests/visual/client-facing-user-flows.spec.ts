@@ -6442,9 +6442,8 @@ for (const theme of ["light", "dark"] as const) {
       await expect(dialog.locator(".synastry-house-number")).toHaveCount(24);
       await expect(dialog.locator(".relationship-wheel-viewport, .relationship-wheel-controls")).toHaveCount(0);
       expect((await dialog.locator(".sky-wheel").boundingBox())!.width).toBeGreaterThanOrEqual((await dialog.locator(".full-chart__wheel").boundingBox())!.width - 2);
-      const synastryDialogBox = (await dialog.boundingBox())!;
-      const synastryFooterBox = (await dialog.locator(".full-chart__heading .friend-compare-control").boundingBox())!;
-      expect(synastryFooterBox.y + synastryFooterBox.height).toBeLessThan(synastryDialogBox.y + synastryDialogBox.height);
+      await expect(dialog.locator(".friend-compare-control")).toHaveCount(0);
+      await expect(dialog.getByRole("table", { name: "Synastry chart aspect grid" })).toBeVisible();
       await dialog.getByRole("button", { name: "Close full-screen chart" }).click();
 
       await selectFriendDetailTab(page, "Composite");
@@ -6457,12 +6456,12 @@ for (const theme of ["light", "dark"] as const) {
       await expectAspectInspector(composite, "Refined composite");
       await composite.screenshot({ path: testInfo.outputPath("composite.png") });
       await expectNoHorizontalOverflow(page, "Composite chart");
+      await expect(page.locator(".friend-detail-chart-rail .friend-compare-pill")).toBeVisible();
       await page.getByRole("button", { name: "Full-screen chart", exact: true }).click();
       await expect(dialog.locator(".sky-wheel-composite")).toHaveClass(/sky-wheel--monochrome/);
       expect((await dialog.locator(".sky-wheel").boundingBox())!.width).toBeGreaterThanOrEqual((await dialog.locator(".full-chart__wheel").boundingBox())!.width - 2);
-      const compositeDialogBox = (await dialog.boundingBox())!;
-      const compositeFooterBox = (await dialog.locator(".full-chart__heading .friend-compare-control").boundingBox())!;
-      expect(compositeFooterBox.y + compositeFooterBox.height).toBeLessThan(compositeDialogBox.y + compositeDialogBox.height);
+      await expect(dialog.locator(".friend-compare-control")).toHaveCount(0);
+      await expect(dialog.getByRole("table", { name: "Composite chart aspect grid" })).toBeVisible();
       await dialog.screenshot({ path: testInfo.outputPath("composite-fullscreen.png") });
       await dialog.getByRole("button", { name: "Close full-screen chart" }).click();
       await page.getByRole("button", { name: "Open menu" }).click();
