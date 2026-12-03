@@ -81,7 +81,7 @@ function ChartDownload({ source, report, wheelRef }: {
   </div>;
 }
 
-const narrowChart = "(max-width: 760px)";
+const narrowChart = "(max-width: 820px)";
 const chartMarks = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Chiron"];
 
 function screenPoints(points: ReportPoint[], finalPoint: string) {
@@ -176,7 +176,7 @@ function ChartView({ source, report, children, titleId, onClose }: {
                     {aspect ? <button type="button" aria-label={`${row.name} ${aspect.type} ${column.name}, orb ${wheelDegree(aspect.orb)}`}
                       aria-pressed={selected === aspect.id} onClick={() => setSelected(selected === aspect.id ? null : aspect.id)}>
                       <span className="full-chart__glyph" aria-hidden="true">{aspectSymbols[aspect.type]}</span>
-                      {!compact && <span aria-hidden="true">{wheelDegree(aspect.orb)}</span>}
+                      {!compact && <span aria-hidden="true">{Math.round(aspect.orb)}°</span>}
                     </button> : <span className="sr-only">No aspect</span>}
                   </td>;
                 })}
