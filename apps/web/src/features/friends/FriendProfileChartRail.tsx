@@ -81,7 +81,7 @@ export function FriendProfileChartRail({
       {wheel && (activeTab === "natal" || activeTab === "transits") ? (
         <ChartFullscreenButton title={activeTab === "natal" ? "Natal chart" : "Transit chart"}
           report={natalSky ? activeTab === "natal"
-            ? { kind: "natal", primary: natalSky, primaryLabel: chartName, birthTimeUnknown }
+            ? { kind: "natal", primary: natalSky, primaryLabel: chartName, birthTimeUnknown, downloadTimeZone: currentSky?.location.timeZone }
             : currentSky ? { kind: "transit", primary: currentSky, secondary: { ...natalSky, birthTimeKnown: !birthTimeUnknown }, primaryLabel: "Sky · outer", secondaryLabel: `${chartName} · inner` } : undefined
             : undefined}>{wheel}</ChartFullscreenButton>
       ) : wheel ? (

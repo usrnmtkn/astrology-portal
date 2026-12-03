@@ -1,14 +1,26 @@
-import { aspectSymbols, reportDegree, reportPointGlyph, type ChartReport } from "./chartReport";
-import { wheelDegree } from "./zodiacWheelFacts";
+import type { ChartReport } from "./chartReport";
+import { chartArtwork, type ChartDownloadScope } from "./chartDownloadArtwork";
+import { chartCsv } from "./chartCsv";
+
+export type { ChartDownloadScope } from "./chartDownloadArtwork";
+export { chartCsv } from "./chartCsv";
 
 export type ChartDownloadFormat = "pdf" | "png" | "svg" | "csv";
-export type ChartDownloadScope = "full" | "wheel" | "grid";
-type Options = { report: ChartReport; wheel: SVGSVGElement | null; format: ChartDownloadFormat; scope: ChartDownloadScope; includeDetails: boolean; metadata: string; showOrbs: boolean };
-import { chartCsv } from "./chartCsv";
-export { chartCsv } from "./chartCsv";
-const website = "https://tldrastro.vercel.app";
-const escapeXml = (value: unknown) => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]!);
-const defaultLabels = (report: ChartReport) => report.kind === "transit" ? ["Sky · outer", "Natal · inner"] : ["Person B · outer", "Person A · inner"];
+type Options = {
+  report: ChartReport;
+  wheel: SVGSVGElement | null;
+  format: ChartDownloadFormat;
+  scope: ChartDownloadScope;
+  includeDetails: boolean;
+  includeName: boolean;
+  name: string;
+  metadata: string;
+  dateKey?: string;
+  location?: string;
+  rising?: string;
+  showOrbs: boolean;
+  includeAspectList: boolean;
+};
 
 async function dataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("File conversion failed")); reader.readAsDataURL(blob); });
@@ -51,74 +63,27 @@ async function standaloneWheel(wheel: SVGSVGElement) {
 }
 
 export async function chartSvg(options: Omit<Options, "format">) {
-  const { report, scope, includeDetails, metadata, showOrbs } = options;
-  if (scope !== "grid" && !options.wheel) throw new Error("Chart drawing is still loading");
-  const font = await localAsset(new URL("../assets/fonts/newsreader.woff2", import.meta.url).href);
-  const width = 1200, margin = 48, bodyWidth = width - margin * 2;
-  const labels = includeDetails ? [report.rowLabel, report.columnLabel] : defaultLabels(report);
-  const texts = (x: number, y: number, value: unknown, attrs = "") => `<text x="${x}" y="${y}" ${attrs}>${escapeXml(value)}</text>`;
-  const wrapped = (value: string, limit: number) => value.match(new RegExp(`.{1,${limit}}(?:\\s|$)|.{1,${limit}}`, "g"))?.map(line => line.trim()) ?? [""];
-  const metadataLines = includeDetails ? wrapped(metadata, 125) : [];
-  let body = "", y = 156 + Math.max(0, metadataLines.length - 1) * 22;
-  if (scope !== "grid" && options.wheel) {
-    const wheelSize = scope === "wheel" ? 1000 : 650;
-    const wheelX = scope === "wheel" ? (width - wheelSize) / 2 : margin;
-    const background = getComputedStyle(options.wheel).getPropertyValue("--bg").trim() || "#eef1f5";
-    const drawing = (await standaloneWheel(options.wheel)).replace(/<svg\b/, `<svg x="${wheelX}" y="${y}" width="${wheelSize}" height="${wheelSize}"`);
-    body += `<rect x="${wheelX}" y="${y}" width="${wheelSize}" height="${wheelSize}" rx="16" fill="${escapeXml(background)}"/>${drawing}`;
-    let positionY = y;
-    if (scope === "full") {
-      const x = 742;
-      [report.rows, ...(report.rectangular ? [report.columns] : [])].forEach((points, chartIndex) => {
-        const labelLines = wrapped(report.rectangular ? labels[chartIndex] : "Planet positions", 40);
-        labelLines.forEach(line => { body += texts(x, positionY + 20, line, 'font-size="17" font-weight="600"'); positionY += 23; });
-        positionY += 20;
-        body += texts(x, positionY, "Point", 'font-size="12" fill="#606875"') + texts(930, positionY, "Position", 'font-size="12" fill="#606875"') + texts(1136, positionY, "House", 'font-size="12" fill="#606875" text-anchor="end"');
-        positionY += 27;
-        points.forEach(point => {
-          body += texts(x, positionY, point.name, 'font-size="14"') + texts(930, positionY, reportDegree(point), 'font-size="14"') + texts(1136, positionY, point.house ?? "—", 'font-size="14" text-anchor="end"');
-          body += `<path d="M${x} ${positionY + 10}H1152" stroke="#dfe4eb"/>`; positionY += 27;
-        });
-        positionY += 30;
-      });
-    }
-    y = Math.max(y + wheelSize, positionY) + 48;
-  }
-  if (scope !== "wheel") {
-    body += texts(margin, y, "Aspect grid", 'font-family="Newsreader,serif" font-size="32"'); y += 30;
-    if (report.rectangular) wrapped(`Rows: ${labels[0]} · Columns: ${labels[1]}`, 130).forEach(line => { body += texts(margin, y, line, 'font-size="14" fill="#606875"'); y += 24; });
-    const cell = Math.min(64, bodyWidth / (report.columns.length + 1));
-    const gridX = margin, gridY = y;
-    report.columns.forEach((point, index) => { body += texts(gridX + (index + 1.5) * cell, gridY + cell / 2, reportPointGlyph(point.name), 'class="glyph" text-anchor="middle" dominant-baseline="middle"'); });
-    const aspects = new Map(report.aspects.map(aspect => [aspect.id, aspect]));
-    report.rows.forEach((row, rowIndex) => {
-      body += texts(gridX + cell / 2, gridY + (rowIndex + 1.5) * cell, reportPointGlyph(row.name), 'class="glyph" text-anchor="middle" dominant-baseline="middle"');
-      report.columns.forEach((column, columnIndex) => {
-        if (!report.rectangular && columnIndex >= rowIndex) return;
-        const x = gridX + (columnIndex + 1) * cell, top = gridY + (rowIndex + 1) * cell;
-        const aspect = aspects.get(`${row.name}|${column.name}`);
-        body += `<rect x="${x}" y="${top}" width="${cell}" height="${cell}" fill="#fff" stroke="#c9cfd8"/>`;
-        if (aspect) {
-          const color = ["square", "opposition"].includes(aspect.type) ? "#b83f57" : ["trine", "sextile"].includes(aspect.type) ? "#247364" : "#66732e";
-          body += texts(x + cell / 2, top + cell * (showOrbs ? 0.38 : 0.5), aspectSymbols[aspect.type] ?? aspect.type, `class="glyph" fill="${color}" text-anchor="middle" dominant-baseline="middle"`);
-          if (showOrbs) body += texts(x + cell / 2, top + cell * 0.79, wheelDegree(aspect.orb), 'font-size="11" text-anchor="middle"');
-        }
-      });
-    });
-    y += (report.rows.length + 1) * cell + 32;
-    body += texts(margin, y, "☌ Conjunction   ⚹ Sextile   □ Square   △ Trine   ☍ Opposition" + (["sky", "natal"].includes(report.kind) ? "   ⚻ Quincunx" : ""), 'font-size="15"'); y += 32;
-  }
-  report.notes.forEach(note => { body += texts(margin, y, note, 'font-size="13" fill="#606875"'); y += 22; });
-  const height = y + 84;
-  return { width, height, text: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="#1c1f26" font-family="Arial,sans-serif"><defs><style>@font-face{font-family:Newsreader;src:url('${font}')}.glyph{font-family:'Noto Sans Symbols 2','Apple Symbols','Segoe UI Symbol',sans-serif;font-size:23px}</style></defs><rect width="${width}" height="${height}" fill="#fff"/><g transform="translate(48 26)" stroke="#1c1f26" stroke-width="4" stroke-linecap="round"><path d="M16 30V2M28.12 23L3.88 9M28.12 9L3.88 23"/></g>${texts(96, 49, "TLDR Astro", 'font-size="22" font-weight="600"')}${texts(margin, 104, report.title, 'font-family="Newsreader,serif" font-size="40"')}${metadataLines.map((line, index) => texts(margin, 133 + index * 22, line, 'font-size="15" fill="#606875"')).join("")}${body}<path d="M48 ${height - 58}H1152" stroke="#c9cfd8"/>${texts(margin, height - 28, "Created with TLDR Astro", 'font-size="13"')}${texts(1152, height - 28, website, 'font-size="13" text-anchor="end"')}</svg>` };
+  const { report, scope, wheel, name, metadata, includeDetails, includeName, rising, showOrbs, includeAspectList } = options;
+  if (scope !== "grid" && !wheel) throw new Error("Chart drawing is still loading");
+  const root = wheel ?? document.querySelector(".full-chart") ?? document.documentElement;
+  const [serif, mono, drawing] = await Promise.all([
+    localAsset(new URL("../assets/fonts/newsreader.woff2", import.meta.url).href),
+    localAsset(new URL("../assets/fonts/geist-mono-latin.woff2", import.meta.url).href),
+    scope !== "grid" && wheel ? standaloneWheel(wheel) : ""
+  ]);
+  return chartArtwork({
+    report, scope, wheel: drawing, rising, showOrbs, includeAspectList, fontUrls: [serif, mono], theme: getComputedStyle(root),
+    name: includeName ? name : "", details: includeDetails ? metadata : ""
+  });
 }
 
-async function rasterize(svg: Awaited<ReturnType<typeof chartSvg>>) {
+async function rasterize(svg: Awaited<ReturnType<typeof chartSvg>>, scale: number) {
   const url = URL.createObjectURL(new Blob([svg.text], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const image = new Image(); image.src = url; await image.decode();
-    const canvas = document.createElement("canvas"); canvas.width = svg.width * 2; canvas.height = svg.height * 2;
+    const canvas = document.createElement("canvas"); canvas.width = svg.width * scale; canvas.height = svg.height * scale;
     const context = canvas.getContext("2d"); if (!context) throw new Error("Image rendering unavailable");
+    if (scale > 1) { context.fillStyle = "white"; context.fillRect(0, 0, canvas.width, canvas.height); }
     context.drawImage(image, 0, 0, canvas.width, canvas.height); return canvas;
   } finally { URL.revokeObjectURL(url); }
 }
@@ -139,6 +104,25 @@ export function chartPdf(canvas: HTMLCanvasElement, title: string) {
   add(`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF`); return new Blob(parts, { type: "application/pdf" });
 }
 
+function downloadFilename({ report, format, scope, includeDetails, includeName, name, dateKey, location }: Options) {
+  if (format === "csv") return `tldr-astro-${report.kind}-${scope}.csv`;
+  const parts = [includeName ? name : ""];
+  const date = includeDetails ? dateKey : "";
+  switch (report.kind) {
+    case "natal":
+      parts.push(date ?? "", "natal chart");
+      if (report.rows.some(point => point.house !== null)) parts.push("whole sign");
+      break;
+    case "transit": parts.push("transits", date ?? ""); break;
+    case "sky": parts.push("sky", date ?? "", includeDetails ? location ?? "" : ""); break;
+    default: parts.push(report.kind);
+  }
+  if (scope === "wheel") parts.push("wheel");
+  if (scope === "grid" || report.kind === "composite" && scope === "full") parts.push("aspects");
+  const filename = parts.join("-").normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/(^-|-$)/gu, "");
+  return `${filename}.${format}`;
+}
+
 export async function downloadChart(options: Options) {
   let blob: Blob;
   if (options.format === "csv") blob = new Blob([chartCsv(options)], { type: "text/csv;charset=utf-8" });
@@ -146,11 +130,11 @@ export async function downloadChart(options: Options) {
     const svg = await chartSvg(options);
     if (options.format === "svg") blob = new Blob([svg.text], { type: "image/svg+xml;charset=utf-8" });
     else {
-      const canvas = await rasterize(svg);
+      const canvas = await rasterize(svg, options.format === "pdf" ? 2 : 1);
       blob = options.format === "pdf" ? chartPdf(canvas, options.report.title) : await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image export failed")), "image/png"));
     }
   }
   const url = URL.createObjectURL(blob), link = document.createElement("a");
-  link.href = url; link.download = `tldr-astro-${options.report.kind}-${options.scope}.${options.format}`;
+  link.href = url; link.download = downloadFilename(options);
   document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

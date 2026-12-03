@@ -9,10 +9,12 @@ export type ChartReportSource = {
   kind: ChartKind;
   primary: ZodiacWheelSnapshot;
   secondary?: ZodiacWheelSnapshot | null;
+  birthCharts?: readonly (ZodiacWheelSnapshot | null)[];
   primaryLabel?: string;
   secondaryLabel?: string;
   subtitle?: string;
   birthTimeUnknown?: boolean;
+  downloadTimeZone?: string;
 };
 export type ReportPoint = { name: string; longitude: number; sign: string; degree: number; house: number | null; retrograde: boolean; speed?: number | null; extra: boolean };
 export type ReportAspect = { id: string; row: string; column: string; type: string; orb: number; applying?: boolean };
@@ -25,12 +27,13 @@ export const aspectSymbols: Record<string, string> = { conjunction: "☌", sexti
 export const chartTitles: Record<ChartKind, string> = { sky: "Sky chart", natal: "Natal chart", transit: "Transit chart", synastry: "Synastry chart", composite: "Composite chart" };
 export function reportPointGlyph(name: string) { return name === "Lot of Fortune" ? "⊗" : pointGlyph(name); }
 const planets = new Set(["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]);
+const reportOrder = [...planets, "Chiron", "North Node", "South Node", "Lilith", "Lot of Fortune"];
 export function reportDegree(point: ReportPoint) { return `${wheelDegree(point.degree)} ${point.sign}${point.retrograde ? " Rx" : ""}`; }
 
 function points(snapshot: ZodiacWheelSnapshot, kind: ChartKind, unknown = false): ReportPoint[] {
   const facts = zodiacWheelFacts(snapshot, kind === "sky" || kind === "transit" ? "sky" : "natal", unknown || snapshot.birthTimeKnown === false);
   return [
-    ...facts.planets.map(point => ({ name: point.name, longitude: point.longitude, sign: point.sign, degree: point.degree, house: point.house,
+    ...facts.planets.sort((a, b) => reportOrder.indexOf(a.name) - reportOrder.indexOf(b.name)).map(point => ({ name: point.name, longitude: point.longitude, sign: point.sign, degree: point.degree, house: point.house,
       retrograde: kind !== "composite" && point.retrograde, speed: kind === "composite" ? undefined : point.speed, extra: !planets.has(point.name) })),
     ...facts.angles.filter(angle => angle.key === "ASC" || angle.key === "MC").map(angle => ({ name: angle.key === "ASC" ? "Ascendant" : "Midheaven", longitude: angle.longitude,
       sign: wheelSigns[Math.floor(normalizeDegrees(angle.longitude) / 30)], degree: normalizeDegrees(angle.longitude) % 30, house: angle.house,
@@ -94,4 +97,40 @@ export function buildChartReport(source: ChartReportSource, includePoints = fals
   return { kind: source.kind, title: chartTitles[source.kind], subtitle: source.subtitle ?? (rectangular ? `${rowLabel} × ${columnLabel}` : source.primaryLabel ?? ""),
     rectangular, rowLabel, columnLabel, rows, columns, aspects, notes,
     identity: JSON.stringify([source.kind, rowLabel, columnLabel, source.subtitle, allRows, allColumns]) };
+}
+
+export function chartDisplayDetails(source: ChartReportSource) {
+  const label = (value?: string) => value?.replace(/\s*·\s*(?:outer|inner)$/iu, "").trim() ?? "";
+  let name = label(source.primaryLabel);
+  if (source.kind === "transit") name = label(source.secondaryLabel);
+  if (source.kind === "synastry") name = [name, label(source.secondaryLabel)].filter(Boolean).join(" × ");
+  if (source.kind === "composite") name = source.subtitle ?? "";
+
+  const { primary } = source;
+  const ascendant = primary.ascendantLongitude;
+  const rising = source.kind === "natal" && !source.birthTimeUnknown && primary.birthTimeKnown !== false && typeof ascendant === "number" && Number.isFinite(ascendant)
+    ? wheelSigns[Math.floor(((ascendant % 360 + 360) % 360) / 30)] : undefined;
+  function describe(snapshot: typeof primary, unknownTime = false) {
+    const location = snapshot.location?.label;
+    const timeZone = source.downloadTimeZone ?? snapshot.location?.timeZone;
+    const instant = new Date(snapshot.generatedAt ?? "");
+    if (!Number.isFinite(instant.getTime())) return { dateKey: undefined, location, dateAndTime: "", description: location ?? "" };
+    const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone });
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone })
+      .formatToParts(instant).map(part => [part.type, part.value]));
+    const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+    const time = !unknownTime && snapshot.birthTimeKnown !== false
+      ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone }).format(instant) : "";
+    const dateAndTime = [date.format(instant), time].filter(Boolean).join(" · ");
+    return { dateKey, location, dateAndTime, description: [dateAndTime, location].filter(Boolean).join(" · ") };
+  }
+  if (source.kind === "composite") {
+    const births = (source.birthCharts ?? []).flatMap(chart => chart ? [describe(chart)] : []);
+    return { name, rising, metadata: births.map(birth => birth.description).filter(Boolean).join("  |  "),
+      mobileMetadata: births.map(birth => birth.dateAndTime).filter(Boolean).join("  |  ") };
+  }
+  const details = describe(primary, source.birthTimeUnknown);
+  const metadata = source.kind === "synastry" && source.secondary
+    ? [details.description, describe(source.secondary).description].filter(Boolean).join("  |  ") : details.description;
+  return { name, dateKey: details.dateKey, location: details.location, rising, metadata, mobileMetadata: details.dateAndTime };
 }

@@ -8,7 +8,7 @@ import { zodiacSigns } from "./chartMath";
 
 export { zodiacSigns as wheelSigns };
 export type ZodiacWheelSnapshot = Pick<SkySnapshot, "positions" | "aspects" | "ascendantLongitude" | "midheavenLongitude">
-  & Partial<Pick<SkySnapshot, "birthTimeKnown" | "generatedAt" | "solarHorizon" | "sharedNatalSect">>;
+  & Partial<Pick<SkySnapshot, "birthTimeKnown" | "generatedAt" | "location" | "solarHorizon" | "sharedNatalSect">>;
 export type WheelSelection = { type: "planet"; name: string } | { type: "house"; house: number } | { type: "angle"; key: string };
 export type WheelCondition = { label: string; tone: "good" | "bad" | "neutral" };
 export type WheelPoint = {

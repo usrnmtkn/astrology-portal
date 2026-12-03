@@ -1,13 +1,12 @@
 import type { ChartReport } from "./chartReport";
 import type { ChartDownloadScope } from "./chartDownload";
-type Options = { report: ChartReport; scope: ChartDownloadScope; includeDetails: boolean; metadata: string };
-const website = "https://tldrastro.vercel.app";
+type Options = { report: ChartReport; scope: ChartDownloadScope; includeDetails: boolean; includeName?: boolean; metadata: string };
+const website = "https://tldrastro.com";
 const csvCell = (value: unknown) => `"${String(value ?? "").replace(/^(?:[\s]*[=+@-]|[\t\r])/, "'$&").replaceAll('"', '""')}"`;
 const defaultLabels = (report: ChartReport) => report.kind === "transit" ? ["Sky · outer", "Natal · inner"] : ["Person B · outer", "Person A · inner"];
 
-export function chartCsv(options: Pick<Options, "report" | "scope" | "includeDetails" | "metadata">) {
-  const { report, scope, includeDetails, metadata } = options;
-  const labels = includeDetails ? [report.rowLabel, report.columnLabel] : defaultLabels(report);
+export function chartCsv({ report, scope, includeDetails, includeName = includeDetails, metadata }: Options) {
+  const labels = includeName ? [report.rowLabel, report.columnLabel] : defaultLabels(report);
   const rows: unknown[][] = [["Brand", "TLDR Astro"], ["Website", website], ["Chart", report.title], ["Zodiac", "Tropical"], ["Houses", "Whole sign where time is known"], ["Scope", scope]];
   if (includeDetails && metadata) rows.push(["Details", metadata]);
   report.notes.forEach(note => rows.push(["Note", note]));

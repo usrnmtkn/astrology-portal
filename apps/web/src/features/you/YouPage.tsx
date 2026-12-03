@@ -1317,7 +1317,7 @@ export function YouPage({
           natalChart={activeChart}
           report={natalSky ? profileTab === "transits" && currentSky
             ? { kind: "transit", primary: currentSky, secondary: natalSky, primaryLabel: "Sky · outer", secondaryLabel: `${profileName || "You"} · inner`, subtitle: transitDateLabel }
-            : { kind: "natal", primary: natalSky, primaryLabel: profileName || "You" } : undefined}
+            : { kind: "natal", primary: natalSky, primaryLabel: profileName || "You", downloadTimeZone: currentSky?.location.timeZone } : undefined}
           natalChartStatus={natalChartStatus}
           natalChartError={natalChartError}
           onViewModeChange={profileTab === "chart" ? setNatalChartViewMode : undefined}

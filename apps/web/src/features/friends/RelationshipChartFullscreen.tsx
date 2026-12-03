@@ -6,38 +6,23 @@ import { ModalPortal } from "../../components/ModalPortal";
 import { SynastryWheel } from "../../components/charts/SynastryWheel";
 import { type HouseSignLabelStyle, type InterChartAspectLine } from "../../components/charts/Wheels";
 import type { SkySnapshot } from "../../types";
-import { RelationshipComparePicker, type RelationshipComparisonOption } from "./RelationshipComparePicker";
 
 export type RelationshipChartFullscreenMode = "synastry" | "composite";
 
 type RelationshipChartFullscreenProps = {
   children: ReactNode;
   report: ChartReportSource;
-  comparisonOptions: RelationshipComparisonOption[];
-  comparisonPickerOpen: boolean;
-  comparisonSelectedId: string;
   mode: RelationshipChartFullscreenMode;
-  outerInitials?: string;
-  outerName?: string;
   restoreFocusId?: string;
   onClose: () => void;
-  onComparisonSelect: (id: string) => void;
-  onComparisonToggle: () => void;
 };
 
 export function RelationshipChartFullscreen({
   children,
   report,
-  comparisonOptions,
-  comparisonPickerOpen,
-  comparisonSelectedId,
   mode,
-  outerInitials,
-  outerName,
   restoreFocusId,
   onClose,
-  onComparisonSelect,
-  onComparisonToggle
 }: RelationshipChartFullscreenProps) {
   const titleId = `relationship-chart-fullscreen-title-${mode}`;
 
@@ -49,11 +34,7 @@ export function RelationshipChartFullscreen({
       restoreFocusId={restoreFocusId}
       onClose={onClose}
     >
-      <FullChartView source={report} titleId={titleId} onClose={onClose} controls={
-        <RelationshipComparePicker variant={mode} outerName={mode === "synastry" ? outerName : undefined}
-          outerInitials={mode === "synastry" ? outerInitials : undefined} options={comparisonOptions}
-          selectedId={comparisonSelectedId} open={comparisonPickerOpen} onToggle={onComparisonToggle} onSelect={onComparisonSelect}/>
-      }>{children}</FullChartView>
+      <FullChartView source={report} titleId={titleId} onClose={onClose}>{children}</FullChartView>
     </ModalPortal>
   );
 }
@@ -61,22 +42,17 @@ export function RelationshipChartFullscreen({
 type WheelSky = Pick<
   SkySnapshot,
   "positions" | "aspects" | "ascendant" | "ascendantLongitude" | "midheavenLongitude"
-> & Partial<Pick<SkySnapshot, "generatedAt" | "birthTimeKnown" | "solarHorizon" | "sharedNatalSect">>;
+> & Partial<Pick<SkySnapshot, "generatedAt" | "birthTimeKnown" | "solarHorizon" | "sharedNatalSect" | "location">>;
 
 type FriendProfileChartFullscreenProps = {
   chartName: string;
   comparisonName: string;
-  comparisonOptions: RelationshipComparisonOption[];
-  comparisonPickerOpen: boolean;
-  comparisonSelectedId: string;
   compositeSky: WheelSky | null;
+  downloadTimeZone?: string;
   houseSignLabelStyle: HouseSignLabelStyle;
   mode: RelationshipChartFullscreenMode;
   natalSky: WheelSky | null;
   onClose: () => void;
-  onComparisonSelect: (id: string) => void;
-  onComparisonToggle: () => void;
-  outerInitials: string;
   relationshipComparisonSky: WheelSky | null;
   synastryAspects: InterChartAspectLine[];
 };
@@ -84,17 +60,12 @@ type FriendProfileChartFullscreenProps = {
 export function FriendProfileChartFullscreen({
   chartName,
   comparisonName,
-  comparisonOptions,
-  comparisonPickerOpen,
-  comparisonSelectedId,
   compositeSky,
+  downloadTimeZone,
   houseSignLabelStyle,
   mode,
   natalSky,
   onClose,
-  onComparisonSelect,
-  onComparisonToggle,
-  outerInitials,
   relationshipComparisonSky,
   synastryAspects
 }: FriendProfileChartFullscreenProps) {
@@ -102,16 +73,9 @@ export function FriendProfileChartFullscreen({
     return (
       <RelationshipChartFullscreen
         restoreFocusId="friend-profile-chart-expand"
-        comparisonOptions={comparisonOptions}
-        comparisonPickerOpen={comparisonPickerOpen}
-        comparisonSelectedId={comparisonSelectedId}
         mode="synastry"
-        outerName={chartName}
-        outerInitials={outerInitials}
-        report={{ kind: "synastry", primary: natalSky, secondary: relationshipComparisonSky, primaryLabel: `${chartName} · outer`, secondaryLabel: `${comparisonName} · inner` }}
+        report={{ kind: "synastry", primary: natalSky, secondary: relationshipComparisonSky, primaryLabel: `${chartName} · outer`, secondaryLabel: `${comparisonName} · inner`, downloadTimeZone }}
         onClose={onClose}
-        onComparisonSelect={onComparisonSelect}
-        onComparisonToggle={onComparisonToggle}
       >
         <SynastryWheel
           outerPositions={natalSky.positions}
@@ -124,6 +88,7 @@ export function FriendProfileChartFullscreen({
           innerAscendantLongitude={relationshipComparisonSky.ascendantLongitude}
           innerMidheavenLongitude={relationshipComparisonSky.midheavenLongitude}
           houseSignLabelStyle={houseSignLabelStyle}
+          showHouseSystemLabel={false}
           aspectInspector
           outerLabel={chartName}
           innerLabel={comparisonName}
@@ -136,14 +101,9 @@ export function FriendProfileChartFullscreen({
     return (
       <RelationshipChartFullscreen
         restoreFocusId="friend-profile-chart-expand"
-        comparisonOptions={comparisonOptions}
-        comparisonPickerOpen={comparisonPickerOpen}
-        comparisonSelectedId={comparisonSelectedId}
         mode="composite"
-        report={{ kind: "composite", primary: compositeSky, subtitle: `${chartName} × ${comparisonName}` }}
+        report={{ kind: "composite", primary: compositeSky, birthCharts: [natalSky, relationshipComparisonSky], subtitle: `${chartName} × ${comparisonName}`, downloadTimeZone }}
         onClose={onClose}
-        onComparisonSelect={onComparisonSelect}
-        onComparisonToggle={onComparisonToggle}
       >
         <CompositeWheel
           positions={compositeSky.positions}
@@ -152,6 +112,7 @@ export function FriendProfileChartFullscreen({
           ascendantLongitude={compositeSky.ascendantLongitude}
           midheavenLongitude={compositeSky.midheavenLongitude}
           showHouses
+          showHouseSystemLabel={false}
           houseSignLabelStyle={houseSignLabelStyle}
           aspectInspector
         />

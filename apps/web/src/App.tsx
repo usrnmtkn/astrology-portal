@@ -14395,7 +14395,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
               width="100vw"
               onClose={() => setSkyFullChartOpen(false)}
             >
-              <FullChartView source={{ kind: "sky", primary: sky, subtitle: skyFullChartMeta }} titleId={skyFullChartTitleId} onClose={() => setSkyFullChartOpen(false)}>
+              <FullChartView source={{ kind: "sky", primary: sky, subtitle: skyFullChartMeta, downloadTimeZone: location.timeZone }} titleId={skyFullChartTitleId} onClose={() => setSkyFullChartOpen(false)}>
                 <div aria-label={`Full sky chart for ${skyFullChartMeta}`}><InteractiveZodiacWheel snapshot={sky} /></div>
               </FullChartView>
             </ModalPortal>
