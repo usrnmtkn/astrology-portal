@@ -121,8 +121,12 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await page.screenshot({ path: info.outputPath("full-chart.png") });
 
     const { dialog: options, trigger } = await openDownloadOptions(page, report);
-    await expect(options.getByRole("tablist", { name: "Format" }).getByRole("tab")).toHaveText(["PDF", "PNG"]);
-    await expect(options.getByRole("button", { name: /^Download/ })).toHaveCount(1);
+    const formatControl = options.getByRole("tablist", { name: "Format" });
+    await expect(formatControl.getByRole("tab")).toHaveText(["PDF", "PNG"]);
+    await expect(options.getByText("Format", { exact: true })).toHaveCSS("font-family", /(?:ui-sans-serif|Atkinson)/);
+    const downloadButton = options.getByRole("button", { name: "Download PDF", exact: true });
+    await expect(downloadButton).toHaveCSS("background-color", "rgb(0, 75, 69)");
+    expect((await formatControl.boundingBox())!.width).toBe((await downloadButton.boundingBox())!.width);
     await page.screenshot({ path: info.outputPath("export-options.png") });
     const optionsBox = (await options.boundingBox())!;
     expect(optionsBox.x).toBeGreaterThanOrEqual(0);

@@ -73,7 +73,7 @@ function ChartDownload({ source, report, wheelRef }: {
         {status === "error" && <p role="alert" className="chart-download-error">The download could not be prepared. <button type="button" onClick={() => void download()}>Try again</button></p>}
         <button type="button" className="primary-button chart-download-action" data-downloaded={status === "done" || undefined}
           disabled={status === "busy" || !report.rows.length} onClick={() => void download()}>
-          {status === "busy" ? <><span className="load-error__spinner" aria-hidden="true" /> Preparing your chart…</> : status === "done" ? "Downloaded" : downloadLabel}
+          {status === "busy" ? <><span className="load-error__spinner" aria-hidden="true" /> Preparing your chart…</> : status === "done" ? "Downloaded" : <><Download size={18} aria-hidden="true" /> {downloadLabel}</>}
         </button>
         <span className="sr-only" role="status">{status === "done" ? "Download ready." : status === "busy" ? "Preparing download." : ""}</span>
       </fieldset>}
