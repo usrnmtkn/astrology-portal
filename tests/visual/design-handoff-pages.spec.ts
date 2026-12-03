@@ -1533,7 +1533,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     { route: 'you?tab=chart', title: '.you-profile-copy h1', body: '.natal-placement-sections .placement-table-row__description', surface: '.natal-placement-sections .placement-table-row' },
     { route: 'friends?tab=feed', title: '.friends-workspace-heading h1', body: '.friends-timing-card__body', surface: '.friends-timing-card' },
     { route: 'sky/placement/mercury/scorpio', title: '#sky-detail-title', body: '.article-body-inner p', surface: '.sky-detail-card' },
-    { route: 'articles', title: '.articles-library-header h1', body: '.articles-library-header p, .articles-library-card p', surface: '.articles-library-card' },
+    { route: 'articles', title: '.articles-library-header h1', body: '.article-cover__caption h2', surface: '.articles-library-card' },
     { route: 'articles/article%2Fguide%2Fhandoff-five', title: '.learn-article-header h1', body: '.learn-article-body p', surface: '.learn-sheet--article' },
     { route: 'calendar', title: '.lunar-calendar-header h1', body: '.calendar-sky-card__body p:not([aria-hidden])', surface: '.calendar-sky-card' },
   ];
@@ -1543,13 +1543,33 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     const title = page.locator(item.title); await expect(title).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(item.body).first(), item.route).toBeVisible({ timeout: 60_000 });
     await page.evaluate(() => document.fonts.ready);
+    const articlesLibrary = item.route === 'articles';
+    const directPlacement = item.route === 'sky/placement/mercury/scorpio';
     const compactTitle = width <= 800 && ['sky', 'sky/placement/mercury/scorpio'].includes(item.route);
-    await expect(title).toHaveCSS('font-family', /Newsreader/); await expect(title).toHaveCSS('font-size', compactTitle ? '34px' : '36px'); await expect(title).toHaveCSS('font-weight', '400'); await expect(title).toHaveCSS('line-height', compactTitle ? item.route === 'sky' ? '35.7px' : '36.72px' : '40.32px');
+    const desktopPlacementTitle = directPlacement && !compactTitle;
+    const [titleSize, titleLeading] = desktopPlacementTitle ? ['44px', '48.4px']
+      : compactTitle ? ['34px', directPlacement ? '36.72px' : '35.7px']
+      : ['36px', articlesLibrary ? '39.6px' : '40.32px'];
+    await expect(title).toHaveCSS('font-family', /Newsreader/);
+    await expect(title).toHaveCSS('font-size', titleSize);
+    await expect(title).toHaveCSS('font-weight', '400');
+    await expect(title).toHaveCSS('line-height', titleLeading);
     await expect(page.locator('h1')).toHaveCount(1);
-    for (const paragraph of await page.locator(item.body).all()) {
-      const longform = item.route === 'sky/placement/mercury/scorpio' && width > 800;
-      const preview = longform && await paragraph.evaluate(node => Boolean(node.closest('.article-related-aspects')));
-      await expect(paragraph, item.route).toHaveCSS('font-family', /Newsreader/); await expect(paragraph, item.route).toHaveCSS('font-size', longform ? preview ? '20px' : '26px' : '19px'); await expect(paragraph, item.route).toHaveCSS('line-height', longform ? preview ? '29px' : '37.7px' : '28.5px'); await expect(paragraph, item.route).toHaveCSS('font-weight', '400'); await expect(paragraph, item.route).toHaveCSS('letter-spacing', longform ? preview ? '-0.1px' : '-0.13px' : 'normal');
+    if (articlesLibrary) {
+      await expect(page.locator('.articles-library-header > *')).toHaveCount(1);
+      for (const caption of await page.locator(item.body).all()) {
+        await expect(caption).toHaveCSS('font-family', /system-ui/);
+        await expect(caption).toHaveCSS('font-size', '15px');
+      }
+    } else {
+      for (const paragraph of await page.locator(item.body).all()) {
+        const preview = desktopPlacementTitle && await paragraph.evaluate(node => Boolean(node.closest('.article-related-aspects')));
+        await expect(paragraph, item.route).toHaveCSS('font-family', /Newsreader/);
+        await expect(paragraph, item.route).toHaveCSS('font-size', desktopPlacementTitle ? preview ? '20px' : '26px' : '19px');
+        await expect(paragraph, item.route).toHaveCSS('line-height', desktopPlacementTitle ? preview ? '29px' : '37.7px' : '28.5px');
+        await expect(paragraph, item.route).toHaveCSS('font-weight', '400');
+        await expect(paragraph, item.route).toHaveCSS('letter-spacing', desktopPlacementTitle ? preview ? '-0.1px' : '-0.13px' : 'normal');
+      }
     }
     await expect(page.locator('.topbar-actions > .theme-toggle')).toHaveCount(0); await expectMenuTheme(page,theme as 'light'|'dark');
     await expect(page.locator('.profile-nav-button + .menu-toggle')).toBeVisible();
