@@ -81,7 +81,7 @@ function ChartDownload({ source, report, wheelRef }: {
   </div>;
 }
 
-const narrowChart = "(max-width: 820px)";
+const narrowChart = "(max-width: 760px)";
 const chartMarks = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Chiron"];
 
 function screenPoints(points: ReportPoint[], finalPoint: string) {

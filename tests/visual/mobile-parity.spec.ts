@@ -158,7 +158,7 @@ test('Mobile parity: chart forms, close icons, connection sheet and badge center
  await expect(fullScreen).toHaveCSS('font-family',/system-ui/);await expect(fullScreen).toHaveCSS('font-size','15px');
  await fullScreen.click();
  dialog=page.getByRole('dialog',{name:'Synastry chart',exact:true});
- const compact=page.viewportSize()!.width<=820;
+ const compact=page.viewportSize()!.width<=760;
  const closeChart=dialog.getByRole('button',{name:'Close full-screen chart'});
  await expect(dialog.locator('.full-chart__heading h2')).toHaveCSS('font-family',/Newsreader/);
  await expect(closeChart).toHaveCSS('min-height',compact?'44px':'52px');

@@ -206,6 +206,50 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
   });
 }
 
+for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
+  test(`full-page tablet charts stay stacked at 768×${height} in ${theme}`, async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 768, height });
+    await prepareChartReport(page, theme, "Fixture Friend");
+    for (const kind of ["natal", "synastry"]) {
+      await openReport(page, kind);
+      const panel = page.locator(".full-chart-panel");
+      const report = panel.locator(".full-chart");
+      const wheel = (await report.locator(".full-chart__wheel").boundingBox())!;
+      const card = (await report.locator(".full-chart__aspects").boundingBox())!;
+      const brand = report.locator(".full-chart__brand");
+      await expect(report.getByRole("heading", { name: "Aspects", exact: true })).toBeVisible();
+      await expect(report.locator(".full-chart__grid td").first()).toHaveCSS("height", "40px");
+      expect((await report.locator(".full-chart__grid td").first().boundingBox())!.width).toBeCloseTo(40);
+      expect(wheel.width).toBeCloseTo(640);
+      expect(wheel.x + wheel.width / 2).toBeCloseTo(384);
+      expect(wheel.y + wheel.height).toBeLessThan(card.y);
+      expect(card.y + card.height).toBeLessThan((await brand.boundingBox())!.y);
+      for (const area of [panel, report.locator(".full-chart__grid-scroll")]) {
+        expect(await area.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+      }
+      const close = report.getByRole("button", { name: "Close full-screen chart", exact: true });
+      const download = report.getByRole("button", { name: "Download", exact: true });
+      for (const action of [download, close]) {
+        await expect(action).toBeInViewport();
+        const { width, height } = (await action.boundingBox())!;
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      }
+      await report.locator(".full-chart__aspects").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: info.outputPath(`${kind}-aspect-grid.png`) });
+      await brand.scrollIntoViewIfNeeded();
+      await expect(brand).toBeInViewport();
+      await download.click();
+      const options = page.getByRole("dialog", { name: "Download chart", exact: true });
+      await expect(options.getByRole("button", { name: "Download PDF", exact: true })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(download).toBeFocused();
+      await close.click();
+      await expect(panel).toBeHidden();
+    }
+  });
+}
+
 for (const kind of ["sky", "natal"]) test(`${kind} full and wheel-only artwork download as PNG and PDF`, async ({ page }, info) => {
   test.setTimeout(90000);
   await prepareChartReport(page, "light", "Fixture Friend");
