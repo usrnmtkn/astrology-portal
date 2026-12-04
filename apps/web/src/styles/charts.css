@@ -1105,3 +1105,10 @@
 .wheel-loading { display: grid; width: 100%; gap: var(--lunar-space-14); }
 .wheel-loading .loading-pattern--wheel { aspect-ratio: 1; }
 .wheel-loading > span { height: var(--type-hint-size); }
+.full-chart__button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-primary-height); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-size: var(--text-button-size); font-weight: var(--weight-medium); }
+.chart-download-menu-trigger { display: none; }
+.chart-download-trigger[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+@media (max-width: 760px) {
+  .chart-download-trigger { display: none; }
+  .full-chart__button:is(.full-chart__close, .chart-download-menu-trigger) { display: grid; place-items: center; width: var(--control-navigation-size); min-height: var(--control-navigation-size); padding: 0; }
+}

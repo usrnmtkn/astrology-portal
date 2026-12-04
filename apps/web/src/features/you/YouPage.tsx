@@ -6,6 +6,7 @@ import { PersonalTransitIcon } from "../../components/PersonalTransitCard";
 import "../../styles/profile-overview.css";
 import "../../styles/you-transits.css";
 import { ChartFullscreenButton } from "../../components/charts/ChartFullscreenButton";
+import { ChartDownload } from "../../components/charts/ChartDownload";
 import type { ChartReportSource } from "../../services/chartReport";
 import { NatalPlacementSections } from "../../components/NatalPlacementSections";
 import { NatalChartReadings } from "../../components/NatalChartReadings";
@@ -280,6 +281,12 @@ function YouEmptyState({
   );
 }
 
+function YouProfileEditOption({ onEdit, className }: { onEdit: () => void; className?: string }) {
+  return <button type="button" role="menuitem" className={className} onClick={onEdit}>
+    <Pencil size={17} aria-hidden="true" /><span>Edit details</span>
+  </button>;
+}
+
 function YouProfileOptions({ onEditProfile }: { onEditProfile: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -327,17 +334,7 @@ function YouProfileOptions({ onEditProfile }: { onEditProfile: () => void }) {
       </button>
       {menuOpen ? (
         <ViewportMenu className="manual-chart-overflow-menu you-profile-overflow-menu" aria-label="Profile options">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setMenuOpen(false);
-              onEditProfile();
-            }}
-          >
-            <Pencil size={17} aria-hidden="true" />
-            <span>Edit details</span>
-          </button>
+          <YouProfileEditOption onEdit={() => { setMenuOpen(false); onEditProfile(); }} />
         </ViewportMenu>
       ) : null}
     </div>
@@ -438,7 +435,7 @@ function YouNatalChartPanel({
         {natalChart && viewMode === "circle" && <ChartFullscreenButton title="Natal chart" report={report}>{natalChart}</ChartFullscreenButton>}
         </div>
       ) : null}
-      {viewMode === "table" && tableContent ? tableContent : natalChart}
+      {viewMode === "table" && tableContent ? <>{tableContent}<div hidden>{natalChart}</div></> : natalChart}
       {!showViewToggle && natalChart && <div className="natal-chart-controls"><div className="you-transit-legend" aria-label="Chart rings"><span>Sky · outer</span><span>You · inner</span></div><ChartFullscreenButton title="Transit chart" report={report}>{natalChart}</ChartFullscreenButton></div>}
       {(natalChartStatus === "idle" || natalChartStatus === "loading") && (
         <section className="you-empty-card you-calculating-card" aria-label="Chart calculation">
@@ -1241,6 +1238,10 @@ export function YouPage({
   ) : null;
   const activeChart = profileTab === "transits" && updatesChart ? updatesChart : natalChart;
   const activeChartLabel = profileTab === "transits" && updatesChart ? "Transit chart" : "Natal chart";
+  const chartReport: ChartReportSource | undefined = natalSky ? profileTab === "transits" && currentSky
+    ? { kind: "transit", primary: currentSky, secondary: natalSky, primaryLabel: "Sky · outer", secondaryLabel: `${profileName || "You"} · inner`, subtitle: transitDateLabel }
+    : { kind: "natal", primary: natalSky, primaryLabel: profileName || "You", downloadTimeZone: currentSky?.location.timeZone } : undefined;
+  const downloadableChart = profileTab === "transits" && !updatesChart ? undefined : chartReport;
   const natalTableContent = natalTableRows.length > 0 ? (
     <NatalChartDataTable rows={natalTableRows} title="Your natal placement table" />
   ) : null;
@@ -1306,7 +1307,11 @@ export function YouPage({
               ariaLabel="Profile sections"
               className="app-tabs profile-tabs you-profile-tabs you-chart-tabs"
             />
-            <YouProfileOptions onEditProfile={onCreateChart} />
+            {downloadableChart ? <ChartDownload key={downloadableChart.kind} source={downloadableChart}
+              getWheel={() => document.getElementById(downloadableChart.kind === "transit" ? "wheel-updates-transits" : "wheel-natal")?.querySelector("svg") ?? null}
+              menu={{ label: "Profile options", desktop: <YouProfileOptions onEditProfile={onCreateChart} />,
+                items: openAction => <YouProfileEditOption className="chart-download-menu-item" onEdit={() => openAction(onCreateChart)} /> }} />
+              : <YouProfileOptions onEditProfile={onCreateChart} />}
           </div>
 
         </header>
@@ -1315,9 +1320,7 @@ export function YouPage({
         <YouNatalChartPanel
           ariaLabel={activeChartLabel}
           natalChart={activeChart}
-          report={natalSky ? profileTab === "transits" && currentSky
-            ? { kind: "transit", primary: currentSky, secondary: natalSky, primaryLabel: "Sky · outer", secondaryLabel: `${profileName || "You"} · inner`, subtitle: transitDateLabel }
-            : { kind: "natal", primary: natalSky, primaryLabel: profileName || "You", downloadTimeZone: currentSky?.location.timeZone } : undefined}
+          report={chartReport}
           natalChartStatus={natalChartStatus}
           natalChartError={natalChartError}
           onViewModeChange={profileTab === "chart" ? setNatalChartViewMode : undefined}

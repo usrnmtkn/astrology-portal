@@ -505,10 +505,14 @@ for (const [activationLive, bridgeLive] of [[false,false],[true,false],[true,tru
     await page.getByRole('button',{name:'Close detail',exact:true}).click();
     await expect(tabs).toBeVisible();
     if((page.viewportSize()?.width ?? 1440)<=800){
-      await tabs.getByRole('button',{name:'More, 2 sections',exact:true}).click();
+      const more = tabs.getByRole('button',{name:'More, 2 sections',exact:true});
+      // The simulated outage can pin a warning above the restored profile position.
+      await more.evaluate(button => button.scrollIntoView({block:'center', behavior:'instant'}));
+      await more.click();
       const menu=page.getByRole('menu',{name:'More chart profile sections',exact:true});
       await expect(menu.getByRole('menuitemradio')).toHaveText([/Synastry/,/Composite/]);
-      await tabs.getByRole('button',{name:'More, 2 sections',exact:true}).click();
+      await more.click();
+      await expect(menu).toHaveCount(0);
     }else{
       await expect(tabs.getByRole('tab',{name:'Synastry',exact:true})).toBeVisible();
       await expect(tabs.getByRole('tab',{name:'Composite',exact:true})).toBeVisible();

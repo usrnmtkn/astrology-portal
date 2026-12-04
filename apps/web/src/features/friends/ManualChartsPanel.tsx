@@ -29,7 +29,9 @@ import { useConnectionTransitSources, publishedConnectionCopy, connectionBridgeC
 import { connectionTransitReading } from "./connectionTransitReading";
 import { PageLoading, PageLoadError } from "../../components/PageLoading";
 import { FriendDetail } from "./FriendDetail";
-import { FriendChartActions } from "./FriendChartActions";
+import { FriendChartActionItems, FriendChartActions } from "./FriendChartActions";
+import { ChartDownload } from "../../components/charts/ChartDownload";
+import type { ChartReportSource } from "../../services/chartReport";
 import {
   Suspense,
   lazy,
@@ -2851,6 +2853,32 @@ export function ManualChartsPanel({
     return body?[{...card,body,exactAt:card.transit.dailyPeak?.exactToday ?? [],startsAt:timing.engagementStart,endsAt:timing.engagementEnd,onOpen:()=>openFriendProfile(card.chart,"transits",`transit-${normalizeContentIdPart(card.transit.id)}`)}]:[];
   });
 
+  let friendChartReport: ChartReportSource | undefined;
+  if (selectedChart) {
+    const natal = selectedFriendReadyNatalChart;
+    const name = selectedChart.displayName;
+    const downloadTimeZone = currentSky?.location.timeZone;
+    if (friendProfileTab === "natal" && natal) {
+      friendChartReport = { kind: "natal", primary: natal, primaryLabel: name, birthTimeUnknown: selectedChart.birthTimeUnknown, downloadTimeZone };
+    } else if (friendProfileTab === "transits" && natal && currentSky) {
+      friendChartReport = { kind: "transit", primary: currentSky, secondary: { ...natal, birthTimeKnown: !selectedChart.birthTimeUnknown },
+        primaryLabel: "Sky · outer", secondaryLabel: `${name} · inner` };
+    } else if ((friendProfileTab === "synastry" || friendProfileTab === "compatibility") && natal && relationshipComparisonSky) {
+      friendChartReport = { kind: "synastry", primary: natal, secondary: relationshipComparisonSky,
+        primaryLabel: `${name} · outer`, secondaryLabel: `${relationshipComparisonName} · inner`, downloadTimeZone };
+    } else if (friendProfileTab === "composite" && selectedCompositeSky) {
+      friendChartReport = { kind: "composite", primary: selectedCompositeSky, birthCharts: [natal, relationshipComparisonSky],
+        subtitle: `${name} × ${relationshipComparisonName}`, downloadTimeZone };
+    }
+  }
+  const friendChartWheelId = "friend-chart-drawing";
+  const friendActions = selectedChart && !isSocialFriendChart(selectedChart) ? {
+    id: selectedChart.id, name: selectedChart.displayName, open: openChartMenuId === selectedChart.id,
+    onToggle: () => setOpenChartMenuId(current => current === selectedChart.id ? null : selectedChart.id),
+    onEdit: () => editChart(selectedChart), onDelete: () => requestDeleteChart(selectedChart)
+  } : null;
+  const friendProfileActions = friendActions && <FriendChartActions {...friendActions} />;
+
   if (sectRoute?.audience === "they") {
     const matches = selectedChart?.id === sectRoute.chartId;
     const ReadingPage = sectRoute.kind === "sect" ? NatalSectPage : NatalInsightPage;
@@ -2940,12 +2968,11 @@ export function ManualChartsPanel({
           onDelete={() => void removeChart(deleteCandidateChart)}
         />
       )}
-      {selectedChart && relationshipChartFullscreenMode && !selectedChartIsEvent && (
+      {selectedChart && relationshipChartFullscreenMode && friendChartReport?.kind === relationshipChartFullscreenMode && !selectedChartIsEvent && (
         <FriendProfileChartFullscreen
           chartName={selectedChart.displayName}
           comparisonName={relationshipComparisonName}
           compositeSky={selectedCompositeSky}
-          downloadTimeZone={currentSky?.location.timeZone}
           houseSignLabelStyle={houseSignLabelStyle}
           mode={relationshipChartFullscreenMode}
           natalSky={selectedFriendReadyNatalChart}
@@ -2954,6 +2981,7 @@ export function ManualChartsPanel({
             setRelationshipChartFullscreenMode(null);
           }}
           relationshipComparisonSky={relationshipComparisonSky}
+          report={friendChartReport}
           synastryAspects={selectedSynastryAspectLines}
         />
       )}
@@ -2976,7 +3004,6 @@ export function ManualChartsPanel({
                 comparisonPickerOpen={relationshipComparisonPickerOpen}
                 comparisonSelectedId={selectedRelationshipComparison?.id ?? "self"}
                 compositeSky={selectedCompositeSky}
-                currentSky={currentSky}
                 currentSkyPositions={currentSky?.positions ?? []}
                 houseSignLabelStyle={houseSignLabelStyle}
                 natalSky={selectedFriendReadyNatalChart}
@@ -2989,6 +3016,8 @@ export function ManualChartsPanel({
                 relationshipComparisonSky={relationshipComparisonSky}
                 synastryAspects={selectedSynastryAspectLines}
                 transitAspects={selectedFriendTransitAspectLines}
+                report={friendChartReport}
+                wheelId={friendChartWheelId}
               />
             </Suspense>
           ) : reserveFriendChartRail ? <FriendChartRailPlaceholder /> : null}
@@ -2997,10 +3026,13 @@ export function ManualChartsPanel({
           isEventChart={selectedChartIsEvent}
           moon={selectedFriendBigThree?.moon ?? "Pending"}
           name={selectedChart.displayName}
-          profileActions={isSocialFriendChart(selectedChart) ? undefined : <FriendChartActions
-            id={selectedChart.id} name={selectedChart.displayName} open={openChartMenuId === selectedChart.id}
-            onToggle={() => setOpenChartMenuId(current => current === selectedChart.id ? null : selectedChart.id)}
-            onEdit={() => editChart(selectedChart)} onDelete={() => requestDeleteChart(selectedChart)} />}
+          profileActions={friendChartReport && renderFriendChartRail && !selectedChartIsEvent ? <div className="friend-chart-header-actions">
+            <ChartDownload key={`${selectedChart.id}:${friendChartReport.kind}`} source={friendChartReport}
+              getWheel={() => document.getElementById(friendChartWheelId)?.querySelector("svg") ?? null}
+              menu={friendActions ? { label: `More actions for ${friendActions.name}`, triggerId: `friend-menu-${friendActions.id}`,
+                desktop: friendProfileActions, items: openAction => <FriendChartActionItems id={friendActions.id} sheet
+                  onEdit={() => openAction(friendActions.onEdit)} onDelete={() => openAction(friendActions.onDelete)} /> } : undefined} />
+          </div> : friendProfileActions}
           onTabChange={changeFriendProfileTab}
           onTabIntent={requestFriendProfileTab}
           rising={selectedFriendBigThree?.rising ?? "Rising pending"}
