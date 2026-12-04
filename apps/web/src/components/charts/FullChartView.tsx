@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Download, EllipsisVertical, X } from "lucide-react";
 import { buildChartReport, aspectSymbols, chartDisplayDetails, reportPointGlyph, type ChartReportSource, type ChartReport, type ReportPoint } from "../../services/chartReport";
 import { wheelDegree } from "../../services/zodiacWheelFacts";
@@ -162,13 +162,14 @@ function ChartView({ source, report, children, titleId, onClose }: {
             <span>{Math.floor(point.degree)}° {point.sign}{point.retrograde ? " ℞" : ""}</span>
           </li>)}
         </ul>}
-        <section className={steppedGrid ? "full-chart__aspects full-chart__aspects--stepped" : "full-chart__aspects"} aria-labelledby={`${titleId}-aspects`}>
+        <section className="full-chart__aspects" aria-labelledby={`${titleId}-aspects`}
+          style={steppedGrid ? { backgroundColor: "transparent" } : undefined}>
           <header className={compact ? "sr-only" : "full-chart__aspect-header"}>
             <h3 id={`${titleId}-aspects`}>Aspects</h3>{caption && <span>{caption}</span>}
           </header>
           <div className="full-chart__grid-scroll" role="region" aria-label="Scrollable aspect grid" tabIndex={0}>
             <table className="full-chart__grid" aria-label={`${report.title} aspect grid`}
-              style={steppedGrid ? { "--full-chart-grid-outline": aspectGridOutline(rows.length) } as CSSProperties : undefined}>
+              style={steppedGrid ? { backgroundColor: "var(--surface)", borderRadius: "var(--space-2)", clipPath: aspectGridOutline(rows.length) } : undefined}>
               {report.rectangular && <thead><tr>
                 <th scope="col"><span className={compact ? "sr-only" : undefined}>{transit ? "Natal" : "Inner"}</span></th>
                 {columns.map(point => <th scope="col" key={point.name} title={point.name}>

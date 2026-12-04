@@ -181,8 +181,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
         await expect(aspects.locator("header")).toHaveText("Aspects");
         if (viewport.width === 1440) {
           await expect(aspects).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-          const outline = await aspects.locator("table").evaluate(table => getComputedStyle(table, "::before").clipPath);
-          expect(outline).toMatch(/^polygon\(/);
+          await expect(aspects.locator("table")).toHaveCSS("clip-path", /^polygon\(/);
         }
       }
       if (kind === "sky") {

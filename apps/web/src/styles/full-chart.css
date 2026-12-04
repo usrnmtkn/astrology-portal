@@ -21,18 +21,6 @@
 .full-chart__aspect-header h3 { color: var(--ink); font-size: var(--text-section-heading-size); font-weight: var(--weight-regular); }
 .full-chart__grid-scroll { overflow: auto; }
 .full-chart__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--border-width-medium); color: var(--ink); }
-.full-chart__aspects--stepped { background: transparent; }
-.full-chart__aspects--stepped .full-chart__grid { position: relative; isolation: isolate; }
-.full-chart__aspects--stepped .full-chart__grid::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: var(--space-2);
-  background: var(--surface);
-  clip-path: var(--full-chart-grid-outline, none);
-}
 .full-chart__grid :is(td, th) { height: var(--full-chart-desktop-cell); padding: 0; border-radius: var(--space-2); text-align: center; vertical-align: middle; font-size: var(--type-ui-copy-size); }
 .full-chart__grid th, .full-chart__grid-point, .full-chart__glyph { font-family: var(--font-glyph); font-weight: var(--weight-regular); }
 .full-chart__grid td { background: var(--surface-sheet); }
