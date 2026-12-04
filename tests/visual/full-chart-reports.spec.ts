@@ -176,6 +176,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       const panel = page.locator(".full-chart-panel");
       const geometry = await panel.evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
       expect(geometry.scroll).toBeLessThanOrEqual(geometry.client + 1);
+      if (kind === "sky") {
+        const wheel = (await report.locator(".full-chart__wheel svg").first().boundingBox())!;
+        expect(wheel.width).toBeCloseTo(viewport.width === 390 ? 358 : 640);
+        if (viewport.width === 390) {
+          expect(await panel.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+        }
+      }
       const aspect = report.locator(".full-chart__grid button").first();
       await aspect.click();
       await expect(aspect).toHaveAttribute("aria-pressed", "true");
@@ -211,7 +218,7 @@ for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 768, height });
     await prepareChartReport(page, theme, "Fixture Friend");
-    for (const kind of ["natal", "synastry"]) {
+    for (const kind of ["natal", "synastry", "sky"]) {
       await openReport(page, kind);
       const panel = page.locator(".full-chart-panel");
       const report = panel.locator(".full-chart");
@@ -222,13 +229,17 @@ for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
       await expect(report.locator(".full-chart__grid td").first()).toHaveCSS("height", "40px");
       expect((await report.locator(".full-chart__grid td").first().boundingBox())!.width).toBeCloseTo(40);
       expect(wheel.width).toBeCloseTo(640);
+      if (kind === "sky") {
+        const drawing = (await report.locator(".full-chart__wheel svg").first().boundingBox())!;
+        expect(drawing.width).toBeCloseTo(wheel.width);
+      }
       expect(wheel.x + wheel.width / 2).toBeCloseTo(384);
       expect(wheel.y + wheel.height).toBeLessThan(card.y);
       expect(card.y + card.height).toBeLessThan((await brand.boundingBox())!.y);
       for (const area of [panel, report.locator(".full-chart__grid-scroll")]) {
         expect(await area.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
       }
-      const close = report.getByRole("button", { name: "Close full-screen chart", exact: true });
+      const close = report.getByRole("button", { name: kind === "sky" ? "Back" : "Close full-screen chart", exact: true });
       const download = report.getByRole("button", { name: "Download", exact: true });
       for (const action of [download, close]) {
         await expect(action).toBeInViewport();

@@ -1,3 +1,7 @@
+.full-chart-panel--sky .full-chart__wheel {
+  justify-items: stretch;
+}
+
 /* Nested You articles and full-page Sky/Friends articles share one outer rail. */
 .app-shell:has(.sky-detail-page),
 .portal-grid.page-shell:has(.sky-detail-page) {
