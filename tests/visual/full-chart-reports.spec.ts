@@ -176,6 +176,15 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       const panel = page.locator(".full-chart-panel");
       const geometry = await panel.evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
       expect(geometry.scroll).toBeLessThanOrEqual(geometry.client + 1);
+      if (kind === "natal" || kind === "sky") {
+        const aspects = report.locator(".full-chart__aspects");
+        await expect(aspects.locator("header")).toHaveText("Aspects");
+        if (viewport.width === 1440) {
+          await expect(aspects).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+          const outline = await aspects.locator("table").evaluate(table => getComputedStyle(table, "::before").clipPath);
+          expect(outline).toMatch(/^polygon\(/);
+        }
+      }
       if (kind === "sky") {
         const wheel = (await report.locator(".full-chart__wheel svg").first().boundingBox())!;
         expect(wheel.width).toBeCloseTo(viewport.width === 390 ? 358 : 640);
