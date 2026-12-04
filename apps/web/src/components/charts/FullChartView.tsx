@@ -88,6 +88,15 @@ function screenPoints(points: ReportPoint[], finalPoint: string) {
   return [...chartMarks, finalPoint].flatMap(name => points.filter(point => point.name === name));
 }
 
+function aspectGridOutline(rowCount: number) {
+  const steps = Array.from({ length: rowCount }, (_, row) => {
+    // Each row grows by one cell. The first column holds the row labels.
+    const right = `${(row + 2) / (rowCount + 1) * 100}%`;
+    return `${right} ${row / rowCount * 100}%, ${right} ${(row + 1) / rowCount * 100}%`;
+  });
+  return `polygon(0 0, ${steps.join(", ")}, 0 100%)`;
+}
+
 export function FullChartView({ source, children, titleId, onClose }: {
   source: ChartReportSource; children: ReactNode; titleId: string; onClose: () => void;
 }) {
@@ -127,7 +136,8 @@ function ChartView({ source, report, children, titleId, onClose }: {
   const sun = signatures.find(point => point.name === "Sun");
   const moon = signatures.find(point => point.name === "Moon");
   const bigThree = [["☉︎", sun?.sign], ["☽︎", moon?.sign], ["↑", details.rising]] as const;
-  const caption = { natal: "Natal to natal", sky: "Sky to sky", transit: "Transiting (teal) to natal", synastry: "Outer to inner", composite: "Composite" }[report.kind];
+  const caption = { natal: null, sky: null, transit: "Transiting (teal) to natal", synastry: "Outer to inner", composite: "Composite" }[report.kind];
+  const steppedGrid = !compact && (natal || sky) && rows.length > 0;
 
   return <div className="full-chart" data-chart-kind={report.kind}>
     <header className="full-chart__heading">
@@ -152,12 +162,14 @@ function ChartView({ source, report, children, titleId, onClose }: {
             <span>{Math.floor(point.degree)}° {point.sign}{point.retrograde ? " ℞" : ""}</span>
           </li>)}
         </ul>}
-        <section className="full-chart__aspects" aria-labelledby={`${titleId}-aspects`}>
+        <section className="full-chart__aspects" aria-labelledby={`${titleId}-aspects`}
+          style={steppedGrid ? { backgroundColor: "transparent" } : undefined}>
           <header className={compact ? "sr-only" : "full-chart__aspect-header"}>
-            <h3 id={`${titleId}-aspects`}>Aspects</h3><span>{caption}</span>
+            <h3 id={`${titleId}-aspects`}>Aspects</h3>{caption && <span>{caption}</span>}
           </header>
           <div className="full-chart__grid-scroll" role="region" aria-label="Scrollable aspect grid" tabIndex={0}>
-            <table className="full-chart__grid" aria-label={`${report.title} aspect grid`}>
+            <table className="full-chart__grid" aria-label={`${report.title} aspect grid`}
+              style={steppedGrid ? { backgroundColor: "var(--surface)", borderRadius: "var(--space-2)", clipPath: aspectGridOutline(rows.length) } : undefined}>
               {report.rectangular && <thead><tr>
                 <th scope="col"><span className={compact ? "sr-only" : undefined}>{transit ? "Natal" : "Inner"}</span></th>
                 {columns.map(point => <th scope="col" key={point.name} title={point.name}>
