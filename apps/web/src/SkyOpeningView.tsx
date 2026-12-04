@@ -23,11 +23,19 @@ import { normalizedAngle, zodiacSignForLongitude, zodiacSignGlyphs } from "./ser
 import type { PlanetPosition, SkySnapshot } from "./types";
 import { Maximize2 } from "lucide-react";
 import { InteractiveZodiacWheel } from "./components/charts/LazyInteractiveZodiacWheel";
+import { ChartDownload } from "./components/charts/ChartDownload";
+
+const skyChartWheelId = "sky-chart-drawing";
+
+export function SkyChartDownload({ sky }: { sky: SkySnapshot }) {
+  return <ChartDownload source={{ kind: "sky", primary: sky }}
+    getWheel={() => document.getElementById(skyChartWheelId)?.querySelector("svg") ?? null} />;
+}
 
 export function SkyChartPanel({ sky, onOpen }: { sky: SkySnapshot; onOpen: () => void }) {
   return <section className="sky-panel sky-chart-column chart-layout__visual" aria-label="Current sky">
     <div className="chart-shell sky-chart-shell">
-      <div className="chart-frame"><InteractiveZodiacWheel snapshot={sky} /></div>
+      <div id={skyChartWheelId} className="chart-frame"><InteractiveZodiacWheel snapshot={sky} /></div>
     </div>
     <button id="sky-full-chart-title-open" type="button" className="sky-chart-expand"
       aria-label="Open full current sky chart" onClick={onOpen}><Maximize2 size={24} aria-hidden="true" /></button>

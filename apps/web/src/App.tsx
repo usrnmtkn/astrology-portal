@@ -1,7 +1,7 @@
 import type { OpeningSkyAction } from "./PreparedSkyEntry";
 import { PortalAuthDialog } from "./components/PortalAuthDialog";
 import { applyReaderTheme, selectedThemeStorageKey } from "./services/readerThemePreference";
-import { normalizeContentIdPart, skyPlacementRoutePath, skyAspectRoutePath, positionFromLongitude, averageDailyMotion, formatEditorialDate, formatEditorialTime, formatTransitRange, verifiedPlacementResidencyPasses, placementTransitEndpoints, placementTransitRangeLabel, skyPlacementPlanetOrder, retrogradePlacementTitle, retrogradeRangeText, activeRetrogradePositions, type SkyOpeningPlacementInput, type SkyOpeningArticleInput, SkyCards, SkyChartPanel, TodayView, placementDetailTitle } from "./SkyOpeningView";
+import { normalizeContentIdPart, skyPlacementRoutePath, skyAspectRoutePath, positionFromLongitude, averageDailyMotion, formatEditorialDate, formatEditorialTime, formatTransitRange, verifiedPlacementResidencyPasses, placementTransitEndpoints, placementTransitRangeLabel, skyPlacementPlanetOrder, retrogradePlacementTitle, retrogradeRangeText, activeRetrogradePositions, type SkyOpeningPlacementInput, type SkyOpeningArticleInput, SkyCards, SkyChartDownload, SkyChartPanel, TodayView, placementDetailTitle } from "./SkyOpeningView";
 import { EphemerisStatus } from "./components/EphemerisStatus";
 import { articleTransitKeyDates } from "./services/articleTransitDates";
 import { dateFromDurationInput, differenceInCalendarDays, exactDateFromInput, formatCountdown, formatRemainingClockCompact } from "./services/placementCardTiming";
@@ -13994,8 +13994,9 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
           <section className={isSignupMode ? "portal-grid page-shell signup-layout" : isFriendsMode ? "portal-grid page-shell friends-layout" : isCalendarMode ? "portal-grid page-shell full-page-layout calendar-layout" : isLearnMode ? "portal-grid page-shell full-page-layout learn-layout" : isProfileMode ? "portal-grid page-shell full-page-layout" : "portal-grid page-shell sky-page sky-layout chart-layout"}>
             {isTodayMode && (
               <section className="today-hero" aria-label="Today controls">
-                <div className="sky-intro">
+                <div className="sky-intro sky-chart-title-row">
                   <h1 className="sky-intro__lead">{formatSkyHeroTitle()}</h1>
+                  {sky && !isSkyLoading && <SkyChartDownload sky={sky} />}
                 </div>
                 {cityPickerOpen && !cityPickerOpenedFromMobileControls && (
                   <form

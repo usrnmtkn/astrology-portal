@@ -12,6 +12,7 @@ import type { FriendProfileTab } from "./friendsRouting";
 import { RelationshipComparePicker, type RelationshipComparisonOption } from "./RelationshipComparePicker";
 import { InteractiveZodiacWheel } from "../../components/charts/LazyInteractiveZodiacWheel";
 import type { PronounChoice } from "../../services/personReferences";
+import type { ChartReportSource } from "../../services/chartReport";
 
 type WheelSky = Pick<
   SkySnapshot,
@@ -31,7 +32,6 @@ type FriendProfileChartRailProps = {
   comparisonSelectedId: string;
   compositeSky: WheelSky | null;
   currentSkyPositions: PlanetPosition[];
-  currentSky?: SkySnapshot | null;
   houseSignLabelStyle: HouseSignLabelStyle;
   natalSky: WheelSky | null;
   onComparisonSelect: (id: string) => void;
@@ -40,14 +40,16 @@ type FriendProfileChartRailProps = {
   relationshipComparisonSky: WheelSky | null;
   synastryAspects: InterChartAspectLine[];
   transitAspects: InterChartAspectLine[];
+  report?: ChartReportSource;
+  wheelId: string;
 };
 
 export function FriendProfileChartRail({
   activeTab, chartName, chartIsEvent, birthTimeUnknown = false, pronouns,
   comparisonIsSelf, comparisonName, comparisonOptions, comparisonPickerOpen,
-  comparisonSelectedId, compositeSky, currentSkyPositions, currentSky, houseSignLabelStyle,
-  natalSky, onComparisonSelect, onComparisonToggle, onOpenFullscreen,
-  relationshipComparisonSky, synastryAspects, transitAspects
+  comparisonSelectedId, compositeSky, currentSkyPositions, houseSignLabelStyle,
+  natalSky, onComparisonSelect, onComparisonToggle, onOpenFullscreen, report,
+  relationshipComparisonSky, synastryAspects, transitAspects, wheelId
 }: FriendProfileChartRailProps) {
   const synastry = natalSky && relationshipComparisonSky ? (
     <SynastryWheel
@@ -80,17 +82,14 @@ export function FriendProfileChartRail({
     <div className="friend-synastry-wheel-shell">
       {wheel && (activeTab === "natal" || activeTab === "transits") ? (
         <ChartFullscreenButton title={activeTab === "natal" ? "Natal chart" : "Transit chart"}
-          report={natalSky ? activeTab === "natal"
-            ? { kind: "natal", primary: natalSky, primaryLabel: chartName, birthTimeUnknown, downloadTimeZone: currentSky?.location.timeZone }
-            : currentSky ? { kind: "transit", primary: currentSky, secondary: { ...natalSky, birthTimeKnown: !birthTimeUnknown }, primaryLabel: "Sky · outer", secondaryLabel: `${chartName} · inner` } : undefined
-            : undefined}>{wheel}</ChartFullscreenButton>
+          report={report}>{wheel}</ChartFullscreenButton>
       ) : wheel ? (
         <button id="friend-profile-chart-expand" type="button" className="natal-chart-expand" aria-label="Full-screen chart"
           onClick={() => onOpenFullscreen(activeTab === "composite" ? "composite" : "synastry")}>
           <Maximize2 size={24} aria-hidden="true" />
         </button>
       ) : null}
-      {wheel ? <div className="chart-shell"><div className="wheel natal-wheel friend-wheel chart-frame"
+      {wheel ? <div className="chart-shell"><div id={wheelId} className="wheel natal-wheel friend-wheel chart-frame"
         aria-label={activeTab === "composite" ? `${chartName} and ${comparisonIsSelf ? "you" : comparisonName} composite chart wheel` : `${chartName} ${activeTab === "transits" ? "transit" : activeTab} chart wheel`}>{wheel}</div></div> : null}
       {activeTab === "composite" && compositeSky ? <RelationshipComparePicker
         variant="composite" options={comparisonOptions} selectedId={comparisonSelectedId}

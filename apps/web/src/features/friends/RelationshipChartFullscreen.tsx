@@ -48,12 +48,12 @@ type FriendProfileChartFullscreenProps = {
   chartName: string;
   comparisonName: string;
   compositeSky: WheelSky | null;
-  downloadTimeZone?: string;
   houseSignLabelStyle: HouseSignLabelStyle;
   mode: RelationshipChartFullscreenMode;
   natalSky: WheelSky | null;
   onClose: () => void;
   relationshipComparisonSky: WheelSky | null;
+  report: ChartReportSource;
   synastryAspects: InterChartAspectLine[];
 };
 
@@ -61,12 +61,12 @@ export function FriendProfileChartFullscreen({
   chartName,
   comparisonName,
   compositeSky,
-  downloadTimeZone,
   houseSignLabelStyle,
   mode,
   natalSky,
   onClose,
   relationshipComparisonSky,
+  report,
   synastryAspects
 }: FriendProfileChartFullscreenProps) {
   if (mode === "synastry" && natalSky && relationshipComparisonSky) {
@@ -74,7 +74,7 @@ export function FriendProfileChartFullscreen({
       <RelationshipChartFullscreen
         restoreFocusId="friend-profile-chart-expand"
         mode="synastry"
-        report={{ kind: "synastry", primary: natalSky, secondary: relationshipComparisonSky, primaryLabel: `${chartName} · outer`, secondaryLabel: `${comparisonName} · inner`, downloadTimeZone }}
+        report={report}
         onClose={onClose}
       >
         <SynastryWheel
@@ -102,7 +102,7 @@ export function FriendProfileChartFullscreen({
       <RelationshipChartFullscreen
         restoreFocusId="friend-profile-chart-expand"
         mode="composite"
-        report={{ kind: "composite", primary: compositeSky, birthCharts: [natalSky, relationshipComparisonSky], subtitle: `${chartName} × ${comparisonName}`, downloadTimeZone }}
+        report={report}
         onClose={onClose}
       >
         <CompositeWheel

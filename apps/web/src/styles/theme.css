@@ -1447,7 +1447,6 @@
   --chart-download-width: 400px;
   --full-chart-wheel-desktop: 640px;
   --full-chart-mobile-cell: clamp(11px, calc((100vw - 182px) / 12), 16px);
-  --full-chart-desktop-cell: clamp(22px, calc((100vw - 300px) / 25), 40px);
   --chart-dialog-mobile-height: calc(100svh - 16px);
   --chart-dialog-padding: clamp(calc(var(--space-4) + var(--space-1) / 2), 3vw, calc(var(--space-7) - var(--space-1) / 2));
   --chart-dialog-top-padding: clamp(var(--space-1), 1vh, var(--space-3));

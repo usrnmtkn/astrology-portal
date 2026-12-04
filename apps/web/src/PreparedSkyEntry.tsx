@@ -5,7 +5,7 @@ import { PortalAuthDialog } from "./components/PortalAuthDialog";
 import { InteractiveWheelLoading } from "./components/charts/LazyInteractiveZodiacWheel";
 import { SkyReadingLayout } from "./features/sky/SkyReadingLayout";
 import { skyNodeDisplayPositions } from "./features/sky/skyHelpers";
-import { SkyCards, SkyChartPanel, TodayView, skyPlacementPlanetOrder, type SkyOpeningArticleInput } from "./SkyOpeningView";
+import { SkyCards, SkyChartDownload, SkyChartPanel, TodayView, skyPlacementPlanetOrder, type SkyOpeningArticleInput } from "./SkyOpeningView";
 import { subscribeToContentPublications } from "./content/contentPublicationState";
 import {
   initialSkyReaderAvailable, initialSkyReaderKey, initialSkyReaderPreview, initialSkyReaderPublications, initialSkyReaderRows
@@ -115,7 +115,9 @@ export function PreparedSkyEntry({ initial, onContinue, preloadFriends }: {
           else if (kind !== "home") onContinue({kind});
         }} />} />
     <section className="portal-grid page-shell sky-page sky-layout chart-layout">
-      <section className="today-hero" aria-label="Today controls"><div className="sky-intro"><h1 className="sky-intro__lead">Sky</h1></div></section>
+      <section className="today-hero" aria-label="Today controls"><div className="sky-intro sky-chart-title-row">
+        <h1 className="sky-intro__lead">Sky</h1>{reading && <SkyChartDownload sky={reading.sky} />}
+      </div></section>
       {reading ? <SkyChartPanel sky={reading.sky} onOpen={() => onContinue({kind:"chart"})} />
         : <section className="sky-panel sky-chart-column chart-layout__visual" aria-label="Loading current sky chart"><InteractiveWheelLoading message="Loading the sky chart…" /></section>}
       <section className="detail-panel sky-content-column chart-layout__content" aria-label="Portal details">

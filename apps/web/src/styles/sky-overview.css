@@ -25,6 +25,10 @@
   line-height: var(--leading-display);
 }
 
+.sky-page .sky-chart-title-row { display: flex; align-items: center; justify-content: space-between; max-width: none; }
+/* Keep the title row stable when its chart controls become available. */
+.sky-page .sky-chart-title-row .full-chart__export { display: flex; align-items: center; height: 0; }
+
 .sky-page > .sky-chart-column {
   grid-column: 1;
   grid-row: 1 / span 2;

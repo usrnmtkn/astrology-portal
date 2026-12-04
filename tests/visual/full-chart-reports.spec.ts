@@ -108,6 +108,9 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       expect(grid.y).toBeGreaterThan(wheel.y + wheel.height);
       await expect(report.locator(".full-chart__positions li")).toHaveCount(12);
       await expect(report.locator(".full-chart__signatures > span")).toHaveCount(3);
+      const cell = (await report.locator(".full-chart__grid td").first().boundingBox())!;
+      expect([cell.width, cell.height]).toEqual([16, 16]);
+      await expect(report.locator(".full-chart__brand > span").last()).toHaveCSS("font-size", "13px");
       const dimensions = await panel.evaluate(node => [node.scrollHeight, node.clientHeight]);
       expect(dimensions[0]).toBeLessThanOrEqual(dimensions[1] + 1);
     } else {
@@ -258,6 +261,8 @@ for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
       await page.screenshot({ path: info.outputPath(`${kind}-aspect-grid.png`) });
       await brand.scrollIntoViewIfNeeded();
       await expect(brand).toBeInViewport();
+      await expect(download).toBeInViewport();
+      await expect(close).toBeInViewport();
       await download.click();
       const options = page.getByRole("dialog", { name: "Download chart", exact: true });
       await expect(options.getByRole("button", { name: "Download PDF", exact: true })).toBeVisible();
@@ -268,6 +273,82 @@ for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
     }
   });
 }
+
+for (const width of [1081, 1320]) test(`the Sky aspect grid fits without shrinking its cells at ${width}px`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 850 });
+  await prepareChartReport(page, "light", "Fixture Friend");
+  await openReport(page, "sky");
+  const report = page.locator(".full-chart");
+  const wheel = (await report.locator(".full-chart__wheel svg").first().boundingBox())!;
+  const card = (await report.locator(".full-chart__aspects").boundingBox())!;
+  const cell = (await report.locator(".full-chart__grid td").first().boundingBox())!;
+  expect(cell.width).toBeCloseTo(40);
+  expect(cell.height).toBeCloseTo(40);
+  if (width === 1081) {
+    expect(wheel.width).toBeCloseTo(640);
+    expect(wheel.y + wheel.height).toBeLessThan(card.y);
+  } else {
+    expect(wheel.width).toBeGreaterThanOrEqual(480);
+    expect(wheel.x + wheel.width).toBeLessThan(card.x);
+  }
+  expect(await report.locator(".full-chart__grid-scroll").evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: info.outputPath("sky-breakpoint.png") });
+});
+
+for (const width of [390, 1440]) test(`standard Sky, You and Friend charts offer a single download entry at ${width}px`, async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const phone = width === 390;
+  await page.setViewportSize({ width, height: phone ? 844 : 1000 });
+  await prepareChartReport(page, phone ? "dark" : "light", "Fixture Friend");
+  const format = phone ? "PNG" : "PDF";
+  for (const kind of ["sky", "natal", "transit", "friend-natal", "friend-transit", "synastry", "compatibility", "composite"]) {
+    const friend = /friend-|synastry|compatibility|composite/u.test(kind);
+    await page.goto(`/?chart-download-check=${kind}${friend ? "#friends?tab=charts" : kind === "sky" ? "#sky" : `#you?tab=${kind === "natal" ? "chart" : "transits"}`}`);
+    if (friend) {
+      await page.getByRole("button", { name: "Open Fixture Friend", exact: true }).click();
+      const label = kind === "friend-natal" ? "Natal" : kind === "friend-transit" ? "Transits" : kind.charAt(0).toUpperCase() + kind.slice(1);
+      const tab = page.getByRole("tab", { name: label, exact: true });
+      if (await tab.isVisible()) await tab.click();
+      else { await page.getByRole("button", { name: /More, \d+ sections/ }).click(); await page.getByRole("menuitemradio", { name: new RegExp(`^${label}`) }).click(); }
+      await expect(page.locator("#friend-chart-drawing svg").first()).toBeVisible();
+    } else if (kind === "natal") {
+      await page.getByRole("tablist", { name: "Natal chart display" }).getByRole("tab", { name: "Table", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Your natal placement table" }).getByRole("table")).toBeVisible();
+    }
+    const header = page.locator(friend ? ".friend-profile-heading" : kind === "sky" ? ".today-hero" : ".profile-heading");
+    const label = friend ? "More actions for Fixture Friend" : kind === "sky" ? "Chart options" : "Profile options";
+    const entry = header.locator(".full-chart__export").getByRole("button", { name: phone ? label : "Download", exact: true });
+    await expect(entry).toHaveCount(1);
+    if (phone) await expect(header.getByRole("button", { name: "Download", exact: true })).toHaveCount(0);
+    await entry.click();
+    if (phone) {
+      const menu = page.getByRole("dialog", { name: label, exact: true });
+      const item = menu.getByRole(kind === "sky" ? "button" : "menuitem", { name: "Download chart", exact: true });
+      if (kind !== "sky") await expect(menu.getByRole("menuitem").first()).toHaveText("Download chart");
+      await item.click();
+    }
+    const options = page.getByRole("dialog", { name: "Download chart", exact: true });
+    await expect(options.getByRole("tab", { name: kind === "composite" ? "Chart + aspect grid" : "Full chart", exact: true })).toBeVisible();
+    await expect(page.locator(".full-chart-panel")).toHaveCount(0);
+    if (kind === "transit" || kind === "friend-transit") await expect(options.getByLabel("Include today’s aspects list")).toBeVisible();
+    if (kind === "natal" || kind === "sky" || kind === "composite") {
+      if (kind === "sky") await expect(options.getByLabel("Include date and location")).toBeChecked();
+      await options.getByRole("tab", { name: format, exact: true }).click();
+      const pending = page.waitForEvent("download");
+      await options.getByRole("button", { name: `Download ${format}`, exact: true }).click();
+      const file = await pending;
+      const filename = info.outputPath(`${kind}.${format.toLowerCase()}`);
+      await file.saveAs(filename);
+      const bytes = await readFile(filename);
+      if (phone) verifyPng(bytes, 1700);
+      else expect(bytes.subarray(0, 8).toString()).toBe("%PDF-1.4");
+      await expect(options.getByRole("button", { name: "Downloaded", exact: true })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
+    await expect(options).toBeHidden();
+    await expect(entry).toBeFocused();
+  }
+});
 
 for (const kind of ["sky", "natal"]) test(`${kind} full and wheel-only artwork download as PNG and PDF`, async ({ page }, info) => {
   test.setTimeout(90000);
