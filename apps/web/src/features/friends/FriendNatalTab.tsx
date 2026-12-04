@@ -126,7 +126,6 @@ export function FriendNatalTab({
         {hasNatalChart && <>
           <NatalPlacementSections planetTitle="Planets" snapshot={birthTimeUnknown || isEventChart ? undefined : natalSky} items={visiblePlacementRows.map(row => ({ id: row.id, pointName: row.label, node: <PlacementTableRow textGlyphs
             asButton={row.detailAvailable !== false} degree={`${Math.floor(row.degree)}°`} description={row.description ?? friendPlacementDescription(row.label, row.sign)}
-            readMoreAppearance={["North Node", "South Node", "Chiron", "Lilith", "Midheaven", "MC", "IC", "Imum Coeli"].includes(row.label) ? "icon" : "text"}
             dignity={dignitiesFor(row.label, row.sign, "they")} glyph={row.glyph} house={row.house} onClick={row.detailAvailable !== false ? () => onOpenPlacement(row) : undefined}
             pointName={row.label} retrograde={row.retrograde} sign={row.sign} title={placementTitleFromParts(row.label, row.sign, row.retrograde)} variant="friend" />
           }))} emptyHouses={visibleEmptyHouseRows.map(row => {

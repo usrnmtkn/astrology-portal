@@ -52,7 +52,7 @@ export function FriendCompositeTab({ aspectGroups, compositeAvailable, composite
       {compositeAvailable ? <NatalPlacementSections planetTitle="Composite planets" supplementalAngleDescriptions={false} includeLuminaries snapshot={compositeSky && housesReliable ? {...compositeSky, birthTimeKnown: true} : undefined}
         items={placementRows.map(row => ({ id: row.id, pointName: row.label, node: <PlacementTableRow textGlyphs
           asButton={Boolean(onPlacementClick) && row.detailAvailable !== false} degree={socialPlacementDegree(row.degree)} description={row.description ?? ""}
-          glyph={row.glyph} house={row.house} onClick={onPlacementClick && row.detailAvailable !== false ? () => onPlacementClick(row) : undefined} pointName={row.label} readMoreAppearance="icon"
+          glyph={row.glyph} house={row.house} onClick={onPlacementClick && row.detailAvailable !== false ? () => onPlacementClick(row) : undefined} pointName={row.label}
           retrograde={row.retrograde} sign={row.sign} title={placementTitleFromParts(row.label, row.sign, row.retrograde)} variant="composite" /> }))}
         emptyHouses={emptyHouses.map(house => {
           const sign = zodiacSigns[(zodiacSigns.indexOf(compositeSky!.ascendant) + house - 1) % 12];

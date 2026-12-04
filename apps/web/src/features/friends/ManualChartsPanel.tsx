@@ -2944,10 +2944,8 @@ export function ManualChartsPanel({
         <FriendProfileChartFullscreen
           chartName={selectedChart.displayName}
           comparisonName={relationshipComparisonName}
-          comparisonOptions={relationshipComparisonOptions}
-          comparisonPickerOpen={relationshipComparisonPickerOpen}
-          comparisonSelectedId={selectedRelationshipComparison?.id ?? "self"}
           compositeSky={selectedCompositeSky}
+          downloadTimeZone={currentSky?.location.timeZone}
           houseSignLabelStyle={houseSignLabelStyle}
           mode={relationshipChartFullscreenMode}
           natalSky={selectedFriendReadyNatalChart}
@@ -2955,12 +2953,6 @@ export function ManualChartsPanel({
             setRelationshipComparisonPickerOpen(false);
             setRelationshipChartFullscreenMode(null);
           }}
-          onComparisonSelect={(id) => {
-            setRelationshipComparisonChartId(id);
-            setRelationshipComparisonPickerOpen(false);
-          }}
-          onComparisonToggle={() => setRelationshipComparisonPickerOpen((current) => !current)}
-          outerInitials={profileInitials(selectedChart.displayName, selectedChart.displayName)}
           relationshipComparisonSky={relationshipComparisonSky}
           synastryAspects={selectedSynastryAspectLines}
         />

@@ -22,7 +22,7 @@ export function NatalPlacementSections({ items, emptyHouses, snapshot, planetTit
       const signIndex = Math.floor(longitude / 30);
       const degree = longitude % 30;
       const house = (signIndex - signs.indexOf(snapshot.ascendant) + 12) % 12 + 1;
-      supplementalAngles.push({ id, pointName: guide.name, node: <PlacementTableRow textGlyphs={Boolean(planetTitle)} readMoreAppearance={planetTitle ? "icon" : "text"}
+      supplementalAngles.push({ id, pointName: guide.name, node: <PlacementTableRow textGlyphs={Boolean(planetTitle)}
         pointName={guide.name} glyph={guide.glyph} sign={signs[signIndex]} house={house}
         degree={`${Math.floor(degree)}°${String(Math.floor((degree % 1) * 60)).padStart(2, "0")}'`}
         title={`${guide.name} in ${signs[signIndex]}`} description={supplementalAngleDescriptions ? guide.detail : undefined}

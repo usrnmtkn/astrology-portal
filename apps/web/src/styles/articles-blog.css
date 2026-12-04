@@ -1,5 +1,4 @@
-.articles-library-header { display: grid; gap: var(--space-3); }
-.articles-library-header p { margin: 0; }
+.articles-library-header .article-title { line-height: var(--leading-heading); letter-spacing: var(--tracking-dialog-title); }
 .articles-library-state { padding: var(--space-6); }
 .articles-page > .learn-hub { width: min(var(--container-editorial), 100%); gap: var(--space-8); }
 .articles-page .articles-library-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }

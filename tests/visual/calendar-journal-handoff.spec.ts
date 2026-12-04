@@ -91,8 +91,11 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     });
     await page.route('**/rest/v1/calendar_check_in_library?**', route => route.fulfill({ json: [{ user_id: user.id, kind: 'tag', label: 'work' }] }));
     await page.goto('/?date=2026-10-25#calendar?view=day&date=2026-10-25');
-    await expect(page.locator('.calendar-sky-card__title')).toBeVisible();
-    await expect(page.locator('.calendar-sky-card__title')).toHaveCSS('font-size', '26px');
+    const dayTitle = page.locator('h2.calendar-sky-card__title');
+    await expect(dayTitle).toBeVisible();
+    await expect(dayTitle).toHaveCSS('font-size', '26px');
+    await expect(page.locator('.calendar-sky-card__meta')).toContainText('♏\uFE0E Scorpio season');
+    await page.locator('.calendar-sky-card__lockup').screenshot({ path: test.info().outputPath(`calendar-season-glyph-${theme}-${width}.png`) });
     await expectBody(page, '.calendar-sky-card__body p');
     await page.locator('.calendar-checkin-card').click();
     const dialog = page.getByRole('dialog', { name: 'Check-in', exact: true });

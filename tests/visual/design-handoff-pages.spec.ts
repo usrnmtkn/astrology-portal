@@ -14,9 +14,38 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import retrogradeCycleCopy from '../../apps/web/src/content/retrogradeCycleNarratives.json' with {type:'json'};
 import { emptyHouseRulerName } from '../../apps/web/src/content/emptyHouseRulership';
 import { zodiacSigns } from '../../apps/web/src/services/chartMath';
+import type { Locator } from '@playwright/test';
 
 async function showRelationshipOutlooks(page: Page) {
   await expect(page.getByRole('region',{name:'Friction and flow',exact:true})).toBeVisible({timeout:60_000});
+}
+
+async function expectNatalAngleAndPointRows(placements: Locator) {
+  // Owner correction, 2026-11-28: round glyphs and no chevrons in these rows.
+  for (const name of ['Angles', 'Points']) {
+    const section = placements.getByRole('region', { name, exact: true });
+    await expect(section).toBeVisible();
+    await expect(section.locator('.card-read-more--icon')).toHaveCount(0);
+    for (const row of await section.locator('.placement-table-row').all()) {
+      await expect(row).toHaveCSS('grid-template-columns', /^56px [\d.]+px$/);
+      const glyph = row.locator('.placement-table-row__glyph');
+      await expect(glyph).toHaveCSS('width', '56px');
+      await expect(glyph).toHaveCSS('height', '56px');
+      await expect(glyph).toHaveCSS('border-radius', '50%');
+      const badge = glyph.locator('.placement-glyph-pair__sign');
+      if (name === 'Angles') {
+        await expect(badge).toBeHidden();
+      } else {
+        await expect(badge).toBeVisible();
+        await expect(badge).toHaveCSS('border-radius', '50%');
+        const [badgeBottom, rowBottom] = await badge.evaluate(node => [
+          node.getBoundingClientRect().bottom,
+          node.closest('.placement-table-row')!.getBoundingClientRect().bottom
+        ]);
+        expect(badgeBottom, 'The sign badge fits inside the placement row').toBeLessThanOrEqual(rowBottom);
+      }
+    }
+  }
 }
 
 for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
@@ -57,6 +86,9 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await expect(related.locator('p').first()).toHaveCSS('font-size', width < 800 ? '19px' : '20px');
     await expect(related.locator('p').first()).toHaveCSS('line-height', width < 800 ? '28.5px' : '29px');
     await expect(article.locator('.article-eyebrow').first()).toHaveCSS('font-family', /Geist Mono/);
+    const placementLabel = article.getByText('Placement', { exact: true });
+    await expect(placementLabel).toHaveCSS('font-size', width < 800 ? '12px' : '13px');
+    await expect(placementLabel).toHaveCSS('letter-spacing', width < 800 ? '1.68px' : '1.56px');
     const outline = await article.locator('h1, h2, h3, h4').evaluateAll(nodes => nodes.map(node => ({ tag: node.tagName, text: node.textContent })));
     expect(outline[0].tag).toBe('H1');
     expect(outline[1]).toEqual({ tag: 'H2', text: await houseHeading.textContent() });
@@ -582,6 +614,7 @@ for (const width of [320, 390, 960, 1440]) for (const theme of ['light', 'dark']
       await expect(placements.locator('.placement-glyph-svg, .placement-sign-glyph-svg')).toHaveCount(0);
       await expect(placements.getByRole('heading', {name: 'Empty houses', exact: true})).toBeVisible();
       await expect(placements.locator('.placement-table-row__description').first()).toHaveCSS('font-size', '15px');
+      await expectNatalAngleAndPointRows(placements);
       if (name === 'Natal') {
         await expect(profile.locator('.natal-big-three .placement-table-row__description').first()).toHaveCSS('font-size', '20px');
         await expect(profile.locator('.natal-big-three .placement-table-row__glyph').first()).toHaveCSS('border-radius', '16px');
@@ -704,7 +737,16 @@ for(const width of [390,1440]) for(const theme of ['light','dark']) {
   for (const card of await angleCards.all()) {
     await expect(card).toBeDisabled();
     await expect(card.locator('.placement-table-row__title')).toHaveCSS('font-family', /system-ui/);
-    const glyph=card.locator('.placement-glyph-pair__planet img');
+    const icon = card.locator('.placement-table-row__glyph');
+    const iconSize = width <= 800 ? '52px' : '48px';
+    await expect(icon).toHaveCSS('width', iconSize);
+    await expect(icon).toHaveCSS('height', iconSize);
+    await expect(icon).toHaveCSS('border-radius', '50%');
+    await expect(icon).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const sign = icon.locator('.placement-glyph-pair__sign');
+    if (width <= 800) await expect(sign).toBeVisible();
+    else await expect(sign).toBeHidden();
+    const glyph=icon.locator('.placement-glyph-pair__planet img');
     await expect(glyph).toBeVisible();
     const bounds=await glyph.boundingBox();expect(bounds!.width).toBeGreaterThanOrEqual(16);expect(bounds!.height).toBeGreaterThanOrEqual(16);
     const background=await card.evaluate(node=>getComputedStyle(node).backgroundColor);
@@ -1491,7 +1533,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     { route: 'you?tab=chart', title: '.you-profile-copy h1', body: '.natal-placement-sections .placement-table-row__description', surface: '.natal-placement-sections .placement-table-row' },
     { route: 'friends?tab=feed', title: '.friends-workspace-heading h1', body: '.friends-timing-card__body', surface: '.friends-timing-card' },
     { route: 'sky/placement/mercury/scorpio', title: '#sky-detail-title', body: '.article-body-inner p', surface: '.sky-detail-card' },
-    { route: 'articles', title: '.articles-library-header h1', body: '.articles-library-header p, .articles-library-card p', surface: '.articles-library-card' },
+    { route: 'articles', title: '.articles-library-header h1', body: '.article-cover__caption h2', surface: '.articles-library-card' },
     { route: 'articles/article%2Fguide%2Fhandoff-five', title: '.learn-article-header h1', body: '.learn-article-body p', surface: '.learn-sheet--article' },
     { route: 'calendar', title: '.lunar-calendar-header h1', body: '.calendar-sky-card__body p:not([aria-hidden])', surface: '.calendar-sky-card' },
   ];
@@ -1501,13 +1543,33 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     const title = page.locator(item.title); await expect(title).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(item.body).first(), item.route).toBeVisible({ timeout: 60_000 });
     await page.evaluate(() => document.fonts.ready);
+    const articlesLibrary = item.route === 'articles';
+    const directPlacement = item.route === 'sky/placement/mercury/scorpio';
     const compactTitle = width <= 800 && ['sky', 'sky/placement/mercury/scorpio'].includes(item.route);
-    await expect(title).toHaveCSS('font-family', /Newsreader/); await expect(title).toHaveCSS('font-size', compactTitle ? '34px' : '36px'); await expect(title).toHaveCSS('font-weight', '400'); await expect(title).toHaveCSS('line-height', compactTitle ? item.route === 'sky' ? '35.7px' : '36.72px' : '40.32px');
+    const desktopPlacementTitle = directPlacement && !compactTitle;
+    const [titleSize, titleLeading] = desktopPlacementTitle ? ['44px', '48.4px']
+      : compactTitle ? ['34px', directPlacement ? '36.72px' : '35.7px']
+      : ['36px', articlesLibrary ? '39.6px' : '40.32px'];
+    await expect(title).toHaveCSS('font-family', /Newsreader/);
+    await expect(title).toHaveCSS('font-size', titleSize);
+    await expect(title).toHaveCSS('font-weight', '400');
+    await expect(title).toHaveCSS('line-height', titleLeading);
     await expect(page.locator('h1')).toHaveCount(1);
-    for (const paragraph of await page.locator(item.body).all()) {
-      const longform = item.route === 'sky/placement/mercury/scorpio' && width > 800;
-      const preview = longform && await paragraph.evaluate(node => Boolean(node.closest('.article-related-aspects')));
-      await expect(paragraph, item.route).toHaveCSS('font-family', /Newsreader/); await expect(paragraph, item.route).toHaveCSS('font-size', longform ? preview ? '20px' : '26px' : '19px'); await expect(paragraph, item.route).toHaveCSS('line-height', longform ? preview ? '29px' : '37.7px' : '28.5px'); await expect(paragraph, item.route).toHaveCSS('font-weight', '400'); await expect(paragraph, item.route).toHaveCSS('letter-spacing', longform ? preview ? '-0.1px' : '-0.13px' : 'normal');
+    if (articlesLibrary) {
+      await expect(page.locator('.articles-library-header > *')).toHaveCount(1);
+      for (const caption of await page.locator(item.body).all()) {
+        await expect(caption).toHaveCSS('font-family', /system-ui/);
+        await expect(caption).toHaveCSS('font-size', '15px');
+      }
+    } else {
+      for (const paragraph of await page.locator(item.body).all()) {
+        const preview = desktopPlacementTitle && await paragraph.evaluate(node => Boolean(node.closest('.article-related-aspects')));
+        await expect(paragraph, item.route).toHaveCSS('font-family', /Newsreader/);
+        await expect(paragraph, item.route).toHaveCSS('font-size', desktopPlacementTitle ? preview ? '20px' : '26px' : '19px');
+        await expect(paragraph, item.route).toHaveCSS('line-height', desktopPlacementTitle ? preview ? '29px' : '37.7px' : '28.5px');
+        await expect(paragraph, item.route).toHaveCSS('font-weight', '400');
+        await expect(paragraph, item.route).toHaveCSS('letter-spacing', desktopPlacementTitle ? preview ? '-0.1px' : '-0.13px' : 'normal');
+      }
     }
     await expect(page.locator('.topbar-actions > .theme-toggle')).toHaveCount(0); await expectMenuTheme(page,theme as 'light'|'dark');
     await expect(page.locator('.profile-nav-button + .menu-toggle')).toBeVisible();
@@ -1786,6 +1848,14 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
       return route.fulfill({json:readerResponse(outcome==='empty'?[]:rows.filter(row=>q.prefix?row.content_key.startsWith(q.prefix):q.keys?.includes(row.content_key)))});
     });
     await page.goto('/#articles');const cards=page.locator('.article-cover-card');await expect(cards).toHaveCount(5,{timeout:60_000});
+    const libraryHeader = page.locator('.articles-library-header');
+    const libraryTitle = libraryHeader.getByRole('heading', { level: 1, name: 'Articles & Guides' });
+    await expect(libraryHeader.locator(':scope > *')).toHaveCount(1);
+    await expect(libraryTitle).toHaveCSS('font-family', /Newsreader/);
+    await expect(libraryTitle).toHaveCSS('font-size', '36px');
+    await expect(libraryTitle).toHaveCSS('font-weight', '400');
+    await expect(libraryTitle).toHaveCSS('line-height', '39.6px');
+    await expect(libraryTitle).toHaveCSS('letter-spacing', '-0.54px');
     await expect(page.locator('.article-cover-card--featured h2')).toHaveText(titles[0]);
     await expect(page.locator('.articles-library-list h2')).toHaveText(titles.slice(1));
     await expect(page.getByRole('tablist',{name:'Article type'}).getByRole('tab')).toHaveText(['All','Articles','Guides']);
@@ -2231,13 +2301,14 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
 }
 
 for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (const audience of ['you', 'friend']) {
-  test(`Natal empty-house and point card UI ${width} ${theme} ${audience}`, async ({ page }) => {
+  test(`Natal empty-house, angle and point card UI ${width} ${theme} ${audience}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1100 });
     const snapshot = await seed(page, theme);
     await authenticate(page);
     const route = audience === 'you' ? '/#you?tab=chart' : '/#friends?tab=charts&chart=fixture-friend&view=natal';
     await page.goto(route);
     const empty = page.getByRole('region', { name: 'Empty houses', exact: true });
+    const angles = page.getByRole('region', { name: 'Angles', exact: true });
     const points = page.getByRole('region', { name: 'Points', exact: true });
     const planetNames = new Set(['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto']);
     const occupied = new Set(snapshot.positions.filter(position => planetNames.has(position.planet)).map(position => position.house));
@@ -2264,24 +2335,20 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
     }
     await expect(points.locator('.placement-table-row')).toHaveCount(4);
     await expect(points.locator('.placement-table-row__title')).toHaveText([/North Node/, /South Node/, /Chiron/, /Lilith/]);
-    for (const row of await points.locator('.placement-table-row').all()) {
-      await expect(row.locator('.placement-table-row__glyph')).toHaveCSS('border-radius', '50%');
-      await expect(row.locator('.placement-glyph-pair__sign')).toBeVisible();
-      await expect(row.locator('.card-read-more--icon')).toBeVisible();
-    }
-    for (const section of [empty, points]) {
+    await expectNatalAngleAndPointRows(page.locator('.natal-placement-sections'));
+    for (const [name, section] of [['empty-houses', empty], ['angles', angles], ['points', points]] as const) {
       for (const description of await section.locator('.placement-table-row__description').all()) {
         await expect(description).toHaveCSS('font-family', /Newsreader/);
         await expect(description).toHaveCSS('font-size', audience === 'friend' ? '15px' : '19px');
       }
       await section.scrollIntoViewIfNeeded();
       await section.evaluate(node => node.scrollIntoView({ block: 'center' }));
-      await section.screenshot({ path: test.info().outputPath(`${audience}-${section === empty ? 'empty-houses' : 'points'}-${width}-${theme}.png`) });
+      await section.screenshot({ path: test.info().outputPath(`${audience}-${name}-${width}-${theme}.png`) });
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.reload();
     await expect(cards).toHaveCount(expectedHouses.length);
-    await expect(points.locator('.card-read-more--icon')).toHaveCount(4);
+    await expectNatalAngleAndPointRows(page.locator('.natal-placement-sections'));
     if (audience === 'you') {
     await page.getByRole('tab', { name: 'Table', exact: true }).click();
     await expect.poll(() => page.locator('.natal-chart-data-table tbody tr').evaluateAll(rows => rows

@@ -112,8 +112,6 @@
 .friend-chart-page.friend-profile-view .natal-big-three .placement-table-row__description { display: block; font-size: var(--type-small-display-size); line-height: var(--leading-longform); }
 .friend-chart-page.friend-profile-view .natal-placement-sections .placement-table-row__description { font-size: var(--type-placement-excerpt-size); line-height: var(--leading-placement-ui); -webkit-line-clamp: var(--card-preview-lines-compact); }
 .friend-chart-page.friend-profile-view .natal-placement-sections .placement-table-row { border: 0; box-shadow: none; }
-.friend-chart-page.friend-profile-view .natal-angles .placement-table-row { grid-template-columns: var(--size-7) minmax(0, 1fr) var(--placement-control-size); }
-.friend-chart-page.friend-profile-view .natal-angles .card-read-more--icon { display: grid; }
 .friend-chart-page.friend-profile-view .natal-sun-card:has(.natal-readings--sect) { gap: 0; }
 .friend-chart-page.friend-profile-view .natal-readings--sect .natal-reading-card { border-top: 0; }
 .friend-chart-page.friend-profile-view.relationship-detail-no-chart { grid-template-columns: minmax(0, 1fr); }

@@ -44,6 +44,7 @@
 .article-key-dates .house-transit-term-tag { background: var(--color-mint); color: var(--color-brand); font-family: var(--font-ui); letter-spacing: var(--tracking-normal); }
 .article-key-dates a:hover { color: var(--accent); }
 @media (max-width: 800px) {
+  .article-eyebrow__placement-label { font-size: var(--type-label-size); letter-spacing: var(--tracking-overline); }
  .article-page .article-card { padding: var(--space-7) var(--space-5); }
  .article-page .article-related-aspects-card { padding: var(--space-7) var(--space-6) var(--lunar-space-28); }
  .article-page .article-related-aspects__copy-list { gap: var(--lunar-space-28); }

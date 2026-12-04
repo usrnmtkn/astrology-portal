@@ -95,7 +95,7 @@ export default function ArticlesExperience() {
       <header className="learn-article-header"><p className="learn-kicker">{labels[articleLibraryKind(selected)!]}</p><h1 className="article-title">{selected.headline}</h1><ArticlePublishDate row={selected} /></header>
       <div className="learn-article-body"><ArticleBody body={selectedEdition ? skyArticleReaderMarkdown(selectedEdition) : selected.body!} /></div>
     </article> : <ReaderUnavailable kind="article" />}</PageLoadState> : <div className="learn-hub">
-      <header className="articles-library-header"><h1 className="article-title">Articles &amp; Guides</h1><p>Explore dated Sky articles and guides you can return to anytime.</p></header>
+      <header className="articles-library-header"><h1 className="article-title">Articles &amp; Guides</h1></header>
       {filters}
       <PageLoadState scope="page" what="Articles and guides" failed={state === "error"} pending={waiting} onRetry={() => setRevision(value => value + 1)}>{waiting ? <ContentLoading layout="articles" count={4} message="Loading articles and guides…" /> : filtered.length ? <><ArticleCover row={filtered[0]} index={0} featured />
         {filtered.length > 1 && <ul className="articles-library-list">{filtered.slice(1).map((row,index) => <li key={row.content_key}><ArticleCover row={row} index={index + 1} /></li>)}</ul>}

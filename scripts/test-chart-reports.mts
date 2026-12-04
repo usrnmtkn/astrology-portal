@@ -10,6 +10,11 @@ function snapshot(longitudes = names.map(() => 0)): ZodiacWheelSnapshot {
     aspects: [], ascendantLongitude: 30, midheavenLongitude: 300, birthTimeKnown: true };
 }
 const sky = buildChartReport({ kind: "sky", primary: snapshot() });
+const unsorted = snapshot();
+unsorted.positions.reverse();
+const reordered = buildChartReport({ kind: "natal", primary: unsorted });
+assert.deepEqual(reordered.rows.map(point => point.name), names);
+assert(reordered.aspects.some(aspect => aspect.id === "Moon|Sun"), "stored placement order does not drop a contact from the visible triangle");
 for (const kind of ["sky", "natal"] as const) {
   const precise = buildChartReport({ kind, primary: snapshot([0, 92 + 3 / 60, ...names.slice(2).map(() => 0)]) });
   const contact = precise.aspects.find(aspect => aspect.row === "Moon" && aspect.column === "Sun")!;

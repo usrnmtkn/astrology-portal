@@ -125,7 +125,9 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await expect(article.locator('.retrograde-cycles')).toHaveCount(0);
     await expect(article.locator('.sky-placement-key-dates')).toBeVisible();
     await expect(article.locator('.sky-placement-key-dates')).not.toHaveAttribute('open');
-    await expect(article.locator('h1')).toHaveCSS('font-size', compact ? '34px' : '36px');
+    await expect(article.locator('h1')).toHaveCSS('font-size', compact ? '34px' : '44px');
+    await expect(article.locator('h1')).toHaveCSS('line-height', compact ? '36.72px' : '48.4px');
+    await expect(article.locator('h1')).toHaveCSS('letter-spacing', compact ? '-0.51px' : '-0.66px');
     await article.locator('h1').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `test-results/placement-direct-${width}-${theme}.png` });
   });

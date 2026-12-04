@@ -2598,6 +2598,7 @@ export function LunarCalendar({
   const assembledPassages = useCalendarPassages(calendar, (viewMode === "month" ? calendar?.days ?? [] : selectedWeekDays).map(day => day.dateKey), selectedDateKey || currentDateKey, location, generatedContent, moonContentRetry);
   const weeklyDayParagraphs = calendarWeeklyDayParagraphs(assembledPassages.weekly?.body, selectedWeekDays, zone);
   const selectedAssembledPassage = selectedDay ? assembledPassages.daily.get(selectedDay.dateKey) : undefined;
+  const seasonGlyph = seasonSign ? signGlyphs[seasonSign] : undefined;
   const dayPanelProps = selectedDay ? {
     editHref: studioPassageEditHref({ surface: 'calendar', date: selectedDay.dateKey, timeZone: zone,
       sourceKey: calendarPassageKey('daily', selectedDay.dateKey, zone) }),
@@ -2613,7 +2614,7 @@ export function LunarCalendar({
     metaLine: [
       selectedDay.illumination ? `${selectedDay.illumination}% lit` : null,
       selectedLunarDayNumber ? `Lunar day ${selectedLunarDayNumber}` : null,
-      seasonSign ? `${signGlyphs[seasonSign] ?? ""} ${seasonSign} season`.trim() : null,
+      seasonSign ? `${seasonGlyph ? `${seasonGlyph}\uFE0E ` : ""}${seasonSign} season` : null,
       selectedPrimaryLunation ? `Exact at ${formatEventTime(selectedPrimaryLunation.startsAt, zone)}` : null
     ].filter(Boolean).join(" · "),
     onCheckIn: () => setCheckInOpen(true),

@@ -100,11 +100,19 @@ for (const theme of ["light", "dark"]) for (const width of [390, 1440]) {
     await page.reload();
     await expect(page.locator("#sky-detail-title")).toHaveText("Neptune Rx in Aries", { timeout: 60_000 });
     await expect(page.locator(".article-body-inner p").first()).toHaveText(modifier("Neptune"));
-    // The analogous direct title must retain exactly the same typography.
+    // The direct reading uses the handoff's full-page heading scale.
     await page.goto("/?date=2026-04-01#sky/placement/neptune/aries");
     await expect(page.locator("#sky-detail-title")).toHaveText("Neptune in Aries", { timeout: 60_000 });
     const direct = await page.locator("#sky-detail-title").evaluate(el => { const s=getComputedStyle(el); return { font:s.fontFamily, weight:s.fontWeight, spacing:s.letterSpacing, lineHeight:s.lineHeight, size:s.fontSize, margin:s.margin, transform:s.textTransform }; });
-    for (const key of Object.keys(direct)) expect(direct[key as keyof typeof direct]).toEqual(heading[key as keyof typeof heading]);
+    expect(direct).toEqual({
+      font: heading.font,
+      weight: heading.weight,
+      spacing: width === 390 ? "-0.51px" : "-0.66px",
+      lineHeight: width === 390 ? "36.72px" : "48.4px",
+      size: width === 390 ? "34px" : "44px",
+      margin: "0px",
+      transform: "none"
+    });
     await expect(page.locator(".sky-detail-article")).not.toContainText(modifier("Neptune"));
     expect(errors).toEqual([]);
   });

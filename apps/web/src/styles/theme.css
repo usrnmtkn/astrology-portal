@@ -1444,15 +1444,13 @@
   --auth-card-radius: calc(var(--card-radius) + 8px);
   --input-inner-radius: calc(var(--input-radius) - 2px);
   --chart-dialog-height: min(960px, calc(100svh - 28px));
-  /* Full chart reports: a readable wheel/positions split and scrollable matrix. */
-  --chart-report-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  --chart-report-grid-cell: var(--space-10);
-  --chart-report-viewport-height: 100dvh;
+  --chart-download-width: 400px;
+  --full-chart-wheel-desktop: 640px;
+  --full-chart-mobile-cell: clamp(11px, calc((100vw - 182px) / 12), 16px);
+  --full-chart-desktop-cell: clamp(22px, calc((100vw - 300px) / 25), 40px);
   --chart-dialog-mobile-height: calc(100svh - 16px);
   --chart-dialog-padding: clamp(calc(var(--space-4) + var(--space-1) / 2), 3vw, calc(var(--space-7) - var(--space-1) / 2));
   --chart-dialog-top-padding: clamp(var(--space-1), 1vh, var(--space-3));
-  --chart-mobile-safe-padding: calc(env(safe-area-inset-top, 0px) + calc(var(--space-3) + var(--space-1) / 2)) max(var(--space-5), env(safe-area-inset-left, 0px)) calc(var(--space-3) + var(--space-1) / 2);
-  --chart-empty-state-padding: clamp(36px, 7vh, 72px) calc(var(--space-4) + var(--space-1) / 2) var(--space-7);
   --chart-section-padding: var(--space-3) clamp(var(--space-2), 2vw, var(--space-4));
   --glyph-gap-xs: 0.25em;
   --glyph-gap-sm: 0.35em;

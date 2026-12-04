@@ -158,16 +158,28 @@ test('Mobile parity: chart forms, close icons, connection sheet and badge center
  await expect(fullScreen).toHaveCSS('font-family',/system-ui/);await expect(fullScreen).toHaveCSS('font-size','15px');
  await fullScreen.click();
  dialog=page.getByRole('dialog',{name:'Synastry chart',exact:true});
+ const compact=page.viewportSize()!.width<=760;
+ const closeChart=dialog.getByRole('button',{name:'Close full-screen chart'});
  await expect(dialog.locator('.full-chart__heading h2')).toHaveCSS('font-family',/Newsreader/);
- await expect(dialog.getByRole('button',{name:'Close full-screen chart'})).toHaveCSS('min-height','40px');
- await expect(dialog.getByRole('button',{name:'Close full-screen chart'}).locator('svg')).toHaveCSS('width','18px');
- await expect(dialog.locator('.friend-chart-legend')).toHaveCSS('font-family',/system-ui/);
- await expect(dialog.locator('.friend-compare-pill')).toHaveCSS('font-family',/system-ui/);
- await expect(dialog.locator('.friend-compare-pill')).toHaveCSS('font-size','15px');
+ await expect(closeChart).toHaveCSS('min-height',compact?'44px':'52px');
+ await expect(closeChart.locator('svg:visible')).toHaveCSS('width','20px');
+ await expect(dialog.locator('.friend-compare-pill')).toHaveCount(0);
  await expect(dialog.locator('.full-chart__selection')).toHaveText('No aspects within the chart’s orb limits.');
- await dialog.getByRole('button',{name:'Download',exact:true}).click();
- await expect(dialog.getByRole('button',{name:'Download PDF',exact:true})).toBeDisabled();
- await dialog.getByRole('button',{name:'Close full-screen chart'}).click();
+ const download=dialog.getByRole('button',{name:'Download',exact:true});
+ if(compact){
+  await expect(dialog.locator('.full-chart__positions')).toHaveCSS('font-size','12px');
+  await expect(download).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Chart options',exact:true}).click();
+  await page.getByRole('dialog',{name:'Chart options',exact:true}).getByRole('button',{name:'Download chart',exact:true}).click();
+ }else{
+  await expect(dialog.locator('.full-chart__positions')).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'Chart options',exact:true})).toHaveCount(0);
+  await download.click();
+ }
+ const exportSheet=page.getByRole('dialog',{name:'Download chart',exact:true});
+ await expect(exportSheet.getByRole('button',{name:'Download PDF',exact:true})).toBeDisabled();
+ await exportSheet.getByRole('button',{name:'Close',exact:true}).click();
+ await closeChart.click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(guard.unhandledExternal).toEqual([]);
 });
