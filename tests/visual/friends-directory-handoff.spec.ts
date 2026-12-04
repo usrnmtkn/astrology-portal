@@ -52,7 +52,10 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await known.getByRole('button',{name:'Open Fixture Known',exact:true}).click();
     await expect(page.locator('.friend-profile-heading h1')).toHaveText('Fixture Known');
     const menu=page.getByRole('button',{name:'More actions for Fixture Known',exact:true});
-    await menu.focus();await page.keyboard.press('Enter');
+    await menu.focus();
+    await expect(page.locator('.friend-profile-heading .chart-download-trigger')).toHaveCount(1);
+    await expect(menu).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page.getByRole('menuitem',{name:width === 390 ? 'Download chart' : 'Edit',exact:true})).toBeFocused();
     await page.getByRole('menuitem',{name:'Edit',exact:true}).click();
     await expect(page.getByRole('dialog',{name:'Edit chart',exact:true})).toBeVisible();

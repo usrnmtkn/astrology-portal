@@ -350,6 +350,47 @@ for (const width of [390, 1440]) test(`standard Sky, You and Friend charts offer
   }
 });
 
+test("Natal table download waits for the lazy chart wheel", async ({ page }) => {
+  await prepareChartReport(page, "light", "Fixture Friend");
+  let releaseDrawing!: () => void;
+  const drawingHeld = new Promise<void>(resolve => { releaseDrawing = resolve; });
+  let drawingRequested = false;
+  await page.route(url => /\/assets\/InteractiveZodiacWheel-[^/]+\.(?:js|css)$/u.test(url.pathname), async route => {
+    drawingRequested = true;
+    await drawingHeld;
+    await route.continue();
+  });
+
+  try {
+    await page.goto("/?chart-download-check=natal#you?tab=chart", { waitUntil: "domcontentloaded" });
+    await page.getByRole("tablist", { name: "Natal chart display" }).getByRole("tab", { name: "Table", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Your natal placement table" }).getByRole("table")).toBeVisible();
+    await expect.poll(() => drawingRequested).toBe(true);
+    await expect(page.locator("#wheel-natal svg")).toHaveCount(0);
+    await page.locator(".profile-heading").getByRole("button", { name: "Download", exact: true }).click();
+    const options = page.getByRole("dialog", { name: "Download chart", exact: true });
+    const pdf = page.waitForEvent("download");
+    void pdf.catch(() => undefined);
+    await options.getByRole("button", { name: "Download PDF", exact: true }).click();
+    await expect(options.getByRole("button", { name: "Preparing your chart…", exact: true })).toBeVisible();
+    // Keep the drawing unavailable long enough for the cold export code to load.
+    await page.waitForTimeout(750);
+    await expect(options.getByRole("alert")).toHaveCount(0);
+    releaseDrawing();
+    const pdfFile = await pdf;
+    expect((await readFile((await pdfFile.path())!)).subarray(0, 8).toString()).toBe("%PDF-1.4");
+    await expect(options.getByRole("button", { name: "Downloaded", exact: true })).toBeVisible();
+
+    await options.getByRole("tab", { name: "PNG", exact: true }).click();
+    const png = page.waitForEvent("download");
+    await options.getByRole("button", { name: "Download PNG", exact: true }).click();
+    const pngFile = await png;
+    verifyPng(await readFile((await pngFile.path())!), 1700);
+  } finally {
+    releaseDrawing();
+  }
+});
+
 for (const kind of ["sky", "natal"]) test(`${kind} full and wheel-only artwork download as PNG and PDF`, async ({ page }, info) => {
   test.setTimeout(90000);
   await prepareChartReport(page, "light", "Fixture Friend");

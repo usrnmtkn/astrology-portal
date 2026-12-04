@@ -22,6 +22,31 @@ type Options = {
   includeAspectList: boolean;
 };
 
+export function waitForChartDrawing(getWheel: () => SVGSVGElement | null, dialogTitle: HTMLElement) {
+  const readyWheel = getWheel();
+  if (readyWheel || !dialogTitle.isConnected) return readyWheel;
+
+  // The launcher can be ready while its lazily rendered SVG is still loading.
+  return new Promise<SVGSVGElement | null>(resolve => {
+    function finish(wheel: SVGSVGElement | null) {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      resolve(wheel);
+    }
+
+    const observer = new MutationObserver(() => {
+      if (!dialogTitle.isConnected) {
+        finish(null);
+        return;
+      }
+      const wheel = getWheel();
+      if (wheel) finish(wheel);
+    });
+    const timeout = window.setTimeout(() => finish(null), 8000);
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+}
+
 async function dataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("File conversion failed")); reader.readAsDataURL(blob); });
 }

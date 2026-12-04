@@ -22,12 +22,13 @@ export function usePhoneChart() {
 type ChartMenu = {
   label: string;
   triggerId?: string;
+  initialActionId?: string;
   desktop: ReactNode;
   items: (openAction: (action: () => void) => void) => ReactNode;
 };
 
 export function ChartDownload({ source, getWheel, menu }: {
-  source: ChartReportSource;
+  source?: ChartReportSource;
   getWheel: () => SVGSVGElement | null;
   menu?: ChartMenu;
 }) {
@@ -41,9 +42,11 @@ export function ChartDownload({ source, getWheel, menu }: {
   const [name, setName] = useState(true);
   const [includeAspectList, setIncludeAspectList] = useState(false);
   const [status, setStatus] = useState<"idle" | "busy" | "done" | "error">("idle");
-  const sky = source.kind === "sky";
-  const composite = source.kind === "composite";
-  const paired = source.kind === "synastry" || composite;
+  const kind = source?.kind;
+  const sky = kind === "sky";
+  const composite = kind === "composite";
+  const paired = kind === "synastry" || composite;
+  const titleId = `${id}-download-title`;
   const close = () => setPanel(null);
 
   async function open(which: "menu" | "options", trigger: HTMLButtonElement) {
@@ -55,39 +58,43 @@ export function ChartDownload({ source, getWheel, menu }: {
   }
 
   async function download() {
+    const dialogTitle = document.getElementById(titleId);
+    if (!dialogTitle || !source) return;
     setStatus("busy");
     try {
-      const [{ downloadChart }, { buildChartReport, chartDisplayDetails }] = await Promise.all([
+      const [{ downloadChart, waitForChartDrawing }, { buildChartReport, chartDisplayDetails }] = await Promise.all([
         import("../../services/chartDownload"), import("../../services/chartReport")
       ]);
+      const wheel = await waitForChartDrawing(getWheel, dialogTitle);
+      if (!dialogTitle.isConnected) return;
       await downloadChart({
-        ...chartDisplayDetails(source), report: buildChartReport(source, true), wheel: getWheel(),
+        ...chartDisplayDetails(source), report: buildChartReport(source, true), wheel,
         format, scope, includeDetails: details === "show", includeName: !sky && name, showOrbs: false, includeAspectList
       });
-      setStatus("done");
+      if (dialogTitle.isConnected) setStatus("done");
     } catch {
-      setStatus("error");
+      if (dialogTitle.isConnected) setStatus("error");
     }
   }
 
-  const titleId = `${id}-download-title`;
   const downloadItemId = `${id}-download-item`;
   const downloadLabel = `Download ${format.toUpperCase()}`;
   const menuLabel = menu?.label ?? "Chart options";
-  return <><div className="full-chart__export">
-    <button id={`${id}-download-desktop`} type="button" className="full-chart__button chart-download-trigger" aria-expanded={panel === "options"}
-      onClick={event => void open("options", event.currentTarget)}><Download size={18} aria-hidden="true"/> Download</button>
+  const firstMenuAction = source ? downloadItemId : menu?.initialActionId;
+  return <><div className="full-chart__export" hidden={!source && !phone}>
+    {source && <button id={`${id}-download-desktop`} type="button" className="full-chart__button chart-download-trigger" aria-expanded={panel === "options"}
+      onClick={event => void open("options", event.currentTarget)}><Download size={18} aria-hidden="true"/> Download</button>}
     {(!menu || phone) && <button id={menu?.triggerId ?? `${id}-download-mobile`} type="button" className="full-chart__button chart-download-menu-trigger" aria-label={menuLabel} aria-haspopup="dialog" aria-expanded={panel !== null}
       onClick={event => void open("menu", event.currentTarget)}><EllipsisVertical size={22} aria-hidden="true"/></button>}
     {panel && <ModalPortal key={panel} className="chart-download-modal" panelClassName="chart-download-panel"
-      titleId={titleId} onClose={close} closeOnBackdrop initialFocusId={panel === "menu" ? downloadItemId : `${id}-download-close`} restoreFocusId={returnFocus.current}>
+      titleId={titleId} onClose={close} closeOnBackdrop initialFocusId={panel === "menu" ? firstMenuAction : `${id}-download-close`} restoreFocusId={returnFocus.current}>
       <header className="chart-download-header"><h3 id={titleId}>{panel === "menu" ? menuLabel : "Download chart"}</h3>
         <button id={`${id}-download-close`} className="full-chart__button" type="button" aria-label="Close" onClick={close}><X size={16} aria-hidden="true"/></button>
       </header>
       {panel === "menu" ? <div role={menu ? "menu" : undefined} aria-label={menu?.label}>
-        <button id={downloadItemId} type="button" role={menu ? "menuitem" : undefined} className="chart-download-menu-item" onClick={() => { setStatus("idle"); setPanel("options"); }}>
+        {source && <button id={downloadItemId} type="button" role={menu ? "menuitem" : undefined} className="chart-download-menu-item" onClick={() => { setStatus("idle"); setPanel("options"); }}>
           <Download size={20} aria-hidden="true"/> Download chart
-        </button>
+        </button>}
         {menu?.items(action => {
           // Restore focus to the menu trigger before the next dialog takes it.
           flushSync(close);
@@ -105,13 +112,13 @@ export function ChartDownload({ source, getWheel, menu }: {
             options={[{ value: "show", label: "Show" }, { value: "hide", label: "Hide" }]} /></div>
           <label className="full-chart__check"><input type="checkbox" checked={name} onChange={event => { setName(event.target.checked); setStatus("idle"); }} />
             {paired ? "Include names" : "Include name"}</label>
-          {source.kind === "transit" && scope === "full" && <label className="full-chart__check">
+          {kind === "transit" && scope === "full" && <label className="full-chart__check">
             <input type="checkbox" checked={includeAspectList} onChange={event => { setIncludeAspectList(event.target.checked); setStatus("idle"); }} /> Include today’s aspects list
           </label>}
         </>}
         {status === "error" && <p role="alert" className="chart-download-error">The download could not be prepared. <button type="button" onClick={() => void download()}>Try again</button></p>}
         <button type="button" className="primary-button chart-download-action" data-downloaded={status === "done" || undefined}
-          disabled={status === "busy" || !source.primary.positions.length} onClick={() => void download()}>
+          disabled={status === "busy" || !source?.primary.positions.length} onClick={() => void download()}>
           {status === "busy" ? <><span className="load-error__spinner" aria-hidden="true" /> Preparing your chart…</> : status === "done" ? "Downloaded" : <><Download size={18} aria-hidden="true" /> {downloadLabel}</>}
         </button>
         <span className="sr-only" role="status">{status === "done" ? "Download ready." : status === "busy" ? "Preparing download." : ""}</span>
