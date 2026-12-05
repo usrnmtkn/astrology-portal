@@ -68,7 +68,7 @@ try {
   for (const [planetA,planetB,copy,slot] of [["ascendant","midheaven",you,"{{holder2}}"],["midheaven","ascendant",they,"{{holder1}}"]]) {
     const rendered = renderer.renderSynastryAspect({planetA,planetB,aspect:"trine",otherName:"Sofia"});
     assert.equal(rendered.contentKey,key);
-    assert.equal(rendered.body,copy.replaceAll(slot,"Sofia").replace(/\s+/g," "));
+    assert.equal(rendered.body,copy.replaceAll(slot,"Sofia"));
     assert.equal(rendered.synastryTier,"exact-owner-approved");
   }
   assert.throws(()=>renderer.renderSynastryAspect({planetA:"ascendant",planetB:"midheaven",aspect:"sextile",otherName:"Sofia"}),/SOURCE_GAP/);

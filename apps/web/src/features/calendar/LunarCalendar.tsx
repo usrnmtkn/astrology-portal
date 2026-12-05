@@ -31,7 +31,7 @@ import { calendarSkyEventRoute } from "../../services/calendarSkyEventIdentity";
 import { calendarEventArticleSourceKeys, contentMatchesCalendarEventFacts } from "./calendarEventContentIdentity";
 import { isDisplayRetrograde } from "../../services/astrologyDisplay";
 import { CalendarCheck, CalendarDays, CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { SegmentedControl } from "../../components/SegmentedControl";
 import {
@@ -185,7 +185,6 @@ type LunarCalendarProps = {
   onGeneratedContentRequest?: (request: { cacheKey: string; contentKeys: string[] }) => void;
   onOpenTransit?: (event: LunarCalendarEvent, description?: string) => void;
   onSignIn?: () => void;
-  showJournalPrompts?: boolean;
   natalSunSign?: string | null;
   natalMoonSign?: string | null;
 };
@@ -1820,7 +1819,6 @@ export function LunarCalendar({
   onGeneratedContentRequest,
   onOpenTransit,
   onSignIn,
-  showJournalPrompts = true,
   natalSunSign = null,
   natalMoonSign = null
 }: LunarCalendarProps) {
@@ -1860,6 +1858,8 @@ export function LunarCalendar({
   const [daySlideoutOpen, setDaySlideoutOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   const [readingEvent, setReadingEvent] = useState<LunarCalendarEvent | null>(null);
+  const [readingAsJournal, setReadingAsJournal] = useState(false);
+  const loadCycleEvents = useCallback((start: Date, end: Date) => loadSeasonEvents(location, start, end), [location]);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [subscribeOpen, setSubscribeOpen] = useState(false);
   const [subscribed, setSubscribed] = useState(() => Boolean(loadCalendarSubscription()));
@@ -2446,7 +2446,7 @@ export function LunarCalendar({
     prompt: null
   };
   const readingJournal = readingEvent
-    && !(readingEvent.type === "lunation" && resolveLunationReaderSource(readingEvent, generatedContent))
+    && (readingAsJournal || !(readingEvent.type === "lunation" && resolveLunationReaderSource(readingEvent, generatedContent)))
     ? resolveLunarJournal(readingEvent, generatedContent) : null;
   const readingEditorial = readingEvent
     ? calendarEventEditorialContent(
@@ -2563,6 +2563,7 @@ export function LunarCalendar({
     : null;
   const seasonDaysLeft = seasonDaysAway == null ? null : Math.max(0, seasonDaysAway);
   const openEventReading = (event: LunarCalendarEvent) => {
+    setReadingAsJournal(false);
     if (onOpenTransit && (event.type === "aspect" || calendarSkyEventRoute(event))) {
       setReadingEvent(null);
       setDaySlideoutOpen(false);
@@ -2576,11 +2577,22 @@ export function LunarCalendar({
     handleSelectDate(dateKey);
     if (onOpenTransit) openEventReading(event);
   };
+  const activeSeasonEvent = arcEvents.find((event) => (
+    event.type === "ingress" && event.planet === "Sun" && (event.toSign ?? event.sign) === seasonSign
+  ));
   const openSeasonReading = () => {
-    const seasonEvent = arcEvents.find((event) => (
-      event.type === "ingress" && event.planet === "Sun" && (event.toSign ?? event.sign) === seasonSign
-    ));
-    if (seasonEvent) openEventReading(seasonEvent);
+    if (activeSeasonEvent) openEventReading(activeSeasonEvent);
+  };
+  const journalAction = (event: LunarCalendarEvent | null | undefined, dateKey: string) => {
+    if (!event || !resolveLunarJournal(event, generatedContent)?.blocks.some(block => (
+      block.type === "prompt" || block.type === "tarot" || block.type === "cycle"
+    ))) return null;
+    return <button className="calendar-reading__toggle" type="button" onClick={() => {
+      if (dateKey !== selectedDateKey) handleSelectDate(dateKey);
+      setReadingAsJournal(true);
+      setReadingEvent(event);
+      setDaySlideoutOpen(false);
+    }}>{event.title} journal</button>;
   };
   const selectedDaySkyParagraphs = selectedDayBodyPresentation.main;
   const selectedDaySkyTitle = selectedPrimaryLunation?.title
@@ -2619,6 +2631,10 @@ export function LunarCalendar({
     ].filter(Boolean).join(" · "),
     onCheckIn: () => setCheckInOpen(true),
     onOpenEvent: openEventReading,
+    journalAction: selectedDay ? <>
+      {journalAction(selectedDayJournalEvent ?? selectedPrimaryLunation, selectedDay.dateKey)}
+      {activeSeasonEvent?.id !== selectedDayJournalEvent?.id && journalAction(activeSeasonEvent, selectedDay.dateKey)}
+    </> : null,
     paragraphs: selectedAssembledPassage?.paragraphs ?? selectedDaySkyParagraphs,
     moonPassages: selectedAssembledPassage ? [] : selectedMoonWriting.map((piece) => ({
       contentKey: piece.contentKey,
@@ -2811,6 +2827,7 @@ export function LunarCalendar({
                   numberClass={monthDiscClassName(phase, day.dateKey === currentDateKey, false, isExactQuarterMoonDay(day), day.dateKey === selectedDateKey, isEclipseDay(day))}
                   onOpenEvent={(event) => openDayGroupEvent(event, day.dateKey)}
                   onSelectDay={() => handleSelectDate(day.dateKey)}
+                  journalAction={journalAction(journalEvent, day.dateKey)}
                   paragraphs={weeklyDayParagraphs?.get(day.dateKey) ?? assembledPassages.daily.get(day.dateKey)?.paragraphs ?? copy.paragraphs}
                   prompt={weeklyDayParagraphs?.has(day.dateKey) || assembledPassages.daily.has(day.dateKey) ? undefined : copy.prompt}
                   rows={buildCalendarDayGroupRows({
@@ -3124,8 +3141,12 @@ export function LunarCalendar({
           dateLine={`${formatEventDate(readingEvent.startsAt, zone)} · ${formatEventTime(readingEvent.startsAt, zone)}`}
           element={signElements[readingEvent.sign ?? readingEvent.toSign ?? ""]}
           event={readingEvent}
-          journalBlocks={readingJournal?.blocks}
+          journalBlocks={readingAsJournal ? readingJournal?.blocks.filter(block => (
+            block.type === "prompt" || block.type === "tarot" || block.type === "cycle"
+          )) : readingJournal?.blocks}
           kind={calendarKindFromEvent(readingEvent)}
+          loadCycleEvents={loadCycleEvents}
+          onOpenCycleEvent={openEventReading}
           onBack={selectedDay ? () => {
             setReadingEvent(null);
             setDaySlideoutOpen(true);
@@ -3134,13 +3155,13 @@ export function LunarCalendar({
           natalSun={natalSunSign}
           timeCity={location.label.split(",")[0]?.trim() || location.label}
           timeZone={zone}
-          onJournalPrompt={showJournalPrompts ? (text, options) => {
+          onJournalPrompt={(text, options) => {
             setJournalPrompt(text);
             setCheckInTarot(Boolean(options?.tarot));
             setDaySlideoutOpen(false);
             setReadingEvent(null);
             setCheckInOpen(true);
-          } : undefined}
+          }}
           onReadArticle={onOpenTransit ? () => onOpenTransit(readingEvent) : undefined}
           paragraphs={
             readingJournal
@@ -3149,7 +3170,6 @@ export function LunarCalendar({
                 ? [voidCourseDescription(selectedDay)].filter(Boolean)
                 : (readingEditorial?.eventCopy ?? "").split("\n").filter(Boolean)
           }
-          showJournalPrompts={showJournalPrompts}
           title={readingJournal?.headline ?? readingEditorial?.headline ?? readingEvent.title}
         />
       )}

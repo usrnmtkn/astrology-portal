@@ -54,7 +54,8 @@ async function openEvent(page: Page, event: LunarCalendarEvent, view = 'day') {
     const title = event.type === 'station' ? new RegExp(`^${escaped(event.title)}(?:\\s|$)`) : event.type === 'lunation'
       ? new RegExp(`${escaped(event.title)}|${event.sign} ${/New Moon/iu.test(event.title) ? 'New Moon' : /Full Moon/iu.test(event.title) ? 'Full Moon' : escaped(event.title)}`)
       : view === 'week' ? new RegExp(`^${escaped(event.title)}(?:\\s|$)`) : event.title;
-    await scope.getByRole('button', { name: title, exact: typeof title === 'string' }).first().click();
+    const eventCards = scope.locator(view === 'week' ? '.calendar-day-group__row' : '.calendar-stoic-card');
+    await eventCards.and(scope.getByRole('button', { name: title, exact: typeof title === 'string' })).first().click();
   }
   await expect(page).toHaveURL(/#sky\/event\//);
   expect(calendarSkyEventMatches(parseCalendarSkyEventRoute(new URL(page.url()).hash.slice(1))!, event)).toBe(true);

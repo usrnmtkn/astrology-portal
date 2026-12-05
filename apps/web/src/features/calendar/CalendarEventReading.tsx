@@ -1,14 +1,15 @@
 import { RetrogradeCycles } from "./RetrogradeCycles";
 import { SeasonArticleLink } from "../../components/SeasonArticleLink";
-import { FormattedProse } from "../../components/FormattedProse";
+import { FormattedProse, FormattedText } from "../../components/FormattedProse";
 import { RetrogradeHistoryDisclosure } from "../../components/RetrogradeHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ReaderPassageEditLink } from '../../components/ReaderPassageEditLink';
 import type { LunarCalendarEvent } from "../../services/ephemeris";
 import { AstroGlyph } from "./AstroGlyph";
 import { CalendarKindLabel, CalendarKindTag } from "./CalendarKindTag";
 import { CalendarSlideout } from "./CalendarSlideout";
+import { CalendarCycleLink } from "./CalendarCycleLink";
 import { calendarKindFromEvent, type CalendarEventKind } from "./calendarKinds";
 import { handoffArticleForTitle } from "./calendarHandoff";
 import {
@@ -40,7 +41,7 @@ function JournalBlock({
   timeCity,
   hasEventTime,
   natalSun,
-  showJournalPrompts,
+  cycleLink,
   onJournalPrompt
 }: {
   block: LunarJournalBlock;
@@ -48,10 +49,11 @@ function JournalBlock({
   timeCity?: string;
   hasEventTime?: boolean;
   natalSun?: string | null;
-  showJournalPrompts?: boolean;
+  cycleLink: (link: string) => ReactNode;
   onJournalPrompt?: (text: string, options?: { tarot?: boolean }) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const promptId = useId();
 
   if (block.type === "heading") return <h3>{block.text}</h3>;
   if (block.type === "para") return <FormattedProse text={block.text} />;
@@ -93,9 +95,7 @@ function JournalBlock({
       <section className="calendar-reading__card">
         {block.title ? <span className="calendar-reading__card-label">{block.title}</span> : null}
         {block.text ? <FormattedProse text={block.text} /> : null}
-        {block.type === "cycle" && block.link && !/^https?:/i.test(block.link) ? (
-          <span className="calendar-reading__toggle">Go to {block.link}</span>
-        ) : null}
+        {block.type === "cycle" && block.link ? cycleLink(block.link) : null}
       </section>
     );
   }
@@ -135,20 +135,26 @@ function JournalBlock({
     );
   }
   if (block.type === "prompt" || block.type === "tarot") {
+    const label = block.label ?? (block.type === "tarot" ? "Tarot" : "Prompt");
+    const action = block.type === "tarot" ? "Record your card" : "Write about this";
+    const text = block.text;
+    if (text && onJournalPrompt) {
+      return <button
+        className="calendar-reading__card"
+        type="button"
+        aria-label={action}
+        aria-describedby={promptId}
+        onClick={() => onJournalPrompt(text, { tarot: block.type === "tarot" })}
+      >
+        <span className="calendar-reading__card-label">{label}</span>
+        <span className="calendar-reading__prompt-text" id={promptId}><FormattedText text={text} /></span>
+        <span className="calendar-reading__toggle" aria-hidden="true">{action}<ChevronRight size={13} /></span>
+      </button>;
+    }
     return (
       <section className="calendar-reading__card">
-        <span className="calendar-reading__card-label">{block.label ?? (block.type === "tarot" ? "Tarot" : "Prompt")}</span>
-        {block.text ? <FormattedProse text={block.text} /> : null}
-        {showJournalPrompts && block.text && onJournalPrompt ? (
-          <button
-            className="calendar-reading__toggle"
-            onClick={() => onJournalPrompt(block.text ?? "", { tarot: block.type === "tarot" })}
-            type="button"
-          >
-            {block.type === "tarot" ? "Record your card" : "Write about this"}
-            <ChevronRight size={13} aria-hidden="true" />
-          </button>
-        ) : null}
+        <span className="calendar-reading__card-label">{label}</span>
+        {text ? <FormattedProse text={text} /> : null}
       </section>
     );
   }
@@ -205,7 +211,8 @@ export function CalendarEventReading({
   natalSun,
   timeCity,
   timeZone = "UTC",
-  showJournalPrompts,
+  loadCycleEvents,
+  onOpenCycleEvent,
   backLabel,
   onClose,
   onBack,
@@ -223,13 +230,16 @@ export function CalendarEventReading({
   natalSun?: string | null;
   timeCity?: string;
   timeZone?: string;
-  showJournalPrompts?: boolean;
+  loadCycleEvents?: (start: Date, end: Date) => Promise<LunarCalendarEvent[]>;
+  onOpenCycleEvent?: (target: LunarCalendarEvent) => void;
   backLabel?: string;
   onClose: () => void;
   onBack?: () => void;
   onReadArticle?: () => void;
   onJournalPrompt?: (text: string, options?: { tarot?: boolean }) => void;
 }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { headingRef.current?.focus(); }, [event.id]);
   const resolvedKind = kind ?? calendarKindFromEvent(event);
   const article = handoffArticleForTitle(event.title);
   // Aspect details repeat the complete passage already shown here. Only link
@@ -288,7 +298,7 @@ export function CalendarEventReading({
           <CalendarKindTag event={event} kind={resolvedKind} />
           <CalendarKindLabel event={event} kind={resolvedKind} />
         </div>
-        <h2 className="calendar-reading__title" id="calendar-reading-title">{title}</h2>
+        <h2 className="calendar-reading__title" id="calendar-reading-title" ref={headingRef} tabIndex={-1}>{title}</h2>
         <p className="calendar-reading__meta">{dateLine}</p>
         {event.type === "ingress" && event.planet?.toLowerCase() === "sun" && (event.toSign || event.sign) && <SeasonArticleLink
           sign={(event.toSign || event.sign)!} startsAt={event.startsAt} timeZone={timeZone} className="calendar-reading__article-pill" />}
@@ -303,7 +313,9 @@ export function CalendarEventReading({
               key={`${block.type}-${index}`}
               natalSun={natalSun}
               onJournalPrompt={onJournalPrompt}
-              showJournalPrompts={showJournalPrompts}
+              cycleLink={link => loadCycleEvents && onOpenCycleEvent
+                ? <CalendarCycleLink event={event} link={link} timeZone={timeZone} loadEvents={loadCycleEvents} onOpen={onOpenCycleEvent} />
+                : null}
               timeCity={timeCity}
             />
           ))

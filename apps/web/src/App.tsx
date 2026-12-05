@@ -14141,7 +14141,6 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
                   onSignIn={() => {
                     openAuthDialog("login", "Sign in to save your journal entry…");
                   }}
-                  showJournalPrompts={journalPromptsEnabled}
                   natalMoonSign={userProfile?.moon && userProfile.moon !== "Moon pending" ? userProfile.moon : undefined}
                   natalSunSign={userProfile?.sun && userProfile.sun !== "Sun pending" ? userProfile.sun : undefined}
                 />
