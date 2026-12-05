@@ -150,7 +150,7 @@ const READER_HOLDER_VERB_PATTERN = [...READER_HOLDER_VERBS.keys()].join("|");
 function renderSynastryPairVoiceReference(body, holders) {
   const readerHolder = holders.holder1 === "you" ? "holder1" : "holder2";
   const marker = "__reader_holder__";
-  let rendered = fill(body, { ...holders, [readerHolder]: marker });
+  let rendered = fillKeep(body, { ...holders, [readerHolder]: marker });
   rendered = rendered
     .replace(new RegExp(`${marker}'s`, "g"), "your")
     .replace(
@@ -1184,7 +1184,7 @@ function renderSynastryAspectReference({
     if (!selectionTier) {
       throw new SourceGapError(`SOURCE_GAP: ineligible synastry row ${pairRow?.contentKey ?? "missing"}`);
     }
-    return { headline: headlinePair, tag: typeRow?.tag ?? null, body: pairSentences, parts: [pairSentences], templateKey: tpl.contentKey, contentKey: pairRow?.contentKey, synastryTier: selectionTier };
+    return { headline: headlinePair, tag: typeRow?.tag ?? null, body: pairSentences, parts: pairSentences.split(/\r?\n[ \t]*\r?\n/u), templateKey: tpl.contentKey, contentKey: pairRow?.contentKey, synastryTier: selectionTier };
   }
   throw new SourceGapError(`SOURCE_GAP: synastry aspect ${planetA}-${aspect}-${planetB}`);
 }

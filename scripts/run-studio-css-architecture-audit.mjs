@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import postcss from 'postcss';
+import { studioMarkupClasses, studioStylesheetClasses } from './studio-markup-classes.mjs';
 
 // Audit the shipped Studio system, not disconnected historical stylesheets.
 const stylesheet = 'apps/admin/src/studio-system.css';
@@ -82,12 +83,26 @@ async function sources(directory) {
   }
   return files;
 }
+const shippedClasses = studioStylesheetClasses([tree, themeTree, postcss.parse(webTheme)]);
+const uncoveredClasses = new Map();
 for (const file of await sources('apps/admin/src')) {
   const source = await readFile(file, 'utf8');
+  for (const name of studioMarkupClasses(file, source)) {
+    if (!shippedClasses.has(name) && !uncoveredClasses.has(name)) uncoveredClasses.set(name, file);
+  }
   for (const match of source.matchAll(/(?:import\s*(?:\(\s*)?|from\s*)["']([^"']+\.css)["']/g)) {
     if (match[1] !== './studio-system.css') findings.push(`Noncanonical Studio stylesheet: ${file} → ${match[1]}`);
   }
   if (/\bstyle\s*=/.test(source)) findings.push(`Inline style bypass: ${file}`);
+}
+// Freeze existing layout hooks and legacy gaps. New uncovered classes fail CI,
+// and resolved entries are removed as their styles or markup change.
+const baseline = new Set(JSON.parse(await readFile(new URL('./studio-unstyled-class-baseline.json', import.meta.url), 'utf8')));
+for (const [name, file] of uncoveredClasses) {
+  if (!baseline.has(name)) findings.push(`Studio class without a shipped selector: .${name} in ${file}`);
+}
+for (const name of baseline) {
+  if (!uncoveredClasses.has(name)) findings.push(`Remove resolved Studio class from the baseline: .${name}`);
 }
 for (const file of ['apps/admin/src/main.tsx', 'apps/web/src/main.tsx']) {
   const source = await readFile(file, 'utf8');
@@ -95,4 +110,4 @@ for (const file of ['apps/admin/src/main.tsx', 'apps/web/src/main.tsx']) {
   assert.doesNotMatch(source, /["'][^"']*\/admin[^/"']*\.css["']/, `${file} must not load legacy admin styles`);
 }
 assert.deepEqual(findings, [], findings.join('\n'));
-console.log(`Studio CSS architecture passed: ${rules.size} selectors; shared primitives + canonical admin-theme ownership; no duplicate rules/properties, legacy imports, inline styles, local tokens, or styling !important. Accessibility exceptions: hidden and reduced motion.`);
+console.log(`Studio CSS architecture passed: ${rules.size} selectors; ${baseline.size} existing uncovered classes; no newly uncovered markup, duplicate rules/properties, legacy imports, inline styles, local tokens, or styling !important. Accessibility exceptions: hidden and reduced motion.`);

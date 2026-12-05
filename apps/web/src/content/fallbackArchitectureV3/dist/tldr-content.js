@@ -1,4 +1,4 @@
-// apps/web/src/services/planetSignDignity.mjs
+// ../../services/planetSignDignity.mjs
 var DIGNITY_FRAMEWORK = "traditional-seven-planet-sign";
 var DIGNITY_VARIANTS = Object.freeze([
   "domicile",
@@ -117,7 +117,7 @@ function planetSignDignity(planet, sign) {
   return { ...base, status: "known", dignities, variant, reason: "" };
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/placementDignityMeaning.mjs
+// resolver/placementDignityMeaning.mjs
 var PLACEMENT_DIGNITY_MEANING = "placementDignityMeaning";
 var LEGACY_DIGNITY_MEANING = "dignitySentence";
 var PLACEMENT_DIGNITY_FIELDS = Object.freeze([
@@ -211,7 +211,7 @@ function isStandaloneDignityParagraph(value, tokenIndex) {
   return /^\s*\{\{\s*placementDignityMeaning\s*\}\}\s*$/u.test(text2.slice(start, end));
 }
 
-// apps/web/src/content/studioCustomVariables.mjs
+// ../studioCustomVariables.mjs
 var VARIABLE_SIGNS = "aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces".split(" ");
 var VARIABLE_PLANETS = "sun moon mercury venus mars jupiter saturn uranus neptune pluto chiron lilith north-node south-node".split(" ");
 var studioVariableTokens = (value) => [...new Set([...String(value ?? "").matchAll(/\{\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}\}/gu)].map((match) => match[1]))];
@@ -317,7 +317,7 @@ function bindStudioVariableRenderer(renderer, create, collections) {
   }]));
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/retiredCompositions.mjs
+// resolver/retiredCompositions.mjs
 var retiredCompositionFamilies = [
   "cms/personal-transit-aspect/",
   "fallback-hook/transit-house-event-frame/"
@@ -326,7 +326,7 @@ function isRetiredCompositionKey(key) {
   return typeof key === "string" && (key === "fallback-template/transit.house-event" || retiredCompositionFamilies.some((prefix) => key.startsWith(prefix)));
 }
 
-// apps/web/src/content/studioOwnerWording.mjs
+// ../studioOwnerWording.mjs
 function hasStudioOwnerWording(row) {
   const snapshot = row?.source_snapshot ?? row?.sourceSnapshot;
   const approval = snapshot?.studioOwnerApproval;
@@ -336,7 +336,7 @@ function hasStudioOwnerWording(row) {
   return record2?.content_boundary?.ownerPublishedWording === true && receipt?.action === "content-studio-publish" && /^[a-f0-9]{64}$/iu.test(receipt.payloadSha256 ?? "") && typeof receipt.recordPath === "string" && Boolean(receipt.recordPath.trim()) && typeof receipt.approvedAt === "string" && Boolean(receipt.approvedAt.trim());
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/readerContentBoundary.mjs
+// resolver/readerContentBoundary.mjs
 var READER_CONTENT_TYPES = Object.freeze({
   ASTROLOGY: "astrology",
   TAROT: "tarot",
@@ -411,7 +411,7 @@ function passesReaderContentBoundary(row) {
   return readerContentBoundaryReason(row) === null;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/readerEligibility.mjs
+// resolver/readerEligibility.mjs
 var READER_ELIGIBLE_REVIEW_STATUSES = /* @__PURE__ */ new Set([
   "approved",
   "approved_reuse",
@@ -487,7 +487,7 @@ function isGovernedReaderEligible(row, { allowUnreviewed = false } = {}) {
   return !requiresExactOwnerApproval(row.contentKey) || hasExactOwnerApproval(row);
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/zodiacSeasonVariables.mjs
+// resolver/zodiacSeasonVariables.mjs
 var ZODIAC_SIGNS = Object.freeze(["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"]);
 var ZODIAC_SEASON_VARIABLES = Object.freeze([
   { id: "zodiacSeason", label: "Zodiac season", family: "zodiac-season", description: "Full editable prose about the selected sign's zodiac season.", kind: "sign", rows: 6, shared: true },
@@ -542,7 +542,7 @@ function zodiacSeasonTemplateContext(copy, context, sourceRows = [], options = {
   return result;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/contentIntegrity.mjs
+// resolver/contentIntegrity.mjs
 var SHA256_CONSTANTS = [
   1116352408,
   1899447441,
@@ -669,7 +669,7 @@ function sha256Text(value) {
   return state.map((word) => word.toString(16).padStart(8, "0")).join("");
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/skyPlacementVariables.mjs
+// resolver/skyPlacementVariables.mjs
 var SKY_PLACEMENT_VARIABLES = Object.freeze([
   { name: "placementDignity", description: "Calculated traditional sign condition, retaining combined dignities. Not a peregrine calculation.", availability: "Selected valid planet and sign; independent of motion and dates" },
   { name: "planetTitle", description: "Planet name, without \u2018the\u2019 or Rx.", availability: "Selected placement" },
@@ -750,7 +750,7 @@ function skyPlacementAspectVariables(input) {
   return result;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/skyIngressComposition.mjs
+// resolver/skyIngressComposition.mjs
 var SKY_INGRESS_VERSION = 5;
 var SKY_INGRESS_FIELDS = Object.freeze([
   ...PLACEMENT_DIGNITY_FIELDS,
@@ -990,12 +990,12 @@ function skyIngressPublicationIssues(owner, records = []) {
   return [...new Set(issues)];
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/natalPlacementVariables.mjs
+// resolver/natalPlacementVariables.mjs
 function natalPlacementOwnerCopy(body, voice) {
   return voice === "you" ? body : body.split("{{ownerName}}").join(voice);
 }
 
-// apps/web/src/content/natalRetrogradeModifier.js
+// ../natalRetrogradeModifier.js
 var natalRetrogradeBodies = [
   "mercury",
   "venus",
@@ -1015,7 +1015,7 @@ function natalRetrogradeModifierKey(planet, house) {
   return natalRetrogradeBodies.includes(planet) && /^(?:[1-9]|1[0-2])$/u.test(String(house)) ? `${NATAL_RETROGRADE_MODIFIER_PREFIX}${planet}/${house}` : null;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/publicationGuard.mjs
+// resolver/publicationGuard.mjs
 function assertPublicationKey(key, blockedKeys, SourceGapError2) {
   if (!isRetiredCompositionKey(key) && !blockedKeys.has(key)) return;
   const error = new SourceGapError2(`SOURCE_GAP: Publication unavailable for ${key}.`);
@@ -1031,7 +1031,7 @@ function guardPublicationMap(map, assertKey) {
   return map;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/renderFallback.browser.ts
+// resolver/renderFallback.browser.ts
 var SourceGapError = class extends Error {
 };
 var RoleViolationError = class extends Error {
@@ -1479,7 +1479,7 @@ function normalizeAspect(input) {
   return map[k] ?? null;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/moonTransitVariants.mjs
+// resolver/moonTransitVariants.mjs
 var natalAliases = { a: "ascendant", c: "chiron", j: "jupiter", m: "mercury", s: "sun" };
 var aspectGroups = { square: "hard", opposition: "hard", trine: "soft", sextile: "soft" };
 function moonTransitVariantKeys(keys, transiting, natal, aspect) {
@@ -1500,7 +1500,7 @@ function selectMoonTransitVariant(keys, transiting, natal, aspect, variant, seed
   return Number.isInteger(variant) ? choices[variant - 1] ?? null : null;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/mercuryReturnReader.mjs
+// resolver/mercuryReturnReader.mjs
 var MERCURY_RETURN_CONTACT_KEY = "authored/transit-aspect/mercury/mercury/conjunction";
 function mercuryReturnCopy(row, field2, window, SourceGapError2) {
   const fail2 = (reason) => {
@@ -1517,7 +1517,7 @@ function mercuryReturnCopy(row, field2, window, SourceGapError2) {
   return body;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/relationshipTemplate.mjs
+// resolver/relationshipTemplate.mjs
 function relationshipTemplatePair(row) {
   const read = (publicField, storedField) => {
     const publicValue = row?.[publicField];
@@ -1562,7 +1562,7 @@ function resolveBondEffect(hooks, { transiting, aspect, family, variant, endpoin
   }
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/transitAspectSourcePriority.mjs
+// resolver/transitAspectSourcePriority.mjs
 var situationSigns = /* @__PURE__ */ new Set([
   "aries",
   "taurus",
@@ -1602,7 +1602,7 @@ function prioritizeExactTransitSources(keys, transiting, natal, aspect, selected
   return [...keys.slice(0, selected + 1), ...rest.filter(isExact), ...rest.filter((key) => !isExact(key))];
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/passageSources.mjs
+// resolver/passageSources.mjs
 function passageSources(body, contributions, sourceFor, headlineSources = []) {
   const ranges = contributions.map(({ text: text2, keys, start = 0 }) => {
     const from = body.indexOf(text2, start);
@@ -1629,7 +1629,7 @@ function passageSource(row, audience = "you", field2) {
   return { contentKey: row.contentKey, field: selected, audience };
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/transitReturns.mjs
+// resolver/transitReturns.mjs
 var eligibleTransitReturnBodies = /* @__PURE__ */ new Set([
   "sun",
   "mercury",
@@ -1649,7 +1649,7 @@ function isEligibleTransitReturn(transiting, natal, aspect) {
   return aspect.toLowerCase() === "conjunction" && body === normalizeReturnBody(natal) && eligibleTransitReturnBodies.has(body);
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/dailyGlanceVoice.browser.ts
+// resolver/dailyGlanceVoice.browser.ts
 var SECOND_PERSON = /\b(?:you|your|yours|yourself|yourselves)\b/giu;
 var DIRECT_IMPERATIVE = /(?:^|[.!?]\s+)(?:don't|do not|stop|keep|let|give|take|check|say|ask|make|go|trust|put|use|change|tell|be|try|finish|clear|get|notice|remember|decide|write|walk|sit|come|pick|start|see|rest|reschedule|lead|treat|reduce|stay|run|choose|review|pay|complete|separate|begin|send|follow|hold|bring|count|read|skip|look|call|move|leave|delay|spend|accept|speak|expect|know|direct)\b/giu;
 var PERSON_SLOT = /\{\{([\w.]+)\}\}/gu;
@@ -1709,7 +1709,7 @@ function fillDailyGlancePersonSlots(bodyThey, slots, { ownerApprovedWording = fa
   });
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/readerContentBoundary.browser.ts
+// resolver/readerContentBoundary.browser.ts
 var READER_CONTENT_TYPES2 = Object.freeze({
   ASTROLOGY: "astrology",
   TAROT: "tarot",
@@ -1784,7 +1784,7 @@ function passesReaderContentBoundary2(row) {
   return readerContentBoundaryReason2(row) === null;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/readerEligibility.browser.ts
+// resolver/readerEligibility.browser.ts
 var READER_ELIGIBLE_REVIEW_STATUSES2 = /* @__PURE__ */ new Set([
   "approved",
   "approved_reuse",
@@ -1862,12 +1862,12 @@ function isGovernedReaderEligible2(row, { allowUnreviewed = false } = {}) {
   return !requiresExactOwnerApproval2(row.contentKey) || hasExactOwnerApproval2(row);
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/lunationNormalization.mjs
+// resolver/lunationNormalization.mjs
 function normalizeLunationSign(value) {
   return String(value ?? "").trim().toLowerCase();
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/lunationEclipseSectionKeys.mjs
+// resolver/lunationEclipseSectionKeys.mjs
 var SHARED_ECLIPSE_SECTION_IDS = /* @__PURE__ */ new Set([
   "nature",
   "mechanics",
@@ -1882,7 +1882,7 @@ function sharedLunationEclipseSectionKey(kind, sectionId, house = null) {
   return phase ? `authored/lunation-eclipse-section/shared/${phase}/${resolvedSectionId}` : null;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/lunationStudioRevision.mjs
+// resolver/lunationStudioRevision.mjs
 var LUNATION_STUDIO_REVISION_SCHEMA = "content-studio-lunation-revision/v1";
 var signs = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
 var sha256 = (value) => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value);
@@ -1902,7 +1902,7 @@ function isPinnedLunationBookRevision(section, book, bookHash, sectionHash) {
   return isStudioLunationRevision(book) && bookHash === book.studio_lunation_revision.bodySha256 && section.protected_content?.source_body_sha256 === book.studio_lunation_revision.baselineBodySha256 && section.protected_content?.preservedBookRemainderSha256 === sectionHash;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/personalTransitCopyVersions.mjs
+// resolver/personalTransitCopyVersions.mjs
 var payload = (row) => JSON.stringify({
   contentKey: row.contentKey,
   headline: row.alternate_headline ?? "",
@@ -1923,7 +1923,7 @@ function personalTransitCopyVersion(row, version = "primary", voice = "you") {
   };
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/renderTransitSynastry.browser.ts
+// resolver/renderTransitSynastry.browser.ts
 var TRUE_LILITH_KEY_DATES_INTRO = "True Black Moon Lilith stations about once a month, so it crosses the same degrees several times before it finally moves on.";
 function skyPlacementKeyDates({
   planet,
@@ -2036,7 +2036,7 @@ function localizedLunationDateParts(exactAt, timeZone, label) {
 }
 var NEEDS_ARTICLE = /* @__PURE__ */ new Set(["sun", "moon", "north-node", "south-node"]);
 var transitRef = (planet, sign) => `${NEEDS_ARTICLE.has(planet) ? "the " : ""}${title7(planet)}${sign ? ` in ${title7(sign)}` : ""}`;
-var fill = (body, ctx) => body.replace(/\{\{([\w.]+)\}\}/g, (_, k) => ctx[k] ?? `{{${k}}}`).replace(/\s{2,}/g, " ").trim();
+var fillTokens = (body, ctx) => body.replace(/\{\{([\w.]+)\}\}/g, (_, k) => ctx[k] ?? `{{${k}}}`);
 var READER_HOLDER_VERBS = new Map(Object.entries({
   is: "are",
   was: "were",
@@ -2124,7 +2124,7 @@ var READER_HOLDER_VERB_PATTERN = [...READER_HOLDER_VERBS.keys()].join("|");
 function renderSynastryPairVoice(body, holders) {
   const readerHolder = holders.holder1 === "you" ? "holder1" : "holder2";
   const marker = "__reader_holder__";
-  let rendered = fill(body, { ...holders, [readerHolder]: marker });
+  let rendered = fillTokens(body, { ...holders, [readerHolder]: marker }).trim();
   rendered = rendered.replace(new RegExp(`${marker}'s`, "g"), "your").replace(
     new RegExp(`(?<!from\\s)${marker}(\\s+(?:(?:${READER_HOLDER_ADVERBS})\\s+)*)(?:${READER_HOLDER_VERB_PATTERN})\\b`, "g"),
     (match, spacing) => {
@@ -2187,7 +2187,7 @@ function createTransitSynastryRenderer(transitLib, templatesFile, rowsFile, opts
   const vocab = eligibleRowsByKey(rowsFile.vocabularyRows, allowUnreviewed);
   const hooks = eligibleRowsByKey(rowsFile.hookRows ?? [], allowUnreviewed);
   for (const map of [cards, vocab, hooks]) guardPublicationMap(map, assertKey);
-  const fill2 = (body, ctx) => resolveZodiacSeasonVariables(body, ctx, hooks).replace(/\{\{([\w.]+)\}\}/g, (_, k) => ctx[k] ?? `{{${k}}}`).replace(zodiacSeasonVariableNames(body).length ? /$^/g : /\s{2,}/g, " ").trim();
+  const fill = (body, ctx) => resolveZodiacSeasonVariables(body, ctx, hooks).replace(/\{\{([\w.]+)\}\}/g, (_, k) => ctx[k] ?? `{{${k}}}`).replace(zodiacSeasonVariableNames(body).length ? /$^/g : /\s{2,}/g, " ").trim();
   function renderSkyPlacementHouseCore({ planet, sign, house }) {
     const normalizedPlanet = String(planet ?? "").trim().toLowerCase();
     const normalizedSign = String(sign ?? "").trim().toLowerCase();
@@ -2497,11 +2497,11 @@ function createTransitSynastryRenderer(transitLib, templatesFile, rowsFile, opts
       houseTopic,
       otherPoss: v === "they" ? `${voice}'s` : null,
       // what this planet DOES to that area of life, not just that it is visiting
-      houseEffect: effectRaw && houseTopic ? fill2(effectRaw, { houseTopic }) : null
+      houseEffect: effectRaw && houseTopic ? fill(effectRaw, { houseTopic }) : null
     };
     for (const slot of T.requiredSlots ?? []) if (ctx[slot] == null) throw new SourceGapError(`SOURCE_GAP: transit-house ${planet}/${house} (no card, fallback slot ${slot} missing)`);
-    const body = fill2(v === "you" ? T.body_you ?? T.body : T.body_they ?? T.body, ctx);
-    return { headline: fill2((v === "you" ? T.headline : T.headline_they ?? T.headline) ?? "", ctx), body, parts: [body], templateKey: T.contentKey };
+    const body = fill(v === "you" ? T.body_you ?? T.body : T.body_they ?? T.body, ctx);
+    return { headline: fill((v === "you" ? T.headline : T.headline_they ?? T.headline) ?? "", ctx), body, parts: [body], templateKey: T.contentKey };
   }
   function renderTransitAspect({ transiting, natal, aspect, copyVersion = "primary", variant, variantSeed, pass, sign, transitHouse, natalHouse, isRetrograde, window: win, voice = "you" }) {
     const v = voice === "you" ? "you" : "they";
@@ -2597,7 +2597,7 @@ ${passHook2}`;
     const effectRaw = hookVoice(`fallback-hook/transit-effect-${effectFamily}/${transiting}/${natal}`, v) ?? (variant ? hookVoice(`fallback-hook/transit-effect-${effectFamily}/${transiting}/variant-${variant}`, v) : null) ?? hookVoice(`fallback-hook/transit-effect-${effectFamily}/${transiting}`, v);
     const natalCoreVal = hookVoice(`fallback-hook/natal-core/${natal}`, v) ?? vocab.get(`fallback-vocab/planet-core/${natal}`)?.body;
     const transitEffectArea = ANGLES.has(natal) ? natalCoreVal : natalArea;
-    const transitEffect = effectRaw && transitEffectArea ? fill2(effectRaw, { natalArea: transitEffectArea, Name: v === "they" ? voice : "" }) : null;
+    const transitEffect = effectRaw && transitEffectArea ? fill(effectRaw, { natalArea: transitEffectArea, Name: v === "they" ? voice : "" }) : null;
     const ctx = {
       timeOpen: win ?? WINDOW_ASPECT[transiting] ?? "Currently",
       signTitle: sign ? title7(sign) : null,
@@ -2610,14 +2610,14 @@ ${passHook2}`;
       aspectVerb: (() => {
         const f = vocab.get(`fallback-vocab/aspect-verb/${aspect}`)?.body;
         const tt = vocab.get(`fallback-vocab/planet-topic/${transiting}`)?.body;
-        return f && tt && natalCoreVal ? fill2(f, { transitTopic: tt, natalCore: natalCoreVal }) : null;
+        return f && tt && natalCoreVal ? fill(f, { transitTopic: tt, natalCore: natalCoreVal }) : null;
       })(),
       // voice-aware natal target ("your mind", "how you meet the world"); friend view uses body_they
       natalCore: natalCoreVal,
       otherPoss,
       timeInline: inlineWindow(win ?? WINDOW_ASPECT[transiting] ?? "currently"),
       transitEffectLine: transitEffect ? `${transitEffect.charAt(0).toUpperCase()}${transitEffect.slice(1).replace(/\.$/, "")}.` : null,
-      transitTypeLine: typeLineRaw ? fill2(typeLineRaw, { natalArea, transitEffect }) : typeLineRaw
+      transitTypeLine: typeLineRaw ? fill(typeLineRaw, { natalArea, transitEffect }) : typeLineRaw
     };
     for (const slot of T.requiredSlots ?? []) if (ctx[slot] == null) throw new SourceGapError(`SOURCE_GAP: transit-aspect ${transiting}/${natal}/${g} (no card, fallback slot ${slot} missing)`);
     const AVERB = { conjunction: "sitting right on", square: "squaring", opposition: "opposing", trine: "trining", sextile: "sextiling" };
@@ -2651,7 +2651,7 @@ ${passHook2}`;
       body = `${ctx.transitEffectLine} ${mechanics}`;
       sourceKeys = effectSources;
     } else {
-      body = fill2(v === "you" ? T.body_you ?? T.body : T.body_they ?? T.body, ctx);
+      body = fill(v === "you" ? T.body_you ?? T.body : T.body_they ?? T.body, ctx);
       const templateBody = v === "you" ? T.body_you ?? T.body : T.body_they ?? T.body;
       const natalCoreKey = firstHookKey([`fallback-hook/natal-core/${natal}`]) ?? `fallback-vocab/planet-core/${natal}`;
       const typeSources = [
@@ -2682,7 +2682,7 @@ ${passHook2}`;
 
 ${passHook}`;
     }
-    return { headline: fill2((v === "you" ? T.headline : T.headline_they ?? T.headline) ?? "", ctx), body, parts: [body], templateKey: T.contentKey, ...passageSources(body, contributions, sourceFor, [passageSource(T, v, v === "they" && T.headline_they != null ? "headline_they" : "headline")]) };
+    return { headline: fill((v === "you" ? T.headline : T.headline_they ?? T.headline) ?? "", ctx), body, parts: [body], templateKey: T.contentKey, ...passageSources(body, contributions, sourceFor, [passageSource(T, v, v === "they" && T.headline_they != null ? "headline_they" : "headline")]) };
   }
   function renderTransitRetro({ planet, sign, window: win, format }) {
     if (format === "article") {
@@ -2690,7 +2690,7 @@ ${passHook}`;
       if (ca) return result(ca, "authored/transit-retro-article");
       const T2 = tpl("fallback-template/transit.retrograde-article");
       const row = hooks.get(`fallback-hook/transit-retro-article/${planet}`);
-      const articleBody = row?.body_you ? fill2(row.body_you, { timeOpen: win ?? WINDOW_RETRO[planet], transitRef: transitRef(planet, sign) }) : null;
+      const articleBody = row?.body_you ? fill(row.body_you, { timeOpen: win ?? WINDOW_RETRO[planet], transitRef: transitRef(planet, sign) }) : null;
       if (articleBody == null) throw new SourceGapError(`SOURCE_GAP: retrograde article ${planet}`);
       return { headline: row?.headline ?? "", body: articleBody, parts: [articleBody], templateKey: T2.contentKey };
     }
@@ -2705,8 +2705,8 @@ ${passHook}`;
       retroMeaning: hooks.get(`fallback-hook/transit-retro/${planet}`)?.body_you
     };
     for (const slot of T.requiredSlots ?? []) if (ctx[slot] == null) throw new SourceGapError(`SOURCE_GAP: retrograde ${planet} (slot ${slot} missing; Sun/Moon/nodes have no retrograde copy by design)`);
-    const body = fill2(T.body, ctx);
-    return { headline: fill2(T.headline ?? "", ctx), body, parts: [body], templateKey: T.contentKey };
+    const body = fill(T.body, ctx);
+    return { headline: fill(T.headline ?? "", ctx), body, parts: [body], templateKey: T.contentKey };
   }
   function renderTransitLabel({ transiting, natal, aspect, window: win }) {
     const g = GROUP[aspect] ?? aspect;
@@ -2758,8 +2758,8 @@ ${passHook}`;
       elementPattern
     };
     for (const slot of T.requiredSlots ?? []) if (ctx[slot] == null) throw new SourceGapError(`SOURCE_GAP: compat ${planet}/${signA}/${signB} (fallback slot ${slot} missing)`);
-    const body = sub(fill2(T.body, ctx));
-    return { headline: sub(fill2(T.headline ?? "", ctx)), body, parts: [body], templateKey: T.contentKey };
+    const body = sub(fill(T.body, ctx));
+    return { headline: sub(fill(T.headline ?? "", ctx)), body, parts: [body], templateKey: T.contentKey };
   }
   function renderSynastryAspect({
     planetA,
@@ -2802,7 +2802,7 @@ ${passHook}`;
       if (!selectionTier) {
         throw new SourceGapError(`SOURCE_GAP: ineligible synastry row ${pairRow?.contentKey ?? "missing"}`);
       }
-      return { headline: headlinePair, tag: typeRow?.tag ?? null, body, parts: [body], templateKey: T.contentKey, contentKey: pairRow?.contentKey, synastryTier: selectionTier };
+      return { headline: headlinePair, tag: typeRow?.tag ?? null, body, parts: body.split(/\r?\n[ \t]*\r?\n/u), templateKey: T.contentKey, contentKey: pairRow?.contentKey, synastryTier: selectionTier };
     }
     throw new SourceGapError(`SOURCE_GAP: synastry aspect ${planetA}-${aspect}-${planetB}`);
   }
@@ -2817,7 +2817,7 @@ ${passHook}`;
     const raw = hooks.get(`fallback-hook/transit-effect-${family}/${slower}`)?.body_you;
     const area = areaOverride ?? vocab.get(`fallback-vocab/planet-topic/${faster}`)?.body;
     if (!raw || !area) return null;
-    const eff = fill2(raw, { natalArea: area });
+    const eff = fill(raw, { natalArea: area });
     return eff.charAt(0).toLowerCase() + eff.slice(1) + ".";
   }
   function reviewedSkyAspectRow({ a, b, aspect, aSign, bSign }) {
@@ -2876,7 +2876,7 @@ ${passHook}`;
       const type = ev.type === "aspect" ? `aspect-${GROUP[ev.aspect ?? ""] ?? ev.aspect}` : ev.type;
       const frame = hooks.get(`fallback-hook/sky-event/${type}`)?.body_you;
       if (!frame) throw new SourceGapError(`SOURCE_GAP: sky-event frame ${type}`);
-      const body = fill2(frame, eventCtx(ev));
+      const body = fill(frame, eventCtx(ev));
       if (/\{\{/.test(body)) throw new SourceGapError(`SOURCE_GAP: sky-event ${type} missing facts (${body})`);
       paras.push(body);
     }
@@ -2898,7 +2898,7 @@ ${passHook}`;
     const macro = card(`authored/sky-lunation-macro/${macroKind}/${sign}`);
     const paras = [];
     if (macro?.body) paras.push(macro.body);
-    paras.push(fill2(opener, { dateLine, signTitle: title7(sign) }) + (mechanics ? ` ${mechanics}` : ""));
+    paras.push(fill(opener, { dateLine, signTitle: title7(sign) }) + (mechanics ? ` ${mechanics}` : ""));
     if (isEclipse) {
       const ecOpen = hooks.get(`fallback-hook/sky-eclipse-opener/${which === "new" ? "solar" : "lunar"}`)?.body_you;
       if (ecOpen) paras.push(ecOpen);
@@ -2922,14 +2922,14 @@ ${passHook}`;
     }
     if (isEclipse && northSign && southSign) {
       const nodeRow = hooks.get("fallback-hook/sky-eclipse-node")?.body_you;
-      if (nodeRow) paras.push(fill2(nodeRow, { northTitle: title7(northSign), southTitle: title7(southSign) }));
+      if (nodeRow) paras.push(fill(nodeRow, { northTitle: title7(northSign), southTitle: title7(southSign) }));
     }
     for (const ev of events) {
       const isAspect = ev.type === "aspect" || ev.type === "moon-aspect" || ev.type === "sun-aspect";
       const type = isAspect ? `${ev.a === "sun" || ev.type === "sun-aspect" ? "sun-aspect" : "moon-aspect"}-${GROUP[ev.aspect ?? ""] ?? ev.aspect}` : ev.type;
       const frame = hooks.get(`fallback-hook/sky-event/${type}`)?.body_you;
       if (!frame) throw new SourceGapError(`SOURCE_GAP: sky-event frame ${type}`);
-      paras.push(fill2(frame, eventCtx(isAspect ? { ...ev, a: ev.a ?? "moon" } : ev)));
+      paras.push(fill(frame, eventCtx(isAspect ? { ...ev, a: ev.a ?? "moon" } : ev)));
     }
     paras.push(...tail);
     if (isEclipse) paras.push(close);
@@ -2943,7 +2943,7 @@ ${passHook}`;
       const type = ev.type === "aspect" ? `aspect-${GROUP[ev.aspect ?? ""] ?? ev.aspect}` : MAP[ev.type] ?? ev.type;
       const frame = hooks.get(`fallback-hook/sky-horoscope/${type}`)?.body_you;
       if (!frame) throw new SourceGapError(`SOURCE_GAP: sky-horoscope frame ${type}`);
-      const body = fill2(frame, eventCtx(ev));
+      const body = fill(frame, eventCtx(ev));
       if (/\{\{/.test(body)) throw new SourceGapError(`SOURCE_GAP: sky-horoscope ${type} missing facts (${body})`);
       paras.push(body);
     }
@@ -3544,10 +3544,10 @@ ${passHook}`;
       subtitle = "Chart to chart";
     }
     if (!r) throw new SourceGapError(`SOURCE_GAP: no circle row for trigger ${trigger}`);
-    const body = fill2(r.body_you, ctx);
+    const body = fill(r.body_you, ctx);
     const leftover = body.match(/\{\{([\w.]+)\}\}/);
     if (leftover) throw new SourceGapError(`SOURCE_GAP: circle story ${trigger} missing slot ${leftover[1]}`);
-    const question = r.question ? fill2(r.question, ctx) : null;
+    const question = r.question ? fill(r.question, ctx) : null;
     if (question && /\{\{/.test(question)) throw new SourceGapError(`SOURCE_GAP: circle question ${trigger} has an unfilled slot`);
     headline = headline ?? r.headline ?? "";
     const sections = members.filter((m) => m && m.body).map((m) => {
@@ -3697,7 +3697,7 @@ ${passHook}`;
     }
     const selectedRow = exactRow ?? compactLunationRow ?? signRow;
     const rawBody = exactRow?.body_you ?? compactLunationRow?.body_you ?? String(signRow?.body ?? "");
-    const body = fill2(rawBody, { signTitle: title7(normalizedSign) }).replace(/^in \. /, "");
+    const body = fill(rawBody, { signTitle: title7(normalizedSign) }).replace(/^in \. /, "");
     if (/\{\{/.test(body)) throw new SourceGapError(`SOURCE_GAP: phase ${phase} in ${normalizedSign} has an unfilled slot`);
     if (/\b(?:you|your|yours|yourself|you're|you've|you'll|you'd)\b/iu.test(body)) {
       throw new SourceGapError(`SOURCE_GAP: calendar phase ${phase} in ${normalizedSign} violates the collective register`);
@@ -3718,7 +3718,7 @@ ${passHook}`;
   function renderVoidOfCourse({ sign, nextSign }) {
     const r = hooks.get("fallback-hook/moon-void");
     if (!r) throw new SourceGapError("SOURCE_GAP: no void-of-course row");
-    const body = fill2(r.body_you, { signTitle: title7(sign), nextSignTitle: title7(nextSign) });
+    const body = fill(r.body_you, { signTitle: title7(sign), nextSignTitle: title7(nextSign) });
     if (/\{\{/.test(body)) throw new SourceGapError("SOURCE_GAP: void-of-course facts missing");
     return { headline: "Moon void of course", body, parts: [body], templateKey: "fallback-template/calendar.void", contentKey: r.contentKey };
   }
@@ -3979,7 +3979,7 @@ ${passHook}`;
     if (!authoredBodyUsed) {
       const frame = hooks.get(`fallback-hook/lunation-horoscope/${which}`)?.body_you;
       if (!frame || !jurisdiction) throw new SourceGapError(`SOURCE_GAP: lunation horoscope ${which}/${risingSign} (house ${h})`);
-      const houseFrame = fill2(frame, { houseOrdinal: ordinal2(h), jurisdiction });
+      const houseFrame = fill(frame, { houseOrdinal: ordinal2(h), jurisdiction });
       const opening2 = hooks.get(`fallback-hook/lunation-opening-situation/${h}`)?.body_you;
       pushPart(opening2 ? `${opening2} ${houseFrame}` : houseFrame, [
         `fallback-hook/lunation-horoscope/${which}`,
@@ -4000,7 +4000,7 @@ ${passHook}`;
       const anchor = hooks.get("fallback-hook/lunation-matching-new-moon-anchor/full")?.body_you;
       if (!anchor) throw new SourceGapError("SOURCE_GAP: missing Full Moon cycle anchor");
       try {
-        pushPart(fill2(anchor, matchingNewMoonSlots()), ["fallback-hook/lunation-matching-new-moon-anchor/full"]);
+        pushPart(fill(anchor, matchingNewMoonSlots()), ["fallback-hook/lunation-matching-new-moon-anchor/full"]);
       } catch (error) {
         if (error instanceof SourceGapError && "publicationBlocked" in error) throw error;
         if (!(kind === "eclipse-lunar" && error instanceof SourceGapError)) throw error;
@@ -4045,7 +4045,7 @@ ${passHook}`;
               "fallback-hook/lunation-ruler-retro"
             );
           } else {
-            rulerParagraph += ` ${fill2(retroOverlay, { rulerTitle })}`;
+            rulerParagraph += ` ${fill(retroOverlay, { rulerTitle })}`;
           }
         }
         pushPart(rulerParagraph, [
@@ -4204,7 +4204,7 @@ ${passHook}`;
   return bindStudioVariableRenderer(renderer, ([authoredCards, templates, vocabularyRows, hookRows]) => createTransitSynastryRenderer({ ...transitLib, authoredCards }, { ...templatesFile, templates }, { ...rowsFile, vocabularyRows, hookRows }, opts2), [transitLib.authoredCards, templatesFile.templates, rowsFile.vocabularyRows, rowsFile.hookRows ?? []]);
 }
 
-// apps/web/src/content/fallbackArchitectureV3/authored-inputs/reader-source-reference-removals-v1.json
+// authored-inputs/reader-source-reference-removals-v1.json
 var reader_source_reference_removals_v1_default = {
   records: [
     {
@@ -4228,14 +4228,14 @@ var reader_source_reference_removals_v1_default = {
   ]
 };
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/readerSourceReferenceCorrections.mjs
+// resolver/readerSourceReferenceCorrections.mjs
 function correctedReaderSource(contentKey, field2, original) {
   const correction = reader_source_reference_removals_v1_default.records.find((entry) => entry.contentKey === contentKey && entry.field === field2);
   if (!correction || typeof original !== "string" || sha256Text(original) !== correction.previous_sha256) return original;
   return correction.text;
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/knowledgeMatrixV9.browser.ts
+// resolver/knowledgeMatrixV9.browser.ts
 var EXCLUDED_PREFIX = "[EXCLUDE FROM FALLBACK]";
 var OWNER_APPROVED = "owner-approved";
 function normalizedKeyPart(value) {
@@ -4339,7 +4339,7 @@ function createKnowledgeMatrixV9Resolver(manifest, rowsFile, buildReport) {
   });
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/knowledgeMatrixV13.browser.ts
+// resolver/knowledgeMatrixV13.browser.ts
 var ALLOWED_GOVERNANCE = [
   "owner-approved-v13-direct-language",
   "owner-lived-experience-ll-v9-owner-approved",
@@ -4431,7 +4431,7 @@ function createKnowledgeMatrixV13Resolver(file) {
   });
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/skyEvergreenSections.mjs
+// resolver/skyEvergreenSections.mjs
 var SKY_EVERGREEN_SECTIONS_PATH = "fallback.sections";
 var SKY_EVERGREEN_DEFAULT_SECTIONS = [
   { id: "hook", source: "hook" },
@@ -4551,7 +4551,7 @@ function skyPlacementArticlePath(source, motion) {
   return typeof source?.[path] === "string" && source[path].trim() ? path : "placementArticle";
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/skyWritingLibraryRegistry.mjs
+// resolver/skyWritingLibraryRegistry.mjs
 var field = (id, label, description, kind, rows = 4) => ({ id, label, description, kind, rows });
 var SKY_WRITING_LIBRARY_GROUPS = [
   {
@@ -4650,7 +4650,7 @@ var SKY_WRITING_LIBRARY_GROUPS = [
 ];
 var SKY_WRITING_LIBRARY_FIELD_IDS = Object.freeze(SKY_WRITING_LIBRARY_GROUPS.flatMap((group) => group.fields.map((item) => item.id)));
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/skyPlacementArticleVariables.mjs
+// resolver/skyPlacementArticleVariables.mjs
 var articlePaths = ["placementArticle", "placementArticleDirect", "placementArticleRetrograde"];
 var facts = new Set(SKY_PLACEMENT_VARIABLES.map((item) => item.name));
 var phraseFields = new Map(SKY_WRITING_LIBRARY_GROUPS.flatMap((group) => group.fields).map((item) => [item.id, item]));
@@ -4751,7 +4751,7 @@ function skyPlacementArticleDependencyText(owner, records = []) {
   }).join("\n");
 }
 
-// apps/web/src/content/fallbackArchitectureV3/authored-inputs/sky-v4-continuous-120-owner-approval-v1.json
+// authored-inputs/sky-v4-continuous-120-owner-approval-v1.json
 var sky_v4_continuous_120_owner_approval_v1_default = {
   schema: "tldrastro.sky-v4-owner-approval.v1",
   approval_id: "sky-v4-continuous-120-owner-approval-2026-08-31",
@@ -4887,7 +4887,7 @@ var sky_v4_continuous_120_owner_approval_v1_default = {
   ]
 };
 
-// apps/web/src/content/fallbackArchitectureV3/authored-inputs/sky-v4-reader-copy-280-owner-approval-v1.json
+// authored-inputs/sky-v4-reader-copy-280-owner-approval-v1.json
 var sky_v4_reader_copy_280_owner_approval_v1_default = {
   schema: "tldrastro.sky-v4-reader-copy-owner-approval.v1",
   approval_id: "sky-v4-reader-copy-280-owner-approval-2026-08-31",
@@ -5283,7 +5283,7 @@ var sky_v4_reader_copy_280_owner_approval_v1_default = {
   ]
 };
 
-// apps/web/src/content/fallbackArchitectureV3/authored-inputs/sky-v4-reader-copy-280-serving-release-v1.json
+// authored-inputs/sky-v4-reader-copy-280-serving-release-v1.json
 var sky_v4_reader_copy_280_serving_release_v1_default = {
   schema: "tldrastro-sky-v4-serving-release/v1",
   release_id: "sky-v4-reader-copy-280-serving-release-2026-08-31",
@@ -5317,7 +5317,7 @@ var sky_v4_reader_copy_280_serving_release_v1_default = {
   release_record: "packages/astro-knowledge/review/sky-v4-reader-copy-280-serving-release-2026-08-31/OWNER-SERVING-DECISION.md"
 };
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/skyPlacementV4Canonical.mjs
+// resolver/skyPlacementV4Canonical.mjs
 var placementDeferredNames = [...SKY_PLACEMENT_VARIABLES.map((item) => item.name), "placementDignityMeaning"];
 function resolveSkyV4VariableRecord(source, context) {
   const deferred = /^sky-placement\/article\/[^/]+\/[^/]+$/u.test(String(source?.contentKey ?? "")) ? placementDeferredNames : [];
@@ -6685,8 +6685,8 @@ function skyV4FieldValue(source, path) {
   return valueAt(source, path);
 }
 
-// apps/web/src/content/fallbackArchitectureV3/resolver/index.browser.ts
-var PACKAGE_VERSION = "v3-2026-11-15-natal-house-only";
+// resolver/index.browser.ts
+var PACKAGE_VERSION = "v3-2026-12-04-synastry-paragraphs";
 function stablePackageValue(value) {
   if (Array.isArray(value)) {
     return value.map(stablePackageValue);

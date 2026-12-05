@@ -3267,6 +3267,7 @@ a.tx-card.has-article:hover .tx-more {
 }
 
 .calendar-reading__body p,
+button.calendar-reading__card,
 .calendar-sky-card__body p {
   margin: 0;
   color: var(--calendar-copy);
@@ -3310,30 +3311,30 @@ a.tx-card.has-article:hover .tx-more {
 }
 
 .calendar-reading__toggle {
+  display: inline-flex;
+  align-items: center;
   justify-self: start;
-  padding: 0;
+  gap: var(--space-2);
+  min-height: var(--size-6);
+  padding: var(--space-2) var(--space-3);
   border: 0;
-  background: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--calendar-chip);
   color: var(--calendar-ink);
   font-family: var(--font-body);
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
 }
 
-button.calendar-reading__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--size-6);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--calendar-chip);
-}
-
 .calendar-reading__card {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
+}
+
+button.calendar-reading__card {
+  border: 0;
+  cursor: pointer;
 }
 
 .calendar-reading__article-card {

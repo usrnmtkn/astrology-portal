@@ -28,6 +28,7 @@ export function CalendarDayGroup({
   rows,
   paragraphs = [],
   prompt,
+  journalAction,
   guidanceKey,
   onSelectDay,
   onOpenEvent
@@ -41,6 +42,7 @@ export function CalendarDayGroup({
   rows: CalendarDayGroupRow[];
   paragraphs?: string[];
   prompt?: string;
+  journalAction?: ReactNode;
   guidanceKey?: string;
   onSelectDay: () => void;
   onOpenEvent: (event: LunarCalendarEvent) => void;
@@ -94,6 +96,7 @@ export function CalendarDayGroup({
           {prompt ? <FormattedProse className="calendar-day-group__prompt" text={prompt} /> : null}
         </div>
       ) : null}
+      {journalAction}
     </section>
   );
 }
