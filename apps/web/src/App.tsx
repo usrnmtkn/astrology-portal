@@ -10294,6 +10294,14 @@ async function buildWeeklyHoroscope(
 
 const NATAL_CHART_CALCULATION_TIMEOUT_MS = 15_000;
 
+async function calculateProfileNatalSky(location: LocationInput, date: Date) {
+  const { getAstrodienstSkyOffMainThread, preloadSwissEphemerisOffMainThread } = await import("./services/skyCalculationClient");
+  // The worker already bounds runtime initialization. Start the natal deadline
+  // once the Swiss Ephemeris download and initialization have finished.
+  await preloadSwissEphemerisOffMainThread();
+  return withNatalChartCalculationTimeout(getAstrodienstSkyOffMainThread(location, date, { includeDailyEvents: false }));
+}
+
 function withNatalChartCalculationTimeout(request: Promise<SkySnapshot>) {
   return new Promise<SkySnapshot>((resolve, reject) => {
     const timeoutId = window.setTimeout(() => {
@@ -11200,6 +11208,17 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     }, (mode !== "learn" || learnPath !== normalized) && !isSignupMode);
   }
 
+  const youPrimaryChart = userProfile?.charts[0];
+  const youNatalPending = (
+    profileNatalCalculationStatus === "idle" || profileNatalCalculationStatus === "loading"
+  ) && Boolean(
+    youPrimaryChart?.birthLocation?.timeZone
+    && validChartBirthDate(youPrimaryChart)
+    && validChartBirthCity(youPrimaryChart)
+    && validChartBirthTime(youPrimaryChart)
+  );
+  const deferYouProse = mode === "profile" && (!youPagePainted || youNatalPending);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -11209,8 +11228,8 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       };
     }
 
-    // Render the saved profile before evaluating optional prose packages.
-    if (mode === "profile" && !youPagePainted) return;
+    // Let the saved profile paint and its natal chart finish before fetching prose.
+    if (deferYouProse) return;
     loadEmptyHouseFallbackArchitectureV3Bundle()
       .then((installed) => {
         if (installed && !cancelled) {
@@ -11224,7 +11243,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     return () => {
       cancelled = true;
     };
-  }, [friendNatalContentRequested, mode, youPagePainted]);
+  }, [deferYouProse, friendNatalContentRequested, mode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -11243,8 +11262,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       };
     }
 
-    // Render the saved profile before evaluating optional prose packages.
-    if (mode === "profile" && !youPagePainted) return;
+    if (deferYouProse) return;
     loadDeferredFallbackArchitectureV3Bundle()
       .then((installed) => {
         if (installed && !cancelled) {
@@ -11266,7 +11284,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     profileNatalSky?.ascendant,
     skyDetailRoutePath,
     userProfile?.rising,
-    youPagePainted
+    deferYouProse
   ]);
 
   useEffect(() => {
@@ -11351,7 +11369,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     return () => { cancelled = true; compatibilityDashboardHydrationVersionRef.current = null; };
   }, [contentRefreshVersion, friendRelationshipContentRequests, mode]);
 
-  const personalTransitSourcesNeeded = mode === "profile" && youPagePainted
+  const personalTransitSourcesNeeded = mode === "profile" && !deferYouProse
     || mode === "friends" && friendRelationshipContentRequests.has("transits")
     || Boolean(userProfile && skyDetailRoutePath?.startsWith("sky/placement/"));
   const selectedDetailNeedsPersonalTransitSources = personalTransitSourcesNeeded && Boolean(
@@ -12903,7 +12921,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
 
     const natalSkyRequest = profileNatalSkyRequestRef.current?.key === natalSkyRequestKey
       ? profileNatalSkyRequestRef.current.request
-      : withNatalChartCalculationTimeout(getAstrodienstSky(birthLocation, birthDateTime, { includeDailyEvents: false }));
+      : calculateProfileNatalSky(birthLocation, birthDateTime);
 
     profileNatalSkyRequestRef.current = { key: natalSkyRequestKey, request: natalSkyRequest };
 

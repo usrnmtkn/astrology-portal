@@ -28,13 +28,13 @@ const budgets = {
 // Functional reader suites retain traces; these tests retain failure screenshots.
 test.use({ trace: "off" });
 
-async function seedYouPerformanceState(page: Page) {
+async function seedYouPerformanceState(page: Page, cacheNatal = true) {
   const birthDateTime = zonedDateTimeToUtc(
     fixtureBirthDate,
     fixtureBirthTime,
     fixtureLocation.timeZone
   );
-  const natalSky = await getAstrodienstSky(fixtureLocation, birthDateTime);
+  const natalSky = cacheNatal ? await getAstrodienstSky(fixtureLocation, birthDateTime) : null;
   const natalCacheKey = natalSkySnapshotCacheKey(fixtureLocation, birthDateTime);
 
   await page.route("https://tldrastro-api-27165565299.us-central1.run.app/**", async (route) => {
@@ -117,12 +117,14 @@ async function seedYouPerformanceState(page: Page) {
         birthLocation: fixtureLocation
       }]
     }));
-    window.localStorage.setItem(natalCacheKey, JSON.stringify({
-      schema: verifiedSchema,
-      cacheKey: natalCacheKey,
-      snapshot: natalSky,
-      verifiedAt: fixtureNow
-    }));
+    if (natalSky) {
+      window.localStorage.setItem(natalCacheKey, JSON.stringify({
+        schema: verifiedSchema,
+        cacheKey: natalCacheKey,
+        snapshot: natalSky,
+        verifiedAt: fixtureNow
+      }));
+    }
   }, {
     fixtureBirthDate,
     fixtureBirthTime,
@@ -149,6 +151,33 @@ function elapsedSince(readyAt: number, startedAt: number) {
 }
 
 test.describe("You loading performance matrix", () => {
+  test("an uncached natal chart loads before optional prose", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    let releaseData!: () => void;
+    const dataMayContinue = new Promise<void>(resolve => { releaseData = resolve; });
+    await page.context().route("**/wasm/swisseph.data*", async route => {
+      await dataMayContinue;
+      await route.continue();
+    });
+    const proseRequests: string[] = [];
+    page.on("request", request => {
+      if (/fallbackArchitectureV3(?:EmptyHouse|Deferred)Bundle/i.test(new URL(request.url()).pathname)) {
+        proseRequests.push(request.url());
+      }
+    });
+    await seedYouPerformanceState(page, false);
+    try {
+      await page.goto("/#you?tab=chart", { waitUntil: "domcontentloaded" });
+      await expectYouProfileReady(page);
+      await expect(page.getByLabel("Chart calculation")).toBeVisible();
+      expect(proseRequests).toEqual([]);
+    } finally {
+      releaseData();
+    }
+    await expect(page.locator("#wheel-natal svg").first()).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => proseRequests.length).toBeGreaterThan(0);
+  });
+
   test("repeated cold browser direct links with cached natal data reveal the saved profile within budget", async ({ browser }) => {
     const samples = [];
 
