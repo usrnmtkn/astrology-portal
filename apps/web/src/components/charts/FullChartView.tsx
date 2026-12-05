@@ -1,23 +1,51 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, X } from "lucide-react";
-import { buildChartReport, aspectSymbols, chartDisplayDetails, reportPointGlyph, type ChartReportSource, type ChartReport, type ReportPoint } from "../../services/chartReport";
+import { buildChartReport, aspectSymbols, chartDisplayDetails, reportDegree, reportPointGlyph, type ChartReportSource, type ChartReport, type ReportPoint } from "../../services/chartReport";
 import { wheelDegree } from "../../services/zodiacWheelFacts";
+import { signGlyph } from "./chartAssets";
 import { ChartDownload, usePhoneChart } from "./ChartDownload";
 import "../../styles/full-chart.css";
 
 const chartMarks = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Chiron"];
+const aspectLabelWidth = "calc(var(--space-10) + var(--space-8))";
+const aspectLabelCell: CSSProperties = {
+  width: aspectLabelWidth,
+  paddingInline: "var(--space-2)",
+  textAlign: "start",
+  whiteSpace: "nowrap",
+  font: "var(--weight-medium) var(--type-label-size) / var(--leading-meta) var(--font-ui)",
+};
+const aspectLabelLine: CSSProperties = { display: "flex", alignItems: "center", gap: "var(--space-1)" };
+const aspectLabelMark: CSSProperties = { minWidth: "var(--space-3)", textAlign: "center" };
+const aspectLabelPosition: CSSProperties = { ...aspectLabelLine, color: "var(--muted)", fontWeight: "var(--weight-regular)" };
 
 function screenPoints(points: ReportPoint[], finalPoint: string) {
   return [...chartMarks, finalPoint].flatMap(name => points.filter(point => point.name === name));
 }
 
 function aspectGridOutline(rowCount: number) {
+  const rowEdge = (row: number) => row === 0 ? "0" : `calc(${row} * var(--space-8) + ${row + 1} * var(--border-width-medium))`;
   const steps = Array.from({ length: rowCount }, (_, row) => {
-    // Each row grows by one cell. The first column holds the row labels.
-    const right = `${(row + 2) / (rowCount + 1) * 100}%`;
-    return `${right} ${row / rowCount * 100}%, ${right} ${(row + 1) / rowCount * 100}%`;
+    // The label column is wider than the square aspect cells.
+    const right = `calc(${aspectLabelWidth} + ${row + 1} * var(--space-8) + ${row + 3} * var(--border-width-medium))`;
+    return `${right} ${rowEdge(row)}, ${right} ${rowEdge(row + 1)}`;
   });
   return `polygon(0 0, ${steps.join(", ")}, 0 100%)`;
+}
+
+function AspectRowLabel({ point }: { point: ReportPoint }) {
+  const position = reportDegree(point);
+  return <>
+    <span style={aspectLabelLine}>
+      <span className="full-chart__glyph" style={aspectLabelMark} aria-hidden="true">{reportPointGlyph(point.name)}</span>
+      <span>{point.name}</span>
+    </span>
+    <span style={aspectLabelPosition} title={position} aria-hidden="true">
+      <span className="full-chart__glyph" style={aspectLabelMark}>{signGlyph(point.sign)}</span>
+      <span>{wheelDegree(point.degree)}{point.retrograde ? " Rx" : ""}</span>
+    </span>
+    <span className="sr-only">{position}</span>
+  </>;
 }
 
 export function FullChartView({ source, children, titleId, onClose }: {
@@ -80,7 +108,7 @@ function ChartView({ source, report, children, titleId, onClose }: {
           </li>)}
         </ul>}
         <section className="full-chart__aspects" aria-labelledby={`${titleId}-aspects`}
-          style={steppedGrid ? { backgroundColor: "transparent" } : undefined}>
+          style={steppedGrid ? { backgroundColor: "transparent", paddingInline: 0 } : undefined}>
           <header className={compact ? "sr-only" : "full-chart__aspect-header"}>
             <h3 id={`${titleId}-aspects`}>Aspects</h3>{caption && <span>{caption}</span>}
           </header>
@@ -94,8 +122,11 @@ function ChartView({ source, report, children, titleId, onClose }: {
                 </th>)}
               </tr></thead>}
               <tbody>{rows.map((row, i) => <tr key={row.name}>
-                <th scope="row" className={compact && !report.rectangular ? "sr-only" : undefined} title={row.name}>
-                  <span aria-hidden="true">{reportPointGlyph(row.name)}</span><span className="sr-only">{row.name}</span>
+                <th scope="row" className={compact && !report.rectangular ? "sr-only" : undefined} title={row.name}
+                  style={steppedGrid ? aspectLabelCell : undefined}>
+                  {steppedGrid ? <AspectRowLabel point={row} /> : <>
+                    <span aria-hidden="true">{reportPointGlyph(row.name)}</span><span className="sr-only">{row.name}</span>
+                  </>}
                 </th>
                 {columns.map((column, j) => {
                   if (!report.rectangular && j > i) return null;
