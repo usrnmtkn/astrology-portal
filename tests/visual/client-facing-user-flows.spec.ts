@@ -2622,8 +2622,10 @@ test.describe("client-facing user flow case studies", () => {
     for (const key of await guidance.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-guidance-key")))) {
       expect(key).not.toContain("sky-placement-lived");
     }
-    await expect(days.getByRole("button", { name: /^Moon in Capricorn / })).toHaveCount(3);
-    await expect(days.getByRole("button", { name: /^Full Moon in Aquarius / })).toHaveCount(1);
+    const eventRows = days.locator(".calendar-day-group__rows");
+    await expect(eventRows.getByRole("button", { name: /^Moon in Capricorn / })).toHaveCount(3);
+    await expect(eventRows.getByRole("button", { name: /^Full Moon in Aquarius / })).toHaveCount(1);
+    await expect(days.getByRole("button", { name: "Full Moon in Aquarius journal", exact: true })).toHaveCount(1);
     await expect(weeklyView.locator(".lunar-weekly-hero")).toHaveCount(0);
     await expect(weeklyView.getByText(/Weekly Moon:|Day theme/i)).toHaveCount(0);
     expect(await days.evaluateAll(nodes => nodes.every(day => {
