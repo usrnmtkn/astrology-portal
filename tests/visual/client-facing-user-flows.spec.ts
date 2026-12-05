@@ -6065,7 +6065,15 @@ for (const theme of ["light", "dark"] as const) {
       const copy = inverse ? record.body_they : record.body_you;
       await expect(card.locator(".reading-story-card__preview")).toHaveText(copy, { timeout: 30_000 });
       await card.click();
-      await expect(page.locator(".app-shell.mode-detail")).toContainText(copy);
+      const detail = page.locator(".app-shell.mode-detail");
+      const paragraphs = copy.split("\n\n");
+      for (const paragraph of paragraphs) {
+        await expect(detail.locator("p").filter({ hasText: paragraph })).toHaveText(paragraph);
+      }
+      await page.reload();
+      for (const paragraph of paragraphs) {
+        await expect(detail.locator("p").filter({ hasText: paragraph })).toHaveText(paragraph);
+      }
       await expectNoHorizontalOverflow(page, "new synastry publication");
       await page.screenshot({ path: `test-results/studio-synastry-admission-${theme}-${width}.png`, fullPage: true });
       const retiredAt = "2026-09-10T21:00:00.000Z";

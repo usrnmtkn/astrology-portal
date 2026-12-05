@@ -1,6 +1,6 @@
 import { CalendarPassageProse } from './CalendarPassageProse';
 import { ReaderPassageEditLink } from '../../components/ReaderPassageEditLink';
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useMinimumLoading } from "../../hooks/useMinimumLoading";
 import { useSkeletonGeometry } from "../../hooks/useSkeletonGeometry";
 import { LoadingStatus, SkeletonBar, SkeletonText } from "../../components/CardSkeleton";
@@ -155,6 +155,7 @@ export function CalendarDayPanel({
   paragraphs,
   moonPassages = [],
   prompt,
+  journalAction,
   editHref,
   events,
   seasonTransits,
@@ -181,6 +182,7 @@ export function CalendarDayPanel({
   paragraphs: string[];
   moonPassages?: CalendarMoonPassage[];
   prompt?: string;
+  journalAction?: ReactNode;
   editHref?: string | null;
   events: CalendarDayEventCard[];
   seasonTransits: CalendarSeasonTransit[];
@@ -244,6 +246,7 @@ export function CalendarDayPanel({
               </section>
             ) : null}
             {prompt ? <FormattedProse className="calendar-sky-card__prompt" text={prompt} /> : null}
+            {journalAction}
             <ReaderPassageEditLink href={editHref} />
             </>}
           </div>

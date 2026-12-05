@@ -34,6 +34,36 @@ async function expectBody(page: Page, selector: string) {
 }
 
 for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
+  test(`Calendar Moon journal actions and dated cycle links ${width} ${theme}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: 844 });
+    await seed(page, theme);
+    await page.addInitScript(() => localStorage.setItem('tldrastro:journalPrompts', 'false'));
+    await page.route('**/rest/v1/calendar_check_ins?**', route => route.fulfill({ json: [] }));
+    await page.route('**/rest/v1/calendar_check_in_library?**', route => route.fulfill({ json: [] }));
+    await page.goto('/?date=2026-10-10#calendar?view=day&date=2026-10-10');
+    await page.getByRole('button', { name: 'New Moon in Libra journal', exact: true }).click();
+    const reading = page.getByRole('dialog', { name: 'Event detail', exact: true });
+    const prompt = reading.getByRole('button', { name: 'Write about this', exact: true }).first();
+    const words = await prompt.locator('.calendar-reading__prompt-text').innerText();
+    expect(words.length).toBeGreaterThan(10);
+    await expect(prompt).toHaveAccessibleDescription(words);
+    expect((await prompt.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await expect(reading.getByRole('button', { name: /Read Full Moon in Taurus/u })).toBeVisible({ timeout: 45_000 });
+    await reading.screenshot({ path: test.info().outputPath('moon-journal-actions.png') });
+    await prompt.locator('.calendar-reading__prompt-text').click();
+    const journal = page.getByRole('dialog', { name: 'Check-in', exact: true });
+    await expect(journal.getByRole('heading', { name: words, exact: true })).toBeVisible();
+    await expect(journal.locator('textarea')).toBeEditable();
+
+    await page.goto('/?date=2026-09-26#calendar?view=day&date=2026-09-26');
+    await page.getByRole('button', { name: 'Full Moon in Aries journal', exact: true }).click();
+    const previous = reading.getByRole('button', { name: 'Read New Moon in Aries · Apr 17, 2026', exact: true });
+    await previous.press('Enter', { timeout: 60_000 });
+    await expect(page).toHaveURL(/#sky\/event\/lunation\/new-moon\/aries\/at\//u);
+    await expect(page.locator('#sky-detail-title')).toHaveText('New Moon in Aries');
+  });
+
   test(`Calendar v6 monthly TLDR preserves copy and opens its edition ${width} ${theme}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 1000 });

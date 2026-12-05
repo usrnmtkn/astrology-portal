@@ -1,6 +1,6 @@
 {
   "schema": "tldrastro-approved-serving-projection/v1",
-  "packageVersion": "v3-2026-11-15-natal-house-only",
+  "packageVersion": "v3-2026-12-04-synastry-paragraphs",
   "policy": {
     "eligibleReviewStatuses": [
       "approved",
@@ -24,7 +24,7 @@
   },
   "lineage": {
     "file": "approved-serving-lineage-v1.json",
-    "sha256": "0e22a1107c5a82d2820171173a60ba4d99163ee3d1bc73485a7286d0630d56d6",
+    "sha256": "c664d6236d28b471f93c2152097e0b88ae1721ba7cfbfda3c0c24d950bb41c2c",
     "count": 9826,
     "emissionCount": 9902,
     "exactSourceMatchCount": 7663

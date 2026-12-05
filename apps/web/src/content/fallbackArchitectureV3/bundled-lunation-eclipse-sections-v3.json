@@ -1,6 +1,6 @@
 {
   "schema": "tldrastro-approved-lunation-eclipse-sections/v1",
-  "packageVersion": "v3-2026-11-15-natal-house-only",
+  "packageVersion": "v3-2026-12-04-synastry-paragraphs",
   "source": {
     "schema": "lunation-eclipse-sections/v1",
     "count": 30
