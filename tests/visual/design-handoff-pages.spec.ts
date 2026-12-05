@@ -679,6 +679,17 @@ for(const width of [390,1440]) for(const theme of ['light','dark']) {
   profile=page.getByRole('region',{name:'Connected Friend chart profile',exact:true});
   await expect(profile.locator('h1')).toHaveText('Connected Friend');await expect(profile.locator('.friend-kebab')).toHaveCount(0);
   await expect(profile.locator('.friend-detail-chart-rail').locator('.sky-wheel, .interactive-zodiac-wheel__svg')).toBeVisible({timeout:60_000});
+  const compact = width <= 760;
+  const download = profile.locator('.friend-profile-heading').getByRole('button',{name:compact?'Chart options':'Download',exact:true});
+  await download.click();
+  if (compact) {
+    const options = page.getByRole('dialog',{name:'Chart options',exact:true});
+    await expect(options.getByRole('menuitem')).toHaveCount(0);
+    await expect(options.getByRole('button',{name:/^(Edit|Delete)$/u})).toHaveCount(0);
+    await options.getByRole('button',{name:'Download chart',exact:true}).click();
+  }
+  await expect(page.getByRole('dialog',{name:'Download chart',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
   box=(await profile.boundingBox())!;expect(box.width).toBeLessThanOrEqual(1304);
   const tabs=(await profile.getByRole('tablist',{name:'Chart profile sections',exact:true}).boundingBox())!;expect(tabs.x+tabs.width).toBeLessThanOrEqual(box.x+box.width);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

@@ -308,8 +308,18 @@ assert.match(
 );
 assert.match(
   manualChartsPanel,
-  /profileActions=\{isSocialFriendChart\(selectedChart\) \? undefined/,
-  "Accepted account charts must remain read-only for profile edit/delete actions."
+  /const friendActions = selectedChart && !isSocialFriendChart\(selectedChart\) \? \{[\s\S]*?onEdit: \(\) => editChart\(selectedChart\), onDelete: \(\) => requestDeleteChart\(selectedChart\)\s*\} : null;/,
+  "Only manual chart profiles may create Edit and Delete actions."
+);
+assert.match(
+  manualChartsPanel,
+  /const friendProfileActions = friendActions && <FriendChartActions \{\.\.\.friendActions\} \/>;/,
+  "Desktop edit and delete must use the manual-chart guard."
+);
+assert.match(
+  manualChartsPanel,
+  /menu=\{friendActions \? \{[\s\S]*?items: openAction => <FriendChartActionItems[\s\S]*?\} : undefined\}/,
+  "The mobile download sheet must expose profile edit and delete only for manual charts."
 );
 assert.match(
   app,

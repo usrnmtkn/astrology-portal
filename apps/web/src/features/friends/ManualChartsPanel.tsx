@@ -2878,6 +2878,7 @@ export function ManualChartsPanel({
     onEdit: () => editChart(selectedChart), onDelete: () => requestDeleteChart(selectedChart)
   } : null;
   const friendProfileActions = friendActions && <FriendChartActions {...friendActions} />;
+  const downloadableFriendChart = renderFriendChartRail && !selectedChartIsEvent ? friendChartReport : undefined;
 
   if (sectRoute?.audience === "they") {
     const matches = selectedChart?.id === sectRoute.chartId;
@@ -3026,11 +3027,12 @@ export function ManualChartsPanel({
           isEventChart={selectedChartIsEvent}
           moon={selectedFriendBigThree?.moon ?? "Pending"}
           name={selectedChart.displayName}
-          profileActions={friendChartReport && renderFriendChartRail && !selectedChartIsEvent ? <div className="friend-chart-header-actions">
-            <ChartDownload key={`${selectedChart.id}:${friendChartReport.kind}`} source={friendChartReport}
+          profileActions={!selectedChartIsEvent && (friendActions || downloadableFriendChart) ? <div className="friend-chart-header-actions">
+            <ChartDownload key={`${selectedChart.id}:${friendProfileTab}`} source={downloadableFriendChart}
               getWheel={() => document.getElementById(friendChartWheelId)?.querySelector("svg") ?? null}
               menu={friendActions ? { label: `More actions for ${friendActions.name}`, triggerId: `friend-menu-${friendActions.id}`,
-                desktop: friendProfileActions, items: openAction => <FriendChartActionItems id={friendActions.id} sheet
+                initialActionId: `friend-edit-${friendActions.id}`, desktop: friendProfileActions,
+                items: openAction => <FriendChartActionItems id={friendActions.id} sheet
                   onEdit={() => openAction(friendActions.onEdit)} onDelete={() => openAction(friendActions.onDelete)} /> } : undefined} />
           </div> : friendProfileActions}
           onTabChange={changeFriendProfileTab}
