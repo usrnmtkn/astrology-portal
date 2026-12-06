@@ -50,7 +50,7 @@ try {
  const [,,planetA,planetB,aspect]=key.split('/');
  for(const factory of [sourceFactory,shippedFactory]) {
    const result=factory({authoredCards:[]},templates,{hookRows:[published],vocabularyRows:[]}).renderSynastryAspect({planetA,planetB,aspect,otherName:'Synthetic'});
-   assert.equal(result.body,prose.replace(/\s+/gu,' '),'Source and shipped readers preserve every word in reading order.');
+   assert.equal(result.body,prose,'Source and shipped readers preserve the full copy and its paragraph breaks.');
  }
  const packageRead=await store.invoke('POST',{keys:[key]},'/api/content-reader');
  assert.equal(packageRead.payload.rows[0].sections.packageRecord.body_you,prose);

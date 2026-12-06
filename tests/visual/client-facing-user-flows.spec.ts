@@ -2622,8 +2622,10 @@ test.describe("client-facing user flow case studies", () => {
     for (const key of await guidance.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-guidance-key")))) {
       expect(key).not.toContain("sky-placement-lived");
     }
-    await expect(days.getByRole("button", { name: /^Moon in Capricorn / })).toHaveCount(3);
-    await expect(days.getByRole("button", { name: /^Full Moon in Aquarius / })).toHaveCount(1);
+    const eventRows = days.locator(".calendar-day-group__rows");
+    await expect(eventRows.getByRole("button", { name: /^Moon in Capricorn / })).toHaveCount(3);
+    await expect(eventRows.getByRole("button", { name: /^Full Moon in Aquarius / })).toHaveCount(1);
+    await expect(days.getByRole("button", { name: "Full Moon in Aquarius journal", exact: true })).toHaveCount(1);
     await expect(weeklyView.locator(".lunar-weekly-hero")).toHaveCount(0);
     await expect(weeklyView.getByText(/Weekly Moon:|Day theme/i)).toHaveCount(0);
     expect(await days.evaluateAll(nodes => nodes.every(day => {
@@ -6065,7 +6067,15 @@ for (const theme of ["light", "dark"] as const) {
       const copy = inverse ? record.body_they : record.body_you;
       await expect(card.locator(".reading-story-card__preview")).toHaveText(copy, { timeout: 30_000 });
       await card.click();
-      await expect(page.locator(".app-shell.mode-detail")).toContainText(copy);
+      const detail = page.locator(".app-shell.mode-detail");
+      const paragraphs = copy.split("\n\n");
+      for (const paragraph of paragraphs) {
+        await expect(detail.locator("p").filter({ hasText: paragraph })).toHaveText(paragraph);
+      }
+      await page.reload();
+      for (const paragraph of paragraphs) {
+        await expect(detail.locator("p").filter({ hasText: paragraph })).toHaveText(paragraph);
+      }
       await expectNoHorizontalOverflow(page, "new synastry publication");
       await page.screenshot({ path: `test-results/studio-synastry-admission-${theme}-${width}.png`, fullPage: true });
       const retiredAt = "2026-09-10T21:00:00.000Z";

@@ -185,6 +185,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
         if (viewport.width === 1440) {
           await expect(aspects).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
           await expect(aspects.locator("table")).toHaveCSS("clip-path", /^polygon\(/);
+          const sun = aspects.getByRole("rowheader", { name: /^Sun \d+°\d{2}′ \w+$/u });
+          await expect(sun.getByText("Sun", { exact: true })).toBeVisible();
+          await expect(sun.locator("span[title] > span:last-child")).toHaveText(/^\d+°\d{2}′$/u);
+          await expect(aspects.getByRole("rowheader", { name: /^Moon /u })).toBeVisible();
+          if (kind === "natal") await expect(aspects.getByRole("rowheader", { name: /^Mercury .* Rx$/u })).toBeVisible();
         }
       }
       if (kind === "sky") {
@@ -274,7 +279,7 @@ for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
   });
 }
 
-for (const width of [1081, 1320]) test(`the Sky aspect grid fits without shrinking its cells at ${width}px`, async ({ page }, info) => {
+for (const width of [1081, 1280, 1320]) test(`the Sky aspect grid fits without shrinking its cells at ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 850 });
   await prepareChartReport(page, "light", "Fixture Friend");
   await openReport(page, "sky");
