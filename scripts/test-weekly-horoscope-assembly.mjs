@@ -978,20 +978,29 @@ try {
     /Taurus Full Moon|Full Moon in Taurus/iu,
     "The Aug 3-9 write-up must not relabel the Last Quarter Moon in Taurus as a Full Moon."
   );
-  assert.match(
-    quarterMoonWeek.horoscope.headline,
-    /Weekly Moon: Aries/u,
-    "The Monday-Sunday fixture must not pull the preceding Sunday's Chiron station into the week."
+  assert.equal(quarterMoonWeek.weekType, "station");
+  assert.equal(quarterMoonWeek.horoscope.dateKey, "2026-08-03");
+  assert.match(quarterMoonWeek.horoscope.headline, /Chiron stations retrograde/u,
+    "Swiss Ephemeris places the Chiron station on Monday in New York, inside this week.");
+
+  const sundayStationEvents = await ephemeris.getLunarCalendarRangeEvents(
+    location,
+    new Date("2026-11-02T00:00:00Z"),
+    new Date("2026-11-08T23:59:59.999Z")
   );
-  assert.doesNotMatch(
-    [
-      quarterMoonWeek.horoscope.headline,
-      quarterMoonWeek.horoscope.driverLabel,
-      quarterMoonWeek.horoscope.body
-    ].join("\n"),
-    /Chiron stations retrograde/u,
-    "A station outside the local Monday-Sunday boundary must stay outside the weekly reading."
-  );
+  assert.ok(sundayStationEvents.some(event => event.type === "station" && event.primary
+    && event.phase === "station-direct" && event.dateKey === "2026-11-01"),
+  "The ephemeris lookback must supply the preceding Sunday's exact station.");
+  const weekAfterSundayStation = await weekly.buildWeeklyHoroscope({
+    userId: "weekly-preceding-sunday-station-fixture",
+    natalSky,
+    risingSign: "gemini",
+    location,
+    now: new Date("2026-11-02T16:00:00Z")
+  });
+  assert.equal(weekAfterSundayStation.weekStart, "2026-11-02");
+  assert.notEqual(weekAfterSundayStation.weekType, "station",
+    "The preceding Sunday's station must stay outside the local Monday–Sunday week.");
   assert.match(
     personalizedChironStation.headline,
     /Chiron stations retrograde in your 12th house/u,
@@ -1111,8 +1120,16 @@ try {
     /Saturn square your Venus/iu.test(aspect.driverLabel)
   ));
   assert.ok(saturnVenusAspect, "The supporting Saturn-Venus aspect must remain available.");
-  const currentSaturnVenus = JSON.parse(fs.readFileSync(new URL("../apps/web/src/content/fallbackArchitectureV3/source-rows/transit-synastry-rows-v1.json", import.meta.url), "utf8")).authoredCards.find(row => row.contentKey === "authored/transit-aspect/saturn/venus/square");
-  const currentAspectOpening = currentSaturnVenus.body_you.split("\n\n")[0];
+  const currentSaturnVenus = fallbackRuntime.transitSynastryFallbackRendererV3.renderTransitAspect({
+    transiting: "saturn",
+    natal: "venus",
+    aspect: "square",
+    sign: mondaySaturn.sign.toLowerCase(),
+    isRetrograde: true
+  });
+  assert.equal(currentSaturnVenus.contentKey, "authored/transit-aspect/saturn/venus/square");
+  assert.equal(currentSaturnVenus.provenanceTier, "exact-owner-approved");
+  const currentAspectOpening = currentSaturnVenus.body.split("\n\n")[0];
   assert.equal(
     separatedAspectWeek.horoscope.body.includes(currentAspectOpening),
     false,
