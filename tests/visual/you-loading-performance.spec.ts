@@ -155,7 +155,8 @@ test.describe("You loading performance matrix", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     let releaseData!: () => void;
     const dataMayContinue = new Promise<void>(resolve => { releaseData = resolve; });
-    await page.context().route("**/wasm/swisseph.data*", async route => {
+    // Production builds serve the data file under a content-addressed directory.
+    await page.context().route(/\/wasm\/(?:[^/]+\/)?swisseph\.data(?:\?|$)/u, async route => {
       await dataMayContinue;
       await route.continue();
     });
