@@ -229,6 +229,83 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
   });
 }
 
+for (const width of [320, 390, 1440]) test(`Transit aspect grid fits and shows exact orbs at ${width}px`, async ({ page }, info) => {
+  const mobile = width < 760;
+  await page.setViewportSize({ width, height: mobile ? 844 : 1180 });
+  await page.clock.setFixedTime(new Date("2026-12-06T17:00:00.000Z"));
+  await prepareChartReport(page, width === 390 ? "dark" : "light", "Fixture Friend");
+  await openReport(page, "transit");
+  const report = page.locator(".full-chart");
+  const aspects = report.getByRole("region", { name: "Aspects", exact: true });
+  const heading = aspects.getByRole("heading", { name: "Aspects" });
+  const legend = aspects.locator(".full-chart__legend");
+  const region = aspects.getByRole("region", { name: mobile ? "Aspect grid" : "Scrollable aspect grid", exact: true });
+  const grid = region.getByRole("table");
+  const natalPositions = grid.getByRole("columnheader", { name: "Natal positions" });
+  const transitingPositions = grid.getByRole("columnheader", { name: "Transiting positions" });
+  const transitingSun = grid.getByRole("rowheader", { name: /^Sun .* Sagittarius$/u });
+  const natalSun = grid.getByRole("columnheader", { name: /^Sun .* Capricorn$/u });
+  const natalAscendant = grid.getByRole("columnheader", { name: /^Ascendant .* Aries$/u });
+  const natalMidheaven = grid.getByRole("columnheader", { name: /^Midheaven .* Capricorn$/u });
+  const natalNorthNode = grid.getByRole("columnheader", { name: /^North Node /u });
+  expect(await page.locator(".full-chart-panel").evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(grid.getByRole("rowheader")).toHaveCount(17);
+  await expect(grid.getByRole("columnheader")).toHaveCount(19);
+  await expect(natalPositions).toHaveAttribute("colspan", "17");
+  await expect(natalPositions).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(aspects.getByText("Orbs in degrees and minutes", { exact: true })).toBeVisible();
+  await expect(legend.locator(":scope > span")).toHaveText([
+    /Conjunction/u, /Trine/u, /Sextile/u, /Square/u, /Opposition/u, /Quincunx/u,
+  ]);
+  expect((await heading.boundingBox())!.y).toBeLessThan((await legend.boundingBox())!.y);
+  expect((await legend.boundingBox())!.y).toBeLessThan((await natalPositions.boundingBox())!.y);
+  expect((await natalPositions.boundingBox())!.x).toBeCloseTo((await natalSun.boundingBox())!.x, 0);
+  expect((await transitingPositions.boundingBox())!.x).toBeCloseTo((await transitingSun.boundingBox())!.x, 0);
+  await expect(transitingSun.getByText(/^♐\uFE0E?$/u)).toBeVisible();
+  await expect(natalSun.getByText(/^♑\uFE0E?$/u)).toBeVisible();
+  await expect(natalSun.getByText("11°", { exact: true })).toBeVisible();
+  await expect(natalSun.getByText("02′", { exact: true })).toBeVisible();
+  expect((await natalSun.getByText("02′", { exact: true }).boundingBox())!.y)
+    .toBeLessThan((await natalSun.getByText(/^☉\uFE0E?$/u).boundingBox())!.y);
+  await expect(natalAscendant.getByText(/^♈\uFE0E?$/u)).toBeVisible();
+  await expect(natalAscendant.getByText(mobile ? "↑" : "ASC", { exact: true })).toBeVisible();
+  await expect(natalMidheaven.getByText(/^♑\uFE0E?$/u)).toBeVisible();
+  await expect(natalMidheaven.getByText("MC", { exact: true })).toBeVisible();
+  await expect(grid.getByRole("rowheader", { name: /^Lot of Fortune /u })).toHaveCount(1);
+  await expect(natalNorthNode).toHaveCount(1);
+  expect(await region.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await aspects.evaluate((node, top) => {
+    const panel = node.closest(".full-chart-panel");
+    if (panel) panel.scrollTop += node.getBoundingClientRect().top - panel.getBoundingClientRect().top - top;
+  }, mobile ? 24 : 112);
+  if (mobile) {
+    const gridWidth = (await grid.boundingBox())!.width;
+    const rowLabelWidth = (await transitingSun.boundingBox())!.width;
+    expect(rowLabelWidth).toBeCloseTo(52, 0);
+    expect((await natalSun.boundingBox())!.width).toBeCloseTo((gridWidth - rowLabelWidth) / 17, 0);
+    await expect(natalMidheaven).toBeInViewport({ ratio: 0.99 });
+    await expect(grid.getByRole("rowheader", { name: /^Midheaven /u })).toBeInViewport({ ratio: 0.99 });
+  }
+  const aspect = grid.getByRole("button", {
+    name: "Transiting Sun in Sagittarius sextile natal North Node in Aquarius, orb 2°18′",
+    exact: true,
+  });
+  if (mobile) {
+    await expect(aspect.getByText("2°", { exact: true })).toBeVisible();
+    await expect(aspect.getByText("18′", { exact: true })).toBeVisible();
+  } else {
+    await expect(aspect.getByText("2°18′", { exact: true })).toBeVisible();
+  }
+  const path = info.outputPath("transit-aspect-orbs.png");
+  if (mobile) await page.screenshot({ path });
+  else await aspects.screenshot({ path });
+  await aspect.click();
+  await expect(transitingSun.locator(".full-chart__axis-point")).toHaveCSS("outline-style", "solid");
+  await expect(natalNorthNode.locator(".full-chart__axis-point")).toHaveCSS("outline-style", "solid");
+  await expect(report.locator(".full-chart__selection")).toContainText("Orb 2°18′");
+  if (mobile) await expect(report.getByRole("status")).toBeInViewport();
+});
+
 for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
   test(`full-page tablet charts stay stacked at 768×${height} in ${theme}`, async ({ page }, info) => {
     test.setTimeout(90_000);
