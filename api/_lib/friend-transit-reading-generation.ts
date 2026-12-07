@@ -10,6 +10,7 @@ import {
 import { createSupabaseReportAdmin } from "./supabase-report-admin.js";
 import {
   generateGovernedTransitReading,
+  lexicalReportViolations,
   TRANSIT_READING_PROVIDER_SCHEMA,
   type GeneratedTransitReadingDraft,
   type TransitReadingJudgeAudit
@@ -94,7 +95,9 @@ export function validateGeneratedReading(
     register: "third_person"
   });
   if (!writingValidation.passed) issues.push(`Friends reading failed writing validation: ${writingValidation.violations.map((issue: { category?: string; detail?: string }) => `${issue.category ?? "rule"}: ${issue.detail ?? "failed"}`).join("; ")}`);
-  return issues.length ? { passed: false, message: issues.join("\n") } : { passed: true };
+  return issues.length
+    ? { passed: false, message: issues.join("\n"), lexicalViolations: factLock.passed ? lexicalReportViolations(writingValidation.violations) : undefined }
+    : { passed: true };
 }
 
 function productionInputForLocked(locked: ReturnType<typeof friendTransitReadingRequestLock>): TransitReadingProductionInput {
@@ -130,14 +133,15 @@ async function generateReading(locked: ReturnType<typeof friendTransitReadingReq
     loadOwnerEvidence,
     sourceCompletion: () => prepareSourceCompletion(locked.brief, locked.headline),
       sourceOnly,
-    judge: ({ draft, brief: governedBrief, ownerEvidence: approvedEvidence, priorReview }) => judgeGeneratedTransitReading({
+    judge: ({ draft, brief: governedBrief, ownerEvidence: approvedEvidence, priorReview, correctionReview }) => judgeGeneratedTransitReading({
       surface: "friends",
       reportKind: "friend_transit_reading",
       brief: governedBrief,
       draft,
       productionInput,
       ownerEvidence: approvedEvidence,
-      priorReview
+      priorReview,
+      correctionReview
     }),
     minSummaryLength: 40,
     minBodyLength: 180,

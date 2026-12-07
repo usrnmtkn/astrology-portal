@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 // the new worker is never allowed to produce them. No provider/live storage calls.
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "report-source-reader-"));
 execFileSync(process.execPath, ["scripts/test-transit-source-completion.mjs", "--browser-fixture-dir", directory], { stdio: "pipe" });
-const rows = ["day", "week", "friends", "friends-personal", "reviewed-day", "reviewed-week", "reviewed-friends"].map(kind => JSON.parse(fs.readFileSync(path.join(directory, `${kind}.json`), "utf8")));
+const rows = ["day", "week", "friends", "friends-personal", "reviewed-day", "reviewed-week", "reviewed-friends", "corrected-week"].map(kind => JSON.parse(fs.readFileSync(path.join(directory, `${kind}.json`), "utf8")));
 fs.rmSync(directory, { recursive: true });
 
 for (const row of rows) for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) for (const theme of ['light','dark']) {
