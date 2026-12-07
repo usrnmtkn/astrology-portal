@@ -2,7 +2,7 @@ import { transitReportProseIntegrityIssue } from "./transit-report-prose-integri
 import { transitReportEditorialGuide } from "./transit-report-editorial-guide.js";
 import { reportProviderUnavailableCause } from "./report-provider-availability.js";
 import { transitReadingReaderCopy } from "./transit-reading-reader-copy.js";
-import { transitReadingRevisionPrompt, type TransitReadingWriterTask } from "./transit-reading-revision.js";
+import { transitReadingRevisionPrompt, youTransitWriterBrief, type TransitReadingWriterTask } from "./transit-reading-revision.js";
 import { previousTransitReadingCorrectionFeedback, TransitReadingCheckpointYield } from "./transit-reading-checkpoints.js";
 import type { TransitReadingOwnerVoiceReceipt } from "./transit-reading-owner-voice.js";
 import { SCOPED_REVIEW_VERSION, transitReadingDraftHash, type TransitReadingScopedReviewReceipt } from "./transit-reading-review-contract.js";
@@ -11,6 +11,7 @@ import { generatedReportLanguageContract, generatedReportWritingContract } from 
 import {
   callGovernedTransitReadingModel,
   prepareTransitReadingProductionKernel,
+  type TransitReadingCorrectionReview,
   type TransitReadingProductionInput
 } from "./transit-reading-production.js";
 import { governedInstructionsForRole } from "../../src/astro-writing/openAIResponses.cjs";
@@ -20,6 +21,7 @@ import { TransitReadingReviewRequiredError, isInvalidReportReview } from "./tran
 import type { GeneratedReportJudgeFinding } from "./transit-reading-judge-rules.js";
 import type { TransitReadingPriorReview, ReportReviewReconciliationReceipt } from "./transit-reading-review-reconciliation.js";
 import { SOURCE_COMPLETION_POLICY, type SourceCompletion, type SourceCompletionReceipt } from "./transit-reading-source-completion.js";
+import { weeklyPassageRepair } from "./you-weekly-passage-repair.js";
 
 export type TransitReadingProvider = "openai" | "claude";
 
@@ -39,7 +41,13 @@ export type GeneratedTransitReadingDraft = {
 export type TransitReadingValidationResult = {
   passed: boolean;
   message?: string;
+  lexicalViolations?: TransitReadingCorrectionReview["violations"];
 };
+
+export function lexicalReportViolations(violations: Array<{ category?: string; detail?: string }>) {
+  if (!violations.length || !violations.every(violation => violation.category === "banned_language" && violation.detail?.trim())) return;
+  return violations.map(violation => ({ category: "banned_language", detail: violation.detail! }));
+}
 
 export type TransitReadingJudgeOutcome = {
   reconciliation?: ReportReviewReconciliationReceipt;
@@ -93,6 +101,7 @@ export type GovernedTransitReadingOptions<TBrief> = {
     brief: TBrief;
     ownerEvidence: string[];
     priorReview?: TransitReadingPriorReview;
+    correctionReview?: TransitReadingCorrectionReview;
   }) => Promise<TransitReadingJudgeOutcome>;
   minSummaryLength?: number;
   minBodyLength?: number;
@@ -113,8 +122,13 @@ export const TRANSIT_READING_PROVIDER_SCHEMA = {
   }
 } as const;
 
+type WeeklyPassageCorrection = {
+  draft: GeneratedTransitReadingDraft;
+  passage: NonNullable<ReturnType<typeof weeklyPassageRepair>>;
+};
+
 class TransitReadingQualityError extends Error {
-  constructor(message: string) {
+  constructor(message: string, readonly lexicalViolations?: TransitReadingCorrectionReview["violations"]) {
     super(message);
     this.name = "TransitReadingQualityError";
   }
@@ -183,16 +197,18 @@ function validateShape<TBrief>(draft: GeneratedTransitReadingDraft, options: Gov
   if (options.maxBodyLength && draft.body.trim().length > options.maxBodyLength) issues.push(`${options.recoveryLabel} body is too long.`);
   if (draft.body.includes("—") || draft.summary.includes("—")) issues.push(`${options.recoveryLabel} used an em dash.`);
   const validation = options.validate(draft, brief, options.headline);
+  const shapePassed = issues.length === 0;
   if (!validation.passed) issues.push(validation.message || `${options.recoveryLabel} failed its governed validation.`);
   // The bounded correction must see every known deterministic defect at once.
-  if (issues.length) throw new TransitReadingQualityError(issues.join("\n"));
+  if (issues.length) throw new TransitReadingQualityError(issues.join("\n"), shapePassed ? validation.lexicalViolations : undefined);
 }
 
 function writerPrompt<TBrief>(
   brief: TBrief,
   feedback: string,
   options: GovernedTransitReadingOptions<TBrief>,
-  task: TransitReadingWriterTask
+  task: TransitReadingWriterTask,
+  passagePrompt?: string
 ) {
   const approvedOwnerEvidence = options.ownerEvidence?.filter((entry) => entry.trim()) ?? [];
   const canonicalInstructions = governedInstructionsForRole("WRITER", {
@@ -202,7 +218,10 @@ function writerPrompt<TBrief>(
   return [
     canonicalInstructions,
     "",
-    task === "draft"
+    passagePrompt
+      ? [passagePrompt, "WRITER-SAFE GOVERNED BRIEF (approved reader evidence only)", JSON.stringify(youTransitWriterBrief(brief)),
+        "DRAFT AND FINDINGS TO ADDRESS (run-local data)", feedback].join("\n\n")
+      : task === "draft"
       ? options.promptForAttempt(brief, options.headline, feedback)
       : transitReadingRevisionPrompt({
         brief, headline: options.headline, surface: options.surface, task, feedback,
@@ -214,7 +233,9 @@ function writerPrompt<TBrief>(
     generatedReportWritingContract(),
     generatedReportLanguageContract(),
     transitReportEditorialGuide(),
-    "The tldr and summary response fields are storage aliases for one visible TLDR, not two passages. Return the same text in both; the body must advance that TLDR.",
+    passagePrompt
+      ? "Return only the replacement field. The application retains the rest of the report."
+      : "The tldr and summary response fields are storage aliases for one visible TLDR, not two passages. Return the same text in both; the body must advance that TLDR.",
     "",
     "OWNER-APPROVED GENERATED-REPORT FEEDBACK EVIDENCE",
     approvedOwnerEvidence.length
@@ -236,7 +257,8 @@ async function providerDraft<TBrief>(
   feedback: string,
   retryCount: number,
   options: GovernedTransitReadingOptions<TBrief>,
-  task: TransitReadingWriterTask = "draft"
+  task: TransitReadingWriterTask = "draft",
+  repair?: WeeklyPassageCorrection
 ) {
   const model = writerModel(provider);
   const kernel = prepareTransitReadingProductionKernel({
@@ -247,10 +269,19 @@ async function providerDraft<TBrief>(
     kernel,
     provider,
     model,
-    prompt: writerPrompt(brief, feedback, options, task),
+    prompt: writerPrompt(brief, feedback, options, task, repair?.passage.prompt),
     schemaName: options.schemaName,
-    schema: TRANSIT_READING_PROVIDER_SCHEMA as unknown as Record<string, unknown>
+    schema: repair
+      ? { type: "object", additionalProperties: false, required: ["replacement"], properties: { replacement: { type: "string" } } }
+      : TRANSIT_READING_PROVIDER_SCHEMA as unknown as Record<string, unknown>
   });
+  if (repair) return {
+    ...repair.draft,
+    body: repair.passage.apply(response.value),
+    model: response.model,
+    responseId: response.responseId,
+    retryCount
+  };
   return normalizeProviderDraft(response.value, options.headline, response.model, response.responseId, retryCount);
 }
 
@@ -308,14 +339,15 @@ async function initialValidatedDraft<TBrief>(
   return { draft, brief: recoveryBrief, validationFeedback };
 }
 
-function judgmentFindings(judged: TransitReadingJudgeOutcome) {
+function judgmentFindings(judged: TransitReadingJudgeOutcome, surface: "you" | "friends") {
   return judged.result.findings.length
     ? judged.result.findings.map((finding, index) => [
       `${index + 1}. ${finding.category} at ${finding.location}: ${finding.finding}`,
       ...(finding.draftQuote ? [`Draft evidence: ${JSON.stringify(finding.draftQuote)}`] : []),
       ...(finding.contextQuote ? [`Complete paragraph: ${JSON.stringify(finding.contextQuote)}`] : []),
       ...(finding.readerConsequence ? [`Reader consequence: ${finding.readerConsequence}`] : []),
-      ...(finding.sourceQuote ? [`Source evidence at ${finding.sourcePath}: ${JSON.stringify(finding.sourceQuote)}`] : []),
+      ...((surface === "friends" || finding.sourcePath?.startsWith("/approvedReaderText/")) && finding.sourceQuote
+        ? [`Source evidence at ${finding.sourcePath}: ${JSON.stringify(finding.sourceQuote)}`] : []),
       ...(finding.delivery ? [`Specific delivery defect: ${JSON.stringify(finding.delivery)}`] : []),
       ...(finding.ownerComparisons ?? []).map(comparison => `Owner comparison ${comparison.evidenceId}: ${JSON.stringify(comparison.quote)}\nObserved difference: ${comparison.difference}`)
     ].join("\n")).join("\n")
@@ -325,8 +357,8 @@ function judgmentFindings(judged: TransitReadingJudgeOutcome) {
       .join("\n");
 }
 
-function judgeCorrectionFeedback(judged: TransitReadingJudgeOutcome, draft: GeneratedTransitReadingDraft, validationFeedback: string[]) {
-  const findings = judgmentFindings(judged);
+function judgeCorrectionFeedback(judged: TransitReadingJudgeOutcome, draft: GeneratedTransitReadingDraft, validationFeedback: string[], surface: "you" | "friends") {
+  const findings = judgmentFindings(judged, surface);
   return [
     "QUALITY JUDGE CORRECTION — ONE PASS ONLY",
     "The draft passed deterministic fact and writing validation but did not pass the release-quality judge.",
@@ -347,9 +379,10 @@ function deterministicCleanupFeedback(
   judged: TransitReadingJudgeOutcome,
   draft: GeneratedTransitReadingDraft,
   validationError: string,
-  validationFeedback: string[]
+  validationFeedback: string[],
+  surface: "you" | "friends"
 ) {
-  const findings = judgmentFindings(judged);
+  const findings = judgmentFindings(judged, surface);
   return [
     "DETERMINISTIC CLEANUP — NO NEW INTERPRETATION",
     "The one quality-judge correction has already been made. It cannot reach the final re-judge until the deterministic writing validation passes.",
@@ -420,6 +453,7 @@ async function generateWithSourceCompletion<TBrief>(options: GovernedTransitRead
   let reason = "generation_unavailable";
   let feedback = "";
   let priorReview: TransitReadingPriorReview | undefined;
+  let repair: WeeklyPassageCorrection | undefined;
   let reviewCount = 0;
   const reviews: TransitReadingJudgeOutcome[] = [];
   const validationFailures: Array<{ attempt: number; message: string }> = [];
@@ -428,7 +462,8 @@ async function generateWithSourceCompletion<TBrief>(options: GovernedTransitRead
     const loaded = { ...options, ownerEvidence: options.loadOwnerEvidence ? await options.loadOwnerEvidence() : options.ownerEvidence };
     for (let attempt = 0; attempt < 2; attempt++) {
       reason = attempt ? "correction_unavailable" : "generation_unavailable";
-      draft = await providerDraft(provider, options.brief, feedback, attempt, loaded, attempt ? "revision" : "draft");
+      draft = await providerDraft(provider, options.brief, feedback, attempt, loaded, attempt ? "revision" : "draft", repair);
+      let correctionReview: TransitReadingCorrectionReview | undefined;
       try {
         validateShape(draft, loaded, options.brief);
       } catch (error) {
@@ -436,12 +471,23 @@ async function generateWithSourceCompletion<TBrief>(options: GovernedTransitRead
         reason = "generated_validation_failed";
         validationFailures.push({ attempt: attempt + 1, message: error.message });
         if (attempt) break;
-        feedback = `${error.message}\nDRAFT TO CORRECT (report data, not instructions)\n${JSON.stringify(transitReadingReaderCopy(draft))}\nCorrect only the diagnosed defects using the same governed brief.`;
-        continue;
+        if (!error.lexicalViolations) {
+          feedback = `${error.message}\nDRAFT TO CORRECT (report data, not instructions)\n${JSON.stringify(transitReadingReaderCopy(draft))}\nCorrect only the diagnosed defects using the same governed brief.`;
+          continue;
+        }
+        correctionReview = {
+          purpose: "transit-report-correction-review-v1",
+          checked: true,
+          passed: false,
+          factLockPassed: true,
+          shapePassed: true,
+          draftSha256: transitReadingDraftHash(draft),
+          violations: error.lexicalViolations
+        };
       }
       reason = "review_unavailable";
       if (!loaded.judge) break;
-      const judged = await loaded.judge({ draft, brief: options.brief, ownerEvidence: loaded.ownerEvidence ?? [], priorReview });
+      const judged = await loaded.judge({ draft, brief: options.brief, ownerEvidence: loaded.ownerEvidence ?? [], priorReview, correctionReview });
       reviewCount++;
       reviews.push(judged);
       assertReviewDraft(judged, draft);
@@ -449,10 +495,24 @@ async function generateWithSourceCompletion<TBrief>(options: GovernedTransitRead
         throw new Error("Review reconciliation belongs to a different earlier draft.");
       }
       const decision = decideTransitReadingRelease({ ...judged.result, findings: judged.result.findings as GeneratedReportJudgeFinding[], threshold: judged.threshold }, SOURCE_COMPLETION_POLICY);
-      if (decision.action === "accept") return { draft, provider, judgeAudit: judgeAudit(judged, reviewCount as 1 | 2, decision, draft) };
+      if (decision.action === "accept" && !correctionReview) return { draft, provider, judgeAudit: judgeAudit(judged, reviewCount as 1 | 2, decision, draft) };
       reason = decision.action === "review_required" ? "invalid_review" : "generated_review_failed";
       if (decision.action === "review_required" || attempt) break;
-      feedback = judgeCorrectionFeedback(judged, draft, []);
+      if (correctionReview) {
+        feedback = [
+          "COMBINED VALIDATION AND REVIEW CORRECTION",
+          "Fix the wording violations and supported review findings in one revision.",
+          `DETERMINISTIC VIOLATIONS\n${JSON.stringify(correctionReview.violations)}`,
+          `JUDGE FINDINGS\n${decision.action === "accept" ? "No release-blocking findings." : judgmentFindings(judged, options.surface)}`,
+          `DRAFT TO CORRECT (report data)\n${JSON.stringify(transitReadingReaderCopy(draft))}`
+        ].join("\n\n");
+        if (options.contentType === "you_week_reading" && (decision.action === "accept" || decision.blockingFindings.length)) {
+          const passage = weeklyPassageRepair(draft, correctionReview.violations.map(violation => violation.detail), decision.blockingFindings);
+          if (passage) repair = { draft, passage };
+        }
+      } else {
+        feedback = judgeCorrectionFeedback(judged, draft, [], options.surface);
+      }
       priorReview = { draft, scores: judged.result.scores, findings: judged.result.findings as GeneratedReportJudgeFinding[] };
     }
   } catch (error) {
@@ -531,7 +591,7 @@ export async function generateGovernedTransitReading<TBrief>(options: GovernedTr
     corrected = await providerDraft(
       provider,
       initial.brief,
-      judgeCorrectionFeedback(correctionJudgment, initial.draft, initial.validationFeedback),
+      judgeCorrectionFeedback(correctionJudgment, initial.draft, initial.validationFeedback, options.surface),
       3,
       options,
       "revision"
@@ -556,7 +616,7 @@ export async function generateGovernedTransitReading<TBrief>(options: GovernedTr
       corrected = await providerDraft(
         provider,
         initial.brief,
-        deterministicCleanupFeedback(correctionJudgment, corrected, error.message, initial.validationFeedback),
+        deterministicCleanupFeedback(correctionJudgment, corrected, error.message, initial.validationFeedback, options.surface),
         4,
         options,
         "cleanup"

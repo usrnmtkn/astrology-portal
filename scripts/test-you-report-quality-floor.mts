@@ -25,9 +25,10 @@ const weekBrief = assertYouTransitReadingBrief({
 });
 
 const weekPrompt = youTransitReadingPrompt({ brief: weekBrief, headline: "Your week, in depth" });
-assert.match(weekPrompt, /Reader-facing meaning must come from APPROVED READER TEXT/u);
-assert.match(weekPrompt, /TECHNICAL EVIDENCE may confirm names, dates, houses, aspects, and timing/u);
-assert.match(weekPrompt, /does not authorize a new behavioral interpretation/u);
+assert.match(weekPrompt, /Use APPROVED READER TEXT as your only factual and interpretive evidence/u);
+assert.ok(weekPrompt.includes(JSON.stringify(weekBrief.approvedReaderText, null, 2)));
+assert.ok(!weekPrompt.includes(JSON.stringify(weekBrief.technicalEvidence, null, 2)));
+assert.doesNotMatch(weekPrompt, /"readings":|TECHNICAL EVIDENCE - FACT LOCK ONLY/u);
 assert.match(weekPrompt, /If the evidence is thin, write shorter rather than padding the report/u);
 assert.match(weekPrompt, /Use less for a narrow brief/u);
 assert.doesNotMatch(weekPrompt, /exactly \d+ paragraphs/u);
@@ -54,7 +55,8 @@ const dayPrompt = youTransitReadingPrompt({ brief: dayBrief, headline: "Your day
 assert.match(dayPrompt, /Every paragraph must add a distinct supported consequence, explanation, distinction, or action/u);
 assert.match(dayPrompt, /Do not pad to meet a word target or reproduce a separate card for each transit/u);
 assert.match(dayPrompt, /do not make it sit, become a door, point, carry weight, form a longer arc/u);
-assert.match(dayPrompt, /If a technical transit has no reader-safe meaning in APPROVED READER TEXT, omit its interpretation/u);
+assert.match(dayPrompt, /Leave out any transit or meaning it does not support/u);
+assert.doesNotMatch(dayPrompt, /"qualifyingTransits":|TECHNICAL EVIDENCE - FACT LOCK ONLY/u);
 
 const revisionSource = fs.readFileSync(path.join(repoRoot, "api/_lib/transit-reading-revision.ts"), "utf8");
 assert.match(revisionSource, /Before returning JSON, scan all four fields and replace every em dash/u);

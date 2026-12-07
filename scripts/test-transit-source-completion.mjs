@@ -10,10 +10,27 @@ const outputDirIndex = process.argv.indexOf('--browser-fixture-dir');
 const outputDir = outputDirIndex < 0 ? null : process.argv[outputDirIndex + 1];
 if (outputDir) fs.mkdirSync(outputDir, { recursive: true });
 let cases = 0;
+{
+  const f = fixture('week', 'first-pass');
+  globalThis.reportDeliveryFixture = f;
+  const correctionReview = { purpose: 'transit-report-correction-review-v1', checked: true, passed: false,
+    factLockPassed: true, shapePassed: true, draftSha256: '0'.repeat(64),
+    violations: [{ category: 'banned_language', detail: 'whether' }] };
+  const input = { surface: 'you', reportKind: 'you_week_reading', brief: f.youBrief, draft: f.output, correctionReview };
+  await assert.rejects(api.judgeGeneratedTransitReading(input), /must match the initial candidate/u);
+  correctionReview.draftSha256 = api.transitReadingDraftHash(f.output);
+  await assert.rejects(api.judgeGeneratedTransitReading({ ...input, priorReview: { draft: f.output, scores: {}, findings: [] } }),
+    /must match the initial candidate/u);
+  process.env.GENERATED_REPORT_REVIEW_MODE = 'scoped';
+  try { await assert.rejects(api.judgeGeneratedTransitReading(input), /combined reviewer/u); }
+  finally { process.env.GENERATED_REPORT_REVIEW_MODE = 'combined'; }
+  assert.deepEqual(f.calls, { writer: 0, judge: 0 });
+}
 for (const kind of ['day', 'week', 'friends']) for (const scenario of [
   'first-pass', 'correction', 'rejected', 'cleanup', 'invalid-judge-evidence', 'initial-writer-outage',
   'initial-judge-outage', 'initial-validation-exhausted', 'missing-source', 'save-error', 'empty-save',
-  'completion-error', 'checkpoint-error', 'yield', 'historical-held', 'oversized-review', 'explicit-retry'
+  'completion-error', 'checkpoint-error', 'yield', 'historical-held', 'oversized-review', 'explicit-retry',
+  ...(kind === 'week' ? [] : ['combined-lexical'])
 ]) {
   const f = fixture(kind, ['oversized-review', 'explicit-retry'].includes(scenario) ? 'first-pass' : scenario);
   globalThis.reportDeliveryFixture = f;
@@ -26,6 +43,17 @@ for (const kind of ['day', 'week', 'friends']) for (const scenario of [
     else delete brief.approvedReaderText.horoscope.body;
   }
   const originalCall = f.call.bind(f);
+  if (scenario === 'combined-lexical') f.call = async input => {
+    const result = await originalCall(input);
+    if (input.schemaName.includes('judge')) {
+      if (f.calls.judge === 1) assert.match(input.prompt, /Correction review only.*Lexical validation FAILED/u);
+      return result;
+    }
+    if (f.calls.writer === 1) return { ...result, value: { ...result.value, body: f.output.body + ' Decide whether to call.' } };
+    assert.match(input.prompt, /COMBINED VALIDATION AND REVIEW CORRECTION/u);
+    assert.equal(Boolean(input.schema.properties.replacement), false);
+    return result;
+  };
   if (scenario === 'oversized-review') f.call = async input => {
     if (input.schemaName.includes('judge')) throw Error('Report request exceeds its pre-dispatch input limit.');
     return originalCall(input);
@@ -64,7 +92,7 @@ for (const kind of ['day', 'week', 'friends']) for (const scenario of [
     await run({ workerId: 'report-resume', jobId: job.id, admin: f.admin });
   }
   const row = f.rows.user_generated_interpretations[0];
-  const success = ['first-pass', 'correction', 'yield', 'explicit-retry'].includes(scenario);
+  const success = ['first-pass', 'correction', 'yield', 'explicit-retry', 'combined-lexical'].includes(scenario);
   assert.equal(row.source_snapshot.reportDelivery, undefined, 'No failure path may publish source assembly');
   assert.notEqual(row.provider, 'source');
   if (success) {
@@ -111,9 +139,115 @@ for (const kind of ['day', 'week', 'friends']) for (const scenario of [
     }
   }
   assert(f.calls.writer <= 2 && f.calls.judge <= 2);
+  if (scenario === 'combined-lexical') assert.deepEqual(f.prompts.map(p => p.judge), [false, true, false, true]);
   if (scenario === 'historical-held' || scenario === 'missing-source') assert.deepEqual(f.calls, {writer:0,judge:0});
   if (scenario === 'initial-validation-exhausted') assert.deepEqual(f.calls, {writer:2,judge:0});
   console.log(`PASS reviewed delivery ${kind}: ${scenario}`);
+  cases++;
+}
+for (const mode of ['lexical-only', 'local-finding', 'outside-finding', 'resume-after-review',
+  'term-retained', 'unsupported-fact', 'wrong-shape', 'extra-field', 'multiple-paragraphs', 'mixed-initial', 'short-initial']) {
+  const f = fixture('week', 'first-pass');
+  const technicalMarker = 'Synthetic technical evidence available to the reviewer only.';
+  f.youBrief.technicalEvidence.diagnosticFixture = technicalMarker;
+  globalThis.reportDeliveryFixture = f;
+  const original = f.call.bind(f);
+  const [firstParagraph, secondParagraph] = f.output.body.split('\n\n');
+  const wording = ' You could decide whether to call.';
+  const candidate = firstParagraph + '\r\n\r\n' + secondParagraph + wording;
+  const expectedBody = firstParagraph + '\r\n\r\n' + secondParagraph;
+  const combinedReview = !['mixed-initial', 'short-initial'].includes(mode);
+  const paragraphOnly = combinedReview && mode !== 'outside-finding';
+  const successful = ['lexical-only', 'local-finding', 'outside-finding', 'resume-after-review', 'mixed-initial', 'short-initial'].includes(mode);
+  const expectFinding = ['local-finding', 'outside-finding', 'resume-after-review'].includes(mode);
+  const now = Date.now;
+  let elapsed = 0;
+  let writers = 0;
+  let reviews = 0;
+  f.call = async request => {
+    const result = await original(request);
+    if (request.schemaName.includes('judge')) {
+      assert.ok(request.prompt.includes(technicalMarker), 'The reviewer still receives the technical fact lock');
+      if (++reviews === 1 && combinedReview) {
+        assert.match(request.prompt, /Correction review only.*Lexical validation FAILED/u);
+        assert.ok(request.prompt.includes(JSON.stringify(candidate)));
+        if (expectFinding) {
+          result.value.scores.owner_voice = 3;
+          result.value.findings = [{
+            category: 'owner_voice',
+            location: `body, paragraph ${mode === 'outside-finding' ? 1 : 2}`,
+            finding: 'Synthetic review finding requesting a clearer transition.',
+            draftQuote: (mode === 'outside-finding' ? firstParagraph : secondParagraph).slice(0, 43),
+            sourcePath: null,
+            sourceQuote: null,
+            ownerComparisons: [{ evidenceId: 'synthetic-owner', quote: 'Synthetic owner comparison.', difference: 'Synthetic transition difference.' }]
+          }];
+        }
+        if (mode === 'resume-after-review') elapsed = 200_000;
+      } else {
+        assert.match(request.prompt, /Deterministic fact and writing validation passed/u);
+        assert.ok(request.prompt.includes(JSON.stringify(expectedBody)));
+      }
+      return result;
+    }
+    assert.ok(!request.prompt.includes(technicalMarker), 'Neither writer receives raw technical evidence');
+    assert.ok(!request.prompt.includes('"technicalEvidence"'));
+    if (++writers === 1) {
+      const body = mode === 'short-initial' ? 'Decide whether to call.' :
+        candidate + (mode === 'mixed-initial' ? ' On February 5, 2027.' : '');
+      return { ...result, value: { ...result.value, body } };
+    }
+    assert.equal(Boolean(request.schema.properties.replacement), paragraphOnly);
+    if (combinedReview) assert.match(request.prompt, /COMBINED VALIDATION AND REVIEW CORRECTION/u);
+    if (expectFinding) assert.match(request.prompt, /Synthetic review finding/u);
+    if (!paragraphOnly) return { ...result, value: { ...result.value, body: expectedBody } };
+    assert.deepEqual(request.schema.required, ['replacement']);
+    assert.ok(request.prompt.includes(JSON.stringify(secondParagraph + wording)));
+    assert.ok(request.prompt.includes('"forbiddenTerms":["whether"]'));
+    const replacement = secondParagraph + ({
+      'term-retained': wording,
+      'unsupported-fact': ' On February 5, 2027.',
+      'multiple-paragraphs': '\n\nAnother paragraph.'
+    }[mode] ?? '');
+    const value = mode === 'wrong-shape' ? { body: expectedBody } :
+      { replacement, ...(mode === 'extra-field' ? { summary: 'Unrequested.' } : {}) };
+    return { ...result, value };
+  };
+  const queued = await api.requestYouReport({ userId: f.client.userId, reportWindow: 'week', brief: f.youBrief, admin: f.admin });
+  const job = f.rows.you_report_jobs[0];
+  const run = () => api.runYouReportJobs({ workerId: 'bundle-test', jobId: queued.job.id, admin: f.admin });
+  if (mode === 'resume-after-review') Date.now = () => now() + elapsed;
+  try { await run(); }
+  finally { Date.now = now; }
+  const row = f.rows.user_generated_interpretations[0];
+  if (mode === 'resume-after-review') {
+    assert.equal(job.state, 'retry');
+    assert.equal(row.body, '');
+    assert.deepEqual(f.calls, { writer: 1, judge: 1 });
+    await run();
+  }
+  assert.deepEqual(f.prompts.map(entry => entry.judge), combinedReview
+    ? (successful ? [false, true, false, true] : [false, true, false]) : [false, false, true]);
+  if (successful) {
+    assert.equal(job.state, 'complete', job.last_error);
+    assert.equal(row.body, expectedBody, 'Deliver the corrected paragraph with the original paragraph separator');
+    assert.equal(row.summary, f.output.tldr);
+    assert.equal(row.source_snapshot.generatedReportQualityGate.verdict, 'pass');
+    assert.equal((await api.loadGeneratedReportById(row.id)).body, expectedBody);
+    if (outputDir && mode === 'local-finding') {
+      fs.writeFileSync(path.join(outputDir, 'corrected-week.json'), JSON.stringify({ ...row, id: 'corrected-week' }));
+    }
+  } else {
+    assert.equal(job.state, 'failed');
+    assert.equal(row.body, '');
+    assert.equal((await api.listReportLibrary())[0].status, 'needs_attention');
+    const calls = { ...f.calls };
+    const retry = await api.requestYouReport({ userId: f.client.userId, reportWindow: 'week', brief: f.youBrief, admin: f.admin });
+    assert.equal(retry.status, 'needs_review');
+    await run();
+    assert.deepEqual(f.calls, calls, 'A held correction cannot start another model cycle');
+  }
+  console.log(`PASS combined You weekly recovery: ${mode}`);
   cases++;
 }
 // Account rejection is operational failure, not an exhausted quality review.

@@ -160,7 +160,7 @@ assert.match(sharedGenerator, /initialValidatedDraft/u, "Deterministic validatio
 assert.match(sharedGenerator, /firstDecision\.action === "accept"/u);
 assert.match(sharedGenerator, /QUALITY JUDGE CORRECTION — ONE PASS ONLY/u);
 assert.match(sharedGenerator, /DETERMINISTIC CLEANUP — NO NEW INTERPRETATION/u);
-assert.match(sharedGenerator, /deterministicCleanupFeedback\(correctionJudgment, corrected, error\.message, initial\.validationFeedback\)/u);
+assert.match(sharedGenerator, /deterministicCleanupFeedback\(correctionJudgment, corrected, error\.message, initial\.validationFeedback, options\.surface\)/u);
 assert.match(sharedGenerator, /const secondJudgment = await review/u);
 assert.match(sharedGenerator, /secondDecision\.action !== "accept"\) throw new TransitReadingJudgeBlockedError/u);
 assert.match(sharedGenerator, /validateShape\(corrected, options, initial\.brief\)/u, "The judge correction and any deterministic cleanup must pass validation before re-judge.");
@@ -181,7 +181,8 @@ const judgeRuntime = read("api/_lib/transit-reading-judge.ts");
 assert.doesNotMatch(judgeRuntime, /callOpenAIResponses\s*\(/u, "Generated report judge may not open a direct provider path.");
 assert.doesNotMatch(judgeRuntime, /api\.anthropic\.com/u, "Generated report judge may not open a direct Claude path.");
 assert.match(judgeRuntime, /role: "REVIEWER"/u);
-assert.match(judgeRuntime, /draftValidated: true/u);
+assert.match(judgeRuntime, /draftValidated: !input\.correctionReview/u);
+assert.match(judgeRuntime, /input\.correctionReview\.draftSha256 !== transitReadingDraftHash\(input\.draft\)/u);
 assert.match(judgeRuntime, /callGovernedTransitReadingModel/u);
 
 const productionRuntime = read("api/_lib/transit-reading-production.ts");

@@ -18,6 +18,8 @@ const bundle = await build({
     export { listReportLibrary, loadGeneratedReportById } from './apps/web/src/services/reportLibrary.ts';
     export { GeneratedReportArticle } from './apps/web/src/components/reports/ReportLibraryView.tsx';
     export { GENERATED_REPORT_JUDGE_CATEGORIES } from './api/_lib/transit-reading-judge-rules.ts';
+    export { judgeGeneratedTransitReading } from './api/_lib/transit-reading-judge.ts';
+    export { transitReadingDraftHash } from './api/_lib/transit-reading-review-contract.ts';
     export { prepareSourceCompletion } from './api/_lib/transit-reading-source-completion.ts';
     export { ReportProviderUnavailableError, REPORT_PROVIDER_UNAVAILABLE_MESSAGE } from './api/_lib/report-provider-availability.ts';
     export { assertSavedTransitReading } from './api/_lib/transit-reading-reader-copy.ts';
