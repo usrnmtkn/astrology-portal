@@ -447,13 +447,13 @@ export default function AskTldrStudio() {
   }
 
   if (!payload && (bootstrapping || loading)) {
-    return <main className="admin-dashboard studio-standalone" {...studioShellAttributes()}><section className="admin-main studio-stack ask-tldr-workspace"><h1>Loading Ask TLDR…</h1></section></main>;
+    return <main className="admin-dashboard studio-standalone" {...studioShellAttributes()}><section className="admin-main"><h1>Loading Ask TLDR…</h1></section></main>;
   }
 
   if (!payload) {
     return (
       <main className="admin-dashboard studio-standalone" {...studioShellAttributes()}>
-        <section className="admin-main studio-stack ask-tldr-workspace">
+        <section className="admin-main">
           <a href="/admin/content"><ArrowLeft size={15} aria-hidden="true" /> Content Studio</a>
           <h1>Ask TLDR</h1>
           <AdminAccessGate disabled={!normalizeAdminSecret(emergencySecret)} onChange={setEmergencySecret} onSubmit={submitEmergencyAccess} value={emergencySecret} />
@@ -465,7 +465,7 @@ export default function AskTldrStudio() {
 
   return (
     <main className="admin-dashboard studio-standalone" {...studioShellAttributes()}>
-      <section className="admin-main studio-stack ask-tldr-workspace">
+      <section className="admin-main">
         <header className="studio-inline" data-justify="between" data-align="start">
           <div>
             <a href="/admin/content"><ArrowLeft size={15} aria-hidden="true" /> Content Studio</a>
@@ -498,7 +498,7 @@ export default function AskTldrStudio() {
         </nav>
 
         {view === "preview" && (
-          <div className="ask-tldr-columns">
+          <div className="studio-grid">
             <section className="studio-surface">
               <h2>Ask a question</h2>
               <p className="admin-eyebrow">Chart</p>
@@ -510,8 +510,8 @@ export default function AskTldrStudio() {
                 <p className="studio-text" data-tone="secondary">{payload.chart.ready ? `Using ${payload.chart.label}.` : chartReason}</p>
               ) : (
                 <div className="studio-surface studio-stack">
-                  <div className="ask-tldr-fields">
-                    <label className="studio-stack ask-tldr-field-wide" data-gap="sm">Chart name
+                  <div className="studio-grid">
+                    <label className="studio-stack admin-field-wide" data-gap="sm">Chart name
                       <input value={testChart.name} onChange={(event) => updateTestChart("name", event.target.value)} placeholder="Test chart" />
                     </label>
                     <label className="studio-stack" data-gap="sm">Birth date
@@ -520,10 +520,10 @@ export default function AskTldrStudio() {
                     <label className="studio-stack" data-gap="sm">Birth time
                       <input type="time" value={testChart.birthTime} onChange={(event) => updateTestChart("birthTime", event.target.value)} />
                     </label>
-                    <label className="studio-stack ask-tldr-field-wide" data-gap="sm">Time zone
+                    <label className="studio-stack admin-field-wide" data-gap="sm">Time zone
                       <input value={testChart.timeZone} onChange={(event) => updateTestChart("timeZone", event.target.value)} placeholder="America/New_York" />
                     </label>
-                    <label className="studio-stack ask-tldr-field-wide" data-gap="sm">Location
+                    <label className="studio-stack admin-field-wide" data-gap="sm">Location
                       <input value={testChart.locationLabel} onChange={(event) => updateTestChart("locationLabel", event.target.value)} placeholder="New York, NY" />
                     </label>
                     <label className="studio-stack" data-gap="sm">Latitude
@@ -567,7 +567,7 @@ export default function AskTldrStudio() {
                 <>
                   <p className="admin-eyebrow">Reader-facing preview · {preview.chart.ready ? preview.chart.label : chartMode}</p>
                   <h2>{preview.preview.questionText}</h2>
-                  <div className="studio-text ask-tldr-prose" data-size="body">{preview.preview.answer}</div>
+                  <div className="studio-text admin-copy-preview" data-size="body">{preview.preview.answer}</div>
                   {preview.preview.revision?.attempted && <p><strong>Rewritten once after the first judge block.</strong> The answer above is the corrected draft and the displayed judge result is the final re-judge.</p>}
                   <p>Fact lock: <strong>{preview.preview.factLock.passed ? "passed" : "blocked"}</strong> · Judge: <strong>{preview.preview.releaseStatus}</strong></p>
                   {preview.preview.blockers.length > 0 && <p role="alert">Release blockers: {preview.preview.blockers.join(", ")}</p>}
@@ -586,7 +586,7 @@ export default function AskTldrStudio() {
                     ))}
                     <small className="studio-text" data-tone="secondary">Relevance {compactHash(preview.preparation.relevanceReceiptSha256)} · voice {compactHash(preview.preparation.voiceReceiptSha256)} · approved owner feedback used: {preview.preparation.approvedOwnerCorrections ?? 0}</small>
                   </details>
-                  <details><summary>Model calls, revision, and judge detail</summary><pre className="ask-tldr-prose">{JSON.stringify({ calls: preview.preview.calls, revision: preview.preview.revision, judge: preview.preview.judge, classifier: preview.preview.classifier }, null, 2)}</pre></details>
+                  <details><summary>Model calls, revision, and judge detail</summary><pre>{JSON.stringify({ calls: preview.preview.calls, revision: preview.preview.revision, judge: preview.preview.judge, classifier: preview.preview.classifier }, null, 2)}</pre></details>
                 </>
               )}
             </section>
@@ -650,13 +650,13 @@ export default function AskTldrStudio() {
                 <article key={row.id} className="studio-surface">
                   <p className="admin-eyebrow">{row.reviewState.replaceAll("_", " ")} · {formatDate(row.createdAt)} · {row.chartMode === "test" ? "test chart" : "owner chart"}{row.chartLabel ? ` · ${row.chartLabel}` : ""}</p>
                   <h2>{row.question}</h2>
-                  <div className="studio-text ask-tldr-prose" data-size="body">{row.answer}</div>
+                  <div className="studio-text admin-copy-preview" data-size="body">{row.answer}</div>
                   {previous && (
                     <details className="admin-workspace-details">
                       <summary>Compare with previous revision</summary>
-                      <div className="ask-tldr-columns">
-                        <div className="studio-surface"><strong>Current · {formatDate(row.createdAt)}</strong><p className="studio-text ask-tldr-prose" data-size="body">{row.answer}</p></div>
-                        <div className="studio-surface"><strong>Previous · {formatDate(previous.createdAt)}</strong><p className="studio-text ask-tldr-prose" data-size="body">{previous.answer}</p></div>
+                      <div className="studio-grid">
+                        <div className="studio-surface"><strong>Current · {formatDate(row.createdAt)}</strong><p className="studio-text admin-copy-preview" data-size="body">{row.answer}</p></div>
+                        <div className="studio-surface"><strong>Previous · {formatDate(previous.createdAt)}</strong><p className="studio-text admin-copy-preview" data-size="body">{previous.answer}</p></div>
                       </div>
                     </details>
                   )}
@@ -672,7 +672,7 @@ export default function AskTldrStudio() {
                   </div>
                   {feedbackActive && <p className="studio-text" data-tone="secondary"><strong>Future guidance active for {pillarLabel}:</strong> {row.ownerFeedback?.guidance}</p>}
                   {!feedbackActive && <p className="studio-text" data-tone="secondary">Rejecting a preview does not teach future answers by itself. Only the separate future-guidance button promotes your note into the governed writer/judge evidence for this pillar.</p>}
-                  <details className="admin-workspace-details"><summary>Evidence, judge, revision, and release packet</summary><pre className="ask-tldr-prose">{JSON.stringify(row.diagnostics, null, 2)}</pre></details>
+                  <details className="admin-workspace-details"><summary>Evidence, judge, revision, and release packet</summary><pre>{JSON.stringify(row.diagnostics, null, 2)}</pre></details>
                 </article>
               );
             })}

@@ -10,6 +10,15 @@
       "access": "owner"
     },
     {
+      "path": "/api/admin/ask-tldr",
+      "file": "api/admin/ask-tldr.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "access": "owner"
+    },
+    {
       "path": "/api/admin/aspect-pattern-fixtures",
       "file": "api/admin/aspect-pattern-fixtures.ts",
       "methods": [
