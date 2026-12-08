@@ -2,6 +2,8 @@
  * keyset pagination: a growing range must never truncate the complete ledger. */
 export const publicationLedgerBoundaries = [null, "authored/compat-pair/s", "authored/transit-aspect/s",
   "authored/transit-house-sign/s", "fallback-hook/n", "sky-placement", null] as const;
+export const publicationLedgerColumns = "content_key,state,revision,row_id,row_updated_at,updated_at";
+export const publicationLedgerPageSize = 1000;
 
 import { isRetiredCompositionKey } from "./fallbackArchitectureV3/resolver/retiredCompositions.mjs";
 import { isSkyListPublicationKey } from "./skyListPublicationScope.js";

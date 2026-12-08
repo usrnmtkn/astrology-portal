@@ -7415,6 +7415,10 @@ export function GeneratedContentAdminDashboard() {
         {primaryAdminNavGroups.map((group) => (
         <section className="admin-nav-section" aria-label={group} key={group}>
           <p className="admin-eyebrow">{group}</p>
+          {group === "Write" && <StudioButton type="button" onClick={() => window.location.assign("/admin/content/ask-tldr")}>
+            <BookOpenText size={16} aria-hidden="true" />
+            <span>Ask TLDR</span>
+          </StudioButton>}
           {primaryAdminNavItems.filter((item) => item.group === group).map((item) => {
             const Icon = item.icon;
             const isActive = item.section

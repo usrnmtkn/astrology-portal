@@ -1,6 +1,6 @@
-import { getSupabaseClient } from "./auth";
+import { createPublicationLedgerPageReader } from "./publicationLedgerPageReader";
 import { publicReaderConfigurationPresent } from "./publicReaderConfiguration";
-import { installContentPublications, validContentPublication, publicationLedgerReady, publicationLedgerBoundaries } from "../content/contentPublicationState";
+import { installContentPublications, validContentPublication, publicationLedgerReady, publicationLedgerBoundaries, publicationLedgerPageSize } from "../content/contentPublicationState";
 import { initialSkyReaderPublications, initialSkyReaderAvailable, pendingInitialSkyReaderRequest } from "./initialSkyReader";
 
 let pending: Promise<void> | null = null;
@@ -99,9 +99,9 @@ export async function refreshContentPublications(force = false, readRelay?: () =
         }
       } catch { /* Preserve the existing SDK/offline recovery on transport failure. */ }
     }
-    const client = await getSupabaseClient();
+    const readPage = await createPublicationLedgerPageReader();
     // Unconfigured local readers have no remote publication plane to resolve.
-    if (!client) { resolved = true; return; }
+    if (!readPage) { resolved = true; return; }
     // Half-open key ranges cover the entire ledger, including future key families.
     // These boundaries balance today's inventory; each range still paginates as
     // it grows. Keyset pagination avoids offset gaps during concurrent edits.
@@ -111,18 +111,10 @@ export async function refreshContentPublications(force = false, readRelay?: () =
       const records = [];
       let cursor: string | null = null;
       for (;;) {
-        // A 503 must reach the verified offline recovery path promptly. The
-        // client's default 1s/2s/4s retries compound across source-plane reads.
-        // Keep the deadline for hung connections and let an explicit refresh retry.
-        let query = client.from("content_publications").select("content_key,state,revision,row_id,row_updated_at,updated_at")
-          .order("content_key").limit(1000).retry(false);
-        if (lower) query = query.gte("content_key", lower);
-        if (upper) query = query.lt("content_key", upper);
-        if (cursor) query = query.gt("content_key", cursor);
-        const { data, error } = await query.abortSignal(AbortSignal.timeout(8000));
-        if (error || !Array.isArray(data) || !data.every(validContentPublication)) throw new Error("Incomplete publication ledger.");
+        const data = await readPage({ lower, upper, cursor });
+        if (!Array.isArray(data) || !data.every(validContentPublication)) throw new Error("Incomplete publication ledger.");
         records.push(...data);
-        if (data.length < 1000) return records;
+        if (data.length < publicationLedgerPageSize) return records;
         const nextCursor = data[data.length - 1].content_key;
         if (cursor !== null && nextCursor <= cursor) throw new Error("Incomplete publication ledger.");
         cursor = nextCursor;

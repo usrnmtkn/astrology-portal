@@ -112,7 +112,13 @@ function judgeInstructions() {
   ].join("\n");
 }
 
-function judgeOutputSchema(timingApplicable: boolean) {
+function citationArray(ids: string[]) {
+  return ids.length
+    ? { type: "array", items: { type: "string", enum: [...new Set(ids)] } }
+    : { type: "array", maxItems: 0, items: { type: "string" } };
+}
+
+function judgeOutputSchema(timingApplicable: boolean, usedEvidenceIds: string[], ownerPassageIds: string[]) {
   const scoreProperties = Object.fromEntries(ASK_TLDR_JUDGE_CATEGORIES.map((category) => [
     category,
     category === "timing_relevance" && !timingApplicable
@@ -137,7 +143,7 @@ function judgeOutputSchema(timingApplicable: boolean) {
         required: ["applicable", "reason"],
         properties: {
           applicable: { type: "boolean", const: timingApplicable },
-          reason: { type: "string", minLength: 1 }
+          reason: { type: "string", pattern: "\\S" }
         }
       },
       findings: {
@@ -150,8 +156,8 @@ function judgeOutputSchema(timingApplicable: boolean) {
             category: { type: "string", enum: [...ASK_TLDR_JUDGE_CATEGORIES] },
             location: { type: "string" },
             finding: { type: "string" },
-            evidenceIds: { type: "array", items: { type: "string" } },
-            ownerPassageIds: { type: "array", items: { type: "string" } }
+            evidenceIds: citationArray(usedEvidenceIds),
+            ownerPassageIds: citationArray(ownerPassageIds)
           }
         }
       }
@@ -173,6 +179,7 @@ export function buildAskTldrJudgeRequest(input: {
   }
   const factors = usedFactors(input.writerOutput, input.evidence);
   const timingApplicable = factors.some((factor) => factor.temporalState !== "natal");
+  const usedEvidenceIds = factors.map((factor) => factor.id);
   const ownerPassageIds = input.receipt.ownerPassages.map((passage) => passage.id);
   const requestWithoutHash = {
     schema: "ask-tldr-judge-request.v1" as const,
@@ -227,8 +234,8 @@ export function buildAskTldrJudgeRequest(input: {
       "DETERMINISTIC FACT LOCK",
       JSON.stringify(input.factLock)
     ].filter((line) => line !== "").join("\n"),
-    outputSchema: judgeOutputSchema(timingApplicable),
-    usedEvidenceIds: factors.map((factor) => factor.id),
+    outputSchema: judgeOutputSchema(timingApplicable, usedEvidenceIds, ownerPassageIds),
+    usedEvidenceIds,
     ownerPassageIds,
     timingApplicable
   };

@@ -149,6 +149,9 @@ export default defineConfig(({ command, mode }) => {
       alias: [{
         find: /^(?:.*\/)?publicReaderConfiguration(?:\.ts)?$/u,
         replacement: resolve(repoRoot, "apps/admin/src/publicReaderConfiguration.ts")
+      }, {
+        find: /^(?:.*\/)?publicationLedgerPageReader(?:\.ts)?$/u,
+        replacement: resolve(repoRoot, "apps/admin/src/publicationLedgerPageReader.ts")
       }]
     },
     server: {

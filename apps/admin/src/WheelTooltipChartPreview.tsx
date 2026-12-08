@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AdminSelect } from "./AdminNativeControls";
 import { StudioButton, StudioInput, StudioTextarea } from "./StudioControls";
 import { Stack } from "./studio-ds/primitives";
-import { getSupabaseClient, getVerifiedAuthUser, isAuthSessionStorageKey } from "../../web/src/services/auth";
+import { ownerSessionStorageKey } from "./ownerSession";
 import { InteractiveZodiacWheel } from "../../../src/shared/components/charts/InteractiveZodiacWheel";
 import { useWheelTooltipTemplates } from "../../../src/shared/components/charts/useWheelTooltipTemplates";
 import { wheelTooltipDraftPreview, wheelTooltipPreviewTemplates, type WheelTooltipPreviewBody } from "../../web/src/content/wheelTooltipCopy";
@@ -13,7 +13,8 @@ import { getAstrodienstSkyOffMainThread } from "../../web/src/services/skyCalcul
 import { zonedDateTimeToUtc } from "../../web/src/services/timezones";
 import { natalSnapshotWithBirthTimeReliability } from "../../web/src/services/birthTimeReliability";
 import type { ZodiacWheelSnapshot } from "../../web/src/services/zodiacWheelFacts";
-import { wheelTooltipPreviewCharts, type WheelPreviewChart } from "./wheelTooltipPreviewCharts";
+import { readWheelTooltipCharts } from "./wheelTooltipChartReads";
+import type { WheelPreviewChart } from "./wheelTooltipPreviewCharts";
 
 type Voice = "you" | "she" | "he" | "they" | "unspecified";
 function initialVoice(key: string): Voice {
@@ -33,42 +34,24 @@ export default function WheelTooltipChartPreview({ contentKey, body, onChange, o
 
   useEffect(() => {
     const controller = new AbortController();
-    let active = true, stop = () => {}, verifiedId: string | null | undefined;
     setLoaded(undefined); setCalculated(undefined); setSelectedId("");
-    const invalidate = () => {
-      if (!active) return;
-      active = false; controller.abort(); setLoaded(undefined); setCalculated(undefined); setAttempt(value => value + 1);
+    const storageKey = ownerSessionStorageKey();
+    const onStorage = (event: StorageEvent) => {
+      if (!storageKey || (event.key !== storageKey && event.key !== null)) return;
+      controller.abort();
+      setLoaded(undefined);
+      setCalculated(undefined);
+      setAttempt(value => value + 1);
     };
-    const onStorage = (event: StorageEvent) => { if (isAuthSessionStorageKey(event.key)) invalidate(); };
     window.addEventListener("storage", onStorage);
-    void (async () => {
-      const client = await getSupabaseClient();
-      if (!active) return;
-      if (!client) throw new Error("Sign in through the app’s Login option to preview your chart and saved friends.");
-      const { data } = client.auth.onAuthStateChange((_event, session) => {
-        if (active && verifiedId !== undefined && (session?.user.id ?? null) !== verifiedId) {
-          invalidate();
-        }
-      });
-      stop = () => data.subscription.unsubscribe();
-      const user = await getVerifiedAuthUser(client);
-      if (!active) return;
-      verifiedId = user?.id ?? null;
-      if (!user) throw new Error("Sign in through the app’s Login option to preview your chart and saved friends.");
-      // Browser publishable client + verified user's ownership filters + existing RLS.
-      // These are reads only; avoid the manual-chart cache/sync write paths.
-      const [profile, friends] = await Promise.all([
-        client.from("user_profiles").select("data").eq("user_id", user.id).abortSignal(controller.signal).maybeSingle(),
-        client.from("manual_charts").select("id,owner_user_id,display_name,birth_date,birth_time,birth_time_unknown,birth_place,birth_latitude,birth_longitude,birth_timezone")
-          .eq("owner_user_id", user.id).order("display_name").abortSignal(controller.signal)
-      ]);
-      if (!active) return;
-      if (profile.error || friends.error) throw new Error("Your charts could not be loaded. Please retry.");
-      const charts = wheelTooltipPreviewCharts(profile.data?.data, friends.data ?? [], user.id);
+    void readWheelTooltipCharts(controller.signal).then(charts => {
+      if (controller.signal.aborted) return;
       setLoaded({ charts });
       setSelectedId((charts.find(chart => chart.own && chart.subject.datetime.timeKnown) ?? charts.find(chart => chart.subject.datetime.timeKnown) ?? charts[0])?.id ?? "");
-    })().catch(error => { if (active) setLoaded({ charts: [], error: error instanceof Error ? error.message : "Your charts could not be loaded." }); });
-    return () => { active = false; controller.abort(); stop(); window.removeEventListener("storage", onStorage); };
+    }).catch(error => {
+      if (!controller.signal.aborted) setLoaded({ charts: [], error: error instanceof Error ? error.message : "Your charts could not be loaded." });
+    });
+    return () => { controller.abort(); window.removeEventListener("storage", onStorage); };
   }, [attempt]);
 
   const selected = loaded?.charts.find(chart => chart.id === selectedId);

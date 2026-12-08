@@ -723,24 +723,34 @@ for (const [width, theme] of [[390, "dark"], [390, "light"], [1440, "light"], [1
     const exp=Math.floor(Date.now()/1000)+3600;
     const token=`eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({sub:ownerId,exp,role:'authenticated'})).toString('base64url')}.synthetic`;
     const writes:string[]=[], reads:string[]=[];
-    let readFailure=false,empty=false,sourceReadFailure=false;
+    let readFailure=false,empty=false,sourceReadFailure=false,verificationRejected=false,renewals=0;
     page.on('request',request=>{if(['POST','PATCH','DELETE','PUT'].includes(request.method()) && /\/(?:rest\/v1|api\/admin)\//u.test(request.url()) && !request.url().includes('content-live-status'))writes.push(request.method()+' '+new URL(request.url()).pathname);});
-    await page.route('**/auth/v1/user',route=>route.fulfill({json:user}));
+    await page.route('**/auth/v1/token?grant_type=refresh_token',route=>{
+      expect(route.request().postDataJSON()).toEqual({refresh_token:'synthetic'});
+      renewals++;
+      return route.fulfill({json:{access_token:token,refresh_token:'synthetic-renewed',expires_at:exp,expires_in:3600,token_type:'bearer',user}});
+    });
+    await page.route('**/auth/v1/user',route=>{
+      expect(route.request().headers().authorization).toBe('Bearer '+token);
+      return verificationRejected ? route.fulfill({status:401,json:{message:'Synthetic expired session'}}) : route.fulfill({json:user});
+    });
     await page.route('**/rest/v1/**',async route=>{
       const url=new URL(route.request().url());
       reads.push(url.pathname+url.search);
       expect(route.request().method()).toBe('GET');
+      expect(route.request().headers().authorization).toBe('Bearer '+token);
       if(readFailure)return route.fulfill({status:503,json:{message:'Synthetic read failure'}});
       if(url.pathname.endsWith('/user_profiles')){
         expect(url.searchParams.get('user_id')).toBe('eq.'+ownerId);
-        if(empty)return route.fulfill({json:null});
-        return route.fulfill({json:{data:{version:1,profile:{name:'Casey Sample',charts:[{birthDate:'1990-01-01',birthTime:'20:00',birthTimeUnknown:false,birthLocation:{label:'Synthetic City',latitude:0,longitude:0,timeZone:'UTC'}}]}}}});
+        if(empty)return route.fulfill({json:[]});
+        return route.fulfill({json:[{data:{version:1,profile:{name:'Casey Sample',charts:[{birthDate:'1990-01-01',birthTime:'20:00',birthTimeUnknown:false,birthLocation:{label:'Synthetic City',latitude:0,longitude:0,timeZone:'UTC'}}]}}}]});
       }
       if(url.pathname.endsWith('/manual_charts')){
         expect(url.searchParams.get('owner_user_id')).toBe('eq.'+ownerId);
+        expect(url.searchParams.get('order')).toBe('display_name.asc');
         if(empty)return route.fulfill({json:[]});
         const birth={owner_user_id:ownerId,birth_date:'1996-07-02',birth_time:'09:30',birth_time_unknown:false,birth_place:'Synthetic City',birth_latitude:20,birth_longitude:10,birth_timezone:'UTC'};
-        return route.fulfill({json:[{...birth,id:'friend-known',display_name:'Alex Example'},{...birth,id:'friend-unknown',display_name:'Unknown Time',birth_time:null,birth_time_unknown:true}]});
+        return route.fulfill({json:[{...birth,id:'friend-known',display_name:'Alex Example'},{...birth,id:'friend-unknown',display_name:'Unknown Time',birth_time:null,birth_time_unknown:true},{...birth,id:'unowned',owner_user_id:'synthetic-different-owner',display_name:'Different account'}]});
       }
       return route.fulfill({json:[]});
     });
@@ -755,7 +765,7 @@ for (const [width, theme] of [[390, "dark"], [390, "light"], [1440, "light"], [1
         localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');
         localStorage.setItem('tldrastro:studio-theme',theme);
         localStorage.setItem('sb-visual-smoke-auth-token',JSON.stringify({access_token:token,refresh_token:'synthetic',expires_at:exp,expires_in:3600,token_type:'bearer',user}));
-      },{user,token,exp,theme});
+      },{user,token,exp:width===1440 ? exp-7200 : exp,theme});
       await page.setViewportSize({width,height:width>720?720:844});
       await page.goto('/admin/content#wheel-tooltips');
       await page.getByRole('button',{name:'Edit variable wording',exact:true}).click();
@@ -767,6 +777,8 @@ for (const [width, theme] of [[390, "dark"], [390, "light"], [1440, "light"], [1
       const preview=editor.getByRole('region',{name:'Unpublished wheel preview'});
       const popup=preview.getByRole('dialog',{name:'House ruler',exact:true});
       await expect(popup).toContainText('Draft ownership');
+      expect(renewals).toBe(width===1440 ? 1 : 0);
+      await expect(preview.getByRole('option',{name:'Different account',exact:true})).toHaveCount(0);
       expect(reads.filter(url=>url.includes('manual_charts')).length).toBe(1);
       await preview.getByRole('textbox',{name:'Preview wording',exact:true}).fill('My unsaved chart');
       await expect(field).toHaveValue('My unsaved chart');
@@ -867,6 +879,17 @@ for (const [width, theme] of [[390, "dark"], [390, "light"], [1440, "light"], [1
       await expect(popup).toContainText('My unsaved chart');
       await expect(field).toHaveValue('My unsaved chart');
       expect(writes).toEqual([]);expect(await store.call({method:'rows'})).toEqual([]);
+      if(width===1440){
+        await editor.getByRole('button',{name:'Close wheel preview',exact:true}).click();
+        const priorReads=reads.length;
+        verificationRejected=true;
+        await editor.getByRole('button',{name:'Preview on wheel',exact:true}).click();
+        await expect(preview.getByRole('alert')).toContainText('Sign in through the app');
+        expect(reads).toHaveLength(priorReads);
+        verificationRejected=false;
+        await preview.getByRole('button',{name:'Retry chart preview'}).click();
+        await expect(popup).toContainText('My unsaved chart');
+      }
       empty=true;
       await editor.getByRole('button',{name:'Close wheel preview',exact:true}).click();
       await editor.getByRole('button',{name:'Preview on wheel',exact:true}).click();

@@ -1,0 +1,336 @@
+{
+  "schema": "ask-tldr-studio-calibration.v1",
+  "referenceAt": "2026-09-05T12:00:00Z",
+  "totalQuestions": 54,
+  "counts": {
+    "primary_semantic_gap": 19,
+    "primary_question_ready": 34,
+    "no_relevant_fixture_evidence": 1
+  },
+  "rows": [
+    {
+      "questionId": "self.outgrowing",
+      "question": "What am I outgrowing?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "self.underestimating",
+      "question": "Where am I underestimating myself?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "self.stop_proving",
+      "question": "What do I need to stop proving?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "self.ready_to_be_seen",
+      "question": "What part of me is ready to be seen?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "self.pulled_two_directions",
+      "question": "Why do I feel pulled in two directions?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "self.trust_now",
+      "question": "What should I trust about myself right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "love.needs",
+      "question": "What do I actually need from a relationship?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "love.repeating",
+      "question": "What keeps repeating in my relationships?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "love.gets_under_skin",
+      "question": "Why do relationships feel more intense right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "love.reciprocity",
+      "question": "Where do I tend to do more than my share in relationships?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "love.fits_life_now",
+      "question": "What kind of relationship fits the life I'm building?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "love.commit",
+      "question": "What would make a bigger commitment work for me?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "career.recognition",
+      "question": "How can I get recognized?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "career.known_for",
+      "question": "What should I be known for?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "career.right_role",
+      "question": "What kind of role would make better use of my strengths right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "career.authority",
+      "question": "Where am I ready for more authority at work?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "career.renegotiate",
+      "question": "What matters most if I'm deciding whether to stay, renegotiate, or leave?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "career.build_toward",
+      "question": "What should I be building toward professionally?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "money.prioritize",
+      "question": "What deserves my attention financially right now?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "money.changing",
+      "question": "What is changing about my finances?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "money.compensation",
+      "question": "What makes now a better or worse time to negotiate pay or rates?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "money.risk",
+      "question": "What pressure or tradeoff should I understand before a big financial decision?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "money.shared_resources",
+      "question": "What should I know about debt, taxes, or shared money right now?",
+      "status": "no_relevant_fixture_evidence",
+      "blockReason": "NO_RELEVANT_CALCULATED_EVIDENCE"
+    },
+    {
+      "questionId": "money.income_growth",
+      "question": "Where should I focus if I want to increase my income?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "education.learn_now",
+      "question": "What should I be learning right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "education.back_to_school",
+      "question": "What would going back to school require from me right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "education.apply",
+      "question": "What should I pay attention to in the application process right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "education.worth_it",
+      "question": "What would make a course, degree, or certification worth the commitment?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "education.teach_write_publish",
+      "question": "Where should I put my effort if I want to teach, write, or publish?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "education.new_direction",
+      "question": "Where could learning open a new direction for me?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "home_family.change_home",
+      "question": "What needs to change at home?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "home_family.move",
+      "question": "What would a move need to solve for me right now?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "home_family.responsibility",
+      "question": "Where do I need clearer responsibility at home?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "home_family.carrying_more",
+      "question": "Where do home or family responsibilities need to be divided differently?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "home_family.pattern",
+      "question": "What family pattern needs to work differently now?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "home_family.major_decision",
+      "question": "What should carry the most weight in a major home decision?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "daily_life_health.impossible_schedule",
+      "question": "Why does my schedule feel impossible right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "daily_life_health.overcommitting",
+      "question": "Where am I overcommitting?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "daily_life_health.taking_more_out",
+      "question": "What is taking more out of me than I expected?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "daily_life_health.routine_attention",
+      "question": "What part of my routine needs more attention?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "daily_life_health.limits",
+      "question": "What responsibilities need different limits?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "daily_life_health.protect_time",
+      "question": "What should I protect time for this week?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "social.belong",
+      "question": "Where do I actually belong?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "social.outgrowing_friends",
+      "question": "What is changing in my friendships right now?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "social.friendship_needs",
+      "question": "What do I need from friendship right now?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "social.collaborate",
+      "question": "What would make a collaboration worth saying yes to?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "social.opportunity_relationships",
+      "question": "What kind of connections could open new opportunities?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "social.stay_included",
+      "question": "Where am I doing too much to stay included?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "spirituality.make_sense",
+      "question": "What am I trying to make sense of right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "spirituality.time_alone",
+      "question": "Why do I need more time alone?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "spirituality.question_belief",
+      "question": "What belief am I starting to question?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    },
+    {
+      "questionId": "spirituality.let_go",
+      "question": "What am I ready to let go of?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "spirituality.intuition",
+      "question": "How can I tell intuition from wishful thinking?",
+      "status": "primary_semantic_gap",
+      "blockReason": "PRIMARY_GOVERNED_INTERPRETATION_INCOMPLETE"
+    },
+    {
+      "questionId": "spirituality.begin_practice",
+      "question": "What kind of spiritual practice could support me right now?",
+      "status": "primary_question_ready",
+      "blockReason": null
+    }
+  ]
+}
