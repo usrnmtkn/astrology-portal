@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "api/_lib/ask-tldr-*.ts"
+      - "api/admin/ask-tldr.ts"
+      - "tests/helpers/ask-tldr-studio-fixture.mjs"
       - "config/ask-tldr/**"
       - "scripts/test-ask-tldr-*.mjs"
       - "scripts/audit-ask-tldr-*.mjs"
@@ -72,8 +74,11 @@ jobs:
       - name: Validate Ask TLDR bounded provider harness
         run: npx tsx scripts/test-ask-tldr-provider.mjs
 
+      - name: Verify the owner-only Studio API with isolated storage and model fixtures
+        run: node --import tsx scripts/test-ask-tldr-content-studio.mjs
+
       - name: Audit all Ask TLDR evergreen questions on frozen facts
-        run: npx tsx scripts/audit-ask-tldr-evergreen-support.mjs
+        run: node --import tsx scripts/audit-ask-tldr-evergreen-support.mjs --check-studio
 
 env:
   PRIVATE_REPORT_DOCUMENTS: ${{ secrets.PRIVATE_REPORT_DOCUMENTS }}

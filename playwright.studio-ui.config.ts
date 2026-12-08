@@ -13,7 +13,7 @@ export default defineConfig({
   metadata: { anonymousReaderFixture: true },
   testDir: './tests/visual',
   testMatch: [
-    'content-library-navigation.spec.ts',
+    'ask-tldr-studio.spec.ts', 'content-library-navigation.spec.ts',
     'studio-fallback-catalog.spec.ts',
     'studio-editor-scroll-containment.spec.ts',
     'calendar-passage-editor.spec.ts', 'calendar-workspace.spec.ts',

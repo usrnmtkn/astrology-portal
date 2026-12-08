@@ -41,12 +41,16 @@ function isMemoryGraphPath() {
   return window.location.pathname.replace(/\/$/u, "") === "/admin/content/memory";
 }
 
+function isAskTldrPath() {
+  return window.location.pathname.replace(/\/$/u, "") === "/admin/content/ask-tldr";
+}
+
 function isAdminContentPath() {
   return (
     window.location.pathname === "/admin/content" ||
     window.location.pathname === "/admin/generated-content" ||
     window.location.pathname === "/content/admin" ||
-    isContentCoveragePath() || isMemoryGraphPath()
+    isContentCoveragePath() || isMemoryGraphPath() || isAskTldrPath()
   );
 }
 
@@ -72,7 +76,7 @@ function redirectLocalAdminPath() {
     return false;
   }
 
-  const adminPath = isMemoryGraphPath() ? "/admin/content/memory" : isContentCoveragePath()
+  const adminPath = isAskTldrPath() ? "/admin/content/ask-tldr" : isMemoryGraphPath() ? "/admin/content/memory" : isContentCoveragePath()
     ? "/admin/content/coverage"
     : window.location.pathname === "/admin/generated-content"
       ? "/admin/generated-content"
@@ -106,7 +110,9 @@ async function startApp() {
     });
     await loadAdminPresentationStyles();
     const { AdminPageError, AdminPageLoading } = await import("../../admin/src/AdminPageError");
-    const dashboard = isMemoryGraphPath()
+    const dashboard = isAskTldrPath()
+      ? React.lazy(() => import("../../admin/src/AskTldrStudio"))
+      : isMemoryGraphPath()
       ? React.lazy(() => import("../../admin/src/MemoryGraphDashboard"))
       : isContentCoveragePath()
       ? React.lazy(() => import("../../admin/src/ContentCoverageDashboard"))
