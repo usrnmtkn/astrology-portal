@@ -1,3 +1,3 @@
-// Studio already initializes its authenticated client. The public reader's
-// independent startup transport belongs to the reader build only.
+// Standalone Studio uses its own publication reader. The public reader's
+// startup transport belongs to the website build.
 export const publicReaderConfigurationPresent = false;

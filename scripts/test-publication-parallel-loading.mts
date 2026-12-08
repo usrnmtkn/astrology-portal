@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { build } from 'esbuild';
-import { validContentPublication, publicationLedgerBoundaries } from '../apps/web/src/content/contentPublicationState';
+import { validContentPublication, publicationLedgerBoundaries, publicationLedgerColumns, publicationLedgerPageSize } from '../apps/web/src/content/contentPublicationState';
 
 const built = await build({ entryPoints: ['apps/web/src/services/contentPublications.ts'], bundle: true,
   platform: 'node', format: 'cjs', write: false, plugins: [{ name: 'ledger-fixture', setup(builder) {
@@ -9,6 +9,8 @@ const built = await build({ entryPoints: ['apps/web/src/services/contentPublicat
     builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: `
       export const getSupabaseClient = async () => fixture.client;
       export const publicationLedgerBoundaries = ${JSON.stringify(publicationLedgerBoundaries)};
+      export const publicationLedgerColumns = ${JSON.stringify(publicationLedgerColumns)};
+      export const publicationLedgerPageSize = ${publicationLedgerPageSize};
       export const installContentPublications = rows => fixture.installed.push(rows);
       export const validContentPublication = value => fixture.valid(value);
       export const publicationLedgerReady = () => false;
@@ -52,7 +54,7 @@ function harness(reply?: (request: any, data: any[]) => Promise<any>, inventory 
   const held = new Promise<void>(resolve => { release = resolve; });
   const h = harness(async (_request, data) => { await held; return { data }; });
   const pending = h.refreshContentPublications(true);
-  await Promise.resolve(); await Promise.resolve();
+  await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(h.requests.length, 6, 'Six ranges must start without waiting for the first response');
   assert.equal(h.installed.length, 0, 'Partial ranges never install');
   const same = h.refreshContentPublications(true);
