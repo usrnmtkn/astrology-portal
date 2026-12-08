@@ -491,10 +491,10 @@ export default function AskTldrStudio() {
         {error && <p role="alert" className="studio-surface">{error}</p>}
 
         <nav className="studio-inline" aria-label="Ask TLDR Studio sections">
-          <button type="button" className={view === "preview" ? "admin-create-button" : "admin-create-button admin-secondary-button"} aria-pressed={view === "preview"} onClick={() => setView("preview")}><Eye size={16} aria-hidden="true" /> Preview</button>
-          <button type="button" className={view === "questions" ? "admin-create-button" : "admin-create-button admin-secondary-button"} aria-pressed={view === "questions"} onClick={() => setView("questions")}><MessageCircleQuestion size={16} aria-hidden="true" /> Questions ({payload.governance.questionCount})</button>
-          <button type="button" className={view === "calibration" ? "admin-create-button" : "admin-create-button admin-secondary-button"} aria-pressed={view === "calibration"} onClick={() => void showCalibration()}>Calibration</button>
-          <button type="button" className={view === "drafts" ? "admin-create-button" : "admin-create-button admin-secondary-button"} aria-pressed={view === "drafts"} onClick={() => setView("drafts")}><Save size={16} aria-hidden="true" /> Draft review ({payload.history.length})</button>
+          <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}><Eye size={16} aria-hidden="true" /> Preview</button>
+          <button type="button" aria-pressed={view === "questions"} onClick={() => setView("questions")}><MessageCircleQuestion size={16} aria-hidden="true" /> Questions ({payload.governance.questionCount})</button>
+          <button type="button" aria-pressed={view === "calibration"} onClick={() => void showCalibration()}>Calibration</button>
+          <button type="button" aria-pressed={view === "drafts"} onClick={() => setView("drafts")}><Save size={16} aria-hidden="true" /> Draft review ({payload.history.length})</button>
         </nav>
 
         {view === "preview" && (

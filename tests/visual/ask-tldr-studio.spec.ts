@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { askOwnerToken, askPreviewInput, createAskTldrStudioFixture } from '../helpers/ask-tldr-studio-fixture.mjs';
+import { expectReadableTheme } from '../helpers/theme-contrast';
 
 for (const [width, theme] of [[390, 'dark'], [390, 'light'], [1440, 'dark'], [1440, 'light']] as const) {
   test(`Ask TLDR owner preview, catalog, and saved review at ${width}px ${theme}`, async ({ page }, info) => {
@@ -70,12 +71,18 @@ for (const [width, theme] of [[390, 'dark'], [390, 'light'], [1440, 'dark'], [14
     await page.getByRole('button', { name: 'Reject preview', exact: true }).click();
     await expect(page.getByText(/^rejected ·/u)).toBeVisible();
     await page.reload();
-    await page.getByRole('button', { name: 'Draft review (1)', exact: true }).click();
+    const draftReview = page.getByRole('button', { name: 'Draft review (1)', exact: true });
+    await draftReview.click();
     await expect(page.getByText(/^rejected ·/u)).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Owner notes' })).toHaveValue('Use a concrete request for recognition.');
     await expect(page.locator('article > .studio-text[data-size=body]').filter({ hasText: /Ask for the credit attached to work/u })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
+    await expect(draftReview).toHaveAttribute('aria-pressed', 'true');
+    const sectionButtons = 'nav[aria-label="Ask TLDR Studio sections"] > button';
+    await expectReadableTheme(page, sectionButtons);
+    await page.mouse.move(0, 0);
+    await expectReadableTheme(page, sectionButtons);
     await page.screenshot({ path: info.outputPath('ask-tldr-draft-review.png') });
   });
 }
