@@ -165,7 +165,7 @@ test('Mobile parity: chart forms, close icons, connection sheet and badge center
  await expect(closeChart.locator('svg:visible')).toHaveCSS('width','20px');
  await expect(dialog.locator('.friend-compare-pill')).toHaveCount(0);
  await expect(dialog.locator('.full-chart__selection')).toHaveText('No aspects within the chart’s orb limits.');
- const download=dialog.getByRole('button',{name:'Download',exact:true});
+ const download=dialog.getByRole('button',{name:'Download chart',exact:true});
  if(compact){
   await expect(dialog.locator('.full-chart__positions')).toHaveCSS('font-size','12px');
   await expect(download).toHaveCount(0);
@@ -174,6 +174,8 @@ test('Mobile parity: chart forms, close icons, connection sheet and badge center
  }else{
   await expect(dialog.locator('.full-chart__positions')).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Chart options',exact:true})).toHaveCount(0);
+  await expect(download).toHaveText('');
+  await expect(download).toHaveAttribute('title','Download chart');
   await download.click();
  }
  const exportSheet=page.getByRole('dialog',{name:'Download chart',exact:true});
