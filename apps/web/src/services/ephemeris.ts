@@ -127,7 +127,7 @@ export type SkyCalculationOptions = {
   transitWindowPlanets?: readonly string[];
 };
 
-export type LunarCalendarEventType = "lunation" | "ingress" | "aspect" | "station";
+export type LunarCalendarEventType = "lunation" | "ingress" | "aspect" | "station" | "void";
 export type LunarCalendarEclipseType = "solar" | "lunar";
 export type RetrogradePhase = "pre-shadow" | "station-retrograde" | "retrograde-passage" | "cazimi" | "station-direct" | "post-shadow";
 export type PlanetDirection = "direct" | "retrograde";
@@ -188,12 +188,15 @@ export type LunarCalendarDay = {
   illumination: number;
   solarDaylight?: SolarDaylight;
   voidOfCourse?: {
+    eventId?: string;
     remainingLabel: string;
     durationLabel?: string;
     startsAt?: string;
     until?: string;
     nextSign?: string;
+    sign?: string;
   } | null;
+  voidOfCoursePeriods?: NonNullable<LunarCalendarDay["voidOfCourse"]>[];
   activeAspects: LunarCalendarActiveAspect[];
   events: LunarCalendarEvent[];
 };
@@ -3080,14 +3083,39 @@ function weekGridRange(anchor: Date, timeZone: string) {
   return { gridStart, gridEnd };
 }
 
-/** Shared event scan: preserve the same search boundaries and event ordering. */
+/** A void interval runs from the last Sun-through-Pluto major lunar aspect
+ * to the next sign ingress. With no such contact, it runs for the whole sign. */
+function calendarMoonVoidEvents(ingresses: LunarCalendarEvent[], aspects: LunarCalendarEvent[], timeZone: string) {
+  const signs = ingresses.filter(event => event.type === "ingress" && event.planet === "Moon")
+    .sort((first, second) => first.startsAt.localeCompare(second.startsAt));
+  const eligibleBodies = new Set<string>(planets.slice(0, 10).map(([name]) => name));
+  const contacts = aspects.filter(event => event.planets?.includes("Moon")
+    && event.planets.every(planet => eligibleBodies.has(planet)))
+    .sort((first, second) => second.startsAt.localeCompare(first.startsAt));
+  return signs.slice(1).map((next, index): LunarCalendarEvent & { endsAt: string } => {
+    const first = signs[index];
+    const last = contacts.find(contact => contact.startsAt >= first.startsAt && contact.startsAt < next.startsAt);
+    const start = last?.startsAt ?? first.startsAt;
+    return {
+      id: `void-${next.startsAt}`, type: "void", title: "Moon void of course",
+      startsAt: start, endsAt: next.startsAt, dateKey: localDateKey(new Date(start), timeZone),
+      glyph: "VOC", primary: false, planet: "Moon", sign: first.toSign,
+      fromSign: first.toSign, toSign: next.toSign
+    };
+  });
+}
+
+/** Shared event scan: preserve the standard event window and ordering. */
 function lunarCalendarEvents(
   swe: SwissEphInstance, gridStart: Date, gridEnd: Date, displayStart: Date,
-  timeZone: string, cycleEvents: LunarCalendarEvent[]
+  timeZone: string, cycleEvents: LunarCalendarEvent[], includeVoidOfCourse = false
 ): LunarCalendarEvent[] {
   const eventPaddingMs = 2 * 86_400_000;
   const eventStart = new Date(gridStart.getTime() - eventPaddingMs);
   const eventEnd = new Date(gridEnd.getTime() + eventPaddingMs);
+  const aspects = findSkyAspects(swe,
+    includeVoidOfCourse ? new Date(gridStart.getTime() - 4 * 86_400_000) : eventStart,
+    includeVoidOfCourse ? new Date(gridEnd.getTime() + 4 * 86_400_000) : eventEnd, timeZone);
   const events = [
     ...findLunations(swe, eventStart, eventEnd, timeZone),
     ...cycleEvents.filter((event) => event.type === "ingress" && event.planet === "Moon"
@@ -3096,9 +3124,10 @@ function lunarCalendarEvents(
     ...findIngresses(swe, eventStart, eventEnd, timeZone),
     ...findStations(swe, eventStart, eventEnd, timeZone),
     ...findActiveRetrogrades(swe, displayStart, gridEnd, timeZone),
-    ...findSkyAspects(swe, eventStart, eventEnd, timeZone)
+    ...aspects.filter(event => !includeVoidOfCourse || event.startsAt >= eventStart.toISOString() && event.startsAt <= eventEnd.toISOString())
   ].sort((first, second) => new Date(first.startsAt).getTime() - new Date(second.startsAt).getTime());
-  return withLunationAspectKeys(swe, events);
+  const annotated = withLunationAspectKeys(swe, events);
+  return includeVoidOfCourse ? [...annotated, ...calendarMoonVoidEvents(cycleEvents, aspects, timeZone)] : annotated;
 }
 
 function withLunationAspectKeys(swe: SwissEphInstance, events: LunarCalendarEvent[]) {
@@ -3237,11 +3266,13 @@ function buildLunarCalendarRange(
       ...seasonIngresses
     ].sort((first, second) => first.startsAt.localeCompare(second.startsAt))
     : [];
-  const events = detail === "full"
+  const exactEvents = detail === "full"
     ? lunarCalendarEvents(swe, gridStart, gridEnd,
       dayCount === 7 ? gridStart : zonedDateTimeToUtc(timeZone, monthAnchor.getFullYear(), monthAnchor.getMonth() + 1, 1),
-      timeZone, cycleEvents)
+      timeZone, cycleEvents, true)
     : [];
+  const events = exactEvents.filter(event => event.type !== "void");
+  const voidEvents = exactEvents.filter(event => event.type === "void");
   const eventsByDateKey = events.reduce((groupedEvents, event) => {
     const groupedDayEvents = groupedEvents.get(event.dateKey);
 
@@ -3253,7 +3284,6 @@ function buildLunarCalendarRange(
 
     return groupedEvents;
   }, new Map<string, LunarCalendarEvent[]>());
-  const voidAspectCache = detail === "full" ? new Map<string, Date | null>() : undefined;
   const days = Array.from({ length: dayCount }, (_, index) => {
     const dayStart = shiftLocalCalendarDay(gridStart, index, timeZone);
     const dateKey = localDateKey(dayStart, timeZone);
@@ -3262,7 +3292,17 @@ function buildLunarCalendarRange(
     const moonSign = signForLongitude(moonLongitude);
     const sunLongitude = exactPlanetLongitude(swe, swe.SE_SUN, noon);
     const phaseAngle = normalizeDegrees(moonLongitude - sunLongitude);
-    const moonStatus = detail === "full" ? moonStatusFor(swe, noon, voidAspectCache) : null;
+    const dayEnd = shiftLocalCalendarDay(dayStart, 1, timeZone);
+    const voidOfCoursePeriods = voidEvents.flatMap(event => {
+      const from = new Date(event.startsAt);
+      const until = event.endsAt ? new Date(event.endsAt) : null;
+      if (!until || from >= dayEnd || until <= dayStart) return [];
+      return [{
+        eventId: event.id, startsAt: event.startsAt, until: event.endsAt, nextSign: event.toSign, sign: event.fromSign,
+        durationLabel: compactCalendarVoidLabel(compactHoursRemaining(from, until)),
+        remainingLabel: compactCalendarVoidLabel(compactHoursRemaining(new Date(Math.max(+from, +dayStart)), until))
+      }];
+    });
     const localParts = localDateParts(dayStart, timeZone);
 
     return {
@@ -3273,13 +3313,8 @@ function buildLunarCalendarRange(
       moonSignGlyph: moonSign.signGlyph,
       moonPhase: moonPhaseName(sunLongitude, moonLongitude),
       illumination: illuminationFromPhaseAngle(phaseAngle),
-      voidOfCourse: moonStatus?.kind === "void" ? {
-        remainingLabel: compactCalendarVoidLabel(moonStatus.remainingLabel),
-        durationLabel: compactCalendarVoidLabel(moonStatus.durationLabel),
-        startsAt: moonStatus.startsAt,
-        until: moonStatus.until,
-        nextSign: moonStatus.nextSign
-      } : null,
+      voidOfCourse: voidOfCoursePeriods[0] ?? null,
+      ...(detail === "full" ? { voidOfCoursePeriods } : {}),
       activeAspects: detail === "full" ? activeSkyAspectsForDay(swe, noon) : [],
       events: eventsByDateKey.get(dateKey) ?? []
     };
@@ -3390,21 +3425,29 @@ export function getLunarCalendarWeek(
 }
 
 /** Shared event calculations for subscriptions; omits the visual day grid. */
-export async function getCalendarSubscriptionEvents(year: number): Promise<LunarCalendarEvent[]> {
+export async function getCalendarSubscriptionEvents(year: number, { includeVoidOfCourse = false } = {}): Promise<LunarCalendarEvent[]> {
   if (!Number.isInteger(year) || year < 2020 || year > 2100) throw new Error("Unsupported calendar year.");
   const swe = await getSwissEph();
   const start = new Date(Date.UTC(year, 0, 1));
   const end = new Date(Date.UTC(year + 1, 0, 1));
   const contextStart = new Date(start.getTime() - 2 * 86_400_000);
   const contextEnd = new Date(end.getTime() + 2 * 86_400_000);
-  return withLunationAspectKeys(swe, [
+  const scanStart = includeVoidOfCourse ? new Date(start.getTime() - 4 * 86_400_000) : contextStart;
+  const scanEnd = includeVoidOfCourse ? new Date(end.getTime() + 4 * 86_400_000) : contextEnd;
+  const moonIngresses = findMoonIngresses(swe, includeVoidOfCourse ? scanStart : start, includeVoidOfCourse ? scanEnd : end, "UTC");
+  const aspects = findSkyAspects(swe, scanStart, scanEnd, "UTC");
+  const events = withLunationAspectKeys(swe, [
     ...findLunations(swe, contextStart, contextEnd, "UTC"),
-    ...findMoonIngresses(swe, start, end, "UTC"),
+    ...moonIngresses,
     ...findIngresses(swe, start, end, "UTC"),
     ...findStations(swe, start, end, "UTC"),
-    ...findSkyAspects(swe, contextStart, contextEnd, "UTC")
-  ]).filter(event => event.startsAt >= start.toISOString() && event.startsAt < end.toISOString())
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    ...aspects.filter(event => !includeVoidOfCourse || event.startsAt >= contextStart.toISOString() && event.startsAt <= contextEnd.toISOString())
+  ]).filter(event => event.startsAt >= start.toISOString() && event.startsAt < end.toISOString());
+  if (includeVoidOfCourse) {
+    events.push(...calendarMoonVoidEvents(moonIngresses, aspects, "UTC")
+      .filter(event => event.startsAt < end.toISOString() && event.endsAt > start.toISOString()));
+  }
+  return events.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
 /**

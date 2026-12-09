@@ -13,23 +13,26 @@ import { allCalendarRows } from "./calendar-subscriptions.js";
 import { isGovernedReaderEligible } from "../../apps/web/src/content/fallbackArchitectureV3/resolver/readerEligibility.browser.js";
 
 export type FeedEntry = CalendarFeedEvent & { readingId: string; sourceUrl?: string; uid: string; modified: string; sequence: number; cancelled?: boolean };
-const factCache = new Map<number, Promise<LunarCalendarEvent[]>>();
-async function yearFacts(year: number) {
-  let value = factCache.get(year);
+const factCache = new Map<string, Promise<LunarCalendarEvent[]>>();
+async function yearFacts(year: number, includeVoidOfCourse: boolean) {
+  const key = `${year}:${includeVoidOfCourse}`;
+  let value = factCache.get(key);
   if (!value) {
-    value = getCalendarSubscriptionEvents(year); factCache.set(year, value);
-    void value.catch(() => factCache.delete(year));
+    value = getCalendarSubscriptionEvents(year, { includeVoidOfCourse }); factCache.set(key, value);
+    void value.catch(() => factCache.delete(key));
     if (factCache.size > 4) factCache.delete(factCache.keys().next().value!);
   }
   return value;
 }
 export function eventFeedCategory(event: LunarCalendarEvent): CalendarFeedCategory {
   if (event.type === "lunation") return "lunations";
+  if (event.type === "void") return "void-moons";
   if (event.type === "station") return "retrogrades";
   if (event.type === "ingress") return event.planet === "Moon" ? "moon-signs" : event.planet === "Sun" ? "seasons" : "ingresses";
   return "aspects";
 }
 function contentKeys(event: LunarCalendarEvent) {
+  if (event.type === "void") return [];
   const slug = (value: string) => value.toLowerCase().replace(/\s+/gu, "-");
   const canonical = event.type === "ingress" && event.planet && event.planet !== "Moon" && (event.toSign || event.sign)
     ? [`sky-placement/article/${slug(event.planet)}/${slug(event.toSign ?? event.sign!)}`]
@@ -87,10 +90,17 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
   const firstUTCYear = start.getUTCFullYear(), lastUTCYear = new Date(end.getTime() - 1).getUTCFullYear();
   const years = onlyId?.startsWith("event-") ? [] : onlyId ? [year - 1, year, year + 1]
     : Array.from({ length: lastUTCYear - firstUTCYear + 1 }, (_, index) => firstUTCYear + index);
-  const allFacts = (await Promise.all(years.map(yearFacts))).flat()
+  const includeVoidOfCourse = options.include.includes("void-moons") && (!onlyId || onlyId.startsWith("void-"));
+  const collected = (await Promise.all(years.map(year => yearFacts(year, includeVoidOfCourse)))).flat();
+  // A void interval can be present in both adjacent UTC-year scans.
+  const allFacts = [...new Map(collected.map(event => [event.id, event])).values()]
     .map(event => ({ ...event, dateKey: calendarLocalDateKey(event.startsAt, options.timeZone) }));
   const facts = allFacts.filter(event => {
     if (onlyId && event.id !== onlyId) return false;
+    if (event.type === "void") {
+      return includeVoidOfCourse && Boolean(onlyId || event.endsAt
+        && Date.parse(event.startsAt) < end.getTime() && Date.parse(event.endsAt) > start.getTime());
+    }
     if (!onlyId && (event.dateKey < firstDate || event.dateKey >= untilDate)) return false;
     const category = eventFeedCategory(event);
     return options.include.includes(category) || options.include.includes("key") && isHandoffKeyEvent(event, event.dateKey);
@@ -110,7 +120,8 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
     return { modified, sequence: Math.max(1, Math.floor((Date.parse(modified) - Date.UTC(2020, 0, 1)) / 1000)) };
   };
   const entries: FeedEntry[] = facts.map(event => {
-    const text = event.type === "aspect" ? null : selectCalendarFeedCopy(contentKeys(event), event.dateKey, copy.rows, copy.publications);
+    const text = event.type === "aspect" || event.type === "void" ? null
+      : selectCalendarFeedCopy(contentKeys(event), event.dateKey, copy.rows, copy.publications);
     return { readingId: event.id, uid: `astro-${createHash("sha256").update(event.id).digest("hex")}@tldrastro`, title: event.title,
       description: text?.body ?? reader.eventBody(event, options.timeZone, allFacts), start: event.startsAt, end: event.endsAt && event.endsAt > event.startsAt ? event.endsAt : new Date(Date.parse(event.startsAt) + 60000).toISOString(),
       allDay: false, category: eventFeedCategory(event), url: calendarReadingUrl(origin, event.dateKey, event.id, options.timeZone),

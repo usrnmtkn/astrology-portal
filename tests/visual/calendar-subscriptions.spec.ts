@@ -89,6 +89,26 @@ test("creation failure preserves choices and never reports success", async ({ pa
   await expect(sheet.getByText("Your calendar link is ready", { exact: true })).toBeVisible();
 });
 
+test("a day with two void windows shows both and subscriptions can exclude them", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 950 });
+  await page.goto("/#calendar?date=2026-08-13&view=day");
+  await expect(page.getByRole("button", { name: "Moon void of course", exact: true })).toHaveCount(2, { timeout: 45_000 });
+  const sheet = await openSheet(page, "2026-08-13");
+  const option = sheet.getByRole("switch", { name: "Void-of-course Moon", exact: true });
+  await expect(option).toHaveAttribute("aria-checked", "true");
+  await option.click();
+  await sheet.getByRole("button", { name: "Create my calendar link" }).click();
+  const url = await sheet.getByRole("textbox", { name: "Calendar subscription URL" }).inputValue();
+  await sheet.getByRole("button", { name: "Close calendar subscription" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Calendar subscription link", exact: true }).first().click();
+  await expect(option).toHaveAttribute("aria-checked", "false");
+  const feed = await page.evaluate(async url => (await fetch(url)).text(), url);
+  expect(feed).toContain("BEGIN:VCALENDAR");
+  expect(feed).not.toContain("CATEGORIES:void-moons");
+});
+
 test("2027 subscriptions export every selected event and open a quarter reading", async ({ page }) => {
   test.setTimeout(90000);
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));

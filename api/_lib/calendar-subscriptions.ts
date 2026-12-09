@@ -4,7 +4,7 @@ import { calendarFeedCategories, calendarReminders, type CalendarSubscriptionOpt
 export const hashCalendarToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export function validCalendarToken(token: unknown): token is string { return typeof token === "string" && /^[A-Za-z0-9_-]{43}$/.test(token); }
 export function parseCalendarOptions(body: Record<string, unknown>): CalendarSubscriptionOptions {
-  if (!Array.isArray(body.include) || !body.include.length || body.include.length > 8 || body.include.some(key => !calendarFeedCategories.includes(key))
+  if (!Array.isArray(body.include) || !body.include.length || body.include.length > calendarFeedCategories.length || body.include.some(key => !calendarFeedCategories.includes(key))
     || !calendarReminders.includes(body.reminder as any) || typeof body.timeZone !== "string" || body.timeZone.length > 100) throw new AdminHttpError(400, "Choose calendar events, a reminder, and a valid time zone.");
   try { new Intl.DateTimeFormat("en", { timeZone: body.timeZone }); } catch { throw new AdminHttpError(400, "Choose a valid time zone."); }
   return { include: [...new Set(body.include)] as CalendarSubscriptionOptions["include"], reminder: body.reminder as CalendarSubscriptionOptions["reminder"], timeZone: body.timeZone };

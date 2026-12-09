@@ -10,6 +10,7 @@ export async function calendarSubscriptionFixture() {
   const db = new PGlite();
   await db.exec("create role anon; create role authenticated; create role service_role bypassrls;");
   await db.exec(readFileSync(new URL("../../apps/web/supabase/migrations/20260922000528_calendar_subscriptions.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../../apps/web/supabase/migrations/20261209155141_calendar_void_of_course_subscription.sql", import.meta.url), "utf8"));
   await db.exec(`create table content_publications(content_key text primary key,state text,revision int,row_id uuid,row_updated_at timestamptz,updated_at timestamptz);
     create table generated_interpretations(id uuid primary key,content_key text,target_date date,status text,lane text,review_state text,updated_at timestamptz,body text,summary text,headline text,sections jsonb,source_snapshot jsonb,facts jsonb,provider text,flags text[],event_type text,surface text);`);
   const savedEnv = Object.fromEntries(["NODE_ENV", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "CONTENT_GENERATION_SECRET"].map(key => [key, process.env[key]]));

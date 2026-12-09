@@ -16,7 +16,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const id = url.searchParams.get("id") ?? "", date = url.searchParams.get("date") ?? "";
   const timeZone = url.searchParams.get("timeZone") ?? "UTC";
   const instant = new Date(`${date}T12:00:00Z`);
-  if (!/^(?:week|event|ingress|lunation|station|aspect)-[a-zA-Z0-9:.\-]{1,180}$/u.test(id)
+  if (!/^(?:week|event|ingress|lunation|station|aspect|void)-[a-zA-Z0-9:.\-]{1,180}$/u.test(id)
     || !/^\d{4}-\d{2}-\d{2}$/u.test(date) || !Number.isFinite(instant.getTime())
     || instant.toISOString().slice(0, 10) !== date || instant.getUTCFullYear() < 2020 || instant.getUTCFullYear() > 2100) {
     return send(400, { error: "Invalid calendar event link" });

@@ -114,6 +114,9 @@ export function calendarFeedCopyReader(publications: ReadonlyMap<string, Content
         });
         return safe([selected?.body, selected?.details].filter(Boolean).join("\n\n"));
       }
+      if (event.type === "void" && event.fromSign && event.toSign) {
+        return safe(renderer.renderVoidOfCourse({ sign: slug(event.fromSign), nextSign: slug(event.toSign) }).parts.join("\n\n"));
+      }
       if (event.type === "lunation" && event.sign && !event.eclipseType) {
         return safe(renderer.renderCalendarPhase({ phase: /new moon/iu.test(event.title) ? "new-moon" : "full-moon", sign: slug(event.sign) }).parts.join("\n\n"));
       }
