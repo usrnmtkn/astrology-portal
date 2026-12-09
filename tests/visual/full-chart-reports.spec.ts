@@ -26,7 +26,7 @@ async function openReport(page: Page, kind: string) {
     await page.goto("/#sky");
     await page.getByRole("button", { name: "Open full current sky chart", exact: true }).click();
   } else if (kind === "natal" || kind === "transit") {
-    await page.goto("/#you");
+    await page.goto(kind === "transit" ? "/#you?tab=transits" : "/#you");
     await expect(page.locator(".chart-layout__visual")).toHaveAttribute("data-chart-calculation-status", "ready", { timeout: 30000 });
     if (kind === "natal") await page.getByRole("tab", { name: "Natal Chart", exact: true }).click();
     await page.getByRole("button", { name: `Open full ${kind} chart`, exact: true }).click();
@@ -44,8 +44,9 @@ async function openReport(page: Page, kind: string) {
 }
 
 async function openDownloadOptions(page: Page, report: Locator) {
+  const download = report.getByRole("button", { name: "Download chart", exact: true });
   const menu = report.getByRole("button", { name: "Chart options", exact: true });
-  const trigger = await menu.isVisible() ? menu : report.getByRole("button", { name: "Download", exact: true });
+  const trigger = await download.isVisible() ? download : menu;
   await trigger.click();
   if (trigger === menu) await page.getByRole("dialog", { name: "Chart options", exact: true })
     .getByRole("button", { name: "Download chart", exact: true }).click();
@@ -304,6 +305,35 @@ for (const width of [320, 390, 1440]) test(`Transit aspect grid fits and shows e
   await expect(natalNorthNode.locator(".full-chart__axis-point")).toHaveCSS("outline-style", "solid");
   await expect(report.locator(".full-chart__selection")).toContainText("Orb 2°18′");
   if (mobile) await expect(report.getByRole("status")).toBeInViewport();
+
+  const overflow = report.getByRole("button", { name: "Chart options", exact: true });
+  const menu = page.getByRole("dialog", { name: "Chart options", exact: true });
+  const filter = menu.getByRole("switch", { name: "Hide empty rows and columns", exact: true });
+  const aspectLabels = await grid.locator("tbody button").evaluateAll(buttons =>
+    buttons.map(button => button.getAttribute("aria-label")));
+  await expect(aspects.getByRole("switch")).toHaveCount(0);
+  await overflow.click();
+  await expect(filter).toHaveAttribute("aria-checked", "false");
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await expect(overflow).toBeFocused();
+  await expect(grid.getByRole("rowheader")).toHaveCount(7);
+  await expect(natalPositions).toHaveAttribute("colspan", "10");
+  const occupied = await grid.locator("tbody tr").evaluateAll(rows => rows.map(row =>
+    [...row.querySelectorAll("td")].map(cell => Boolean(cell.querySelector("button")))));
+  expect(occupied.every(row => row.some(Boolean))).toBe(true);
+  expect(occupied[0].every((_, column) => occupied.some(row => row[column]))).toBe(true);
+  expect(await grid.locator("tbody button").evaluateAll(buttons =>
+    buttons.map(button => button.getAttribute("aria-label")))).toEqual(aspectLabels);
+  await expect(aspect).toHaveAttribute("aria-pressed", "true");
+  expect(await region.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await overflow.click();
+  await expect(filter).toHaveAttribute("aria-checked", "true");
+  await filter.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(grid.getByRole("rowheader")).toHaveCount(17);
+  await expect(natalPositions).toHaveAttribute("colspan", "17");
 });
 
 for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
@@ -333,7 +363,9 @@ for (const height of [600, 1024]) for (const theme of ["light", "dark"]) {
         expect(await area.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
       }
       const close = report.getByRole("button", { name: kind === "sky" ? "Back" : "Close full-screen chart", exact: true });
-      const download = report.getByRole("button", { name: "Download", exact: true });
+      const download = report.getByRole("button", { name: "Download chart", exact: true });
+      await expect(download).toHaveAttribute("title", "Download chart");
+      await expect(download).toHaveText("");
       for (const action of [download, close]) {
         await expect(action).toBeInViewport();
         const { width, height } = (await action.boundingBox())!;

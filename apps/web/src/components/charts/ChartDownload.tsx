@@ -27,10 +27,12 @@ type ChartMenu = {
   items: (openAction: (action: () => void) => void) => ReactNode;
 };
 
-export function ChartDownload({ source, getWheel, menu }: {
+export function ChartDownload({ source, getWheel, menu, viewToggle, iconOnly = false }: {
   source?: ChartReportSource;
   getWheel: () => SVGSVGElement | null;
   menu?: ChartMenu;
+  viewToggle?: { label: string; checked: boolean; onToggle: () => void };
+  iconOnly?: boolean;
 }) {
   const id = useId();
   const phone = usePhoneChart();
@@ -78,29 +80,56 @@ export function ChartDownload({ source, getWheel, menu }: {
   }
 
   const downloadItemId = `${id}-download-item`;
+  const viewToggleId = `${id}-view-toggle`;
   const downloadLabel = `Download ${format.toUpperCase()}`;
   const menuLabel = menu?.label ?? "Chart options";
-  const firstMenuAction = source ? downloadItemId : menu?.initialActionId;
-  return <><div className="full-chart__export" hidden={!source && !phone}>
-    {source && <button id={`${id}-download-desktop`} type="button" className="full-chart__button chart-download-trigger" aria-expanded={panel === "options"}
-      onClick={event => void open("options", event.currentTarget)}><Download size={18} aria-hidden="true"/> Download</button>}
-    {(!menu || phone) && <button id={menu?.triggerId ?? `${id}-download-mobile`} type="button" className="full-chart__button chart-download-menu-trigger" aria-label={menuLabel} aria-haspopup="dialog" aria-expanded={panel !== null}
+  const showDownloadInMenu = source && (!viewToggle || phone);
+  const firstMenuAction = showDownloadInMenu ? downloadItemId : viewToggle ? viewToggleId : menu?.initialActionId;
+  return <><div className="full-chart__export" hidden={!source && !phone && !viewToggle}
+    style={viewToggle ? { display: "flex", gap: "var(--space-2)" } : undefined}>
+    {source && <button id={`${id}-download-desktop`} type="button" className="full-chart__button chart-download-trigger"
+      aria-expanded={panel === "options"} aria-label={iconOnly ? "Download chart" : undefined} title={iconOnly ? "Download chart" : undefined}
+      style={iconOnly ? { width: "var(--control-primary-height)", padding: 0 } : undefined}
+      onClick={event => void open("options", event.currentTarget)}>
+      <Download size={iconOnly ? 20 : 18} aria-hidden="true"/>
+      {!iconOnly && "Download"}
+    </button>}
+    {(!menu || phone || viewToggle) && <button id={menu?.triggerId ?? `${id}-download-mobile`} type="button" className="full-chart__button chart-download-menu-trigger"
+      aria-label={menuLabel} aria-haspopup="dialog" aria-expanded={panel === "menu" || (phone && panel === "options")}
+      style={viewToggle && !phone ? { display: "inline-flex", width: "var(--control-primary-height)", padding: 0 } : undefined}
       onClick={event => void open("menu", event.currentTarget)}><EllipsisVertical size={22} aria-hidden="true"/></button>}
     {panel && <ModalPortal key={panel} className="chart-download-modal" panelClassName="chart-download-panel"
       titleId={titleId} onClose={close} closeOnBackdrop initialFocusId={panel === "menu" ? firstMenuAction : `${id}-download-close`} restoreFocusId={returnFocus.current}>
       <header className="chart-download-header"><h3 id={titleId}>{panel === "menu" ? menuLabel : "Download chart"}</h3>
         <button id={`${id}-download-close`} className="full-chart__button" type="button" aria-label="Close" onClick={close}><X size={16} aria-hidden="true"/></button>
       </header>
-      {panel === "menu" ? <div role={menu ? "menu" : undefined} aria-label={menu?.label}>
-        {source && <button id={downloadItemId} type="button" role={menu ? "menuitem" : undefined} className="chart-download-menu-item" onClick={() => { setStatus("idle"); setPanel("options"); }}>
-          <Download size={20} aria-hidden="true"/> Download chart
+      {panel === "menu" ? <>
+        {(showDownloadInMenu || menu) && <div role={menu ? "menu" : undefined} aria-label={menu?.label}>
+          {showDownloadInMenu && <button id={downloadItemId} type="button" role={menu ? "menuitem" : undefined} className="chart-download-menu-item" onClick={() => { setStatus("idle"); setPanel("options"); }}>
+            <Download size={20} aria-hidden="true"/> Download chart
+          </button>}
+          {menu?.items(action => {
+            // Restore focus to the menu trigger before the next dialog takes it.
+            flushSync(close);
+            flushSync(action);
+          })}
+        </div>}
+        {viewToggle && <button id={viewToggleId} type="button" role="switch" aria-checked={viewToggle.checked}
+          className="chart-download-menu-item" style={{ justifyContent: "space-between" }} onClick={viewToggle.onToggle}>
+          {viewToggle.label}
+          <span aria-hidden="true" style={{
+            flex: "none", display: "flex", alignItems: "center", justifyContent: viewToggle.checked ? "end" : "start",
+            width: "var(--space-7)", height: "var(--size-2)", paddingInline: "var(--border-width-medium)",
+            border: "var(--border-width-thin) solid var(--line-strong)", borderRadius: "var(--radius-pill)",
+            background: viewToggle.checked ? "var(--accent)" : "var(--surface-2)",
+          }}>
+            <span style={{
+              width: "var(--space-3)", height: "var(--space-3)", borderRadius: "var(--radius-pill)",
+              background: viewToggle.checked ? "var(--bg)" : "var(--muted)",
+            }} />
+          </span>
         </button>}
-        {menu?.items(action => {
-          // Restore focus to the menu trigger before the next dialog takes it.
-          flushSync(close);
-          flushSync(action);
-        })}
-      </div> : <fieldset className="chart-download-fields" disabled={status === "busy"}>
+      </> : <fieldset className="chart-download-fields" disabled={status === "busy"}>
         <div><span>Format</span><SegmentedControl ariaLabel="Format" value={format} onChange={value => { setFormat(value); setStatus("idle"); }}
           options={[{ value: "pdf", label: "PDF" }, { value: "png", label: "PNG" }]} /></div>
         <div><span>Include</span><SegmentedControl ariaLabel="Include" value={scope} onChange={value => { setScope(value); setStatus("idle"); }}
