@@ -1,6 +1,8 @@
 import { FloatingTooltipPortal } from "../../components/ui/FloatingTooltip";
 import { AspectBadge } from "../../components/charts/AspectBadge";
 import {PublishedMonthlyOverview} from './PublishedMonthlyOverview';
+import { CalendarActivityGuidance } from "./CalendarActivityGuidance";
+import { calendarLocationFromParams } from "./calendarSubscription";
 import { calendarWeeklyDayParagraphs } from './calendarWeeklyPresentation';
 import { CalendarPassageProse } from './CalendarPassageProse';
 import { calendarPassageRequestKeys, useCalendarPassages } from './useCalendarPassages';
@@ -231,7 +233,8 @@ function calendarRouteStateFromUrl(fallbackDate: string) {
     const eventId = params.get("event");
     let eventTimeZone = params.get("timeZone");
     try { if (eventTimeZone) new Intl.DateTimeFormat("en", { timeZone: eventTimeZone }); } catch { eventTimeZone = null; }
-    return { view, date, eventId, eventTimeZone };
+    const eventLocation = eventId?.startsWith("daily-") ? calendarLocationFromParams(params) : undefined;
+    return { view, date, eventId, eventTimeZone, eventLocation };
   } catch {
     return null;
   }
@@ -2631,6 +2634,8 @@ export function LunarCalendar({
     ].filter(Boolean).join(" · "),
     onCheckIn: () => setCheckInOpen(true),
     onOpenEvent: openEventReading,
+    planningTimeZone: linkedReading ? undefined : zone,
+    planningLocation: location,
     journalAction: selectedDay ? <>
       {journalAction(selectedDayJournalEvent ?? selectedPrimaryLunation, selectedDay.dateKey)}
       {activeSeasonEvent?.id !== selectedDayJournalEvent?.id && journalAction(activeSeasonEvent, selectedDay.dateKey)}
@@ -3054,6 +3059,7 @@ export function LunarCalendar({
             </div>
             </section>
             <PublishedMonthlyOverview month={calendar.month} timeZone={calendar.timeZone}/>
+            {selectedDay && !daySlideoutOpen && !linkedReading && <CalendarActivityGuidance date={selectedDay.dateKey} timeZone={zone} location={location} />}
             {seasonPill}
           </div>
           <section className="lunar-month-agenda" aria-label="Major events this month">
@@ -3121,6 +3127,7 @@ export function LunarCalendar({
       {linkedReading?.eventId && <CalendarLinkedReading
         key={`${linkedReading.eventId}:${linkedReading.date}:${linkedReading.eventTimeZone}`}
         id={linkedReading.eventId} date={linkedReading.date} timeZone={linkedReading.eventTimeZone ?? zone}
+        location={linkedReading.eventLocation}
         onClose={() => { setLinkedReading(null); updateCalendarRouteUrl(viewMode, selectedDateKey, "replace"); }}
       />}
       {readingEvent && !readingReady && (
@@ -3236,7 +3243,7 @@ export function LunarCalendar({
           onLinkReady={() => {
             setSubscribed(true);
           }}
-          timeZone={location.timeZone ?? "UTC"}
+          location={location}
         />
       )}
     </section>

@@ -121,7 +121,10 @@ export async function verifyCalendar2027ApprovedReadings() {
   const fixture = await calendarSubscriptionFixture();
   try {
     await installCalendarApprovedSnapshot(fixture.db, snapshot);
-    const subscription = (await fixture.invoke("/api/calendar-subscriptions", "POST", { include: [...calendarFeedCategories], reminder: "None", timeZone: "America/New_York" })).json().subscription;
+    const include = calendarFeedCategories.filter(category => category !== "daily-guidance");
+    const created = await fixture.invoke("/api/calendar-subscriptions", "POST", { include, reminder: "None", timeZone: "America/New_York" });
+    assert.equal(created.status, 201);
+    const subscription = created.json().subscription;
     const feed = await fixture.invoke(`/feed/${subscription.token}.ics`);
     assert.equal(feed.status, 200);
     const entries = feed.body.replace(/\r\n[ \t]/gu, "").split("BEGIN:VEVENT");

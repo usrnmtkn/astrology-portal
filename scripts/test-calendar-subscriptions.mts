@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { calendarSubscriptionFixture } from "../tests/helpers/calendar-subscription-fixture.js";
 import { escapeCalendarText, foldCalendarLine, serializeCalendarFeed, selectCalendarFeedCopy } from "../api/_lib/calendar-feed.js";
 import { getCalendarSubscriptionEvents, getLunarCalendarMonth } from "../apps/web/src/services/ephemeris.js";
-import { calendarSubscriptionUrls, calendarFeedCategories } from "../apps/web/src/features/calendar/calendarSubscription.js";
+import { calendarSubscriptionUrls, calendarFeedCategories, calendarLocationParams } from "../apps/web/src/features/calendar/calendarSubscription.js";
+import { calendarPlanetaryDay, shiftCalendarDate } from "../api/_lib/calendar-planetary-planning.js";
+import { planetaryHourCycle } from "../src/shared/features/calendar/calendarPlanetaryHours.js";
 import { calendarLocalDateKey } from "../apps/web/src/features/calendar/calendarPhaseLabel.js";
 import { calendarSkyV4LunationContentKey, calendarEventGeneratedContentKeys } from "../apps/web/src/features/calendar/calendarContentKeys.js";
 import { verifyCalendarFeedRuntimeImports } from "../tests/helpers/calendar-feed-runtime.mts";
@@ -198,7 +200,8 @@ try {
   for (const event of events2027.filter(event => isHandoffKeyEvent(event))) {
     assert(keyFeed.includes(`event=${encodeURIComponent(event.id)}`), `${event.title}: existing key subscriptions receive 2027 highlights`);
   }
-  const allSub = (await fixture.invoke("/api/calendar-subscriptions", "POST", { ...options, include: [...calendarFeedCategories] })).json().subscription;
+  const standardCategories = calendarFeedCategories.filter(category => category !== "daily-guidance");
+  const allSub = (await fixture.invoke("/api/calendar-subscriptions", "POST", { ...options, include: standardCategories })).json().subscription;
   const allFeed = await fixture.invoke(`/feed/${allSub.token}.ics`);
   assert.equal(allFeed.status, 200);
   const allEntries = allFeed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT");
@@ -258,7 +261,7 @@ try {
   const lateEastern = events2028.filter(event => calendarLocalDateKey(event.startsAt, options.timeZone) === "2027-12-31");
   assert(lateEastern.length > 0, "Exercise a 2027 local event whose exact UTC instant falls in 2028");
   for (const event of lateEastern) assert(allEntries.some(entry => entry.includes(`event=${encodeURIComponent(event.id)}`)), "Late December 31 events are not cut off at UTC New Year");
-  const tokyoSub = (await fixture.invoke("/api/calendar-subscriptions", "POST", { ...options, include: [...calendarFeedCategories], timeZone: "Asia/Tokyo" })).json().subscription;
+  const tokyoSub = (await fixture.invoke("/api/calendar-subscriptions", "POST", { ...options, include: standardCategories, timeZone: "Asia/Tokyo" })).json().subscription;
   const tokyoFeed = (await fixture.invoke(`/feed/${tokyoSub.token}.ics`)).body.replace(/\r\n /gu, "");
   const earlyTokyo = (await getCalendarSubscriptionEvents(2025)).filter(event => calendarLocalDateKey(event.startsAt, "Asia/Tokyo") === "2026-01-01");
   assert(earlyTokyo.some(event => event.title === "Moon trine Pluto" && Math.abs(Date.parse(event.startsAt) - Date.parse("2025-12-31T17:34:39Z")) <= 2000));
@@ -291,6 +294,74 @@ try {
   const phaseKey = "fallback-hook/moon-phase/first-quarter";
   const retiredPhase = new Map([[phaseKey, { content_key: phaseKey, state: "retired", revision: 1 } as any]]);
   assert.equal(calendarFeedCopyReader(retiredPhase).eventBody(quarter, options.timeZone, events2027), "", "Retired quarter copy cannot reappear through a bundled fallback");
+  const city = { latitude: 40.7128, longitude: -74.006, label: "New York" };
+  // Gadbury's Diary for 1694 and Simotta's Theater of the Planetary Houres
+  // give the weekday rulers and continue the sequence through sunset.
+  const bookTable = [
+    ["Sun", "Jupiter"], ["Moon", "Venus"], ["Mars", "Saturn"], ["Mercury", "Sun"],
+    ["Jupiter", "Moon"], ["Venus", "Mars"], ["Saturn", "Mercury"]
+  ];
+  for (const [index, [firstDay, firstNight]] of bookTable.entries()) {
+    const date = shiftCalendarDate("2026-10-25", index);
+    const cycle = planetaryHourCycle(date, `${date}T08:02:00Z`, `${date}T16:02:00Z`, `${shiftCalendarDate(date, 1)}T08:02:00Z`);
+    assert.equal(cycle[0].ruler, firstDay);
+    assert.equal(cycle[12].ruler, firstNight);
+    assert.equal(Date.parse(cycle[0].end) - Date.parse(cycle[0].start), 40 * 60_000);
+    assert.equal(Date.parse(cycle[12].end) - Date.parse(cycle[12].start), 80 * 60_000);
+  }
+  const references = [
+    ["2026-03-08", 23, "11:19", "22:55"], ["2026-11-01", 25, "11:26", "21:52"]
+  ] as const;
+  for (const [date, hours, rise, set] of references) {
+    const planning = await calendarPlanetaryDay(date, options.timeZone, city);
+    assert.equal(planning.hours[0].planetaryDate, shiftCalendarDate(date, -1), "Predawn slots follow yesterday's planetary cycle");
+    assert.equal(planning.hours.find(hour => hour.period === "day")?.ruler, "Sun");
+    assert(planning.hours.every((hour, index) => !index || hour.start === planning.hours[index - 1].end));
+    assert.equal(Date.parse(planning.hours.at(-1)!.end) - Date.parse(planning.hours[0].start), hours * 3_600_000);
+    assert.equal(planning.hours.filter(hour => hour.period === "day").length, 12);
+    const sunrise = planning.hours.find(hour => hour.period === "day")!.start;
+    const sunset = planning.hours.find(hour => hour.planetaryDate === date && hour.period === "night")!.start;
+    assert(Math.abs(Date.parse(sunrise) - Date.parse(`${date}T${rise}:00Z`)) <= 60_000);
+    assert(Math.abs(Date.parse(sunset) - Date.parse(`${date}T${set}:00Z`)) <= 60_000);
+  }
+  const polar = await calendarPlanetaryDay("2026-06-21", "Europe/Oslo", { latitude: 69.6492, longitude: 18.9553, label: "Tromsø" });
+  assert.deepEqual(polar.hours, [], "Missing sunrise or sunset does not create artificial hour windows");
+  const planningOptions = { ...options, include: [...calendarFeedCategories] };
+  assert.equal((await fixture.invoke("/api/calendar-subscriptions", "POST", planningOptions)).status, 400);
+  assert.equal((await fixture.invoke("/api/calendar-subscriptions", "POST", { ...planningOptions, location: { ...city, longitude: 181 } })).status, 400);
+  const planningSubscription = await fixture.invoke("/api/calendar-subscriptions", "POST", { ...planningOptions, location: city });
+  assert.equal(planningSubscription.status, 201);
+  const savedPlan = planningSubscription.json().subscription;
+  const planningFeedPath = `/feed/${savedPlan.token}.ics`;
+  const planningFeed = await fixture.invoke(planningFeedPath);
+  assert.equal(planningFeed.status, 200);
+  assert(planningFeed.chunkCount > 1 && planningFeed.maxChunkBytes <= 65_536);
+  assert(planningFeed.body.endsWith("END:VCALENDAR\r\n"));
+  const dailyEntries = planningFeed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").filter(entry => entry.includes("CATEGORIES:daily-guidance"));
+  const currentYear = Number(calendarLocalDateKey(new Date().toISOString(), options.timeZone).slice(0, 4));
+  assert.equal(dailyEntries.length, (Date.UTC(currentYear + 2, 0, 1) - Date.UTC(currentYear, 0, 1)) / 86_400_000);
+  const date = "2026-11-01";
+  const id = `daily-${date}`;
+  const params = new URLSearchParams(calendarLocationParams(city));
+  const dailyPath = readingPath(id, date);
+  assert.equal((await fixture.invoke(dailyPath)).status, 400);
+  assert.equal((await fixture.invoke(`${readingPath(id, "2026-11-02")}&${params}`)).status, 404);
+  const dailyReading = await fixture.invoke(`${dailyPath}&${params}`);
+  assert.equal(dailyReading.status, 200);
+  const reading = dailyReading.json().reading;
+  assert.equal(reading.start, date);
+  assert.match(reading.body, /Courtship · Venus hours/u);
+  assert.match(reading.body, /Leisure · Venus hours/u);
+  assert(!/\b(?:Moon|Mars|Sun|Neptune) hours|\{\{/u.test(reading.body));
+  const planningEntry = dailyEntries.find(entry => entry.includes(`UID:${id}@tldrastro`));
+  assert(planningEntry?.includes(escapeCalendarText(calendarFeedDescription(reading.body, reading.url))));
+  for (const value of [savedPlan.token, savedPlan.manageToken]) assert(!reading.url.includes(value));
+  const disabled = await fixture.invoke("/api/calendar-subscriptions", "PATCH",
+    { ...savedPlan, ...options, expectedUpdatedAt: savedPlan.updatedAt });
+  assert.equal(disabled.status, 200);
+  const stored = (await fixture.db.query("select latitude, longitude, location_label from calendar_subscriptions")).rows;
+  assert(stored.every(row => row.latitude === null && row.longitude === null && row.location_label === null));
+  assert(!(await fixture.invoke(planningFeedPath)).body.includes("CATEGORIES:daily-guidance"));
   console.log("PASS calendar subscriptions: actual handlers + PostgreSQL migration, unique URLs, auth/RLS, draft/publish/edit/cancel, same-URL refresh, ETag, reminders, full text, UTF-8 folding, provider links and calculation parity");
 } finally { await fixture.close(); }
 await verifyCalendar2027ApprovedReadings();

@@ -5,10 +5,12 @@ import { AstroGlyph } from "./AstroGlyph";
 import { CalendarKindTag } from "./CalendarKindTag";
 import { ModalDialog } from "../../components/ModalDialog";
 import type { CalendarEventKind } from "./calendarKinds";
+import type { LocationInput } from "../../types";
 
 const feedItems = [
   { key: "lunations", name: "Moon phases & eclipses", hint: "New, full, first and last quarter Moons", icon: "🌑🌕", kind: "lunation" as const, on: true },
   { key: "void-moons", name: "Void-of-course Moon", hint: "Complete start and end times", icon: "VOC", kind: "void" as const, on: true },
+  { key: "daily-guidance", name: "Daily planning guidance", hint: "Planetary hours", icon: "☉", kind: "note" as const, on: false },
   { key: "moon-signs", name: "Moon sign changes", hint: "Every 2–3 days", icon: "☽→♈", kind: "moon" as const, on: false },
   { key: "seasons", name: "Season changes", hint: "Sun enters a new sign", icon: "☉→♎", kind: "season" as const, on: true },
   { key: "ingresses", name: "Planet ingresses", hint: "Planets entering signs", icon: "♀→♏", kind: "ingress" as const, on: true },
@@ -38,11 +40,12 @@ function FeedTag({
   return <CalendarKindTag glyph={icon} kind={kind} />;
 }
 
-export function CalendarSubscribeSheet({ timeZone, onClose, onLinkReady }: {
-  timeZone: string;
+export function CalendarSubscribeSheet({ location, onClose, onLinkReady }: {
+  location: LocationInput;
   onClose: () => void;
   onLinkReady: () => void;
 }) {
+  const { label, latitude, longitude, timeZone = "UTC" } = location;
   const [subscription, setSubscription] = useState(loadCalendarSubscription);
   const [enabled, setEnabled] = useState<Record<string, boolean>>(() => Object.fromEntries(
     feedItems.map(item => [item.key, subscription ? subscription.include.includes(item.key) : item.on])
@@ -60,7 +63,8 @@ export function CalendarSubscribeSheet({ timeZone, onClose, onLinkReady }: {
     if (saving.current || !include.length) return;
     saving.current = true; setBusy(true); setError("");
     try {
-      const saved = await saveCalendarSubscription({ include, reminder, timeZone }, subscription);
+      const planningLocation = include.includes("daily-guidance") ? { label, latitude, longitude } : undefined;
+      const saved = await saveCalendarSubscription({ include, reminder, timeZone, location: planningLocation }, subscription);
       setSubscription(saved); setStep("ready"); onLinkReady();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Your calendar link could not be saved. Please try again."); }
     finally { saving.current = false; setBusy(false); }
@@ -88,7 +92,7 @@ export function CalendarSubscribeSheet({ timeZone, onClose, onLinkReady }: {
               className={`calendar-subscribe__row${enabled[item.key] ? " is-on" : ""}${index === 0 ? " is-first" : ""}${index === feedItems.length - 1 ? " is-last" : ""}`}
               onClick={() => setEnabled(current => ({ ...current, [item.key]: !current[item.key] }))} role="switch" type="button">
               <FeedTag icon={item.icon} kind={item.kind} weekly={"weekly" in item && item.weekly} />
-              <span className="calendar-subscribe__copy"><strong>{item.name}</strong><small>{item.hint}</small></span>
+              <span className="calendar-subscribe__copy"><strong>{item.name}</strong><small>{item.key === "daily-guidance" ? `Reading links include your Calendar location (${label})` : item.hint}</small></span>
               <span className="calendar-subscribe__switch" aria-hidden="true" />
             </button>
           </li>)}</ul>

@@ -1,7 +1,25 @@
-export const calendarFeedCategories = ["lunations", "void-moons", "moon-signs", "seasons", "ingresses", "retrogrades", "key", "weekly", "aspects"] as const;
+export const calendarFeedCategories = ["lunations", "void-moons", "daily-guidance", "moon-signs", "seasons", "ingresses", "retrogrades", "key", "weekly", "aspects"] as const;
 export type CalendarFeedCategory = typeof calendarFeedCategories[number];
 export const calendarReminders = ["None", "At the time", "Day before"] as const;
-export type CalendarSubscriptionOptions = { include: CalendarFeedCategory[]; reminder: typeof calendarReminders[number]; timeZone: string };
+export type CalendarLocation = { latitude: number; longitude: number; label: string };
+export type CalendarSubscriptionOptions = { include: CalendarFeedCategory[]; reminder: typeof calendarReminders[number]; timeZone: string; location?: CalendarLocation };
+export function validCalendarLocation(value: unknown): value is CalendarLocation {
+  if (!value || typeof value !== "object") return false;
+  const { latitude, longitude, label } = value as Partial<CalendarLocation>;
+  return typeof latitude === "number" && Number.isFinite(latitude) && Math.abs(latitude) <= 90
+    && typeof longitude === "number" && Number.isFinite(longitude) && Math.abs(longitude) <= 180
+    && typeof label === "string" && label.trim().length > 0 && label.length <= 200 && !/[\x00-\x1f\x7f]/u.test(label);
+}
+export function calendarLocationParams(location?: CalendarLocation): Record<string, string> {
+  return location ? { latitude: String(location.latitude), longitude: String(location.longitude), locationLabel: location.label } : {};
+}
+export function calendarLocationFromParams(params: URLSearchParams): CalendarLocation | undefined {
+  const latitude = params.get("latitude");
+  const longitude = params.get("longitude");
+  if (!latitude?.trim() || !longitude?.trim()) return undefined;
+  const location = { latitude: Number(latitude), longitude: Number(longitude), label: params.get("locationLabel") ?? "" };
+  return validCalendarLocation(location) ? location : undefined;
+}
 export type CalendarSubscription = CalendarSubscriptionOptions & { token: string; manageToken: string; updatedAt: string };
 export type CalendarFeedEvent = {
   title: string; description: string; start: string; end: string; allDay: boolean;
