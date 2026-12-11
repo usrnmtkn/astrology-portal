@@ -157,9 +157,12 @@ test("daily planning retries a temporary outage and handles an unavailable day",
     await route.fulfill({ status, json: status === 200 ? { reading: { id, body: daily } } : {} });
   });
   await page.goto("/#calendar?view=day&date=2026-11-01");
-  await expect(page.getByText("Daily planning couldn’t load.")).toBeVisible();
+  const error = page.getByRole("region", { name: "Daily planning couldn’t load.", exact: true });
+  await expect(error.getByRole("alert")).toBeVisible();
+  const retry = error.getByRole("button", { name: "Try again", exact: true });
+  await expect(retry).toHaveCSS("border-top-style", "none");
   status = 200;
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await retry.click();
   const panel = page.getByRole("region", { name: "Daily planning", exact: true });
   await expect(panel).toContainText("Courtship · Venus hours");
   status = 404;

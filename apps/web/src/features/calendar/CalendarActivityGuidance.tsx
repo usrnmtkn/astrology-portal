@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FormattedProse } from '../../components/FormattedProse';
+import { PageLoadError } from '../../components/PageLoading';
 import { subscribeToContentUpdates, subscribeToContentRevalidation } from '../../services/contentUpdateSignal';
 import { calendarLocationParams, type CalendarLocation } from './calendarSubscription';
 
@@ -28,7 +29,7 @@ export function CalendarActivityGuidance({ date, timeZone, location, nested = fa
     return () => controller.abort();
   }, [date, timeZone, latitude, longitude, label, key, version]);
   if (state.key !== key) return <p role="status">Loading daily planning…</p>;
-  if (state.error) return <p role="status">Daily planning couldn’t load. <button type="button" className="learn-jump__link" onClick={retry}>Try again</button></p>;
+  if (state.error) return <PageLoadError message="Daily planning couldn’t load." onRetry={retry} />;
   if (!state.body) return null;
   const Heading = nested ? 'h3' : 'h2';
   const dateLabel = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
