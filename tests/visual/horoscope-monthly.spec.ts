@@ -207,9 +207,10 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await page.goBack();await expect(calendarOverview.locator('p')).toHaveText(summary.split('\n\n'));
    await page.goForward();await expect(overview).toContainText('Your complete monthly fixture ends here.');
    await page.goBack();await page.reload();await expect(calendarOverview.locator('p')).toHaveText(summary.split('\n\n'));
-   readerMode='error';await page.reload();await expect(page.getByRole('alert').filter({hasText:'The monthly overview could not load.'})).toBeVisible();
+   const calendarOverviewError=page.getByRole('region',{name:'The monthly overview could not load.',exact:true});
+   readerMode='error';await page.reload();await expect(calendarOverviewError.getByRole('alert')).toBeVisible();
    await expect(calendarOverview).toHaveCount(0);await expect(grid).toBeVisible();
-   readerMode='normal';await page.getByRole('button',{name:'Try again',exact:true}).click();
+   readerMode='normal';await calendarOverviewError.getByRole('button',{name:'Try again',exact:true}).click();
    await expect(calendarOverview.locator('p')).toHaveText(summary.split('\n\n'));
    readerMode='empty';await page.reload();
    await expect(grid).toBeVisible();await expect(page.getByText('Loading the monthly overview…',{exact:true})).toHaveCount(0);

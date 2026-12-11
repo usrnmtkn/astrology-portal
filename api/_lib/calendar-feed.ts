@@ -11,6 +11,8 @@ import { calendarFeedCopyReader, calendarWeekCopyKeys } from "./calendar-feed-co
 import { calendarFeedDescription, calendarReadingUrl } from "../../apps/web/src/features/calendar/calendarFeedPreview.js";
 import { allCalendarRows } from "./calendar-subscriptions.js";
 import { isGovernedReaderEligible } from "../../apps/web/src/content/fallbackArchitectureV3/resolver/readerEligibility.browser.js";
+import { calendarActivityGuidance, calendarActivityBody } from "../../src/shared/features/calendar/calendarActivityGuidance.js";
+import { calendarPlanetaryDay, shiftCalendarDate } from "./calendar-planetary-planning.js";
 
 export type FeedEntry = CalendarFeedEvent & { readingId: string; sourceUrl?: string; uid: string; modified: string; sequence: number; cancelled?: boolean };
 const factCache = new Map<string, Promise<LunarCalendarEvent[]>>();
@@ -83,31 +85,37 @@ async function publishedCopy(events: LunarCalendarEvent[]) {
 }
 const factsModified = "2026-11-18T00:05:00Z";
 export async function buildCalendarFeedEntries(options: CalendarSubscriptionOptions, origin: string, now = new Date(), onlyId?: string): Promise<FeedEntry[]> {
-  const year = Number(calendarLocalDateKey(now.toISOString(), options.timeZone).slice(0, 4));
+  const dailyDate = onlyId?.startsWith("daily-") ? onlyId.slice(6) : null;
+  const year = Number((dailyDate ?? calendarLocalDateKey(now.toISOString(), options.timeZone)).slice(0, 4));
   const firstDate = `${year}-01-01`, untilDate = `${year + 2}-01-01`;
   const start = zonedDateTimeToUtc(firstDate, "12:00 AM", options.timeZone);
   const end = zonedDateTimeToUtc(untilDate, "12:00 AM", options.timeZone);
   const firstUTCYear = start.getUTCFullYear(), lastUTCYear = new Date(end.getTime() - 1).getUTCFullYear();
   const years = onlyId?.startsWith("event-") ? [] : onlyId ? [year - 1, year, year + 1]
     : Array.from({ length: lastUTCYear - firstUTCYear + 1 }, (_, index) => firstUTCYear + index);
-  const includeVoidOfCourse = options.include.includes("void-moons") && (!onlyId || onlyId.startsWith("void-"));
-  const collected = (await Promise.all(years.map(year => yearFacts(year, includeVoidOfCourse)))).flat();
+  const planningLocation = options.include.includes("daily-guidance") && (!onlyId || dailyDate) ? options.location : undefined;
+  const exportVoidOfCourse = options.include.includes("void-moons") && (!onlyId || onlyId.startsWith("void-"));
+  const collected = (await Promise.all(years.filter(value => value >= 2020 && value <= 2100)
+    .map(year => yearFacts(year, exportVoidOfCourse || Boolean(planningLocation))))).flat();
   // A void interval can be present in both adjacent UTC-year scans.
   const allFacts = [...new Map(collected.map(event => [event.id, event])).values()]
     .map(event => ({ ...event, dateKey: calendarLocalDateKey(event.startsAt, options.timeZone) }));
   const facts = allFacts.filter(event => {
     if (onlyId && event.id !== onlyId) return false;
     if (event.type === "void") {
-      return includeVoidOfCourse && Boolean(onlyId || event.endsAt
+      return exportVoidOfCourse && Boolean(onlyId || event.endsAt
         && Date.parse(event.startsAt) < end.getTime() && Date.parse(event.endsAt) > start.getTime());
     }
     if (!onlyId && (event.dateKey < firstDate || event.dateKey >= untilDate)) return false;
     const category = eventFeedCategory(event);
     return options.include.includes(category) || options.include.includes("key") && isHandoffKeyEvent(event, event.dateKey);
   });
+  const planningFacts = !planningLocation ? [] : dailyDate
+    ? allFacts.filter(event => event.dateKey === dailyDate)
+    : allFacts.filter(event => event.dateKey >= firstDate && event.dateKey < untilDate);
   const [copy, custom] = await Promise.all([
-    publishedCopy(facts),
-    allCalendarRows<CalendarFeedEventRecord>("calendar_feed_events", { select: "id,published,cancelled,revision,published_at", published: "not.is.null", order: "id.asc" })
+    publishedCopy(planningLocation ? planningFacts : facts),
+    dailyDate ? [] : allCalendarRows<CalendarFeedEventRecord>("calendar_feed_events", { select: "id,published,cancelled,revision,published_at", published: "not.is.null", order: "id.asc" })
   ]);
   const reader = calendarFeedCopyReader(copy.publications, copy.rows);
   // Bundled compositions can depend on several published sources. Advance
@@ -127,8 +135,26 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
       allDay: false, category: eventFeedCategory(event), url: calendarReadingUrl(origin, event.dateKey, event.id, options.timeZone),
       ...version(text?.updatedAt) };
   });
+  if (planningLocation) {
+    const through = dailyDate ? shiftCalendarDate(dailyDate, 1) : untilDate;
+    for (let date = dailyDate ?? firstDate; date < through; date = shiftCalendarDate(date, 1)) {
+      const id = `daily-${date}`;
+      const hours = await calendarPlanetaryDay(date, options.timeZone, planningLocation);
+      const readings = calendarActivityGuidance(date, allFacts, event => {
+        const text = event.type === "aspect" || event.type === "void" ? null
+          : selectCalendarFeedCopy(contentKeys(event), event.dateKey, copy.rows, copy.publications);
+        return text?.body ?? reader.eventBody(event, options.timeZone, allFacts);
+      }, options.timeZone);
+      entries.push({
+        readingId: id, uid: `${id}@tldrastro`, title: "Daily planning · Love, work, creativity & rest",
+        description: calendarActivityBody(readings, options.timeZone, hours),
+        start: date, end: shiftCalendarDate(date, 1), allDay: true, category: "daily-guidance",
+        url: calendarReadingUrl(origin, date, id, options.timeZone, planningLocation), ...version()
+      });
+    }
+  }
   // Weekly entries have a dated identity and the same full reading as their app link.
-  if (options.include.includes("weekly")) {
+  if (options.include.includes("weekly") && (!onlyId || onlyId.startsWith("week-"))) {
     for (let day = new Date(Date.UTC(year, 0, 1)); day.getUTCFullYear() <= year + 1; day = new Date(day.getTime() + 86400000)) {
       if (day.getUTCDay() !== 1) continue;
       const id = `week-${day.toISOString().slice(0, 10)}`;

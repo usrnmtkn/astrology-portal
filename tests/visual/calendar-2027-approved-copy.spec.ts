@@ -15,7 +15,10 @@ let fixture: Awaited<ReturnType<typeof calendarSubscriptionFixture>>;
 let feedEntries: string[];
 test.beforeAll(async () => {
   fixture = await calendarSubscriptionFixture(); await installCalendarApprovedSnapshot(fixture.db, snapshot);
-  const subscription = (await fixture.invoke("/api/calendar-subscriptions", "POST", { include: [...calendarFeedCategories], reminder: "None", timeZone: "America/New_York" })).json().subscription;
+  const include = calendarFeedCategories.filter(category => category !== "daily-guidance");
+  const created = await fixture.invoke("/api/calendar-subscriptions", "POST", { include, reminder: "None", timeZone: "America/New_York" });
+  expect(created.status).toBe(201);
+  const subscription = created.json().subscription;
   const feed = await fixture.invoke(`/feed/${subscription.token}.ics`);
   expect(feed.status).toBe(200);
   feedEntries = feed.body.replace(/\r\n[ \t]/gu, "").split("BEGIN:VEVENT");

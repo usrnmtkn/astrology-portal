@@ -109,6 +109,70 @@ test("a day with two void windows shows both and subscriptions can exclude them"
   expect(feed).not.toContain("CATEGORIES:void-moons");
 });
 
+for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
+  test(`planetary-hour planning and its optional feed link reload at ${width}px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: 950 });
+    await page.addInitScript(theme => localStorage.setItem("tldrastro:theme", theme), theme);
+    const date = "2026-11-01";
+    await page.goto(`/#calendar?view=day&date=${date}`);
+    const panel = page.getByRole("region", { name: "Daily planning", exact: true });
+    await expect(panel).toContainText("Courtship · Venus hours", { timeout: 45_000 });
+    await expect(panel).toContainText("Leisure · Venus hours");
+    expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+    const planning = await panel.innerText();
+    await page.reload();
+    await expect(panel).toHaveText(planning, { timeout: 45_000, useInnerText: true });
+
+    const sheet = await openSheet(page, date);
+    const planningSwitch = sheet.getByRole("switch", { name: "Daily planning guidance", exact: true });
+    await expect(planningSwitch).toHaveAttribute("aria-checked", "false");
+    await expect(planningSwitch).toContainText("New York");
+    await planningSwitch.click();
+    await sheet.getByRole("button", { name: "Create my calendar link" }).click();
+    const url = await sheet.getByRole("textbox", { name: "Calendar subscription URL" }).inputValue();
+    const feed = await page.evaluate(async url => {
+      const response = await fetch(url);
+      return { status: response.status, body: await response.text() };
+    }, url);
+    expect(feed.status).toBe(200);
+    const entry = feed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").find(entry => entry.includes(`UID:daily-${date}@tldrastro`));
+    const linked = entry?.match(/\r\nURL:([^\r\n]+)/u)?.[1];
+    expect(linked).toBeTruthy();
+    const { search, hash } = new URL(linked!);
+    await page.goto(`/${search}${hash}`);
+    const dialog = page.getByRole("dialog", { name: "Daily planning · Love, work, creativity & rest", exact: true });
+    await expect(dialog).toContainText("Courtship · Venus hours", { timeout: 45_000 });
+    await expect(dialog).toContainText("New York");
+    await page.reload();
+    await expect(dialog).toContainText("Leisure · Venus hours", { timeout: 45_000 });
+  });
+}
+
+test("daily planning retries a temporary outage and handles an unavailable day", async ({ page }) => {
+  const daily = "**Love**\n\nCourtship · Venus hours";
+  let status = 503;
+  await page.route("**/api/calendar-reading?id=daily-*&*", async route => {
+    const id = new URL(route.request().url()).searchParams.get("id");
+    await route.fulfill({ status, json: status === 200 ? { reading: { id, body: daily } } : {} });
+  });
+  await page.goto("/#calendar?view=day&date=2026-11-01");
+  const error = page.getByRole("status").filter({ hasText: "Daily planning couldn’t load." });
+  await expect(error).toBeVisible();
+  const retry = error.getByRole("button", { name: "Try again", exact: true });
+  await expect(retry).toHaveCSS("border-top-style", "none");
+  status = 200;
+  await retry.click();
+  const panel = page.getByRole("region", { name: "Daily planning", exact: true });
+  await expect(panel).toContainText("Courtship · Venus hours");
+  status = 404;
+  const response = page.waitForResponse(response => new URL(response.url()).searchParams.get("id") === "daily-2026-11-01" && response.status() === 404);
+  await page.reload();
+  await response;
+  await expect(page.getByRole("status").filter({ hasText: "Loading daily planning" })).toHaveCount(0);
+  await expect(panel).toHaveCount(0);
+});
+
 test("2027 subscriptions export every selected event and open a quarter reading", async ({ page }) => {
   test.setTimeout(90000);
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));

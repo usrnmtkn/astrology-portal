@@ -77,7 +77,7 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
       ? route.fulfill({ status: 503, json: { error: 'Synthetic failure' } })
       : route.fulfill({ json: readerResponse([row]) }));
     await page.goto('/?date=2026-10-25#calendar?view=month&date=2026-10-25');
-    const card = page.locator('.lunar-month-overview--monthly');
+    const card = page.getByRole('region', { name: 'October 2026 Overview', exact: true });
     await expect(card).toContainText('Complete TLDR final sentence.');
     await expect(card.locator('.lunar-month-overview__label')).toHaveText('TLDR');
     await expect(card.getByRole('heading')).toHaveClass('sr-only');
@@ -97,9 +97,10 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await expect(card).toContainText('Complete TLDR final sentence.');
     failure = true;
     await page.reload();
-    await expect(page.getByText('The monthly overview could not load.', { exact: true })).toBeVisible();
+    const overviewError = page.getByRole('region', { name: 'The monthly overview could not load.', exact: true });
+    await expect(overviewError.getByRole('alert')).toBeVisible();
     failure = false;
-    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    await overviewError.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(card).toContainText('Complete TLDR final sentence.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
