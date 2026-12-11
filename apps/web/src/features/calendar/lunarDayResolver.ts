@@ -56,7 +56,9 @@ function durationMinutes(start?: string, end?: string) {
   return Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60_000));
 }
 
-function eventTransitType(event: LunarCalendarEvent): LunarDayTransitType {
+type DayModifier = LunarCalendarEvent & { type: Exclude<LunarCalendarEvent["type"], "void"> };
+
+function eventTransitType(event: DayModifier): LunarDayTransitType {
   if (event.eclipseType || event.title.toLowerCase().includes("eclipse")) return "eclipse";
   if (event.type === "station" && event.title.toLowerCase().includes("retrograde") && !event.title.toLowerCase().includes("stations")) {
     return "retrograde";
@@ -90,7 +92,7 @@ function bodiesForEvent(event: LunarCalendarEvent) {
   return [];
 }
 
-function relationForEvent(event: LunarCalendarEvent): LunarDayTransit["relation"] {
+function relationForEvent(event: DayModifier): LunarDayTransit["relation"] {
   const type = eventTransitType(event);
 
   if (type === "retrograde") return "retrograde";
@@ -101,7 +103,7 @@ function relationForEvent(event: LunarCalendarEvent): LunarDayTransit["relation"
   return undefined;
 }
 
-function isDayModifier(event: LunarCalendarEvent) {
+function isDayModifier(event: LunarCalendarEvent): event is DayModifier {
   if (event.type === "lunation") return Boolean(event.eclipseType) || event.title.toLowerCase().includes("eclipse");
   if (event.type === "aspect") return event.primary && !event.planets?.includes("Moon");
   if (event.type === "ingress" || event.type === "station") return event.primary || event.title.toLowerCase().includes("retrograde");

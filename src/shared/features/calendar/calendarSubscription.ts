@@ -1,4 +1,4 @@
-export const calendarFeedCategories = ["lunations", "moon-signs", "seasons", "ingresses", "retrogrades", "key", "weekly", "aspects"] as const;
+export const calendarFeedCategories = ["lunations", "void-moons", "moon-signs", "seasons", "ingresses", "retrogrades", "key", "weekly", "aspects"] as const;
 export type CalendarFeedCategory = typeof calendarFeedCategories[number];
 export const calendarReminders = ["None", "At the time", "Day before"] as const;
 export type CalendarSubscriptionOptions = { include: CalendarFeedCategory[]; reminder: typeof calendarReminders[number]; timeZone: string };

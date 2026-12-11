@@ -194,6 +194,7 @@ try {
   }
   const events2027 = await verifyCalendar2027Coverage();
   const keyFeed = (await fixture.invoke(`/feed/${second.token}.ics`)).body.replace(/\r\n /gu, "");
+  assert(!keyFeed.includes("CATEGORIES:void-moons"), "Existing selections do not silently add void-of-course events");
   for (const event of events2027.filter(event => isHandoffKeyEvent(event))) {
     assert(keyFeed.includes(`event=${encodeURIComponent(event.id)}`), `${event.title}: existing key subscriptions receive 2027 highlights`);
   }
@@ -201,6 +202,35 @@ try {
   const allFeed = await fixture.invoke(`/feed/${allSub.token}.ics`);
   assert.equal(allFeed.status, 200);
   const allEntries = allFeed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT");
+  const august = await getLunarCalendarMonth(
+    { label: "New York", latitude: 40.7128, longitude: -74.006, timeZone: options.timeZone },
+    new Date("2026-08-13T16:00:00Z"), { detail: "full" }
+  );
+  const periods = august.days.find(day => day.dateKey === "2026-08-13")?.voidOfCoursePeriods ?? [];
+  assert.equal(periods.length, 2, "A civil day shows every overlapping void window");
+  assert.deepEqual(periods.map(period => [period.sign, period.nextSign]), [["Leo", "Virgo"], ["Virgo", "Libra"]]);
+  assert(august.days.some(day => day.voidOfCoursePeriods?.some(period =>
+    Date.parse(period.until!) - Date.parse(period.startsAt!) < 3 * 3_600_000
+    && !(Date.parse(period.startsAt!) <= Date.parse(`${day.dateKey}T16:00:00Z`) && Date.parse(period.until!) > Date.parse(`${day.dateKey}T16:00:00Z`))
+  )), "Windows that do not include local noon remain visible");
+  const voidEntries = allEntries.filter(entry => entry.includes("CATEGORIES:void-moons"));
+  const voidUids = voidEntries.map(entry => entry.match(/\r\nUID:([^\r]+)/u)?.[1]);
+  assert(voidUids.length > 200 && voidUids.every(Boolean));
+  assert.equal(new Set(voidUids).size, voidUids.length, "A physical window has one UID even at a year boundary");
+  const toIcsTime = (iso: string) => iso.replace(/[-:]/gu, "").replace(/\.\d{3}Z$/u, "Z");
+  for (const period of periods) {
+    assert(period.eventId && period.startsAt && period.until);
+    const entry = voidEntries.find(value => value.includes(`event=${encodeURIComponent(period.eventId!)}`));
+    assert(entry?.includes(`DTSTART:${toIcsTime(period.startsAt)}\r\n`));
+    assert(entry.includes(`DTEND:${toIcsTime(period.until)}\r\n`));
+    const linked = await fixture.invoke(readingPath(period.eventId, calendarLocalDateKey(period.startsAt, options.timeZone)));
+    assert.equal(linked.status, 200);
+    const reading = linked.json().reading;
+    assert.equal(reading.start, period.startsAt);
+    assert.equal(reading.end, period.until);
+    assert(reading.body.length > 0 && entry.includes(escapeCalendarText(reading.body)));
+    assert(!linked.body.includes(allSub.token));
+  }
   for (const event of events2027) {
     assert.equal(allEntries.filter(entry => entry.includes(`event=${encodeURIComponent(event.id)}`)).length, 1, `${event.title}: every calculated event is exported once when all categories are chosen`);
   }

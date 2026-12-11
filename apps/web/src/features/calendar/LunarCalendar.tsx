@@ -631,14 +631,18 @@ function calendarDayTooltipLines(
   ];
 }
 
-function formatVoidCourseGridWindow(day: LunarCalendarDay, timeZone: string) {
-  const voidPeriod = day.voidOfCourse;
+type CalendarVoidPeriod = NonNullable<LunarCalendarDay["voidOfCourse"]>;
+
+function calendarVoidPeriods(day: LunarCalendarDay): CalendarVoidPeriod[] {
+  return day.voidOfCoursePeriods ?? (day.voidOfCourse ? [day.voidOfCourse] : []);
+}
+
+function formatVoidCourseGridPeriod(voidPeriod: CalendarVoidPeriod, cellDateKey: string, timeZone: string) {
 
   if (!voidPeriod?.startsAt || !voidPeriod.until) {
     return voidPeriod?.durationLabel || voidPeriod?.remainingLabel || "";
   }
 
-  const cellDateKey = day.dateKey;
   const startsDateKey = timestampDateKey(voidPeriod.startsAt, timeZone);
   const endsDateKey = timestampDateKey(voidPeriod.until, timeZone);
   const start = formatCompactEventTime(voidPeriod.startsAt, timeZone);
@@ -659,8 +663,14 @@ function formatVoidCourseGridWindow(day: LunarCalendarDay, timeZone: string) {
   return `${start} - ${end}`;
 }
 
+function formatVoidCourseGridWindow(day: LunarCalendarDay, timeZone: string) {
+  return calendarVoidPeriods(day).map(period => formatVoidCourseGridPeriod(period, day.dateKey, timeZone)).join("; ");
+}
+
 function formatVoidCourseMonthChip(day: LunarCalendarDay, timeZone: string) {
-  const voidPeriod = day.voidOfCourse;
+  const periods = calendarVoidPeriods(day);
+  if (periods.length > 1) return `${periods.length} windows`;
+  const [voidPeriod] = periods;
   if (!voidPeriod) return "";
 
   const cellDateKey = day.dateKey;
@@ -674,9 +684,7 @@ function formatVoidCourseMonthChip(day: LunarCalendarDay, timeZone: string) {
   return "";
 }
 
-function formatVoidCourseDetailWindow(day: LunarCalendarDay, timeZone: string) {
-  const voidPeriod = day.voidOfCourse;
-
+function formatVoidCourseDetailWindow(voidPeriod: CalendarVoidPeriod, timeZone: string) {
   if (!voidPeriod?.startsAt || !voidPeriod.until) {
     return voidPeriod?.durationLabel || voidPeriod?.remainingLabel || "";
   }
@@ -689,20 +697,19 @@ function formatVoidCourseDetailWindow(day: LunarCalendarDay, timeZone: string) {
 }
 
 function formatVoidCourseTooltip(day: LunarCalendarDay, timeZone: string) {
-  const detailWindow = formatVoidCourseDetailWindow(day, timeZone);
-  const duration = day.voidOfCourse?.durationLabel;
-
-  return [detailWindow, duration].filter(Boolean).join(" · ");
+  return calendarVoidPeriods(day).map(period =>
+    [formatVoidCourseDetailWindow(period, timeZone), period.durationLabel].filter(Boolean).join(" · ")
+  ).join("; ");
 }
 
-function voidCourseDescription(day: LunarCalendarDay) {
-  const nextSign = day.voidOfCourse?.nextSign;
+function voidCourseDescription(day: LunarCalendarDay, period = day.voidOfCourse) {
+  const nextSign = period?.nextSign;
 
   if (!nextSign) return "";
 
   try {
     const rendered = calendarFallbackRendererV3.renderVoidOfCourse({
-      sign: slugContentPart(day.moonSign),
+      sign: slugContentPart(period?.sign ?? day.moonSign),
       nextSign: slugContentPart(nextSign)
     });
 
@@ -714,17 +721,6 @@ function voidCourseDescription(day: LunarCalendarDay) {
 
     throw error;
   }
-}
-
-function voidCourseNextSignLabel(day: LunarCalendarDay) {
-  const nextSign = day.voidOfCourse?.nextSign;
-
-  if (!nextSign) return null;
-
-  return {
-    sign: nextSign,
-    glyph: signGlyphs[nextSign] ?? ""
-  };
 }
 
 function isEclipseLunation(event: LunarCalendarEvent | null | undefined) {
@@ -2367,24 +2363,28 @@ export function LunarCalendar({
       meta: formatCompactEventTime(event.startsAt, zone)
     };
   }).filter((card) => card.kind !== "moon" || Boolean(card.excerpt));
-  if (selectedDay?.voidOfCourse?.startsAt) {
+  for (const period of selectedDay ? calendarVoidPeriods(selectedDay) : []) {
+    if (!selectedDay || !period.startsAt) continue;
     selectedDayEventCards.push({
       event: {
-        id: `void-${selectedDay.dateKey}`,
-        type: "ingress",
+        id: period.eventId ?? `void-${period.startsAt}`,
+        type: "void",
         title: "Moon void of course",
-        startsAt: selectedDay.voidOfCourse.startsAt,
-        endsAt: selectedDay.voidOfCourse.until,
+        startsAt: period.startsAt,
+        endsAt: period.until,
         dateKey: selectedDay.dateKey,
         glyph: "VOC",
         primary: false,
-        planet: "Moon"
+        planet: "Moon",
+        sign: period.sign,
+        fromSign: period.sign,
+        toSign: period.nextSign
       },
       kind: "void" as const,
       isKey: false,
       title: "Moon void of course",
-      excerpt: voidCourseDescription(selectedDay) || "",
-      meta: formatVoidCourseDetailWindow(selectedDay, zone) || "All day"
+      excerpt: voidCourseDescription(selectedDay, period),
+      meta: formatVoidCourseDetailWindow(period, zone) || "All day"
     });
   }
   const selectedSeasonTransits = selectedDay
