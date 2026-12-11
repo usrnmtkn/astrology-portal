@@ -355,6 +355,14 @@ try {
   assert(!/\b(?:Moon|Mars|Sun|Neptune) hours|\{\{/u.test(reading.body));
   const planningEntry = dailyEntries.find(entry => entry.includes(`UID:${id}@tldrastro`));
   assert(planningEntry?.includes(escapeCalendarText(calendarFeedDescription(reading.body, reading.url))));
+  const overlapDate = "2026-08-13";
+  const overlapId = "daily-" + overlapDate;
+  const overlapReading = await fixture.invoke(readingPath(overlapId, overlapDate) + "&" + params);
+  assert.equal(overlapReading.status, 200);
+  const overlap = overlapReading.json().reading;
+  const overlapEntry = dailyEntries.find(entry => entry.includes("UID:" + overlapId + "@tldrastro"));
+  assert(overlapEntry?.includes(escapeCalendarText(calendarFeedDescription(overlap.body, overlap.url))),
+    "The two-year feed and dated reading agree for a day with multiple overlapping void periods");
   for (const value of [savedPlan.token, savedPlan.manageToken]) assert(!reading.url.includes(value));
   const disabled = await fixture.invoke("/api/calendar-subscriptions", "PATCH",
     { ...savedPlan, ...options, expectedUpdatedAt: savedPlan.updatedAt });
