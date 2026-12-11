@@ -83,6 +83,23 @@ async function publishedCopy(events: LunarCalendarEvent[]) {
   }
   return { rows, publications };
 }
+function calendarPlanningFactsByDate(events: LunarCalendarEvent[], firstDate: string, untilDate: string, timeZone: string) {
+  const byDate = new Map<string, LunarCalendarEvent[]>();
+  for (const event of events) {
+    if (event.dateKey >= untilDate) continue;
+    const lastDate = event.type === "void" && event.endsAt
+      ? calendarLocalDateKey(new Date(Date.parse(event.endsAt) - 1).toISOString(), timeZone)
+      : event.dateKey;
+    // Void windows can begin outside the feed or continue into another local day.
+    const startDate = event.dateKey < firstDate ? firstDate : event.dateKey;
+    for (let date = startDate; date <= lastDate && date < untilDate; date = shiftCalendarDate(date, 1)) {
+      const day = byDate.get(date);
+      if (day) day.push(event);
+      else byDate.set(date, [event]);
+    }
+  }
+  return byDate;
+}
 const factsModified = "2026-11-18T00:05:00Z";
 export async function buildCalendarFeedEntries(options: CalendarSubscriptionOptions, origin: string, now = new Date(), onlyId?: string): Promise<FeedEntry[]> {
   const dailyDate = onlyId?.startsWith("daily-") ? onlyId.slice(6) : null;
@@ -136,11 +153,13 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
       ...version(text?.updatedAt) };
   });
   if (planningLocation) {
+    const from = dailyDate ?? firstDate;
     const through = dailyDate ? shiftCalendarDate(dailyDate, 1) : untilDate;
-    for (let date = dailyDate ?? firstDate; date < through; date = shiftCalendarDate(date, 1)) {
+    const factsByDate = calendarPlanningFactsByDate(allFacts, from, through, options.timeZone);
+    for (let date = from; date < through; date = shiftCalendarDate(date, 1)) {
       const id = `daily-${date}`;
       const hours = await calendarPlanetaryDay(date, options.timeZone, planningLocation);
-      const readings = calendarActivityGuidance(date, allFacts, event => {
+      const readings = calendarActivityGuidance(date, factsByDate.get(date) ?? [], event => {
         const text = event.type === "aspect" || event.type === "void" ? null
           : selectCalendarFeedCopy(contentKeys(event), event.dateKey, copy.rows, copy.publications);
         return text?.body ?? reader.eventBody(event, options.timeZone, allFacts);
