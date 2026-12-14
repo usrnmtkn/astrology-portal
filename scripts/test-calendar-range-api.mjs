@@ -42,6 +42,29 @@ try {
     assert.deepEqual(first, JSON.parse(JSON.stringify(await getLunarCalendarRangeEvents(location, new Date(start), new Date(end)))),
       'API facts and exact timestamps must equal the established offline calculation');
   }
+  for (const [timeZone, latitude, longitude] of [
+    ['America/New_York', 40.7128, -74.006], ['Asia/Tokyo', 35.6762, 139.6503]
+  ]) {
+    const location = { label: 'Fixture', timeZone, latitude, longitude };
+    const dateKey = '2026-10-03';
+    const query = new URLSearchParams({ mode: 'week', detail: 'full', date: dateKey, lat: String(latitude), lon: String(longitude), timeZone });
+    const result = await call('/api/calendar?' + query);
+    assert.equal(result.statusCode, 200);
+    const { calendar } = JSON.parse(result.body);
+    const day = calendar.days.find(item => item.dateKey === dateKey);
+    assert(day, 'The requested date remains in the displayed week');
+    const exact = await getLunarCalendarRangeEvents(location, new Date('2026-09-05T00:00:00Z'), new Date('2026-10-17T00:00:00Z'));
+    const newMoons = exact.filter(event => event.type === 'lunation' && /^New Moon/u.test(event.title));
+    assert.equal(newMoons.length, 2);
+    const cycle = calendar.cycleEvents.filter(event => event.type === 'lunation' && /^New Moon/u.test(event.title));
+    for (const moon of newMoons) {
+      assert(cycle.some(event => event.dateKey === moon.dateKey && Math.abs(Date.parse(event.startsAt) - Date.parse(moon.startsAt)) < 1000),
+        'The week includes both surrounding New Moons in its calculation context');
+      assert(!calendar.events.some(event => event.id === moon.id), 'A surrounding New Moon is not added to the displayed event list');
+    }
+    const elapsed = (Date.parse(dateKey) - Date.parse(newMoons[0].dateKey)) / 86_400_000;
+    assert.equal(calendarLunarDayNumber(day, [...calendar.cycleEvents, ...calendar.events]), elapsed + 1);
+  }
   const location = { label: 'Fixture', latitude: 40.7128, longitude: -74.006, timeZone: 'America/New_York' };
   const start = new Date('2026-09-22T00:00:00Z'), end = new Date('2026-10-23T00:00:00Z');
   for (const params of [

@@ -90,7 +90,8 @@ for (const offlineRange of [false, true]) test(`Calendar loads complete facts wi
   const day = page.getByLabel('Selected lunar day');
   await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', {timeout: 60_000});
   await expect(day.getByRole('button', {name: 'Mercury squares Mars', exact: true})).toBeVisible();
-  await expect(day.locator('.calendar-sky-card__meta')).not.toContainText('Lunar day');
+  // The September 10 New Moon in New York starts the cycle for October 2.
+  await expect(day.locator('.calendar-sky-card__meta')).toContainText(/\bLunar day 23\b/);
   await expect.poll(() => requests.filter(url => url.pathname === '/api/calendar' && url.searchParams.get('mode') === 'range').length).toBeGreaterThan(0);
   expect((await rangeResponse).status()).toBe(offlineRange ? 503 : 200);
   if (offlineRange) await expect.poll(() => requests.some(url => url.pathname.endsWith('swisseph.data'))).toBe(true);
