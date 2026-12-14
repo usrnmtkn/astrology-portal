@@ -574,3 +574,41 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   });
 }
+
+function addSeasonPhraseFixture(state: Awaited<ReturnType<typeof fixture>>) {
+  const source = { id: "season-phrase-fixture", content_key: "studio-variable/fixtureseasonfocus", mode: "article", status: "DRAFT", lane: "reference", surface: "sky", body: "", updated_at: "2026-09-16T00:00:00Z",
+    sections: { variable: { schema: "studio-variable/v1", name: "fixtureSeasonFocus", label: "Fixture season focus", description: "Synthetic phrase source", value: "Shared fixture focus", tags: [], overrides: lunarSigns.map(sign => ({ scope: "sign", planet: "", sign, value: `Exact ${sign} fixture phrase. Final marker.` })) } } };
+  const monthly = skyForecastTemplates["monthly-sky"];
+  const row = { ...state.rows[0], id: "monthly-phrases-fixture", content_key: monthly.contentKey, headline: monthly.headline,
+    body: "{{monthlyOverview}}\n\n{{seasonOverview}}\n\n{{monthlyIntegration}}",
+    sections: { preservedMetadata: "Keep this metadata", calendarOverview: { seasonOpening: "", monthlyOverview: "Exact owner opening. Exact opening final sentence.", seasonOverview: "{{openingSeasonSign}}: {{openingSeasonFocus}}{{#closingSeasonSign}} / {{closingSeasonSign}}: {{closingSeasonFocus}}{{/closingSeasonSign}}", monthlyIntegration: "Exact owner closing. Exact closing final sentence." },
+      calendarSeasonPhraseBindings: { openingSeasonFocus: { variableName: "{{fixtureSeasonFocus}}" }, closingSeasonFocus: { variableName: "fixtureSeasonFocus" } } } };
+  state.rows.push(row, source);
+  return { row, source };
+}
+
+test("Monthly seasonal sources follow both calculated seasons across years", async ({ page }) => {
+  const state = await fixture(page);
+  const { row } = addSeasonPhraseFixture(state);
+  row.body = "{{seasonOpening}}{{#closingSeasonSign}} / {{seasonOverview}}{{/closingSeasonSign}}";
+  row.sections.calendarOverview.seasonOpening = "{{signTitle}}: {{placementFocus}}";
+  row.sections.calendarOverview.seasonOverview = "{{signTitle}}: {{placementFocus}}";
+  await page.goto("/admin/content#calendar-writeups?view=monthly-sky");
+  await page.getByText("Reference templates and source previews", { exact: true }).click();
+  const preview = page.getByRole("region", { name: "Calendar template preview", exact: true });
+  const rendered = preview.getByLabel("Rendered Calendar template", { exact: true });
+  await preview.getByLabel("Preview date and time").fill("2026-09-15T12:00");
+  await expect(rendered).toContainText("Virgo: Exact virgo fixture phrase. Final marker.", { timeout: 30000 });
+  await expect(rendered).toContainText("Libra: Exact libra fixture phrase. Final marker.");
+  await preview.getByLabel("Preview date and time").fill("2027-01-15T12:00");
+  await expect(rendered).toContainText("Capricorn: Exact capricorn fixture phrase. Final marker.", { timeout: 30000 });
+  await expect(rendered).toContainText("Aquarius: Exact aquarius fixture phrase. Final marker.");
+  await expect(rendered).not.toContainText("Exact virgo fixture phrase");
+  await expect(rendered).not.toContainText("Exact libra fixture phrase");
+  await preview.getByLabel("Preview source").selectOption("signs");
+  await preview.getByLabel("Preview Sun sign").selectOption("Virgo");
+  await expect(rendered).toContainText("Virgo: Exact virgo fixture phrase. Final marker.");
+  await expect(rendered).not.toContainText("Exact libra fixture phrase");
+  await expect(rendered).not.toContainText("Exact aquarius fixture phrase");
+  expect(state.writes).toEqual([]);
+});
