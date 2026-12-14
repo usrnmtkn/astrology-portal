@@ -3,7 +3,7 @@ import { mergeContentDocuments, mergeContentInventory } from "../apps/admin/src/
 import { calendarMonthlyCompatibilityPattern, calendarMonthlyEditorialPattern, calendarOverviewFields, calendarOverviewPattern, calendarOverviewWriting } from "../apps/admin/src/calendarOverviewTemplate.ts";
 import { calendarPreviewValues, calendarResolveOverviewField, calendarTemplateSegments } from "../apps/admin/src/calendarPreviewModel.ts";
 import { calendarTemplateDefinitionInputs, calendarTemplateDefinitions, validateCalendarTemplateDefinitions } from "../apps/admin/src/calendarTemplateDefinitions.ts";
-import { monthlyPhraseVariable, monthlyPhraseVariables } from "../src/content-studio/monthlyPhraseVariables.ts";
+import { monthlyPhraseVariable, monthlyPhraseVariables } from "../apps/admin/src/monthlyPhraseVariables.ts";
 const full = { id: "one", updated_at: "2026-09-07T10:00:01Z", body: "Saved owner copy", sections: { packageDraft: { body: "Revision" } } };
 const inventory = { id: "one", updated_at: full.updated_at, inventory_only: true, body: "", sections: {} };
 assert.deepEqual(mergeContentInventory([full], [inventory]), [full], "Inventory refresh must retain the hydrated proposal needed for publishing.");
