@@ -7,6 +7,8 @@ import { lunarSigns, lunarContentIdentity } from "./lunarCalendarContent";
 import { skyForecastTemplates, type SkyForecastPeriod } from "./skyForecastTemplates";
 import { calendarOverviewFields, calendarOverviewPattern, calendarOverviewWriting, calendarSeasonVariables, calendarSeasonSourceKey, calendarVariableColor } from "./calendarOverviewTemplate";
 import { calendarTemplateDefinitionInputs, calendarTemplateDefinitions } from "./calendarTemplateDefinitions";
+import { calendarSeasonPhraseBindings, resolveCalendarSeasonPhrases, type CalendarSeasonPhraseResult } from "./calendarSeasonPhrases";
+import { useCalendarSeasonPhraseSources } from "./useCalendarSeasonPhraseSources";
 import CalendarVariableText from "./CalendarVariableText";
 import type { CalendarPreviewCalculation } from "./calendarPreviewCalculation";
 import { calendarMoonPassages, calendarPreviewSeasons, calendarPreviewSign, calendarPreviewSourceKeys, calendarPreviewValues, calendarResolveOverviewField, calendarTemplateSegments, calendarContextualVariableNames, type CalendarPreviewRow, type CalendarPreviewValue } from "./calendarPreviewModel";
@@ -19,6 +21,14 @@ export type CalendarTemplatePreviewProps = {
   onEditSource: (row: CalendarPreviewRow) => void;
   onEditOverview: (field: string) => void;
   onBrowseSeasonTransitions?: () => void;
+};
+const seasonPhraseStatus: Record<Exclude<CalendarSeasonPhraseResult["status"], "ready">, string> = {
+  unbound: "Choose a source token in Season phrase sources.",
+  "no-season": "No corresponding season is available in this preview.",
+  "invalid-binding": "Enter a valid source token.",
+  "missing-variable": "Check My variables for a renamed or deleted token.",
+  "invalid-source": "The source could not be verified as a complete variable definition.",
+  "needs-writing": "Complete the matching value in My variables."
 };
 const dateInput = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 
@@ -92,18 +102,33 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
   const templateSections = draft?.contentKey === template.contentKey ? draft.sections : saved?.sections;
   const pattern = draft?.contentKey === template.contentKey ? draft.body : saved?.body ?? calendarOverviewPattern(period);
   const writing = calendarOverviewWriting(templateSections);
+  const monthly = period === "monthly-sky";
+  const phraseSources = useCalendarSeasonPhraseSources(templateSections, loadRows, monthly, sourceKey);
+  const seasonalPhrases = monthly ? resolveCalendarSeasonPhrases(templateSections, phraseSources.rows, {
+    openingSign: baseValues.openingSeasonSign?.text,
+    closingSign: baseValues.closingSeasonSign?.text
+  }) : [];
+  const seasonalPhrasesByName = new Map(seasonalPhrases.map(phrase => [phrase.name, phrase]));
   const overviewFields = calendarOverviewFields(period);
   const definitions = (() => {
     try { return calendarTemplateDefinitions(templateSections); } catch { return {}; }
   })();
   const definitionInputs = calendarTemplateDefinitionInputs(definitions);
   const reservedNames = new Set([...Object.keys(baseValues), ...overviewFields.map(field => field.name), ...calendarSeasonVariables]);
+  if (monthly) {
+    for (const name of Object.keys(calendarSeasonPhraseBindings(templateSections))) reservedNames.add(name);
+  }
   const phraseValues: Record<string, CalendarPreviewValue> = Object.fromEntries(Object.entries(definitionInputs.phrases)
     .filter(([name]) => !reservedNames.has(name))
     .map(([name, text]) => [name, { text, kind: "copy", sourceKey: template.contentKey }]));
   const customTemplates = Object.fromEntries(Object.entries(definitionInputs.templates).filter(([name]) => !reservedNames.has(name)));
   const nestedTemplates = { ...customTemplates, ...writing };
   const leafValues: Record<string, CalendarPreviewValue> = { ...phraseValues, ...baseValues };
+  for (const phrase of seasonalPhrases) {
+    if (phrase.status === "ready" && phrase.text) {
+      leafValues[phrase.name] = { text: phrase.text, kind: "copy", sourceKey: phrase.sourceKey, sourceLabel: phrase.sourceLabel };
+    }
+  }
   const values: Record<string, CalendarPreviewValue> = { ...leafValues };
   for (const field of overviewFields) {
     if (writing[field.name]?.trim()) values[field.name] = { text: calendarResolveOverviewField(field.name, writing[field.name], leafValues, nestedTemplates, calculation), kind: "copy", sourceKey: template.contentKey };
@@ -122,7 +147,7 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
     });
   });
   const missing = [...new Set([...segments.map(segment => segment.text).join("").matchAll(/\{\{\s*([\w.]+)\s*\}\}/gu)].map(match => match[1]))];
-  const availableNames = [...new Set([...calendarSeasonVariables, ...Object.keys(values), ...overviewFields.map(field => field.name), ...(selectedVariable ? [selectedVariable] : [])])]
+  const availableNames = [...new Set([...calendarSeasonVariables, ...Object.keys(values), ...overviewFields.map(field => field.name), ...seasonalPhrasesByName.keys(), ...(selectedVariable ? [selectedVariable] : [])])]
     .filter(name => name === selectedVariable || !calendarContextualVariableNames.includes(name as typeof calendarContextualVariableNames[number]));
   const ready = Boolean(sources) && (mode === "signs" || Boolean(calculation));
   useEffect(() => {
@@ -140,9 +165,10 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
     const sourceKey = values[name]?.sourceKey ?? calendarSeasonSourceKey(name, sunSign, values.openingSeasonSign?.text ?? "", values.closingSeasonSign?.text ?? "");
     return sources?.find(row => row.content_key === sourceKey);
   };
-  const canEdit = (name: string) => overviewFields.some(field => field.name === name) || Boolean(variableSource(name));
+  const isOverviewField = (name: string) => seasonalPhrasesByName.has(name) || overviewFields.some(field => field.name === name);
+  const canEdit = (name: string) => isOverviewField(name) || Boolean(variableSource(name));
   const openVariable = (name: string) => {
-    if (overviewFields.some(field => field.name === name)) { returnVariable.current = name; onEditOverview(name); return; }
+    if (isOverviewField(name)) { returnVariable.current = name; onEditOverview(name); return; }
     const source = variableSource(name);
     if (source) { returnVariable.current = name; onEditSource(source); return; }
     setSelectedVariable(name);
@@ -163,6 +189,7 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
     <div className="admin-new-actions"><StudioButton onClick={() => { setMode("ephemeris"); setLive(true); setDate(dateInput(new Date())); setAttempt(value => value + 1); }}>Use current sky</StudioButton><StudioButton onClick={() => setAttempt(value => value + 1)}>Refresh preview</StudioButton>{onBrowseSeasonTransitions && <StudioButton onClick={onBrowseSeasonTransitions}>Browse season transitions</StudioButton>}</div>
     <p role="status">{mode === "signs" ? "Example signs · degrees and event timing are unavailable in this mode." : calculation ? `${live ? "Live sky" : "Selected sky"} · ${values.asOf?.text} · ${timeZone} · Swiss Ephemeris · tropical, geocentric` : calculationError ? "Calculation unavailable." : "Calculating ephemeris facts…"}</p>
     {(calculationError || sourceError) && <p role="alert">{calculationError || sourceError} Use Refresh preview to retry.</p>}
+    {phraseSources.error && <p role="alert">Seasonal phrases are unavailable. Use Refresh preview to retry.</p>}
     {!sources && !sourceError && <PageLoading message="Loading the full saved template and matching passages…" />}
     <StudioTabs label="Calendar template views" value={view} onValueChange={setView} tabs={[{ value: "preview", label: "Preview" }, { value: "pattern", label: "Template pattern" }, { value: "variables", label: "Variables" }]}>
       {view === "pattern" ? <div className="admin-composition-preview-field"><span>{draft?.contentKey === template.contentKey ? "Open editor pattern" : saved ? "Saved template pattern" : "Starter template pattern"}</span><p className="admin-calendar-template-text" aria-label="Calendar template pattern">{sources ? <CalendarVariableText text={pattern} onSelect={openVariable} /> : "Loading saved template…"}</p></div>
@@ -174,11 +201,19 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
           const sourceKey = value?.sourceKey ?? calendarSeasonSourceKey(name, sunSign, values.openingSeasonSign?.text ?? "", values.closingSeasonSign?.text ?? "");
           const field = overviewFields.find(field => field.name === name);
           const source = sources?.find(row => row.content_key === sourceKey);
-          const unavailable = field ? field.help : sourceKey ? "Add or edit the shared passage for this sign." : mode === "signs" ? "Choose Use ephemeris to calculate dates and season changes." : "This fact is not available for the selected period.";
-          const kind = value?.sourceLabel ?? (value?.kind === "fact" ? "Read-only ephemeris" : value?.kind === "example" ? "Example sign" : (value ? "Saved writing" : field || sourceKey ? "Needs writing" : "Unavailable"));
+          const phrase = seasonalPhrasesByName.get(name);
+          let phraseHelp: string | undefined;
+          if (phrase && phrase.status !== "ready") {
+            phraseHelp = phraseSources.error ? "Refresh before reviewing this phrase."
+              : phraseSources.loading ? "Loading seasonal phrase sources…"
+              : seasonPhraseStatus[phrase.status];
+          }
+          const unavailable = phraseHelp ?? (field ? field.help : sourceKey ? "Add or edit the shared passage for this sign." : mode === "signs" ? "Choose Use ephemeris to calculate dates and season changes." : "This fact is not available for the selected period.");
+          const kind = value?.sourceLabel ?? (value?.kind === "fact" ? "Read-only ephemeris" : value?.kind === "example" ? "Example sign" : (value ? "Saved writing" : field || phrase || sourceKey ? "Needs writing" : "Unavailable"));
           return <tr key={name} tabIndex={-1} data-calendar-variable={name}><th scope="row"><code className="admin-composition-variable-token" data-variable-name={name} data-variable-color={calendarVariableColor(name)}>{`{{${name}}}`}</code><span className="admin-field-hint">{kind}</span></th>
             <td><FormattedProse className="admin-calendar-template-text" text={value?.text ?? unavailable} /></td>
             <td>{field ? <StudioButton onClick={() => onEditOverview(field.name)} aria-label={`Edit ${name}`}>{value ? "Edit passage" : "Write passage"}</StudioButton>
+              : phrase ? <StudioButton onClick={() => openVariable(name)} aria-label={`Edit ${name}`}>Choose phrase source</StudioButton>
               : source ? <StudioButton onClick={() => onEditSource(source)} aria-label={`Edit ${name}`}>Edit passage</StudioButton>
               : <span className="admin-field-hint">{value?.kind === "example" ? "Use sign selectors above" : sourceKey ? "Choose a sign and refresh sources" : "Calculated automatically"}</span>}</td></tr>; })}</tbody></table></div>
         : <div className="admin-template-reader-surface"><div className="admin-template-reader-copy">

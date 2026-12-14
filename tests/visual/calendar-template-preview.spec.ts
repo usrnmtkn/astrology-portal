@@ -503,3 +503,100 @@ test("Monthly unfilled phrases open the matching overview field; missing sources
   await expect(editor).toHaveCount(0);
   expect(state.writes).toEqual([]);
 });
+
+function addSeasonPhraseFixture(state: Awaited<ReturnType<typeof fixture>>) {
+  const source = { id: "season-phrase-fixture", content_key: "studio-variable/fixtureseasonfocus", mode: "article", status: "DRAFT", lane: "reference", surface: "sky", body: "", updated_at: "2026-09-16T00:00:00Z",
+    sections: { variable: { schema: "studio-variable/v1", name: "fixtureSeasonFocus", label: "Fixture season focus", description: "Synthetic phrase source", value: "Shared fixture focus", tags: [], overrides: lunarSigns.map(sign => ({ scope: "sign", planet: "", sign, value: `Exact ${sign} fixture phrase. Final marker.` })) } } };
+  const monthly = skyForecastTemplates["monthly-sky"];
+  const row = { ...state.rows[0], id: "monthly-phrases-fixture", content_key: monthly.contentKey, headline: monthly.headline,
+    body: "{{monthlyOverview}}\n\n{{seasonOverview}}\n\n{{monthlyIntegration}}",
+    sections: { preservedMetadata: "Keep this metadata", calendarOverview: { seasonOpening: "", monthlyOverview: "Exact owner opening. Exact opening final sentence.", seasonOverview: "{{openingSeasonSign}}: {{openingSeasonFocus}}{{#closingSeasonSign}} / {{closingSeasonSign}}: {{closingSeasonFocus}}{{/closingSeasonSign}}", monthlyIntegration: "Exact owner closing. Exact closing final sentence." },
+      calendarSeasonPhraseBindings: { openingSeasonFocus: { variableName: "{{fixtureSeasonFocus}}" }, closingSeasonFocus: { variableName: "fixtureSeasonFocus" } } } };
+  state.rows.push(row, source);
+  return { row, source };
+}
+
+for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
+  test(`Monthly seasonal phrase sources preserve templates ${width} ${theme}`, async ({ page }) => {
+    const state = await fixture(page);
+    const { row, source } = addSeasonPhraseFixture(state);
+    const originalWriting = structuredClone(row.sections.calendarOverview);
+    const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
+    await page.setViewportSize({ width, height: 1000 });
+    await page.addInitScript(theme => localStorage.setItem("tldrastro:studio-theme", theme), theme);
+    await page.goto("/admin/content#calendar-writeups?view=monthly-sky");
+    await page.getByText("Reference templates and source previews", { exact: true }).click();
+    const preview = page.getByRole("region", { name: "Calendar template preview", exact: true });
+    await preview.getByLabel("Preview source").selectOption("signs");
+    await preview.getByLabel("Preview Sun sign").selectOption("Virgo");
+    const rendered = preview.getByLabel("Rendered Calendar template", { exact: true });
+    await expect(rendered).toContainText("Virgo: Exact virgo fixture phrase. Final marker.");
+    await expect(rendered).toContainText(originalWriting.monthlyOverview);
+    await expect(rendered).toContainText(originalWriting.monthlyIntegration);
+    await expect(rendered).not.toContainText("Exact libra fixture phrase");
+    expect(state.keyRequests.some(keys => keys.length === 1 && keys[0] === source.content_key)).toBe(true);
+    await preview.getByLabel("Preview Sun sign").selectOption("Libra");
+    await expect(rendered).toContainText("Libra: Exact libra fixture phrase. Final marker.");
+    await expect(rendered).not.toContainText("Exact virgo fixture phrase");
+    const headings = await page.locator(".admin-main h1,.admin-main h2,.admin-main h3,.admin-main h4").allTextContents();
+    await preview.getByRole("tab", { name: "Variables", exact: true }).click();
+    const phraseRow = preview.getByRole("row").filter({ has: page.getByRole("rowheader", { name: /\{\{openingSeasonFocus\}\}/ }) });
+    await expect(phraseRow).toContainText("My variables");
+    await expect(phraseRow).toContainText("libra · sign value");
+    expect(await phraseRow.locator("td p").evaluate(style)).toEqual(await preview.locator("p").first().evaluate(style));
+    await preview.getByRole("button", { name: "Edit openingSeasonFocus", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: "Generated content editor" });
+    const binding = editor.getByLabel("Source for openingSeasonFocus", { exact: true });
+    await expect(binding).toBeFocused();
+    await expect(binding).toHaveValue("{{fixtureSeasonFocus}}");
+    await expect(editor.getByLabel("Monthly overview", { exact: true })).toHaveValue(originalWriting.monthlyOverview);
+    await expect(editor.getByLabel("Season transition", { exact: true })).toHaveValue(originalWriting.seasonOverview);
+    expect(await binding.evaluate(el => el.getAttribute("data-studio-component"))).toBe("input");
+    await binding.fill("fixtureSeasonFocus");
+    await editor.getByRole("button", { name: "Save", exact: true }).click();
+    await expect.poll(() => state.writes.length).toBe(1);
+    expect(state.writes[0].sections.calendarOverview).toEqual(originalWriting);
+    expect(state.writes[0].sections.calendarSeasonPhraseBindings.openingSeasonFocus).toEqual({ variableName: "fixtureSeasonFocus" });
+    expect(state.writes[0].body).toBe(row.body);
+    expect(state.writes[0].sections.preservedMetadata).toBe("Keep this metadata");
+    expect(state.writes[0].status).toBe("DRAFT");
+    await editor.screenshot({ path: `test-results/calendar-season-phrases-${width}-${theme}.png` });
+    await editor.getByRole("button", { name: "Close", exact: true }).click();
+    expect(await page.locator(".admin-main h1,.admin-main h2,.admin-main h3,.admin-main h4").allTextContents()).toEqual(headings);
+    await page.getByRole("button", { name: "Open monthly template", exact: true }).click();
+    await expect(binding).toHaveValue("fixtureSeasonFocus");
+    await editor.getByRole("button", { name: "Close", exact: true }).click();
+    await preview.getByRole("tab", { name: "Preview", exact: true }).click();
+    state.failKey = source.content_key;
+    await preview.getByRole("button", { name: "Refresh preview", exact: true }).click();
+    await expect(preview.getByRole("alert")).toContainText("Seasonal phrases are unavailable");
+    await expect(rendered).not.toContainText("Exact libra fixture phrase");
+    await expect(rendered).toContainText(originalWriting.monthlyOverview);
+    state.failKey = "";
+    await preview.getByRole("button", { name: "Refresh preview", exact: true }).click();
+    await expect(rendered).toContainText("Exact libra fixture phrase. Final marker.");
+    expect(await preview.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("Monthly seasonal sources follow both calculated seasons across years", async ({ page }) => {
+  const state = await fixture(page);
+  const { row } = addSeasonPhraseFixture(state);
+  row.body = "{{seasonOpening}}\n\n{{seasonOverview}}";
+  row.sections.calendarOverview.seasonOpening = "{{signTitle}}: {{placementFocus}}";
+  row.sections.calendarOverview.seasonOverview = "{{signTitle}}: {{placementFocus}}";
+  await page.goto("/admin/content#calendar-writeups?view=monthly-sky");
+  await page.getByText("Reference templates and source previews", { exact: true }).click();
+  const preview = page.getByRole("region", { name: "Calendar template preview", exact: true });
+  const rendered = preview.getByLabel("Rendered Calendar template", { exact: true });
+  await preview.getByLabel("Preview date and time").fill("2026-09-15T12:00");
+  await expect(rendered).toContainText("Virgo: Exact virgo fixture phrase. Final marker.", { timeout: 30000 });
+  await expect(rendered).toContainText("Libra: Exact libra fixture phrase. Final marker.");
+  await preview.getByLabel("Preview date and time").fill("2027-01-15T12:00");
+  await expect(rendered).toContainText("Capricorn: Exact capricorn fixture phrase. Final marker.", { timeout: 30000 });
+  await expect(rendered).toContainText("Aquarius: Exact aquarius fixture phrase. Final marker.");
+  await expect(rendered).not.toContainText("Exact virgo fixture phrase");
+  await expect(rendered).not.toContainText("Exact libra fixture phrase");
+  expect(state.writes).toEqual([]);
+});
