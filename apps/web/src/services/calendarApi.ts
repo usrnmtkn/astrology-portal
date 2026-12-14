@@ -45,7 +45,7 @@ export async function getLunarCalendarFromApi(
     const params = new URLSearchParams({
       mode,
       detail,
-      factsVersion: "calendar-complete-events-v8",
+      factsVersion: "calendar-complete-events-v9",
       date: requestedDate,
       lat: String(location.latitude),
       lon: String(location.longitude),
