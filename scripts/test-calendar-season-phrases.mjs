@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { calendarSeasonPhraseVariables, calendarSeasonSourceName, calendarSeasonPhraseBindings, calendarSeasonPhraseSourceKeys, setCalendarSeasonPhraseBinding, resolveCalendarSeasonPhrases } from "../apps/admin/src/calendarSeasonPhrases.ts";
+import { calendarSeasonPhraseVariables, calendarSeasonSourceName, calendarSeasonPhraseBindings, calendarSeasonPhraseSourceKeys, setCalendarSeasonPhraseBinding, resolveCalendarSeasonPhrases } from "../src/calendar-writing/calendarSeasonPhrases.ts";
 
 const focus = { schema: "studio-variable/v1", name: "fixtureSeasonFocus", label: "Fixture focus", description: "Synthetic source", tags: [], value: "shared fixture focus", overrides: [
   { scope: "sign", planet: "", sign: "virgo", value: "Virgo fixture focus" },

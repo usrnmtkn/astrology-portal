@@ -1,5 +1,5 @@
 import { monthlyPhraseVariables } from "./monthlyPhraseVariables";
-import { STUDIO_VARIABLE_PREFIX, STUDIO_VARIABLE_SCHEMA, VARIABLE_SIGNS, studioVariableValue, validateStudioVariable } from "../../web/src/content/studioCustomVariables.mjs";
+import { STUDIO_VARIABLE_PREFIX, STUDIO_VARIABLE_SCHEMA, VARIABLE_SIGNS, studioVariableValue, validateStudioVariable } from "../../apps/web/src/content/studioCustomVariables.mjs";
 
 export type CalendarSeasonSourceRow = { id?: string; content_key: string; mode?: string; status?: string; inventory_only?: boolean; updated_at?: string | null; sections?: unknown };
 export type CalendarSeasonPhraseBinding = { variableName: string };

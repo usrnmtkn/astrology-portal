@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { store } from "../tests/helpers/sky-article-save-api.mts";
 import { skyForecastTemplates } from "../apps/admin/src/skyForecastTemplates";
-import { setCalendarSeasonPhraseBinding, resolveCalendarSeasonPhrases, calendarSeasonPhraseSourceKeys } from "../apps/admin/src/calendarSeasonPhrases";
+import { setCalendarSeasonPhraseBinding, resolveCalendarSeasonPhrases, calendarSeasonPhraseSourceKeys } from "../src/calendar-writing/calendarSeasonPhrases";
 
 const definition = { name: "calendarFixtureFocus", label: "Calendar fixture focus", description: "Synthetic source", tags: [], value: "Shared fixture", overrides: [
   { scope: "sign", sign: "virgo", planet: "", value: "Virgo fixture" },

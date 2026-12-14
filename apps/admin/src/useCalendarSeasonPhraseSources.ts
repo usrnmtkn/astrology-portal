@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { calendarSeasonPhraseSourceKeys, type CalendarSeasonSourceRow } from "./calendarSeasonPhrases";
+import { calendarSeasonPhraseSourceKeys, type CalendarSeasonSourceRow } from "../../../src/calendar-writing/calendarSeasonPhrases";
 
 type Loader = (keys: string[]) => Promise<CalendarSeasonSourceRow[]>;
 /** Reuse the owner's authenticated exact-key loader; do not create another credential store. */

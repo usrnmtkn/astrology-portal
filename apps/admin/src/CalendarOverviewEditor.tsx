@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AdminDisclosureSummary } from "./AdminNativeControls";
-import { calendarSeasonPhraseBindings, calendarSeasonPhraseVariables, calendarSeasonSourceName, setCalendarSeasonPhraseBinding } from "./calendarSeasonPhrases";
+import { calendarSeasonPhraseBindings, calendarSeasonPhraseVariables, calendarSeasonSourceName, setCalendarSeasonPhraseBinding } from "../../../src/calendar-writing/calendarSeasonPhrases";
 import type { AdminDraft } from "./GeneratedContentAdminDashboard";
 import { StudioButton, StudioInput, StudioTextarea } from "./StudioControls";
 import { calendarMonthlyCompatibilityPattern, calendarMonthlyEditorialPattern, calendarMonthlySeasonPassageVariables, calendarOverviewFields, calendarOverviewPattern, calendarOverviewPeriod, calendarOverviewWriting, calendarSeasonVariables, calendarVariableColor, calendarWeeklyMoonVariables } from "./calendarOverviewTemplate";
@@ -11,8 +11,7 @@ export default function CalendarOverviewEditor({ draft, initialField, onChange }
   const selected = useRef<HTMLTextAreaElement | null>(null);
   const container = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const fields = container.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-sky-field]");
-    const field = Array.from(fields ?? []).find(element => element.dataset.skyField === initialField);
+    const field = Array.from(container.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-sky-field]") ?? []).find(element => element.dataset.skyField === initialField);
     if (!field) return;
     const disclosure = field.closest("details");
     if (disclosure) disclosure.open = true;
@@ -55,20 +54,18 @@ export default function CalendarOverviewEditor({ draft, initialField, onChange }
     {period === "monthly-sky" && <details className="studio-variable-usage">
       <AdminDisclosureSummary>Season phrase sources</AdminDisclosureSummary>
       <div className="studio-section">
-        <p>Choose a token from Variables → My variables. The preview uses the matching opening or incoming Sun sign.</p>
+        <p>Use a token from Variables → My variables for each small phrase. The preview selects its opening or closing Sun-sign value. Edit the wording and sign overrides in My variables; saving here keeps only the source references.</p>
         {calendarSeasonPhraseVariables.map(variable => {
           const value = phraseBindings[variable.name]?.variableName ?? "";
           const invalid = Boolean(value.trim()) && !calendarSeasonSourceName(value);
           return <div key={variable.name} className="admin-review-copy-editor studio-surface">
-            <label>
-              <span><code className="admin-composition-variable-token" data-variable-name={variable.name} data-variable-color={calendarVariableColor(variable.name)}>{`{{${variable.name}}}`}</code></span>
-              <StudioInput aria-label={`Source for ${variable.name}`} aria-invalid={invalid || undefined}
-                data-sky-field={`calendarOverview.${variable.name}`} value={value} maxLength={80} placeholder="{{mySeasonFocus}}"
+            <label><span><code data-variable-name={variable.name} data-variable-color={calendarVariableColor(variable.name)}>{`{{${variable.name}}}`}</code></span>
+              <StudioInput aria-label={`Source for ${variable.name}`} aria-invalid={invalid || undefined} data-sky-field={`calendarOverview.${variable.name}`} value={value} maxLength={80} placeholder="{{mySeasonFocus}}"
                 onChange={event => change(body, setCalendarSeasonPhraseBinding(sections, variable.name, event.target.value))} />
             </label>
             <small className="admin-field-hint">{variable.description} Use a {variable.grammar.replace("-", " ")}.</small>
             {invalid && <p role="alert">Enter a variable name or a complete double-brace token.</p>}
-            <div className="admin-new-actions"><StudioButton type="button" onClick={() => insert(variable.name)} aria-label={`Insert {{${variable.name}}} into Calendar template`}>Insert variable</StudioButton></div>
+            <StudioButton type="button" onClick={() => insert(variable.name)} aria-label={`Insert {{${variable.name}}} into Calendar template`}>Insert variable</StudioButton>
           </div>;
         })}
       </div>

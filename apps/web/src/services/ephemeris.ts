@@ -3261,7 +3261,10 @@ function buildLunarCalendarRange(
   const cycleEnd = new Date(gridEnd.getTime() + 5 * 86_400_000);
   const cycleEvents = detail === "full"
     ? [
-      ...findLunations(swe, cycleStart, cycleEnd, timeZone),
+      // Lunar day numbering and context need the surrounding cycle even when
+      // the new or full moon falls well outside the visible calendar week.
+      ...findLunations(swe, new Date(gridStart.getTime() - 32 * 86_400_000),
+        new Date(gridEnd.getTime() + 32 * 86_400_000), timeZone),
       ...findMoonIngresses(swe, cycleStart, cycleEnd, timeZone),
       ...seasonIngresses
     ].sort((first, second) => first.startsAt.localeCompare(second.startsAt))
