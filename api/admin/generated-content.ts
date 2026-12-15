@@ -1,3 +1,4 @@
+import { calendarLunationCopyVariables } from "../../src/shared/features/calendar/calendarLunationCopy.js";
 import { compositeRevisionTarget, isReusableCompositeSourceKey } from "../../src/shared/compositeSourceIdentity.js";
 import { writeupHoroscopesReady } from '../../src/shared/skyWriteupHoroscopes.js';
 import { parseNatalSectPlacementKey } from "../../src/shared/natalSectPlacement.js";
@@ -849,6 +850,8 @@ function validateFallbackArchitectureV3Copy(row: ExistingGeneratedContentRow, pa
         if (libs().DAILY_GLANCE_PERSON_SLOT_KEYS.has(slot.slice(2, -2))) continue;
         throw new GeneratedContentRequestError(`${field} contains unsupported Daily Friend variable ${slot}. Use the Friend variable guide.`, 400);
       }
+      if (/(?:^|\.)(?:body|body_you)$/u.test(field)
+        && calendarLunationCopyVariables(row.content_key).some(name => slot === `{{${name}}}`)) continue;
       if (isLicensedPersonalTransitPlaceholder(row.content_key, slot) || isLunationCycleVariable(row.content_key, slot)) continue;
       if (!originalSlots.has(slot) && !inheritedFriendSlots.has(slot)) {
         throw new GeneratedContentRequestError(`${field} contains unresolved placeholder ${slot} that was not in the package original.`, 400);

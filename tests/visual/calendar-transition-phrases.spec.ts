@@ -6,7 +6,7 @@ import { calendarTransitionPhraseRecords as records } from '../../api/_lib/calen
 
 const key = 'authored/calendar-moon-context/dayAfterFullMoon';
 const original = records.find(row => row.contentKey === key)!;
-const revision = 'Synthetic transition phrase opening stays complete.\n\nSynthetic transition phrase final sentence stays complete.';
+const revision = 'Synthetic [Full Moon in {{previousLunationSign}}]({{previousLunationUrl}}) on {{previousLunationDate}}.\n\nSynthetic transition phrase final sentence stays complete.';
 for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const) {
   test(`Moon transition phrases browse, edit, publish and render at ${width} ${theme}`, async ({ page }) => {
     test.setTimeout(120_000);
@@ -136,12 +136,18 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
         await page.goto(`/?date=2026-09-27#calendar?view=${view}&date=2026-09-27`);
         const copy = view === 'day' ? page.getByLabel('Selected lunar day', { exact: true }).locator('[data-guidance-key]') : page.locator('.calendar-day-group__blurb').filter({ hasText: 'Synthetic saved Aries continuation.' });
         await expect(copy).toContainText('Synthetic saved Aries continuation.', { timeout: 60_000 });
-        for (const paragraph of revision.split('\n\n')) await expect(copy).toContainText(paragraph);
+        await expect(copy).toContainText('Synthetic Full Moon in Aries on September 26.');
+        await expect(copy).toContainText('Synthetic transition phrase final sentence stays complete.');
+        const link = copy.getByRole('link', { name: 'Full Moon in Aries', exact: true });
+        await expect(link).toHaveAttribute('href', /^\/#calendar\?view=day&date=2026-09-26&event=lunation-full-moon-/u);
+        await expect(link).toHaveAttribute('href', /&timeZone=America%2FNew_York$/u);
         await expect(copy).not.toContainText('The Full Moon was yesterday.');
         await expect(copy).toContainText('before it enters Taurus tomorrow.');
         await expect(copy).not.toContainText(original.body);
         await page.reload();
-        for (const paragraph of revision.split('\n\n')) await expect(copy).toContainText(paragraph);
+        await expect(copy).toContainText('Synthetic Full Moon in Aries on September 26.');
+        await expect(copy).toContainText('Synthetic transition phrase final sentence stays complete.');
+        await expect(link).toBeVisible();
         await expect(copy).not.toContainText('The Full Moon was yesterday.');
         await page.screenshot({ path: `test-results/transition-phrases-reader-${view}-${width}-${theme}.png`, fullPage: true });
       }
