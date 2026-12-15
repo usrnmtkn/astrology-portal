@@ -15,12 +15,18 @@ import { calendarMoonWriteupForDay } from '../apps/admin/src/calendarPreviewMode
 import { calendarMoonContextKey, calendarMoonContextPhrases } from '../apps/web/src/features/calendar/calendarTransitionPhrases';
 import { calendarWritingStudioHref } from '../apps/web/src/features/calendar/calendarWritingStudio';
 
+
 const store = await createApiStore([]);
 const bundle = join(tmpdir(), `transition-phrase-reader-${process.pid}.mjs`);
 await build({ stdin: { contents: `export { loadLiveGeneratedContentForKeys } from './apps/web/src/services/generatedContent.ts';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, outfile: bundle, platform: 'node', format: 'esm', define: { 'import.meta.env': JSON.stringify({ VITE_SUPABASE_URL: 'https://calendar-api.invalid', VITE_SUPABASE_ANON_KEY: 'calendar-api-fixture-key' }) }, loader: { '.css': 'empty' }, logLevel: 'silent' });
 const { contentLiveStatuses } = await import('../api/_lib/content-live-status');
 const reader = await import(pathToFileURL(bundle).href);
 const inventory = (params: URLSearchParams) => store.invoke('GET', undefined, `/api/admin/generated-content-inventory?${params}`);
+const previousLink = '[Full Moon in {{previousLunationSign}} on {{previousLunationDate}}]({{previousLunationUrl}})';
+const linkedBodies = new Map([
+  [calendarMoonContextKey('dayAfterFullMoon'), `Yesterday was the ${previousLink}. Synthetic final sentence.`],
+  [calendarMoonContextKey('afterFullMoon'), `The ${previousLink} was {{daysSincePreviousLunation}} days ago. Synthetic final sentence.`],
+]);
 try {
   const list = await inventory(new URLSearchParams({ contentKeyPrefix: 'authored/calendar-moon-context/', status: 'all', visibility: 'all' }));
   assert.equal(list.status, 200);
@@ -34,7 +40,7 @@ try {
     assert.equal(record.calendarWritingSource.bodySha256, createHash('sha256').update(record.body).digest('hex'));
     const detail = await inventory(new URLSearchParams({ contentKey: key }));
     assert.equal(detail.payload.rows[0].body, record.body);
-    const body = 'Synthetic phrase opening preserved in full.\n\nSynthetic phrase final sentence.';
+    const body = linkedBodies.get(key) ?? 'Synthetic phrase opening preserved in full.\n\nSynthetic phrase final sentence.';
     const saved = await store.invoke('POST', { contentKey: key, surface: 'sky', mode: 'in_depth', status: 'DRAFT', lane: 'reference',
       headline: record.headline, summary: '', body, eventType: 'fallback-hook', blockType: 'fallback_hook', promptVersion: 'manual-admin', model: 'manual', provider: 'tldrastro-fallback-architecture-v3',
       sections: { packageRecord: record, packageOriginalRecord: record, packageDraft: { body } },
@@ -122,6 +128,25 @@ assert.ok(resolveCalendarMoonFallback(firstQuarter, { transitionPhrase: key => k
 const explicitlySavedTiming = 'The Full Moon was yesterday. Synthetic owner-selected ending.';
 assert.ok(resolveCalendarMoonFallback(fullMoonFacts, { transitionPhrase: key => key === calendarMoonContextKey('dayAfterFullMoon') ? explicitlySavedTiming : undefined })!.body.endsWith(explicitlySavedTiming), 'An editable phrase may still contain timing wording chosen by the owner.');
 console.log('PASS: ten lunar contexts serve editable wording without extra timing sentences; all 13 routes respect draft visibility and match the Studio preview.');
+
+const fullMoon = { type: 'lunation', title: 'Full Moon in Aries', sign: 'Aries', dateKey: '2026-09-26',
+  id: 'lunation-full-moon-2026-09-26T16:00:00.000Z', startsAt: '2026-09-26T16:00:00.000Z' } as const;
+const newMoon = { type: 'lunation', title: 'New Moon in Libra', sign: 'Libra', dateKey: '2026-10-10',
+  id: 'lunation-new-moon-2026-10-10T18:00:00.000Z', startsAt: '2026-10-10T18:00:00.000Z' } as const;
+const factsFor = (dateKey: string) => calendarMoonCycleFactsForDays(
+  [{ ...day, dateKey, date: dateKey + 'T16:00:00Z' }], [fullMoon, newMoon], 'America/New_York',
+).get(dateKey)!;
+const previousUrl = '#calendar?view=day&date=2026-09-26&event=lunation-full-moon-2026-09-26T16%3A00%3A00.000Z&timeZone=America%2FNew_York';
+for (const [dateKey, kind, lead] of [['2026-09-27', 'dayAfterFullMoon', 'Yesterday was the'], ['2026-09-29', 'afterFullMoon', 'The']] as const) {
+  const key = calendarMoonContextKey(kind);
+  const facts = { ...factsFor(dateKey), isLastFullDayInMoonSign: true, nextMoonSign: 'Taurus' };
+  const resolved = resolveCalendarMoonFallback(facts, { transitionPhrase: requested => linkedBodies.get(requested) })!;
+  const timing = kind === 'afterFullMoon' ? ' was three days ago' : '';
+  assert.ok(resolved.body.endsWith(`${lead} [Full Moon in Aries on September 26](${previousUrl})${timing}. Synthetic final sentence.`));
+  assert.ok(resolveCalendarMoonFallback({ ...facts, previousLunationUrl: '' }, { transitionPhrase: requested => requested === key ? linkedBodies.get(key) : undefined })!
+    .body.includes(calendarMoonContextPhrases[kind].body), 'Missing event uses the complete bundled fallback');
+}
+console.log('PASS: the two Full Moon context templates render verified dates and dated links, preserving existing fallbacks when a link is unavailable.');
 
 // The Moon passage introduces its calculated signs at every timing boundary.
 for (const hour of [0, 5, 6, 10, 11, 14, 15, 19, 20, 23]) {

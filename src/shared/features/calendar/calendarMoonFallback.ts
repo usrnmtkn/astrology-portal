@@ -177,7 +177,7 @@ function contextCopy(
   if (facts.daysSincePreviousLunation === 1 && facts.previousLunationType === "full-moon") {
     return {
       kind: "dayAfterFullMoon",
-      body: calendarMoonContextBody("dayAfterFullMoon", options.transitionPhrase)
+      body: calendarMoonContextBody("dayAfterFullMoon", options.transitionPhrase, facts)
     };
   }
   if (
@@ -199,7 +199,7 @@ function contextCopy(
   ) {
     return {
       kind: "afterFullMoon",
-      body: calendarMoonContextBody("afterFullMoon", options.transitionPhrase)
+      body: calendarMoonContextBody("afterFullMoon", options.transitionPhrase, facts)
     };
   }
   if ((facts.exactFirstQuarter || facts.exactLastQuarter) && authoredPhase) {

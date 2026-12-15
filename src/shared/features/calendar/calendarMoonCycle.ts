@@ -35,6 +35,7 @@ export type CalendarMoonCycleFacts = {
   previousLunationType: CalendarLunationKind | "";
   previousLunationSign: string;
   previousLunationDate: string;
+  previousLunationUrl?: string;
   daysSincePreviousLunation: number | null;
   nextLunationType: CalendarLunationKind | "";
   nextLunationSign: string;
@@ -134,6 +135,11 @@ function localHour(value: string, timeZone: string) {
   } catch {
     return null;
   }
+}
+
+function lunationReadingUrl(event: LunarCalendarEvent | undefined, timeZone: string) {
+  if (!event) return "";
+  return `#calendar?${new URLSearchParams({ view: "day", date: event.dateKey, event: event.id, timeZone })}`;
 }
 
 export function calendarMoonCycleFactsForDays(
@@ -236,6 +242,7 @@ export function calendarMoonCycleFactsForDays(
       previousLunationType: previousLunation ? lunationKind(previousLunation) : "",
       previousLunationSign: previousLunation?.sign ?? "",
       previousLunationDate: previousLunation ? formatDate(previousLunation.startsAt, timeZone) : "",
+      previousLunationUrl: lunationReadingUrl(previousLunation, timeZone),
       daysSincePreviousLunation: previousLunation?.dateKey
         ? calendarDateKeyDistance(previousLunation.dateKey, day.dateKey)
         : null,

@@ -61,7 +61,9 @@ function MoonPassage({ passage }: { passage: CalendarMoonPassage }) {
           expanding retains every paragraph from the same published passage. */}
       <div id={bodyId} className="calendar-sky-card__moon-passage">
         {(hasMore && !expanded ? passage.paragraphs.slice(0, 1) : passage.paragraphs)
-          .map((paragraph, index) => <FormattedProse key={index} text={paragraph} />)}
+          .map((paragraph, index) => passage.role === "leftover"
+            ? <CalendarPassageProse key={index} text={paragraph} />
+            : <FormattedProse key={index} text={paragraph} />)}
       </div>
       {hasMore ? (
         <button

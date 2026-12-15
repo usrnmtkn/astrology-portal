@@ -183,7 +183,7 @@ export function calendarMoonWriteupForDay(
     add("continuation", continuation, facts.exactFirstQuarter && calendarTransitionPhraseKeys.includes(specialKey) ? specialKey : summaryKey, "Moon continuation passage");
     if (resolved.contextKind) {
       const contextKey = `authored/calendar-moon-context/${resolved.contextKind}`;
-      if (calendarTransitionPhraseKeys.includes(contextKey)) add("lunarContext", calendarMoonContextBody(resolved.contextKind as CalendarMoonContextKind, transitionPhrase), contextKey, "Lunar event context phrase");
+      if (calendarTransitionPhraseKeys.includes(contextKey)) add("lunarContext", calendarMoonContextBody(resolved.contextKind as CalendarMoonContextKind, transitionPhrase, facts), contextKey, "Lunar event context phrase");
     }
     add("lateIngress", calendarMoonContextBody("lateIngress", transitionPhrase), "authored/calendar-moon-context/lateIngress", "Late Moon ingress phrase");
     add("transition", moonSignTransitionForPair(facts.moonSign, nextSign, transitionRow?.body), transitionKey, "Moon sign transition passage");
