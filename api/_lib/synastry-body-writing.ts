@@ -1,3 +1,4 @@
+import { satoriGuidance } from '../../src/astro-writing/satoriWriting.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -104,6 +105,7 @@ export async function prepareSynastryBodyWriting(input: GenerateContentInput, se
     existingDraft: _existingDraft, protectedSynastryVoice: _protectedVoice, ...sources } = projected.sourceSnapshot ?? {};
   const prompt = [
     'TASK\nWrite only the complete directional synastry body for owner review. Return {"body":"..."}. No other fields are requested.',
+    satoriGuidance('friends-synastry-contact', {planetA: reader.planet, planetB: other.planet}),
     'SUPPLIED FACTS', JSON.stringify(facts, null, 2),
     'READER\n' + JSON.stringify({ readerPlanet: reader.planet, otherPlanet: other.planet, otherPerson: other.name }),
     'KNOWLEDGE\nThese sources establish supported meaning, never wording to imitate. This is a fresh draft. The previous draft is preserved in the private audit input and is not a prose model. Preserve sign independence when signs are absent. An aspect family uses only meaning supported across all supplied members.',

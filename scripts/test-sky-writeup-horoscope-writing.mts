@@ -13,12 +13,12 @@ globalThis.fetch=async(url:any,init:any={})=>{
  if(String(url).includes('/rpc/studio_memory_active_snapshot'))return Response.json([{snapshot:{rows:[],writingFeedback:[]}}]);
  if(String(url).includes('studio_writing_feedback'))return Response.json([]);
  if(String(url)==='https://api.openai.com/v1/responses'){
-  calls++;const request=JSON.parse(init.body);assert(request.input.includes(fixture.edition.transitStartInstant));assert(request.input.includes('whole-sign'));assert(request.input.includes('gemini'));assert(request.input.includes('"house": "6"'));assert(request.input.includes('"motion": "retrograde"'));
+  calls++;const request=JSON.parse(init.body);assert(request.input.includes('tldr-event-horoscopes / article-horoscopes'));assert(!request.input.includes('tldr-transit-houses'));assert(request.input.includes(fixture.edition.transitStartInstant));assert(request.input.includes('whole-sign'));assert(request.input.includes('gemini'));assert(request.input.includes('"house": "6"'));assert(request.input.includes('"motion": "retrograde"'));
   assert.deepEqual(Object.keys(request.text.format.schema.properties.slotValues.properties),['horoscopeBody']);
   return Response.json({id:'synthetic-planetary-response',output_text:JSON.stringify({slotValues:{horoscopeBody:text}})});
  }
  if(String(url)==='https://api.anthropic.com/v1/messages'){
-  calls++;const request=JSON.parse(init.body);assert.deepEqual(Object.keys(request.tools[0].input_schema.properties.slotValues.properties),['horoscopeBody']);
+  calls++;const request=JSON.parse(init.body);assert(request.messages[0].content[0].text.includes('tldr-event-horoscopes / article-horoscopes'));assert.deepEqual(Object.keys(request.tools[0].input_schema.properties.slotValues.properties),['horoscopeBody']);
   return Response.json({id:'synthetic-planetary-claude',content:[{type:'tool_use',name:request.tools[0].name,id:'synthetic-tool',input:{slotValues:{horoscopeBody:text}}}]});
  }
  return storeFetch(url,init);

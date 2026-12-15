@@ -1,3 +1,4 @@
+import { satoriGuidance } from './satoriWriting.mjs';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -54,6 +55,7 @@ export function preparePlanetaryHoroscopeWriting(event,direction='',feedback={pr
     renderEffectiveRulesForPrompt({surface:'horoscopes',family:'horoscope'}),GHOSTWRITING_SKILL_INSTRUCTIONS].join('\n\n');
   const selectedCorrections=selectOwnerCorrectionPairs(corrections,{family:'house-cores'});
   const input=['CALCULATED EVENT\n'+JSON.stringify(event),'GOVERNED PLACEMENT MEANING\n'+JSON.stringify({sourcePath:placementPath,id:placement.id,meaning:placement.collective_shift}),
+    satoriGuidance('planetary-visit',{planet:event.planet,readings:audiences}),
     'AUDIENCES, HOUSE MEANING AND COMPLETE VOICE REFERENCES\n'+JSON.stringify(audiences),'SELECTED OWNER CORRECTIONS, NEGATIVE EVIDENCE ONLY\n'+JSON.stringify(selectedCorrections),
     feedback.prompt,'DIRECTION FOR THIS DRAFT\n'+direction].filter(Boolean).join('\n\n');
   const config=provider.normalizeProviderConfig({reasoningEffort:'medium',maxOutputTokens:16000},'writer');

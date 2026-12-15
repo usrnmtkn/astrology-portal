@@ -59,6 +59,7 @@ try{
   const plan=row.source_snapshot.planetaryGeneration.plan;
   const generated=await action(row,'generate',{approvedPlanHash:plan.planHash});assert.equal(generated.status,202,JSON.stringify(generated));row=generated.payload.rows[0];
   assert.equal(providerCalls.length,1);assert.equal(providerCalls[0].text.format.schema.properties.readings.minItems,12);assert.equal(providerCalls[0].text.format.strict,true);
+  assert(providerCalls[0].input.includes('tldr-event-horoscopes / planetary-visit'));
   assert(providerCalls[0].instructions.includes('PLANETARY EVENT HOROSCOPES'));assert(!providerCalls[0].instructions.includes('SEASONAL SCOPE'));assert(providerCalls[0].input.includes('Synthetic private direction.'));
   assert.equal((await action(row,'generate',{approvedPlanHash:plan.planHash})).status,409);assert.equal(providerCalls.length,1);
   assert.equal((await patch(row,{body:'A newer edit must not overwrite a running request.'})).status,409);

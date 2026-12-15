@@ -1,3 +1,4 @@
+import { satoriGuidance, writingTask } from '../../src/astro-writing/satoriWriting.mjs';
 import {archivedWritingFetch} from '../../src/astro-writing/writingRunArchive.cjs';
 import { GenerationProviderError } from "./generation-provider-error.js";
 import {writingExport} from '../../src/astro-writing/writingExport.mjs';
@@ -5623,6 +5624,15 @@ async function planGeneratedContentWithOpenAI({
 
 const generatedContentRevisionFields = new Set(["headline", "tldr", "summary", "body", "action", "timing"]);
 
+function contentStudy(input: GenerateContentInput) {
+  const task = input.reportPayload ? 'generated-reports'
+    : isFriendTransitReadingInput(input) ? 'friend-transit-report'
+    : isSynastryAspectInput(input) ? 'friends-synastry-contact'
+    : isCollectiveSkyAspectInput(input) ? 'sky-aspect-detail'
+    : writingTask(input);
+  return task ? satoriGuidance(task, input.facts) : undefined;
+}
+
 async function reviseGeneratedContentWithOpenAI({
   apiKey,
   draft,
@@ -5657,6 +5667,7 @@ async function reviseGeneratedContentWithOpenAI({
       model,
       ...(reasoningEffort ? { reasoning: { effort: reasoningEffort } } : {}),
       input: JSON.stringify({
+        study: contentStudy(input),
         task: "Revise only the supplied failed lines. Return only the listed fields. Do not rewrite successful material.",
         governedFacts: input.facts,
         ...(productionGate.governedPromptEnabled
@@ -5762,11 +5773,12 @@ export async function generateWithOpenAI(input: GenerateContentInput): Promise<S
   const publicWriterPrompt = productionGate.governedPromptEnabled
     ? `${legacyPrompt}\n\nGOVERNED KNOWLEDGE EVIDENCE\n${productionGate.governedPrompt}`
     : legacyPrompt;
-  const writerPrompt = isSynastryAspectInput(input)
+  const baseWriterPrompt = isSynastryAspectInput(input)
     ? buildSynastryPrompt(input, approvedExamples, "", { meaningPlan,
       governedKnowledge: productionGate.governedPromptEnabled ? productionGate.governedPrompt : undefined,
       writingFeedbackPrompt: writingFeedback?.prompt })
     : [publicWriterPrompt, writingFeedback?.prompt].filter(Boolean).join("\n\n");
+  const writerPrompt = input.reportPayload ? baseWriterPrompt : [contentStudy(input), baseWriterPrompt].filter(Boolean).join("\n\n");
   recordLegacyPromptShadow(evidenceShadow, legacyPrompt);
   assertProductionRoleGate(productionGate, "WRITER", input);
   const { response, payload } = await callOpenAIResponses({
@@ -5884,11 +5896,12 @@ export async function generateWithClaude(input: GenerateContentInput): Promise<S
     const publicWriterPrompt = productionGate.governedPromptEnabled
       ? `${legacyPrompt}\n\nGOVERNED KNOWLEDGE EVIDENCE\n${productionGate.governedPrompt}`
       : legacyPrompt;
-    const writerPrompt = isSynastryAspectInput(input)
+    const baseWriterPrompt = isSynastryAspectInput(input)
       ? buildSynastryPrompt(input, approvedExamples, qualityFeedback, {
         governedKnowledge: productionGate.governedPromptEnabled ? productionGate.governedPrompt : undefined,
         writingFeedbackPrompt: writingFeedback?.prompt })
       : [publicWriterPrompt, writingFeedback?.prompt].filter(Boolean).join("\n\n");
+    const writerPrompt = input.reportPayload ? baseWriterPrompt : [contentStudy(input), baseWriterPrompt].filter(Boolean).join("\n\n");
     if (attempt === 0) recordLegacyPromptShadow(evidenceShadow, legacyPrompt);
     assertProductionRoleGate(productionGate, "WRITER", input);
     const response = await archivedWritingFetch("https://api.anthropic.com/v1/messages", {
@@ -6208,7 +6221,11 @@ async function prepareSkyArticleTemplateSlots(
   ].join("\n\n");
   // Private corrections must not enter prompt-shadow artifacts or row snapshots.
   const narrativeIngress = datedIngress && isSkyIngressArticle(input.facts.articleFormat);
-  const prompt = [transitContext?.prompt ?? publicPrompt, input.seasonMeaning?.prompt, memory?.prompt, writingFeedback.prompt,
+  // Horoscope slots reuse the transit-house transport. Resolve the requested
+  // writing unit before falling back to the article or placement surface.
+  const studyTask = datedIngress ? 'sky-visit-article' : writingTask(input) ?? 'sky-article-parts';
+  const prompt = [transitContext?.prompt ?? publicPrompt, transitContext ? null : satoriGuidance(studyTask, input.facts),
+    input.seasonMeaning?.prompt, memory?.prompt, writingFeedback.prompt,
     input.ingressWriting?.prompt,
     // Finish the narrative request with the complete positive prose sources,
     // rather than a late instruction to produce independent technical blocks.

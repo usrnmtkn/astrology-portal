@@ -36,6 +36,7 @@ assert.match(request.instructions, /Do not calculate astrology/u);
 assert.match(request.instructions, /Every astrology factor supplied to you has passed the governed-meaning gate/u);
 assert.match(request.instructions, /GOVERNED SEMANTIC EVIDENCE controls what the astrology means/u);
 assert.match(request.instructions, /OWNER REGISTER EVIDENCE controls vocabulary/u);
+assert.match(request.input, /tldr-personal-transits \/ personal-transit-detail/u);
 assert.match(request.input, /USER QUESTION/u);
 assert.match(request.input, /Jupiter/u);
 assert.match(request.input, /Midheaven/u);

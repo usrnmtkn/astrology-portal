@@ -1,3 +1,4 @@
+import { satoriGuidance } from '../../src/astro-writing/satoriWriting.mjs';
 import { readPrivateReportDocument } from "./private-report-documents.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -1307,6 +1308,7 @@ function reportPromptFromPayloadMode(payload: ReportGenerationPayload, naturalne
     : "";
   return [
     canonicalOwnerPrompt.text,
+    naturalnessActive ? satoriGuidance("generated-reports") : "",
     `LIVED_PROSE_STANDARD\n${livedProseStandard.text}`,
     `NO_CLEVERNESS_TAX_OWNER_RULING\n${noClevernessRuling.text}`,
     `OWNER_REVIEW_EVIDENCE\n${ownerReviewEvidence.text}`,

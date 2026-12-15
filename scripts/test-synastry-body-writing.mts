@@ -51,6 +51,7 @@ try {
   assert(prepared.instructions.includes('rather than classifying their responses or explaining an abstract exchange of feelings'));
   assert(prepared.instructions.includes('do not use "pleasure", "whether", "out loud" or "aloud"'));
   assert(prepared.instructions.includes('Preserve complete historical source passages unchanged'));
+  assert.equal(prepared.request.input.split('tldr-synastry / friends-synastry-contact').length,2);
   assert(prepared.request.input.includes(text));
   const primaryStyle = JSON.parse(fs.readFileSync('data/writing/synastry-primary-style-20261024.json', 'utf8')).references;
   for (const reference of primaryStyle) assert.equal(prepared.request.input.split(reference.text).length - 1, 1);

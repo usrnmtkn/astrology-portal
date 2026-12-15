@@ -1,3 +1,4 @@
+import { StudioStudyGuide } from "./StudioStudyGuide";
 import { CompositionVariableKey, compositionVariableColors } from "./CompositionVariableKey";
 import { StudioTabs, StudioButton, StudioInput } from "./StudioControls";
 import { AdminDisclosureSummary, AdminSelect } from "./AdminNativeControls";
@@ -212,6 +213,7 @@ function ReaderSurfaceWorkspace({
             </section>
 
             <details className={`${containedDisclosure} admin-workspace-details admin-composition-technical`}><AdminDisclosureSummary>Technical details</AdminDisclosureSummary>
+            <StudioStudyGuide key={selected.id} initial={selected.id} />
             <section className="admin-composition-surface-summary" aria-label="Writing surface contract">
               <Stack gap="sm">
                 <Text size="meta" tone="secondary">Surface content</Text>

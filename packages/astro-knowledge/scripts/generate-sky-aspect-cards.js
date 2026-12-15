@@ -18,6 +18,7 @@ const { RHETORICAL_WRITER_POLICY, RHETORICAL_JUDGE_POLICY } = require("../../../
 const fs = require("fs");
 const path = require("path");
 const { lintCard } = require("./lint-sky-voice.js");
+const { satoriGuidance } = require("../../../src/astro-writing/satoriWriting.mjs");
 const { buildOwnerVocabularyPrompt } = require("./owner-vocabulary-prompt.js");
 const {
   canonicalAstrologyReviewInstructions,
@@ -508,6 +509,7 @@ function buildPlacementTopperPrompt(args, { avoidTerms = [] } = {}) {
     `VOICE: ${spec.voiceDescription}`,
     `MODE: live aspect layer for an evergreen collective placement base.`,
     `PERSON: collective "we/our/us", never "you/your".`,
+    satoriGuidance('sky-article-parts'),
     buildOwnerVocabularyPrompt({ surface: "sky-placement-topper", maxCore: 8, maxShared: 5, maxAcShared: 4, maxSdAdditions: 3 }),
     ``,
     `SOURCE MEANING (do not add claims beyond this):`,
@@ -579,6 +581,7 @@ function buildPlacementPrompt({ planet, body, sign }, { avoidTerms = [] } = {}) 
     `MODE: collective placement, not a natal reading and not a live aspect report.`,
     `PERSON: Use collective "we/our/us" throughout the body. Impersonal "you/your/you're" is allowed ONLY in the final truth-and-catch pair.`,
     `PACE TO STATE PLAINLY: ${normalized.pace}.`,
+    satoriGuidance('sky-placement-detail'),
     buildOwnerVocabularyPrompt({ surface: "sky-placement-card", maxCore: 10, maxShared: 7, maxAcShared: 5, maxSdAdditions: 4 }),
     ``,
     `SOURCE MEANING (reframe the natal "you" as collective "we"; do not add claims beyond this):`,
@@ -662,6 +665,7 @@ function buildPrompt({ a, b, aspect, signA, signB }, { avoidTerms = [], allowRev
     'SURFACE\nsky', 'CONTENT FAMILY\nsky-aspect',
     `Write one shared Sky/Calendar interpretation for ${TITLE[normalized.a]} in ${cap(normalized.signA)} ${normalized.aspect} ${TITLE[normalized.b]} in ${cap(normalized.signB)}.`,
     'Follow the complete current planetary aspect standard in the system instructions. This is a collective sky-to-sky contact, not a natal reading. No exact date, degree, applying/separating or waxing/waning phase is supplied here; source descriptions of a phase do not establish that phase for this contact.',
+    satoriGuidance('sky-aspect-detail', {aspect: {from: normalized.a, to: normalized.b}}),
     buildOwnerVocabularyPrompt({ surface: "sky-aspect-card", maxCore: 12, maxShared: 8, maxAcShared: 6, maxSdAdditions: 5 }),
     'EXACT ASPECT SOURCE (primary meaning; distinguish this exact aspect from the secondary pair group):',
     `Source: ${normalized.exactAspectSource ?? 'No exact source exists; use the pair meaning only.'}`,
@@ -920,6 +924,7 @@ function cleanCardText(value) {
 
 function buildRepairPrompt(text, reason, { warmthHarvest = null } = {}) {
   return [
+    satoriGuidance(warmthHarvest ? 'sky-aspect-detail' : 'sky-placement-detail'),
     `A careful editor flagged this card: ${JSON.stringify(String(reason ?? "").trim())}.`,
     warmthHarvest
       ? `Fix ONLY what the note describes. End when the aspect is understood; no advice, maxim or catch is required.`
@@ -1019,6 +1024,7 @@ async function repairCard(text, reason, { generateFn = generate, warmthHarvest =
 
 async function repairPlacementTopper(text, reason, { generateFn = generate } = {}) {
   const prompt = [
+    satoriGuidance('sky-article-parts'),
     `A careful editor flagged this current-sky topper: ${JSON.stringify(String(reason ?? "").trim())}.`,
     `Fix ONLY what the note describes. Keep exactly one short paragraph and end on one grounded line.`,
     `Do not add advice, a second close, dates, degrees, orb language, or second person. Return only the corrected topper.`,

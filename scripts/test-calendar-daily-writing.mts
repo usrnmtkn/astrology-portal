@@ -62,6 +62,7 @@ assert(request.instructions.includes(GHOSTWRITING_SKILL_INSTRUCTIONS));
 assert(request.instructions.includes('Today events and next-day events are separate'));
 assert(request.instructions.includes('current owner writing rules remain authoritative'));
 assert(!request.instructions.includes('Write one paragraph'));
+assert(request.input.includes('tldr-moon-calendar / calendar-daily-passage'));
 assert(request.input.includes(JSON.stringify(prep.facts,null,2)));
 assert.equal((await call('save',{workspace})).status,409);assert.equal((await call('generate',{requestHash:prep.requestHash,authorizeWriterCall:true})).status,409);
 row=(await call('poll')).row;assert.equal(polls,1);assert.equal(calls,1);

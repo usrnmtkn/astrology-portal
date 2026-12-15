@@ -1,3 +1,4 @@
+import { draftStudy } from './satoriWriting.mjs';
 import {approvedVoiceStyleReference,renderApprovedVoiceStyleReference} from './approvedVoiceStyle.mjs';
 import {HOROSCOPE_VOICE_REVIEW} from './horoscopeVoiceStandard.mjs';
 import {horoscopeEvidenceReceipt,assertHoroscopeEvidenceDelivered} from './horoscopeEvidenceReceipt.mjs';
@@ -238,8 +239,9 @@ export function prepareDraftRequest({
     : canonicalAstrologyWritingInstructions;
   const meaningSupport=buildHellenisticMeaningSupport({facts:engineFacts??{},plan,family,surface});
   const approvedStyleReference=approvedVoiceStyleReference({family,surface});
+  const study=draftStudy(family,engineFacts,surface);
   const seasonalPreparation=family==='horoscope'&&engineFacts?.window?.period==='seasonal'
-    ? {context,task,engineFacts,argumentOutline,writingProfile,meaningSupport,approvedStyleReference,proseInstructionsVersion:HOROSCOPE_PROSE_INSTRUCTIONS_VERSION}:null;
+    ? {context,task,engineFacts,argumentOutline,writingProfile,study,meaningSupport,approvedStyleReference,proseInstructionsVersion:HOROSCOPE_PROSE_INSTRUCTIONS_VERSION}:null;
   const draftInput=buildDraftInput({ plan, context, task, target: resolvedTarget, family, register, surface, familyContext, engineFacts, argumentSource, argumentOutline, spine, writingProfile });
   const daily=family==='horoscope'&&engineFacts?.window?.period==='daily';
   const dailyVoiceSelection=daily?dailyCurrentMeaningContext(dailyWriterSourceSelection(context,{writingProfile}),engineFacts):null;
@@ -249,8 +251,9 @@ export function prepareDraftRequest({
   const compact=family==='horoscope'&&['daily','weekly'].includes(engineFacts?.window?.period);
   const appendices=refined?renderHoroscopeProseAppendices({meaningSupport,approvedStyleReference,...(compact?{period:engineFacts.window.period}:{})}):null;
   const weeklyFromSamples=family==='horoscope'&&usesWeeklyFromSamples(writingProfile?.profile);
-  const input=weeklyFromSamples?draftInput:seasonalPreparation?draftInput:refined?(compact?[appendices,draftInput]:[draftInput,appendices]).filter(Boolean).join('\n\n')
+  const proseInput=weeklyFromSamples?draftInput:seasonalPreparation?draftInput:refined?(compact?[appendices,draftInput]:[draftInput,appendices]).filter(Boolean).join('\n\n')
     :[draftInput,hellenisticMeaningPrompt({facts:engineFacts??{},plan,family,surface}),renderApprovedVoiceStyleReference(approvedStyleReference)].filter(Boolean).join('\n\n');
+  const input=[study,proseInput].filter(Boolean).join('\n\n');
   const ownerEvidence=family==='horoscope'&&engineFacts?.window?.period==='weekly'
     ?assertHoroscopeEvidenceDelivered(horoscopeEvidenceReceipt(context,writingProfile,engineFacts.risingSign),input):null;
   const proseInstructions=daily?DAILY_HOROSCOPE_INSTRUCTIONS:refined?horoscopeProseInstructions(engineFacts.window.period):withGhostwritingSkill(effectiveRulePrompt(baseInstructions, { surface, family }));

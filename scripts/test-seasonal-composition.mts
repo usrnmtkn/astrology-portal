@@ -38,6 +38,9 @@ for(const stage of ['mechanism','plan']){
  assert.equal(support.role,'meaning-only');assert.equal(support.receipt.positiveVoiceEvidence,false);
  assert(support.records.some((r:any)=>r.id==='HB-26'));
 }
+assert.equal(writer.input.split('tldr-horoscope-editions / edition-seasonal').length,2);
+assert(writer.input.includes(run.input.template.seasonalPreparation.study));
+assert(!voice.input.includes('SATORI STUDY') && !meaning.input.includes('SATORI STUDY'));
 assert.equal(writer.input.split('NEUTRAL HELLENISTIC MEANING SUPPORT\n').length-1,1,'Rebuilt prose request retains meaning support once');
 assert(!voice.input.includes('neutralMeaningSupport'),'External mechanics do not become voice-review evidence');
 const style=JSON.parse(writer.input.match(/OWNER-APPROVED STYLE REFERENCE\n([^\n]+)/u)![1]);
@@ -50,8 +53,9 @@ assert(styleAuthority.length>0);
 assert.deepEqual(style,pinnedStyleData,'Prose retains the complete reference and receipt without repeating app authority');
 assert(!Object.hasOwn(style,'authority'));
 assert(!meaning.input.includes(style.reference.textSha256),'Style does not supply meaning-review facts');
-const legacyInput=structuredClone(run.input);delete legacyInput.template.seasonalPreparation.meaningSupport;delete legacyInput.template.seasonalPreparation.approvedStyleReference;
+const legacyInput=structuredClone(run.input);delete legacyInput.template.seasonalPreparation.study;delete legacyInput.template.seasonalPreparation.meaningSupport;delete legacyInput.template.seasonalPreparation.approvedStyleReference;
 const legacyDraft=completeSeasonalDraftRequest(legacyInput.template,latest(run,'plan'),latest(run,'evidence'));
+assert(!legacyDraft.input.includes('SATORI STUDY'));
 assert(!legacyDraft.input.includes('NEUTRAL HELLENISTIC MEANING SUPPORT'),'An old running request cannot acquire new source material on reload');
 assert(!legacyDraft.input.includes('OWNER-APPROVED STYLE REFERENCE'),'An old running request cannot acquire a new voice reference on reload');
 const legacyMechanism=seasonalEditorialAdapter(legacyInput).request({...run,stage:'mechanism'});

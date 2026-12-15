@@ -13,6 +13,8 @@ globalThis.fetch=async(url:any,init:any={})=>{
  if(['https://api.openai.com/v1/responses','https://api.anthropic.com/v1/messages'].includes(String(url))){
   calls++;const request=JSON.parse(init.body),claude=String(url).includes('anthropic'),fields=Object.keys((claude?request.tools[0].input_schema:request.text.format.schema).properties.slotValues.properties);
   if(claude)request.input=request.messages[0].content[0].text;
+  assert.equal(request.input.split('tldr-event-horoscopes / lunation-horoscopes').length,2);
+  assert(request.input.includes('Questions to consider only where supported'));
   assert(request.input.includes('moon-horoscope-writing/v1'));assert(request.input.includes('whole-sign'));assert(request.input.includes('GOVERNED KNOWLEDGE EVIDENCE'));assert(request.input.includes('Complete synthetic saved lunar reference opening.')&&request.input.includes('Complete synthetic saved lunar reference final sentence.'));
   assert(!fields.includes('ariesBody'),'Existing owner reading is never sent for replacement.');
   if(hold)await hold;if(fail)throw new Error('Synthetic uncertain transport failure.');

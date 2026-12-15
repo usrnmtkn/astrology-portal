@@ -69,6 +69,7 @@ try {
     assert.equal(result.saved, false); assert.equal(result.published, false); assert.equal(result.approved, false);
     assert.deepEqual(result.generatedAudiences, ["you", "friend"]);
     assert.equal(result.writingReceipt.meaningSha256, digest(meaning));
+    assert.equal(prompt.split('tldr-personal-transits / personal-transit-detail').length,2);
     assert.equal(result.writingReceipt.ruleBundleSha256, READER_RULES_SHA256);
     assert.equal(result.writingReceipt.promptSha256, digest(prompt));
     assert(prompt.includes(READER_RULES_JSON));

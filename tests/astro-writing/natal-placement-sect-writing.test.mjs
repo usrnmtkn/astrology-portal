@@ -39,6 +39,7 @@ test('complete context and designated natal voice reach the actual governed prov
     assert.equal(JSON.stringify(request), before);
     const provider = prepared.request;
     const packet = JSON.parse(provider.input);
+    assert(packet.study.includes('tldr-natal-insights / natal-sect'));
     assert.deepEqual(packet.sources, request.sources);
     assert.deepEqual(packet.facts, request.facts);
     assert.deepEqual(packet.natalProfile.voiceReferences, request.writingProfile.profile.voiceReferences);

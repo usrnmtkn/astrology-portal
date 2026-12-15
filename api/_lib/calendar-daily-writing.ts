@@ -1,3 +1,4 @@
+import { satoriGuidance } from '../../src/astro-writing/satoriWriting.mjs';
 import {createHash} from 'node:crypto';
 import {AdminHttpError,adminFetchJson,adminStorageRows} from './admin-http.js';
 import {studioStorage} from './sky-studio-sources.js';
@@ -81,7 +82,7 @@ export async function prepareDaily(date:string,timeZone:string,workspace:any) {
   const profile=validateTextFields(row.sections.profile,PROFILE_FIELDS,30000);
   if(PROFILE_FIELDS.some(k=>!profile[k].trim())||!workspace.thought.trim())throw new AdminHttpError(422,'Add writing instructions, references and a thought for this date before preparing the input.');
   const facts=await dailyFacts(date,timeZone);
-  const input=[`CALCULATED FACTS\n\n${JSON.stringify(facts,null,2)}`,`APPROVED THOUGHT\n\n${workspace.thought}`,`DATE-SPECIFIC EXCLUSIONS\n\n${workspace.exclusions}`,`SHORT WRITER CONTRACT\n\n${profile.instructions}`,`CURRENT CALENDAR\n\n${profile.calendarExamples}`,`BOOK WRITING\n\n${profile.bookExamples}`,`REJECTED WRITING — NEGATIVE EVIDENCE ONLY\n\n${profile.rejectedExamples}`,`OUTPUT CONTRACT\n\n${profile.outputGuidance}`].join('\n\n');
+  const input=[`CALCULATED FACTS\n\n${JSON.stringify(facts,null,2)}`,`APPROVED THOUGHT\n\n${workspace.thought}`,`DATE-SPECIFIC EXCLUSIONS\n\n${workspace.exclusions}`,satoriGuidance('calendar-daily-passage'),`SHORT WRITER CONTRACT\n\n${profile.instructions}`,`CURRENT CALENDAR\n\n${profile.calendarExamples}`,`BOOK WRITING\n\n${profile.bookExamples}`,`REJECTED WRITING — NEGATIVE EVIDENCE ONLY\n\n${profile.rejectedExamples}`,`OUTPUT CONTRACT\n\n${profile.outputGuidance}`].join('\n\n');
   const instructions=withGhostwritingSkill(DAILY_CALENDAR_AUTHORITY);
   const config=provider.normalizeProviderConfig({},'writer');
   const request={...provider.buildProviderRequest({config,role:'writer',input}),background:true,store:true};

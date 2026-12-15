@@ -1,3 +1,4 @@
+import { satoriGuidance } from './satoriWriting.mjs';
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -224,6 +225,7 @@ export function buildPersonalTransitWriterContext(input, sources = readPersonalT
         PERSONAL_TRANSIT_WRITER_INSTRUCTION,
         responseFormat === 'slot-values' ? 'Return only a JSON object with slotValues containing exactly the requested destination fields. Each passage is complete and independent.' : 'Return only the reader passage, without a title, analysis or commentary.',
         "Emit every required placeholder and no unlicensed placeholders. An exact aspect uses its literal name, never {{aspectWord}}. Friend uses they/them/their without direct address to the reader. The revisionTarget is editable only under the supplied direction; it is not positive evidence or factual authority. Do not save, approve or publish.",
+        satoriGuidance(transiting === natal && aspect === 'conjunction' ? 'personal-return' : 'personal-transit-detail', {transiting, natal}),
         JSON.stringify(writerInput)
     ].join("\n\n");
     return { contentKey: input.contentKey, baseKey, facts:{transiting,natal,aspect}, placementFacts:input.facts,
