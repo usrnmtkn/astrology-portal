@@ -75,6 +75,35 @@ assert(writing.apiCommands.some(command=>command.includes('test-horoscope-monthl
 assert(writing.apiCommands.length<apiTestCommands(pkg).length,'Indexed writing modules must use their actual API consumers');
 assert(writing.browserSpecs.includes('tests/visual/horoscope-model-choice.spec.ts'),'Retain the forked actual-handler browser consumer');
 assert(!writing.browserSpecs.includes('tests/visual/friends-loading-performance.spec.ts'),'A writer change must not select unrelated Friends loading');
+const calendarSharedPaths=[
+  'CalendarPassageProse.tsx','calendarLunationCopy.ts','calendarMoonCycle.ts','calendarMoonFallback.ts','calendarTransitionPhrases.ts'
+].map(file=>`src/shared/features/calendar/${file}`);
+for(const file of calendarSharedPaths) {
+  const calendar=planFor([file]);
+  for(const consumer of [
+    'test-calendar-assembly-editing','test-calendar-passage-editor','test-calendar-season-phrase-api',
+    'test-calendar-transition-phrases','test-lunation-timing-variables','test-studio-moon-timing',
+    'test-composite-writeups-render'
+  ]) assert(calendar.apiCommands.some(command=>command.includes(consumer)),`${file} must retain ${consumer}`);
+  for(const spec of [
+    'calendar-transition-phrases','calendar-passage-editor','calendar-template-preview','calendar-lunation-preview',
+    'calendar-release','sky-forecast-studio','lazy-reveal','horoscope-header-navigation','sun-season-variants','reader-passage-edit','mobile-parity'
+  ]) assert(calendar.browserSpecs.includes(`tests/visual/${spec}.spec.ts`),`${file} must retain ${spec}`);
+  for(const spec of authSources) assert(calendar.browserSpecs.includes(spec),`${file} must retain ${spec}`);
+  assert(calendar.browserJobs.includes('visual-smoke'),'Shared Calendar sources retain canonical browser builds');
+  assert(calendar.postgres&&calendar.variables,'Calendar publication and variable contracts remain scheduled');
+  assert.equal(calendar.weeklyPostgres,false,'A Calendar-only change does not schedule the Weekly database contract');
+  assert(calendar.apiCommands.length<unknown.apiCommands.length);
+  assert(calendar.browserSpecs.length<unknown.browserSpecs.length);
+  if(file.endsWith('calendarLunationCopy.ts')||file.endsWith('calendarTransitionPhrases.ts')) {
+    assert(calendar.apiCommands.some(command=>command.includes('test-weekly-cross-week-editorial')),'A Weekly API consumer of the shared Studio handler remains in scope');
+  }
+  assert(!calendar.browserSpecs.includes('tests/visual/friends-feed-exact.spec.ts'));
+}
+const unknownCalendar=planFor([...calendarSharedPaths,'src/shared/features/calendar/unmapped-shared-source.ts']);
+assert.deepEqual(unknownCalendar.apiCommands,unknown.apiCommands,'An unclassified Calendar dependency retains broad API coverage');
+assert.deepEqual(unknownCalendar.browserSpecs,unknown.browserSpecs,'An unclassified Calendar dependency retains broad reader coverage');
+assert(unknownCalendar.weeklyPostgres);
 const unknownWriter=planFor(['src/astro-writing/unmapped-source.cjs']);
 assert.equal(unknownWriter.apiCommands.length,unknown.apiCommands.length,'Unmapped writing sources retain the conservative fallback');
 assert.deepEqual(unknownWriter.browserSpecs,unknown.browserSpecs);
