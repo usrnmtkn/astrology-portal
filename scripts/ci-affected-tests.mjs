@@ -12,6 +12,49 @@ const nonRuntime = /^(?:docs\/|README(?:\.[^/]+)?$|LICENSE(?:\.[^/]+)?$|AGENTS\.
 const infrastructure = /^(?:\.github\/workflows\/|scripts\/(?:ci-|test-ci-|check-affected-api-gate|check-browser-release-gate|test-browser-release-gate|test-browser-suite-coverage|test-content-studio-api-shards|run-content-studio-api-shard|run-affected-playwright|balanced-browser-tests|test-browser-balance)|config\/.*(?:durations|timings).*\.json$)/u;
 const budget = /^scripts\/(?:(?:web|admin)-bundle-budgets\.json|check-(?:web|admin)-bundle-budgets\.mjs|release-build-preflight\.mjs)$/u;
 const webUi = /^apps\/web\/src\/(?:(?:features|components|routes)\/.*\.(?:[jt]sx|css)|styles\/.*\.css)$/u;
+const sharedCalendarFiles = new Set([
+  'CalendarPassageProse.tsx',
+  'calendarLunationCopy.ts',
+  'calendarMoonCycle.ts',
+  'calendarMoonFallback.ts',
+  'calendarTransitionPhrases.ts'
+].map(name=>`src/shared/features/calendar/${name}`));
+const calendarApiContracts = [
+  'test-calendar-assembly-editing.mts',
+  'test-calendar-passage-editor.mts',
+  'test-calendar-season-phrase-api.mts',
+  'test-calendar-subscriptions.mts',
+  'test-calendar-transition-phrases.mts',
+  'test-calendar-workspace.mts',
+  'test-lunation-timing-variables.mts',
+  'test-studio-moon-timing.mts'
+].map(name=>`scripts/${name}`);
+// Browser journeys can enter Calendar via a navigation control, a dynamic URL,
+// or a Studio preview without importing the code they render.
+const calendarBrowserContracts = [
+  'calendar-moon-ui',
+  'calendar-passage-editor',
+  'calendar-release',
+  'calendar-summary-studio',
+  'calendar-template-preview',
+  'calendar-transition-phrases',
+  'calendar-workspace',
+  'dated-sky-route-recovery',
+  'horoscope-header-navigation',
+  'lazy-reveal',
+  'mobile-parity',
+  'reader-passage-edit',
+  'season-article',
+  'sky-forecast-studio',
+  'studio-inventory-loading',
+  'studio-section-visibility',
+  'studio-wide-readability',
+  'sun-season-variants'
+].map(name=>`tests/visual/${name}.spec.ts`).concat([
+  'tests/studio-auth/studio-owner-login.spec.ts',
+  'tests/studio-auth/unsaved-ingress-preview.spec.ts'
+]);
+const calendarBrowserFamily = /^tests\/visual\/(?:calendar-|dated-lunation-|lunation-)/u;
 // Browser journeys load UI through routes rather than importing its components.
 // Include every source in that surface, including children passed by App.tsx.
 const uiSurfaces = [
@@ -224,7 +267,7 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   const runnableSpecs=new Set(Object.values(jobs).flat());
   const graph=createDependencyGraph(root,universe);
   const selected=new Set(),api=new Set(),reasons=[];
-  let all=false,build=false;
+  let all=false,build=false,sharedCalendar=false;
   for(const file of files) {
     if(file==='.github/workflows/visual-smoke.yml') {
       runnableSpecs.forEach(spec=>selected.add(spec));
@@ -255,10 +298,28 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
     }
     const changed=new Set([file]);
     const styling=/^apps\/(?:admin|web)\/.*\.css$/u.test(file);
-    let known=false;
-    if(!styling)for(const command of commands)if(graph.reaches(commandSources(command,pkg.scripts),changed)){api.add(command);known=true;}
+    let apiKnown=false;
+    if(!styling)for(const command of commands)if(graph.reaches(commandSources(command,pkg.scripts),changed)){api.add(command);apiKnown=true;}
     let browserKnown=false;
-    for(const spec of runnableSpecs)if(graph.reachesBrowser([spec],changed,webUi.test(file))){selected.add(spec);known=true;browserKnown=true;}
+    for(const spec of runnableSpecs)if(graph.reachesBrowser([spec],changed,webUi.test(file))){selected.add(spec);browserKnown=true;}
+    const known=apiKnown||browserKnown;
+    if(sharedCalendarFiles.has(file)&&existsSync(path.join(root,file))&&apiKnown&&browserKnown) {
+      const contracts=new Set(calendarApiContracts);
+      const consumers=commands.filter(command=>{
+        const sources=commandSources(command,pkg.scripts).filter(source=>calendarApiContracts.includes(source));
+        for(const source of sources)contracts.delete(source);
+        return sources.length>0;
+      });
+      if(!contracts.size&&calendarBrowserContracts.every(spec=>runnableSpecs.has(spec))) {
+        consumers.forEach(command=>api.add(command));
+        calendarBrowserContracts.forEach(spec=>selected.add(spec));
+        for(const spec of runnableSpecs)if(calendarBrowserFamily.test(spec))selected.add(spec);
+        sharedCalendar=true;
+        build=true;
+        reasons.push(`shared Calendar consumers: ${file}`);
+        continue;
+      }
+    }
     if(/^playwright\..*\.config\.ts$/u.test(file)) {
       if(file==='playwright.config.ts')for(const spec of runnableSpecs)selected.add(spec);
       else for(const spec of configuredBrowserSpecs(readFileSync(path.join(root,file),'utf8'),specs))selected.add(spec);
@@ -296,9 +357,9 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   }
   if(all){commands.forEach(command=>api.add(command));runnableSpecs.forEach(spec=>selected.add(spec));build=true;}
   const apiCommands=commands.filter(command=>api.has(command));
-  const postgres=all||files.some(file=>!/^tests\/(?:visual|studio-auth)\//u.test(file)&&/content.*publication|generated-content\.ts$|content_studio|private_revisions.*\.sql$|test-content-studio-publication-concurrency/u.test(file));
+  const postgres=all||sharedCalendar||files.some(file=>!/^tests\/(?:visual|studio-auth)\//u.test(file)&&/content.*publication|generated-content\.ts$|content_studio|private_revisions.*\.sql$|test-content-studio-publication-concurrency/u.test(file));
   const weeklyPostgres=all||files.some(file=>/weekly.*checkpoint|test-weekly-checkpoint-postgres/u.test(file));
-  const variables=all||files.some(file=>/studio[-/]variable|studioVariable/u.test(file));
+  const variables=all||sharedCalendar||files.some(file=>/studio[-/]variable|studioVariable/u.test(file));
   const shards=apiCommands.length?apiCommandShards(apiCommands.join(' && ')): [[],[],[]];
   const apiShards=shards.flatMap((commands,index)=>commands.length||index===0&&(postgres||weeklyPostgres||variables)?[index+1]:[]);
   const browserSpecs=[...selected].sort();

@@ -57,6 +57,15 @@ consumers. Node subprocess entries, including `fork(path.resolve(...))`, retain
 the entry module's transitive imports; reading a source file as text does not
 execute its imports. An unmapped writing module still selects the full fallback.
 
+The shared Calendar passage renderer, Moon cycle and fallback helpers, and
+lunation and transition phrase bindings use an explicit source list. Their
+selection follows imports across the API, Studio and reader, and also retains
+Calendar and lunation journeys, Studio previews, and audited browser navigation
+that reaches these surfaces dynamically. Publication concurrency, variable
+checks and canonical builds remain in this scope. A missing source or registered
+contract restores the broad selection. Other Calendar modules use the existing
+fallback until their consumers are mapped.
+
 Use `node scripts/ci-affected-tests.mjs --json` with `PR_BASE_SHA` (or
 `AFFECTED_BASE_SHA`) and `HEAD_SHA` to inspect a committed candidate's plan.
 The normal CI invocation writes the same plan to job outputs and logs counts.
