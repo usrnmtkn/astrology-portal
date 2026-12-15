@@ -63,6 +63,7 @@ export async function verifySkyVisitWriter(invoke: (handler: any, method: string
         assert.equal(request.model, 'gpt-5.6-sol');
         assert(request.instructions.includes(INGRESS_WRITER_CONTRACT.authority), 'The current ingress authority remains in effect.');
         assert(request.instructions.includes(INGRESS_WRITER_CONTRACT.ghostwriter));
+        assert.equal(request.input.split('tldr-sky-articles / sky-visit-article').length,2);
         assert(request.input.includes('"selectedPlanet":"moon"') && request.input.includes('"selectedSign":"gemini"'));
         const names = request.text.format.schema.properties.slotValues.required;
         const slotValues = Object.fromEntries(names.map((name: string) => [name, name === 'articleBody'

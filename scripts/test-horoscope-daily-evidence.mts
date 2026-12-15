@@ -121,6 +121,7 @@ for(const entry of prepared.entries){
 for(const sign of edition.passages.map((p:any)=>p.sign)){
  const stop=new Error('Unbilled capture');let request:any;
  await assert.rejects(writeHoroscopeSign(prepared,sign,{approvedPlanHash:prepared.planHash,approvalReference:'fixture:daily-complete-evidence',writerClient:async(value:any)=>{request=value;throw stop;}}),error=>error===stop);
+ assert.equal(request.input.split('tldr-horoscope-editions / edition-daily').length,2);
  assertHoroscopeRequestEvidence(request.input,['primaryOwnerVoiceSources','supportingOwnerVoiceSources']);
 }
 assert.deepEqual(prepared.entries.map((e:any)=>e.ownerContext),before,'Daily serialization never mutates selected evidence or audit receipts');

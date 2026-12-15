@@ -1,3 +1,4 @@
+import { draftStudy } from './satoriWriting.mjs';
 import { candidateCardAstrologyWritingInstructions, canonicalAstrologyWritingInstructions } from "./canonicalInstructions.mjs";
 import {
   buildCardWriterChain,
@@ -42,6 +43,7 @@ export async function reviseDraft({
     role: isCardWritingSurface({ surface, family }) ? "CARD_REVISER_V3" : "REVISER",
     instructions: withGhostwritingSkill(effectiveRulePrompt(baseInstructions, { surface, family })),
     input: JSON.stringify({
+      study: draftStudy(family, familyContext?.engineFacts, surface) || undefined,
       instruction: "Revise only the supplied blocking failed lines. Return a JSON patch containing only those fields. Do not rewrite successful or advisory-only material.",
       surface,
       family,

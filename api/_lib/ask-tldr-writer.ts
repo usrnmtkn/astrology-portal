@@ -1,3 +1,4 @@
+import { satoriGuidance, satoriVoice } from '../../src/astro-writing/satoriWriting.mjs';
 import { RHETORICAL_WRITER_POLICY } from "../../src/astro-writing/rhetoricalPatterns.mjs";
 import { createHash } from "node:crypto";
 import type { AskTldrGovernedFactor } from "./ask-tldr-governed-evidence.js";
@@ -216,6 +217,19 @@ function outputSchema(evidenceIds: string[], primaryEvidenceId: string) {
   };
 }
 
+// Calibration only. Scope the study note to the already admitted primary
+// factor. This cannot introduce another evidence ID or enable runtime.
+function questionStudy(primary: AskTldrGovernedFactor) {
+  const tasks = new Map([
+    ['natal_placement','natal-placement-detail'], ['natal_aspect','natal-aspect-detail'],
+    ['transit_to_natal','personal-transit-detail'], ['return','personal-return'],
+    ['profection','annual-profection'], ['eclipse','personal-lunation'],
+    ['solar_return_overlay','private-chart-reading']
+  ]);
+  const task = tasks.get(primary.kind);
+  return task ? satoriGuidance(task, primary.facts) : satoriVoice;
+}
+
 export function buildAskTldrWriterRequest(input: {
   packet: GovernedAnswerPacket;
   receipt: AskTldrVoiceEvidenceReceipt;
@@ -228,7 +242,7 @@ export function buildAskTldrWriterRequest(input: {
     schema: "ask-tldr-writer-request.v1" as const,
     runtimeEnabled: false as const,
     instructions: `${writerInstructions(input.packet)}\n\n${RHETORICAL_WRITER_POLICY}`,
-    input: writerInput(input.packet, input.receipt, eligibleEvidence),
+    input: [questionStudy(primary), writerInput(input.packet, input.receipt, eligibleEvidence)].join('\n\n'),
     outputSchema: outputSchema(evidenceIds, primary.id),
     evidenceIds,
     primaryEvidenceId: primary.id,

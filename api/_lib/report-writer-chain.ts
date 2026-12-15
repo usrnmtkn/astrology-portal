@@ -1,3 +1,4 @@
+import { satoriGuidance } from '../../src/astro-writing/satoriWriting.mjs';
 import type { ReportDraft, ReportGenerationPayload, ReportValidationIssue } from "./report-generation.ts";
 import { reportLegacyPromptFromPayload, reportPromptFromPayload, validateReportDraft } from "./report-generation.js";
 import {
@@ -677,6 +678,7 @@ export async function reviseReportDraftForNamedDefects(input: {
   const reviseResult = await callModel<ReportRevisionPatch>({
     ...target,
     prompt: [
+      (input.promptMode ?? "active") === "active" ? satoriGuidance("generated-reports") : "",
       "Return replacement spans only. Do not return or regenerate the complete unit.",
       "Overlapping named defects have already been merged deterministically. Return exactly one replacement for every supplied scope in this single response. Copy defect_id, location, scope_start, and scope_end exactly. The combined instruction on a merged scope is atomic: satisfy every listed instruction in its one replacement. Any changed location/index token is rejected as scope spill.",
       "The complete unit is read-only context. Text outside named spans is structurally unavailable for revision.",

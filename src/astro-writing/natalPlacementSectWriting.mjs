@@ -1,3 +1,4 @@
+import { satoriGuidance } from './satoriWriting.mjs';
 import { createHash } from 'node:crypto';
 import { natalSectPlacementKey } from '../shared/natalSectPlacement.ts';
 import { resolveNatalWritingProfile } from './natalWritingProfile.mjs';
@@ -59,7 +60,7 @@ export function prepareNatalPlacementSectWriting(request) {
   const rules = effectiveRulesForSurface({ surface: 'shared-only' }).filter(rule => rule.prompt === true && rule.id !== 'lived-cause-consequence-v2').map(rule => rule.promptText).join('\n');
   const instructions = withGhostwritingSkill([authority, rules, natalVoice.NATAL_READER_VOICE_GUIDANCE, `CURRENT NATAL OWNER GUIDANCE\n${profile.guidance}`].join('\n\n'), { surface, family: NATAL_PLACEMENT_SECT_FAMILY });
   return { stage: 'natal_placement_sect_draft', role: 'WRITER', family: NATAL_PLACEMENT_SECT_FAMILY, surface, instructions,
-    input: JSON.stringify({ family: NATAL_PLACEMENT_SECT_FAMILY, surface, target, contentKey, selection, facts: request.facts, brief: request.brief, sources,
+    input: JSON.stringify({ study: satoriGuidance('natal-sect'), family: NATAL_PLACEMENT_SECT_FAMILY, surface, target, contentKey, selection, facts: request.facts, brief: request.brief, sources,
       feedback: { retrievedAt: feedback.retrievedAt, targetKeys: keys, explicit: { rows: explicit.rows, receipt: explicit.receipt }, memory },
       natalProfile: { receipt: profile.receipt, voiceReferences: profile.voiceReferences, correctionContext: profile.comparisons } }),
     schema: { type: 'object', additionalProperties: false, required: ['body'], properties: { body: { type: 'string' } } } };

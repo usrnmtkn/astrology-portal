@@ -5,7 +5,8 @@ import { build } from "esbuild";
 import { DEFAULT_BANNED, NEGATION_PIVOT_PAGE_CAP, STOCK_TROPES } from "../src/astro-writing/validateCopy.mjs";
 import { WRITING_POLICY_DATA } from "../src/astro-writing/policyData.generated.mjs";
 
-function assertWriterLanguagePolicy(prompt) {
+function assertWriterLanguagePolicy(prompt, audience = "friend") {
+  assert.equal(prompt.split('tldr-reports / ' + audience + '-transit-report').length,2);
   assert.ok(prompt.includes('CURRENT OWNER REPORT DIRECTION: transit-report-connected-reading-v2'));
   assert.ok(prompt.includes('The source must support both its life domain and its emotional/causal meaning.'));
   const jsonLine = (label) => JSON.parse(prompt.split(`${label}: `)[1].split("\n")[0]);
@@ -221,7 +222,7 @@ try {
     };
     let calls = 0;
     globalThis.reportCorrectionFixture = async ({ prompt }) => {
-      assertWriterLanguagePolicy(prompt);
+      assertWriterLanguagePolicy(prompt, family);
       calls++;
       assert.ok(prompt.includes(original.body));
       assert.ok(prompt.includes('Current deterministic recovery defect'));

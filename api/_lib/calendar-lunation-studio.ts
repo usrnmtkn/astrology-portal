@@ -1,3 +1,4 @@
+import { satoriPolicy } from '../../src/astro-writing/satoriWriting.mjs';
 import {lunationArticleGuidance} from '../../src/astro-writing/lunationArticleInput.mjs';
 import {AdminHttpError,adminFetchJson,adminStorageRows} from './admin-http.js';
 import {studioStorage} from './sky-studio-sources.js';
@@ -91,7 +92,7 @@ export async function prepareStudioLunation(workspace:any,engineFacts?:any) {
   const prepared=prepareLunationWriting({engineFacts:facts,argumentInput:workspace.argumentInput,preferredOwnerSourceIds:workspace.preferredOwnerSourceIds??[],privateCorrections:feedback.corrections});
   const savedWriting=await loadLunarSavedWriting(facts.event);
   prepared.receipt.feedbackStorage='private-studio/explicit-writing-feedback';
-  const planHash=lunationDigest({ghostwritingSkill:GHOSTWRITING_SKILL_INSTRUCTIONS,receipt:prepared.receipt,profile:profile.sha256,feedback:feedback.receipt,approach:lunationArticleGuidance,savedWriting,savedWritingGuidance:LUNAR_SAVED_WRITING_GUIDANCE});
+  const planHash=lunationDigest({satoriPolicy,ghostwritingSkill:GHOSTWRITING_SKILL_INSTRUCTIONS,receipt:prepared.receipt,profile:profile.sha256,feedback:feedback.receipt,approach:lunationArticleGuidance,savedWriting,savedWritingGuidance:LUNAR_SAVED_WRITING_GUIDANCE});
   return {prepared,profile,feedback,facts,planHash,savedWriting};
 }
 export function lunarPlanPreview(value:any) {

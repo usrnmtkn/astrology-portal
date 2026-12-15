@@ -1,3 +1,4 @@
+import { satoriPolicy } from './satoriWriting.mjs';
 import forecastProse from './forecastProseDevelopment.cjs';
 const {FORECAST_PROSE_DEVELOPMENT_VERSION}=forecastProse;
 import {WEEKLY_WRITER_SCOPE,weeklyWriterConcerns} from './weeklyWriterScope.mjs';
@@ -130,7 +131,7 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
   const seasonalMeaning=resolveSeasonalMeaning(brief,sources.seasonalBank,seasonalSourceRows);
   const sourceHash=seasonalMeaning?digest({repository:sources.sha256,seasonalMeaning:seasonalMeaning.sha256}):sources.sha256;
   const rejectedReadings=edition.window.period==='weekly'?row.source_snapshot?.horoscopeGeneration?.rejections??[]:[];
-  const proseVersion={forecastProseDevelopmentVersion:FORECAST_PROSE_DEVELOPMENT_VERSION,...(edition.window.period==='daily'
+  const proseVersion={satoriPolicy,forecastProseDevelopmentVersion:FORECAST_PROSE_DEVELOPMENT_VERSION,...(edition.window.period==='daily'
     ?{dailyContract:DAILY_HOROSCOPE_CONTRACT,dailyBatchEditorial:DAILY_BATCH_EDITORIAL,dailyOwnerEvidence:DAILY_OWNER_EVIDENCE}
     :usesRefinedHoroscopeProse(edition.window.period)?{proseInstructionsVersion:horoscopeProseInstructionsVersionFor(edition.window.period),
       ...(usesWeeklyFromSamples(writingProfile.profile)?{weeklyFromSamplesVersion:WEEKLY_FROM_SAMPLES_VERSION}:{}),

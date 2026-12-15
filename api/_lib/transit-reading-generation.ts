@@ -1,3 +1,4 @@
+import { satoriGuidance } from '../../src/astro-writing/satoriWriting.mjs';
 import { transitReportProseIntegrityIssue } from "./transit-report-prose-integrity.js";
 import { transitReportEditorialGuide } from "./transit-report-editorial-guide.js";
 import { reportProviderUnavailableCause } from "./report-provider-availability.js";
@@ -217,6 +218,7 @@ function writerPrompt<TBrief>(
   });
   return [
     canonicalInstructions,
+    satoriGuidance(options.surface === "friends" ? "friend-transit-report" : "you-transit-report"),
     "",
     passagePrompt
       ? [passagePrompt, "WRITER-SAFE GOVERNED BRIEF (approved reader evidence only)", JSON.stringify(youTransitWriterBrief(brief)),

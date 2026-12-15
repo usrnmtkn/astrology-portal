@@ -117,7 +117,8 @@ export function completeSeasonalDraftRequest(template,developmentPlan,evidenceMa
   const preparation=template.seasonalPreparation;
   // Legacy running requests predate this source. Do not silently add current
   // doctrine while rebuilding their stored preparation after a deployment.
-  const input=buildSeasonalDraftInput({...preparation,meaningSupport:preparation.meaningSupport??null,approvedStyleReference:preparation.approvedStyleReference??null,evidenceManifest,engineFacts:{...preparation.engineFacts,seasonalDevelopmentPlan:developmentPlan}});
+  const proseInput=buildSeasonalDraftInput({...preparation,meaningSupport:preparation.meaningSupport??null,approvedStyleReference:preparation.approvedStyleReference??null,evidenceManifest,engineFacts:{...preparation.engineFacts,seasonalDevelopmentPlan:developmentPlan}});
+  const input=[preparation.study,proseInput].filter(Boolean).join('\n\n');
   if(input.includes(SEASONAL_PLAN_SLOT))throw new Error('Seasonal planning is incomplete.');
   const request={...template,stage:'draft',input};
   return {...request,contextBudget:seasonalContextBudget(request),contextReceipt:{version:'seasonal-composition/v1',

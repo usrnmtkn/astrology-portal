@@ -101,6 +101,7 @@ assert(!request.instructions.includes('AVOID AI WRITING PATTERNS'));
 assert.deepEqual(request.reasoning,{effort:'medium'},'Monthly prose must not inherit the general extra-high reasoning budget');
 assert.equal(request.max_output_tokens,12000,'The response-limit repair does not raise the per-request output ceiling');
 assert.equal(request.model,plannerRequest.model,'Planning and drafting keep the selected writer model');
+assert.equal(request.input.split('tldr-horoscope-editions / edition-monthly').length,2);
 assert(request.input.includes(synthesis.brief.thesis));
 assert(!request.input.includes('[MONTHLY_SYNTHESIS_REQUIRED_BEFORE_DRAFT]'));
 

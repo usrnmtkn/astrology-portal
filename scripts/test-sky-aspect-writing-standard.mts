@@ -76,6 +76,7 @@ try {
     const start=requests.length; const res=await generate(input); assert.equal(res.statusCode,200,JSON.stringify(res.result));
     const writer=requests.slice(start).find(x=>x.request.text?.format?.name==='tldr_astro_generated_content'||x.request.tools?.[0]?.name==='tldr_astro_generated_content');assert(writer);checkWriter(provider,writer.request);
     const prompt=provider==='openai'?writer.request.input:writer.request.messages[0].content[0].text;
+    assert.equal(prompt.split('tldr-sky-aspects / sky-aspect-detail').length,2);
     assert(prompt.includes(JSON.stringify(input.facts,null,2)));assert(prompt.includes(input.sourceSnapshot.meaning));
     assert.equal(res.result.content?.ownerApproved ?? res.result.generated?.ownerApproved ?? false,false);
   }
@@ -88,6 +89,8 @@ try {
     const judgeStart=requests.length;await generator.generateJudge(buildJudgePrompt(body));checkWriter(provider,requests[judgeStart].request);
     const serviceStart=requests.length;
     const saved=await runStudioSkyWriting('sky.aspect.sun.opposition.pluto.leo.aquarius','generate','');
+    assert.equal(JSON.stringify(requests[serviceStart].request).split('tldr-sky-aspects / sky-aspect-detail').length,2);
+    assert(!JSON.stringify(requests[judgeStart].request).includes('SATORI STUDY'));
     checkWriter(provider,requests[serviceStart].request);assert.equal(saved.text,body);
     assert(requests[serviceStart].request.input?.includes('TLDR ASTRO MEMORY') || requests[serviceStart].request.messages?.[0]?.content.includes('TLDR ASTRO MEMORY'));
     const recheckCount=requests.length;

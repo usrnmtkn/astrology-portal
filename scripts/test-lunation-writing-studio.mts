@@ -57,6 +57,7 @@ for(const month of ['2026-08','2026-09']){
     assert.equal((await action('generate',{approvedPlanHash:row.source_snapshot.lunationWriting.planHash})).status,409);
     assert.equal((await action('save',{headline:'Race',body:'Must not replace in-flight copy'})).status,409);
     const prompt=providerFixture.requests.at(-1).input;
+    assert.match(prompt,/tldr-lunations \/ (dated-lunation|eclipse-article)/);
     const instructions=providerFixture.requests.at(-1).instructions;
     assert(instructions.includes(GHOSTWRITING_SKILL_INSTRUCTIONS));
     assert(instructions.includes('LUNAR EDITORIAL AUTHORITY'));

@@ -68,6 +68,7 @@ assert.equal((await invoke({action:'generate',...target,expectedUpdatedAt:saved.
 plan=await invoke({action:'prepare',...target,expectedUpdatedAt:saved.row.updated_at});
 const generate={action:'generate',...target,expectedUpdatedAt:saved.row.updated_at,approvedPlanHash:plan.plan.planHash,authorizeWriterCall:true};
 const race=await Promise.all([invoke(generate),invoke(generate)]);assert.deepEqual(race.map(r=>r.status).sort(),[202,409]);assert.equal(calls,1);
+assert(modelInput.includes('tldr-lunations / calendar-lunation'));
 saved=race.find(r=>r.status===202)!;assert.match(modelInput,/Synthetic Studio guidance marker/);assert(modelInput.includes(JSON.stringify(lunarSavedWritingFixtures().find(r=>r.content_key===workspace.contentKey).body)));assert.equal(saved.row.sections.lunationRun.active.savedWriting.references[0].contentKey,workspace.contentKey);assert.ok(!JSON.stringify(saved.row).includes('synthetic-provider-only'));
 assert.equal((await invoke({...generate,expectedUpdatedAt:saved.row.updated_at})).status,409);
 assert.equal((await invoke({action:'save',...target,workspace,expectedUpdatedAt:saved.row.updated_at})).status,409);

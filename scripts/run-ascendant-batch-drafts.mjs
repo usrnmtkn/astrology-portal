@@ -19,6 +19,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
 
+import { satoriGuidance } from '../src/astro-writing/satoriWriting.mjs';
 const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const { callGeminiInteractions } = require("../src/astro-writing/geminiInteractions.cjs");
@@ -380,7 +381,7 @@ for (const t of config.targets) {
     continue;
   }
   writeArtifact(dir, "writing-packet.json", packet);
-  const sol = solPrompt(t, entry, packet);
+  const sol = [satoriGuidance('friends-synastry-contact', {planetA: t.planet}), solPrompt(t, entry, packet)].join('\n\n');
   writeArtifact(dir, "sol-model-input.md", sol);
   writeArtifact(dir, "writer-request.json", requestForArtifact(
     writerConfig, "writer", WRITER_SYSTEM_INSTRUCTION, sol

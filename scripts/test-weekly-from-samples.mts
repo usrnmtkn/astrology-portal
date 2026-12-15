@@ -39,6 +39,7 @@ assert.equal(captured.instructions.split(HOROSCOPE_SOURCE_LED_COMPOSITION).lengt
 assert.equal(captured.reviewEvidence.voiceReviewContract,HOROSCOPE_VOICE_REVIEW);
 assert.equal(captured.instructions.split(HOROSCOPE_ENDING_GUIDANCE).length-1,1,'The V3 route receives the same current ending rule as the other horoscope writers');
 assert.equal(captured.instructions.split(PUBLIC_HOROSCOPE_EVIDENCE_BOUNDARY).length-1,1,'The V3 writer receives the existing evidence boundary before composing; conditional wording cannot establish conduct.');
+assert.equal(captured.input.split('tldr-horoscope-editions / edition-weekly').length,2);
 assert(captured.input.includes(source),'Complete source text reaches the writer.');
 assert(!captured.input.includes('OWNER-APPROVED WRITING PLAN'));
 assert(!captured.input.includes('NEUTRAL HELLENISTIC MEANING SUPPORT'));
@@ -69,6 +70,7 @@ for(const provider of ['openai','anthropic','gemini']){
  const config={provider,model:'synthetic',maxOutputTokens:12000,reasoningEffort:'medium',thinkingLevel:'medium'};
  const request=buildHoroscopeProviderRequest({...captured,config});
  const snapshot=horoscopeProviderRequestSnapshot({config,role:captured.role,request,instructions:captured.instructions});
+ assert.equal(JSON.stringify(snapshot).split('tldr-horoscope-editions / edition-weekly').length,2);
  const actual=provider==='openai'?snapshot.instructions:provider==='anthropic'?snapshot.system:snapshot.system_instruction;
  assert.equal(actual,WEEKLY_FROM_SAMPLES_AUTHORITY,`${provider} keeps exactly one governed instruction layer.`);
 }

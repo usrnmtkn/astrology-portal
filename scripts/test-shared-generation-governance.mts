@@ -99,6 +99,7 @@ try {
     WRITING_KERNEL_GOVERNED_SURFACES:'',WRITING_KERNEL_SKY_GLOBAL_ENABLE:'0',WRITING_KERNEL_SKY_CANARY_PERCENT:'0'});
   let candidate=dailyDraft, providerCalls=0, saves:any[]=[], existing=false, rejectStorage=false, rejectProvider=false;
   const checkDailyPrompt=(prompt:string)=>{
+    assert.equal(prompt.split('tldr-sky-summary / sky-opening').length,2);
     assert.ok(/DAILY SKY WRITING CONTRACT/.test(prompt),'The actual provider request must use the Daily Sky contract.');
     assert.ok(/collective/.test(prompt),'The prompt must declare the validated register.');
     assert.ok(/Do not address the reader as you/.test(prompt),'The request must state the exact register boundary.');
