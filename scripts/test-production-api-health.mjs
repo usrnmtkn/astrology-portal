@@ -86,6 +86,25 @@ const healthSource = fs.readFileSync(path.join(repoRoot, "api", "health.ts"), "u
 assert.match(healthSource, /import\("\.\/_lib\/content-generation\.js"\)/u);
 assert.match(healthSource, /sendJson\(res, ok \? 200 : 503,/u);
 
+// Discover all dependencies, then emit each file independently. A bundle
+// would hide extensionless imports in the services shared with the web app.
+const privateEntry = "api/admin/user-generated-content.ts";
+const privateGraph = await build({
+  absWorkingDir: repoRoot, entryPoints: [privateEntry], bundle: true,
+  platform: "node", format: "esm", packages: "external", metafile: true, write: false
+});
+for (const input of Object.keys(privateGraph.metafile.inputs)) {
+  const source = fs.readFileSync(path.join(repoRoot, input), "utf8");
+  const output = path.join(buildRoot, input.replace(/\.ts$/u, ".js"));
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  const code = input.endsWith(".ts")
+    ? (await transform(source, { loader: "ts", format: "esm", target: "node22" })).code
+    : source;
+  fs.writeFileSync(output, code);
+}
+const privateImport = spawnSync(process.execPath, [path.join(buildRoot, privateEntry.replace(/\.ts$/u, ".js"))], { encoding: "utf8" });
+assert.equal(privateImport.status, 0, "Private Studio readings must load in native ESM. " + privateImport.stderr);
+
 fs.rmSync(buildRoot, { recursive: true, force: true });
 
 console.log("Production API health import graph checks passed.");

@@ -1,5 +1,5 @@
 import type { SkySnapshot } from "../types";
-import { natalInsightSigns, natalInsightTopics, type NatalInsightId } from "../content/natalInsightDefinitions";
+import { natalInsightSigns, natalInsightTopics, type NatalInsightId } from "../content/natalInsightDefinitions.js";
 
 /** Lightweight navigation checks; chart composition stays behind the reading route. */
 export function natalInsightBirthTimeKnown(sky: SkySnapshot | null | undefined, birthTimeKnown: boolean) {

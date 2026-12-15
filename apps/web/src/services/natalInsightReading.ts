@@ -1,8 +1,8 @@
 import type { SkySnapshot } from "../types";
-import { natalInsightTopics, type NatalInsightId } from "../content/natalInsightCatalog";
-import { natalInsightPlacements } from "./natalInsightTopics";
-import { traditionalSignRulers } from "../content/skySunSeason";
-import { zodiacSigns } from "./chartMath";
+import { natalInsightTopics, type NatalInsightId } from "../content/natalInsightCatalog.js";
+import { natalInsightPlacements } from "./natalInsightTopics.js";
+import { traditionalSignRulers } from "../content/skySunSeason.js";
+import { zodiacSigns } from "./chartMath.js";
 
 // The same immutable fact packet identifies a private reading and its writing
 // input. Changing the calculated chart cannot select prose for the old chart.
@@ -47,4 +47,4 @@ export async function natalInsightReadingKey(topic: NatalInsightId, sky: SkySnap
   return `natal-insight/${audience === "friend" ? "they" : "you"}/${topic}/${fingerprint}`;
 }
 
-export { natalInsightFromHash } from "./natalInsightNavigation";
+export { natalInsightFromHash } from "./natalInsightNavigation.js";

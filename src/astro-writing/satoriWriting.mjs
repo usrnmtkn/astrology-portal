@@ -137,6 +137,8 @@ const events = {
   'daily-glance-source':'daily-at-a-glance', 'daily-at-a-glance':'daily-at-a-glance'
 };
 const prefixes = [
+  ['fallback-hook/sky-placement-aspect/', 'sky-aspect-detail'], ['fallback-hook/sky-aspect-', 'sky-aspect-detail'],
+  ['fallback-hook/sky-placement-', 'sky-placement-detail'],
   ['sky/article/', 'sky-visit-article'], ['sky/article-template/', 'sky-article-parts'],
   ['cms/sky-daily-summary/', 'sky-summary-parts'], ['cms/natal-empty-house/', 'natal-empty-house'],
   ['cms/natal-planet-in-sign/', 'natal-placement-detail'], ['cms/natal-planet-in-house/', 'natal-placement-detail'],
@@ -165,7 +167,7 @@ export function writingTask(input = {}) {
   if (facts.schema === 'tldrastro-friends-bond-effect-v1') return 'friends-transits-between-you-two';
   if (facts.schema === 'tldrastro-personal-transit-house-v1') return 'personal-transit-house';
   const key = lower(input.contentKey ?? input.templateKey);
-  if (key.startsWith('cms/natal-insight/')) {
+  if (key.startsWith('cms/natal-insight/') || /^natal-insight\/(?:you|they)\//u.test(key)) {
     const topic = key.split('/').find(segment => own(tasks, 'natal-insight-' + segment));
     if (topic) return 'natal-insight-' + topic;
   }

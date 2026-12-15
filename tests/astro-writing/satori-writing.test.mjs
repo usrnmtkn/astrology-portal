@@ -49,6 +49,23 @@ test('Period, article, personal and relationship routes preserve the unit and th
   assert.match(draftStudy('lunations',{}),/calendar-lunation/);
 });
 
+test('Private readings and reusable Sky passages open the matching Studio guide', () => {
+  const topics = Object.keys(tasks).filter(id => id.startsWith('natal-insight-'));
+  assert.equal(topics.length, 7);
+  for (const id of topics) {
+    for (const audience of ['you', 'they']) {
+      const contentKey = ['natal-insight', audience, id.slice('natal-insight-'.length), 'a'.repeat(64)].join('/');
+      assert.equal(writingTask({contentKey}), id);
+      assert.equal(studioStudy(id).skill, 'tldr-natal-insights');
+    }
+  }
+  assert.equal(writingTask({contentKey:'natal-insight/you/unknown/abc'}), null);
+  assert.equal(writingTask({contentKey:'fallback-hook/sky-placement-hook/moon/scorpio'}), 'sky-placement-detail');
+  assert.equal(writingTask({contentKey:'fallback-hook/sky-placement-retro-frame/mercury'}), 'sky-placement-detail');
+  assert.equal(writingTask({contentKey:'fallback-hook/sky-placement-aspect/sun/moon/opposition'}), 'sky-aspect-detail');
+  assert.equal(writingTask({contentKey:'fallback-hook/sky-aspect-pair/sun/moon'}), 'sky-aspect-detail');
+});
+
 test('Only supplied bodies, houses and phases select original supporting questions', () => {
   for (const [planet, rows] of Object.entries(houses)) {
     for (const [index, question] of rows.entries()) {
