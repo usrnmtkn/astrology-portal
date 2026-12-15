@@ -19,7 +19,7 @@ export function StudioStudyGuide({ initial, choose = false }: { initial: string 
   return <Stack gap="sm">
     {choose && <label>
       <span>Writing task</span>
-      <AdminSelect value={selected} onChange={event => setSelected(event.target.value)}>
+      <AdminSelect aria-label="Writing task" value={selected} onChange={event => setSelected(event.target.value)}>
         <option value="">Choose a writing task</option>
         {byTitle.map(({ id, title }) => <option value={id} key={id}>{title}</option>)}
       </AdminSelect>
