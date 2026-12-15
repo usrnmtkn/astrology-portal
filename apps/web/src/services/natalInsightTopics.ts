@@ -1,8 +1,8 @@
-import { traditionalSignRulers } from "../content/skySunSeason";
-import { wholeSignHouseForSign, zodiacSigns } from "./chartMath";
+import { traditionalSignRulers } from "../content/skySunSeason.js";
+import { wholeSignHouseForSign, zodiacSigns } from "./chartMath.js";
 
-import { natalInsightTopics } from "../content/natalInsightCatalog";
-export { natalInsightTopics } from "../content/natalInsightCatalog";
+import { natalInsightTopics } from "../content/natalInsightCatalog.js";
+export { natalInsightTopics } from "../content/natalInsightCatalog.js";
 
 type InsightPlacement = { planet: string; sign: string; house: number | null };
 const angles = new Set(["ascendant", "descendant", "midheaven", "mc", "imum coeli", "ic"]);

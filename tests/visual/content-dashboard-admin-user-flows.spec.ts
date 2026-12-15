@@ -10725,6 +10725,12 @@ for (const theme of ["light", "dark"] as const) for (const width of [1440, 390])
       await expectAdminRouteLoads(page, "/admin/content#users");
       await page.getByRole("button", { name: "Edit write-up", exact: true }).click();
       const editor = page.getByRole("region", { name: "Edit personalized reading", exact: true });
+      await expect(editor.getByRole("combobox", { name: "Writing task", exact: true })).toHaveValue("natal-insight-emotional-needs");
+      const guide = editor.getByText("Satori writing guide", { exact: true });
+      await guide.click();
+      await expect(editor).toContainText("tldr-natal-insights");
+      await expect(editor.getByRole("button", { name: "Save reading", exact: true })).toBeDisabled();
+      await guide.click();
       await expect(editor.getByLabel("Full write-up")).toHaveValue(initial.body);
       const body = "Edited complete fixture opening.\n\nEdited fixture ending preserved verbatim.";
       await editor.getByLabel("Full write-up").fill(body);

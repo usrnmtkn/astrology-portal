@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StudioButton, StudioTextarea } from "./StudioControls";
 import { requestStudioJson } from "./generatedContentClient";
+import { DraftStudyGuide } from "./StudioStudyGuide";
 import { surfaceSection } from "./studio-ds/recipes";
 
 export type PersonalizedReadingRow = {
@@ -45,6 +46,7 @@ export function PersonalizedReadingEditor({ row, secret, onSaved, onClose, onSta
     <h3>Edit personalized reading</h3>
     <p className="admin-content-row-key"><code>{row.content_key}</code></p>
     <label className="admin-field-wide">Full write-up<StudioTextarea disabled={busy} value={body} onChange={event => { setBody(event.target.value); setSaved(false); }} rows={18} /></label>
+    <DraftStudyGuide draft={{ contentKey: row.content_key }} />
     <label className="admin-field-wide">Status<select aria-label="Status" disabled={busy} value={status} onChange={event => { setStatus(event.target.value); setSaved(false); }}>
       <option value="DRAFT">Draft</option><option value="REVIEWED">Reviewed</option><option value="LIVE">Live — approved for this reader</option><option value="ARCHIVED">Archived</option><option value="ERROR">Error</option>
     </select></label>
