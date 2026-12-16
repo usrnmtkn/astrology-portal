@@ -199,6 +199,7 @@ export async function runHoroscopeWriting(input:Record<string,any>,actor:string,
       let packet=row.facts.horoscopeBrief;
       if(all) {
         const params=new URLSearchParams({period:original.window.period,date:packet.brief.referenceDate,timeZone:original.window.timeZone});
+        if(original.window.period==='monthly'&&original.window.audience==='rising')params.set('monthlySigns','true');
         const fresh=await prepareHoroscopeBrief(new URL(`http://localhost/?${params}`));
         if(horoscopeCanonicalJson(fresh.brief.window)!==horoscopeCanonicalJson(original.window))throw new AdminHttpError(409,'The calculated dates changed. Your drafts are intact; create a new edition for the updated dates.');
         packet={brief:fresh.brief,signature:fresh.signature};
@@ -394,7 +395,7 @@ export async function runHoroscopeWriting(input:Record<string,any>,actor:string,
       return await dailyEditorialOperation({action:input.action,row,persist,prepared,actor,approvedPlanHash:input.approvedPlanHash});
     }
     if(recoverMonthlyPlan){
-      if(prepared.planHash!==failed.operation.planHash||prepared.edition.passages.some((p:any)=>p.headline.trim()||p.body.trim()))throw new AdminHttpError(409,'The saved plan uses earlier instructions or content. Review the current writing plan before generating. Your saved readings are kept.');
+      if(prepared.planHash!==failed.operation.planHash||prepared.edition.passages.some((p:any)=>p.sign==='overview'&&(p.headline.trim()||p.body.trim())))throw new AdminHttpError(409,'The saved plan uses earlier instructions or content. Review the current writing plan before generating. Your saved readings are kept.');
       if(!apiKey)throw new AdminHttpError(503,'The horoscope writer is not connected. Restore its server API key to retrieve this plan.');
       const result=await monthlyHoroscopeOperation({action:'recover',row,persist,apiKey,actor});
       return reply(result.status,result.payload);
@@ -441,7 +442,7 @@ export async function runHoroscopeWriting(input:Record<string,any>,actor:string,
     if(planHash!==prepared.planHash)throw new AdminHttpError(409,'The writing plan or its sources changed. Review the current plan before generating.');
     if(prepared.edition.window.period==='weekly'&&editorial?.version===WEEKLY_BATCH_EDITORIAL&&!weeklyPlanCurrent(editorial,planHash))
       throw new AdminHttpError(409,'Plan twelve distinct Weekly concerns before drafting this sign.');
-    if(prepared.edition.window.period==='monthly'){
+    if(prepared.edition.window.period==='monthly'&&sign==='overview'){
       const result=await monthlyHoroscopeOperation({action:'generate',row,persist,prepared,apiKey,actor});
       return reply(result.status,result.payload);
     }
@@ -456,9 +457,9 @@ export async function runHoroscopeWriting(input:Record<string,any>,actor:string,
       const entry=prepared.entries.find((e:any)=>e.sign===sign);
       operation={id:randomUUID(),sign,planHash,startedAt:new Date().toISOString(),actor,config,responseId:null,state:'starting',
         reviewVersion:HOROSCOPE_RHETORICAL_REVIEW,
-        outputFormat:prepared.edition.window.period==='monthly'?MONTHLY_HOROSCOPE_FORMAT:null,
+        outputFormat:null,
         validationCorrections:entry.validationCorrections,
-        receipt:{version:horoscopeWritingVersionFor(prepared.edition.window.period),outputFormat:prepared.edition.window.period==='monthly'?MONTHLY_HOROSCOPE_FORMAT:null,planHash,sign,sourceHash:prepared.sourceHash,sourceIds:entry.sourceIds,seasonalMeaning:entry.seasonalMeaning,profileHash:hash(prepared.writingProfile),argumentHash:entry.argumentOutline.outlineHash,feedback:prepared.feedbackReceipt,...(previousReadings?{previousReadings}:{}),ownerApproved:false,promotionAuthorized:false}};
+        receipt:{version:horoscopeWritingVersionFor(prepared.edition.window.period),outputFormat:null,planHash,sign,sourceHash:prepared.sourceHash,sourceIds:entry.sourceIds,seasonalMeaning:entry.seasonalMeaning,profileHash:hash(prepared.writingProfile),argumentHash:entry.argumentOutline.outlineHash,feedback:prepared.feedbackReceipt,...(previousReadings?{previousReadings}:{}),ownerApproved:false,promotionAuthorized:false}};
     }
     let payload:any;
     const writerClient=Object.assign(async({role,instructions,input:prompt,schema,reviewEvidence,ownerEvidence,dailyValidationSources}:any)=>{

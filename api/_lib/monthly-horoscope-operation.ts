@@ -103,8 +103,9 @@ export async function monthlyHoroscopeOperation({action,row:initialRow,persist,p
         failures:previousFailure&&!(generation.failures??[]).some((f:any)=>f.operation?.id===previousFailure.operation?.id)?[...(generation.failures??[]),previousFailure]:generation.failures??[]}}});
       if(reusable){operation={...operation,state:'ready'};await saveOperation();return pending();}
       const instructions=responses.governedInstructionsForRole('MEANING_PLANNER',{taskInstructions:MONTHLY_SYNTHESIS_INSTRUCTIONS,surface:'horoscopes',family:'horoscope'});
-      const meaningSupport=hellenisticMeaningPrompt({facts:{window:prepared.edition.window,developments:entry.developments},family:'horoscope',surface:'horoscopes'});
-      return await dispatch(`MONTHLY FACTS AND PLAN SCOPE\n${JSON.stringify({window:prepared.edition.window,...synthesisFacts})}\n\nOWNER PLAN SCOPE\n${entry.outline}\n\n${meaningSupport}`,instructions,monthlySynthesisSchema(synthesisFacts));
+      const window={...prepared.edition.window,audience:'collective'};
+      const meaningSupport=hellenisticMeaningPrompt({facts:{window,developments:entry.developments},family:'horoscope',surface:'horoscopes'});
+      return await dispatch(`MONTHLY FACTS AND PLAN SCOPE\n${JSON.stringify({window,...synthesisFacts})}\n\nOWNER PLAN SCOPE\n${entry.outline}\n\n${meaningSupport}`,instructions,monthlySynthesisSchema(synthesisFacts));
     }
     if(action==='continue'){
       if(operation?.phase!=='synthesis'||operation?.state!=='ready'||!operation.synthesisReceipt)throw new AdminHttpError(409,'Check saved progress before continuing this monthly reading.');

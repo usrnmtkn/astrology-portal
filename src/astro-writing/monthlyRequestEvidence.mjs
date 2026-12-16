@@ -1,3 +1,5 @@
+import {monthlySignProfile} from './horoscopePromptVariables.mjs';
+
 /** Monthly transport only. Preserve the original facts/receipts and every
  * meaning binding; references resolve to complete text in the same request. */
 function meaningReferences(values) {
@@ -98,5 +100,8 @@ export function monthlyRequestInput(input,{phase,profile}={}) {
 
 export function monthlyReviewEvidence(evidence) {
   const [engineFacts]=meaningReferences([evidence.engineFacts]);
+  if(engineFacts?.risingSign && engineFacts.risingSign!=='overview' && evidence.writingProfile?.profile){
+    return {...evidence,engineFacts,writingProfile:{...evidence.writingProfile,profile:monthlySignProfile(evidence.writingProfile.profile)}};
+  }
   return {...evidence,engineFacts};
 }

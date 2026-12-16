@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {loadReaderRows} from '../../services/readerContentClient';
 import {subscribeToContentUpdates,subscribeToContentRevalidation} from '../../services/contentUpdateSignal';
-import {horoscopeEditionAt,horoscopeEditionKey} from '../../content/horoscopeEditions.mjs';
+import {horoscopeReadingEdition} from '../../content/horoscopeEditions.mjs';
 import {monthlyHoroscopeTldr} from '../../content/monthlyHoroscopeTldr.mjs';
 import {zonedDateTimeToUtc} from '../../services/timezones';
 import {CalendarPassageProse} from './CalendarPassageProse';
@@ -18,13 +18,14 @@ export function PublishedMonthlyOverview({month,timeZone}:{month:string;timeZone
   useEffect(()=>{
     const controller=new AbortController();
     setState({key:''});
-    const at=zonedDateTimeToUtc(`${month.slice(0,7)}-01`,'12:00 PM',timeZone).toISOString();
+    // Sample inside the month so fallback to New York cannot cross a month boundary.
+    const at=zonedDateTimeToUtc(`${month.slice(0,7)}-15`,'12:00 PM',timeZone).toISOString();
     void loadReaderRows({horoscope:{period:'monthly',at,timeZone}},AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]))
       .then(result=>{
         if(result.error)throw new Error('unavailable');
-        const edition=horoscopeEditionAt(result.data??[],'monthly',at,timeZone);
-        const passage=edition?.passages.find(p=>p.sign==='overview');
-        const row=edition?result.data?.find(row=>row.content_key===horoscopeEditionKey(edition.window)):undefined;
+        const reading=horoscopeReadingEdition(result.data??[],'monthly',at,timeZone,null);
+        const passage=reading?.edition.passages.find(p=>p.sign==='overview');
+        const row=reading?.row;
         if(!controller.signal.aborted)setState({key,reading:passage&&row?{
           headline:passage.headline,
           tldr:monthlyHoroscopeTldr(passage.body),

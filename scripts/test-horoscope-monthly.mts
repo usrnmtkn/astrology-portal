@@ -10,7 +10,7 @@ import {readerRouteResponse} from '../tests/helpers/content-reader-route.mjs';
 import {horoscopeCivilWindow,prepareHoroscopeBrief} from '../api/_lib/horoscope-editions';
 import {emptyHoroscopeEdition,validateHoroscopeEdition,horoscopeEditionBody,horoscopeEditionKey,horoscopeEditionAt,HOROSCOPE_SIGNS} from '../apps/web/src/content/horoscopeEditions.mjs';
 import {defaultHoroscopeProfile,horoscopeEditorialPrompt} from '../src/astro-writing/horoscopeWritingProfiles.mjs';
-import {prepareHoroscopeWriting} from '../src/astro-writing/horoscopeWriting.mjs';
+import {prepareHoroscopeWriting,horoscopeWriterEngineFacts} from '../src/astro-writing/horoscopeWriting.mjs';
 import {validateHoroscopeReading} from '../src/astro-writing/horoscopeValidation.mjs';
 import {MONTHLY_HOROSCOPE_FORMAT,composeMonthlyHoroscopeDraft} from '../src/astro-writing/monthlyHoroscopeFormat.mjs';
 import {getAstrodienstSky} from '../apps/web/src/services/ephemeris';
@@ -389,3 +389,53 @@ assert.equal(writerFixture.calls,before+1);
 assert.equal((await action('generate',{sign:'overview',approvedPlanHash:planning.payload.plan.planHash})).status,409);
 assert.equal((await action('poll')).status,409);assert.equal(writerFixture.calls,before+1);
 console.log('PASS monthly synthesis: changed instructions invalidate saved planning; ambiguous dispatch stays reserved with no automatic re-charge.');
+
+// A new month has one collective essay and twelve independent sign readings.
+const fullPacket=await prepareHoroscopeBrief(new URL('http://localhost/?period=monthly&monthlySigns=true&date=2026-12-15&timeZone=America/New_York'));
+const full=emptyHoroscopeEdition(fullPacket.brief.window);
+const units=['overview',...HOROSCOPE_SIGNS];
+assert.deepEqual(full.passages.map(p=>p.sign),units);
+assert.throws(()=>validateHoroscopeEdition({...full,passages:full.passages.slice(1)}),/overview and all twelve/);
+assert.throws(()=>validateHoroscopeEdition({...full,passages:[full.passages[0],...full.passages.slice(0,-1)]}),/one headline/);
+assert.throws(()=>validateHoroscopeEdition({...full,window:{...full.window,audience:'collective'}}),/one shared overview/);
+assert.throws(()=>validateHoroscopeEdition(full,true),/Finish every reading/);
+result=await store.invoke('POST',{contentKey:horoscopeEditionKey(full.window),surface:'sky',mode:'article',eventType:'horoscope-edition',provider:'manual-admin',status:'DRAFT',lane:'serving',headline:'December complete fixture',body:horoscopeEditionBody(full),sections:{horoscopeEdition:full},facts:{horoscopeBrief:fullPacket},sourceSnapshot:{}});
+assert.equal(result.status,200);row=result.payload.rows[0];
+const fullPrepared=prepareHoroscopeWriting(row);
+assert.deepEqual(fullPrepared.entries.map(e=>e.sign),units);
+assert.deepEqual(fullPrepared.entries.slice(1).map(e=>e.traditionalRuler),['mars','venus','mercury','moon','sun','mercury','venus','mars','jupiter','saturn','saturn','jupiter']);
+for(const entry of fullPrepared.entries){
+ const facts=horoscopeWriterEngineFacts(fullPrepared,entry);
+ assert.equal(facts.window.audience,entry.sign==='overview'?'collective':'rising');
+ assert.deepEqual(facts.signs.map(s=>s.sign),entry.sign==='overview'?[]:[entry.sign]);
+ if(entry.sign!=='overview')assert(entry.ownerContext.primaryRegisterPassages.some(p=>p.id.includes('owner-monthly')&&p.id.endsWith(':'+entry.sign)));
+}
+const initialCalls=writerFixture.calls,initialReviews=writerFixture.reviewCalls;
+const completeAction=async(name:string,options:any={})=>{
+ const response=await action(name,options);
+ assert([200,202].includes(response.status),name+' returned '+response.status);
+ row=response.payload.rows?.[0]??row;return response.payload;
+};
+const fullPlan=(await completeAction('prepare')).plan;
+assert.deepEqual([fullPlan.writerCalls,fullPlan.reviewCalls,fullPlan.synthesisCalls,fullPlan.maximumPaidCalls],[13,13,1,27]);
+const exportedMonth=(await completeAction('export')).writingExport;
+assert.equal(exportedMonth.requestCount,13);
+assert(Buffer.byteLength(JSON.stringify(exportedMonth))<4_500_000);
+for(const unit of exportedMonth.units.slice(1)){
+ const request=exportedMonth.text.slice(unit.start,unit.end);
+ assert(request.includes('MONTHLY RISING-SIGN SCOPE')&&request.includes('edition-monthly-sign'));
+ assert(/House [0-9]+ ·/.test(request)&&!request.includes('one shared calendar-month overview'));
+}
+assert.equal(writerFixture.calls,initialCalls);
+for(const [i,sign] of units.entries()){
+ await completeAction('generate',{sign,approvedPlanHash:fullPlan.planHash});
+ if(i===0)assert(writerFixture.requests.get(row.source_snapshot.horoscopeGeneration.active.responseId).input.includes('"audience":"collective"'));
+ for(let attempt=0;attempt<6&&row.source_snapshot.horoscopeGeneration?.active;attempt++)await completeAction(row.source_snapshot.horoscopeGeneration.active.state==='ready'?'continue':'poll');
+ assert.deepEqual(row.sections.horoscopeEdition.passages.filter((p:any)=>p.body).map((p:any)=>p.sign),units.slice(0,i+1));
+}
+assert.equal(writerFixture.calls-initialCalls,14);
+assert.equal(writerFixture.reviewCalls-initialReviews,13);
+const completed=validateHoroscopeEdition(row.sections.horoscopeEdition,true);
+assert(completed.passages[0].body.includes('**TLDR**'));
+for(const p of completed.passages.slice(1))assert(p.body.includes(p.sign)&&!p.body.includes('**TLDR**'));
+console.log('PASS monthly signs: scoped Satori sources, one synthesis, twelve independent houses and rulers, and thirteen reviewed passages.');

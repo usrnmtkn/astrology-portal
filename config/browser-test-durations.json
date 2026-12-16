@@ -8,6 +8,11 @@
     128243438760
   ],
   "notes": "146 actual passing case timings from the referenced Horoscope shards. List-reporter durations are rounded; seven historical estimates are retained for identities absent from this run. Scheduling estimates only; no coverage, timeouts, retries or scheduler changes.",
+  "monthlySignMeasurements": {
+    "revision": "3d78900e8ba6fd5717f29d8dd55d7b839867b452",
+    "recordedAt": "2026-12-15",
+    "source": "Local release-profile Playwright list reporter, all eight Monthly cases passed. The four new sign journeys use the simulated browser clock. Only these four scheduling estimates supplement the original run."
+  },
   "retainedHistoricalEstimates": {
     "tests/visual/horoscope-published-navigation.spec.ts › Empty daily view discovers a published local week without changing the selected period": 7,
     "tests/visual/horoscope-reader-ux.spec.ts › Location reset, worldwide edition discovery and SVG sign navigation 390 light": 15,
@@ -72,6 +77,10 @@
     "tests/visual/horoscope-monthly.spec.ts › Monthly overview: create, recover, review, publish, reload and seasonal navigation 1440 light": 72,
     "tests/visual/horoscope-monthly.spec.ts › Monthly overview: create, recover, review, publish, reload and seasonal navigation 390 dark": 72,
     "tests/visual/horoscope-monthly.spec.ts › Monthly overview: create, recover, review, publish, reload and seasonal navigation 390 light": 72,
+    "tests/visual/horoscope-monthly.spec.ts › Monthly sign readings: plan, publish, switch and reload 1440 dark": 37.2,
+    "tests/visual/horoscope-monthly.spec.ts › Monthly sign readings: plan, publish, switch and reload 1440 light": 36.7,
+    "tests/visual/horoscope-monthly.spec.ts › Monthly sign readings: plan, publish, switch and reload 390 dark": 40.7,
+    "tests/visual/horoscope-monthly.spec.ts › Monthly sign readings: plan, publish, switch and reload 390 light": 41.3,
     "tests/visual/horoscope-personalization.spec.ts › Local midnight refresh with missing edition": 2.1,
     "tests/visual/horoscope-personalization.spec.ts › Local midnight refresh with published edition": 2.7,
     "tests/visual/horoscope-personalization.spec.ts › Missing rising sign falls back to the saved Sun; an explicit URL still wins": 0.984,

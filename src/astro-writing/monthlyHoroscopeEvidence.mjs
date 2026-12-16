@@ -1,5 +1,7 @@
 import {createHash} from 'node:crypto';
 
+import {HOROSCOPE_SIGNS} from '../../apps/web/src/content/horoscopeEditions.mjs';
+
 export const MONTHLY_EVIDENCE_MANIFEST='data/writing/monthly-horoscope-units.json';
 const CORPUS_ROOT='packages/astro-knowledge/voice/tldr-astro/fixtures/sky-article-longform/owner-corpus/';
 const sha=text=>createHash('sha256').update(text).digest('hex');
@@ -29,5 +31,27 @@ export function loadMonthlyHoroscopeEvidence(read){
       authorityClass:'owner_authored_final',ownerAuthored:true,ownerApproved:true,useAsPositiveVoiceEvidence:true,
       factUseAuthorized:false,canonical:false,useAsSceneEvidence:false,
       provenance:{manifest:MONTHLY_EVIDENCE_MANIFEST,sourceSlug:source.sourceSlug,start:unit.start,end:unit.end,role:'complete monthly overview register only; historical astrology is not current fact'}};
+  });
+}
+
+/** Use only complete, existing owner-authorized paragraphs from the verified
+ * Monthly article. A missing or rejected paragraph disqualifies the whole unit. */
+export function monthlySignExamples(read, overview, voiceEntries) {
+  const article=read(overview.sourcePath);
+  if(sha(article)!==overview.sourceArticleSha256)throw new Error('Monthly source changed.');
+  const headings=[...article.matchAll(/^#### (\w+) & \1 Rising[ \t]*$/gmu)];
+  if(headings.length!==12 || headings.some((h,i)=>h[1].toLowerCase()!==HOROSCOPE_SIGNS[i]))throw new Error('The monthly sign sections changed.');
+  const eligible=new Map(voiceEntries.filter(e=>e.sourcePath===overview.sourcePath && e.authorityClass==='owner_authored_final'
+    && e.ownerAuthored===true && e.ownerApproved===true && e.useAsPositiveVoiceEvidence===true).map(e=>[e.text,e.sourceId]));
+  return headings.flatMap((heading,index)=>{
+    const sign=HOROSCOPE_SIGNS[index], raw=article.slice(heading.index+heading[0].length,headings[index+1]?.index);
+    const text=raw.trim(), start=heading.index+heading[0].length+raw.indexOf(text);
+    const sources=text.split(/\n\n+/u).map(para=>eligible.get(para.trim()));
+    if(!text||sources.some(id=>!id))return [];
+    const id=overview.id+':'+sign;
+    return [{...overview,id,sourceId:id,contentKey:id,text,wordCount:text.split(/\s+/u).length,
+      sourceRecordSha256:sha(text),sourceSha256:sha(text),horoscopeAudienceSign:sign,
+      structuralFunction:'complete same-format monthly sign reading',
+      provenance:{...overview.provenance,start,end:start+text.length,sourceIds:sources,role:'complete monthly sign register only. Historical astrology is not current fact.'}}];
   });
 }
