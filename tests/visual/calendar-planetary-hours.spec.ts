@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { planetarySchedule } from "../../api/_lib/calendar-planetary-planning";
 import { planetaryHourCycle } from "../../src/shared/features/calendar/calendarPlanetaryHours";
 import { bundledPublications } from "../helpers/bundled-publications";
 
@@ -8,10 +9,10 @@ const cycles = [
   ...planetaryHourCycle("2026-12-14", "2026-12-14T12:07:00Z", "2026-12-14T21:08:00Z", "2026-12-15T12:07:30Z"),
   ...planetaryHourCycle(date, "2026-12-15T12:07:30Z", "2026-12-15T21:08:30Z", "2026-12-16T12:07:30Z")
 ];
-const aspects = [
-  { title: "Moon trine Venus", aspect: "trine", startsAt: "2026-12-15T21:33:00.000Z" },
-  { title: "Moon square Mercury", aspect: "square", startsAt: "2026-12-16T10:58:00.000Z" }
-];
+const schedule = planetarySchedule(date, "America/New_York", cycles, [
+  { type: "aspect", title: "Moon trine Venus", aspect: "trine", startsAt: "2026-12-15T21:33:00.000Z" },
+  { type: "aspect", title: "Moon square Mercury", aspect: "square", startsAt: "2026-12-16T10:58:00.000Z" }
+]);
 
 async function openCalendar(page: Page, width: number, theme: string, app: boolean, month = false) {
   await page.setViewportSize({ width, height: width > 720 ? 881 : 845 });
@@ -25,7 +26,7 @@ async function openCalendar(page: Page, width: number, theme: string, app: boole
     if (app) Object.defineProperty(navigator, "standalone", { value: true });
   }, { theme, app });
   await page.route("**/api/calendar-reading?id=daily-*&*", route => route.fulfill({
-    json: { reading: { id: "daily-" + date, body: "Daily planning", planetarySchedule: { cycles, aspects } } }
+    json: { reading: { id: "daily-" + date, body: "Daily planning", planetarySchedule: schedule } }
   }));
   await page.goto(`/#calendar?view=${month ? "month" : "day"}&date=${date}`);
   if (month) await page.locator(`.lunar-calendar-day[data-calendar-date="${date}"]`).click();

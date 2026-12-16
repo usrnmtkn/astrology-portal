@@ -352,7 +352,12 @@ try {
   assert.equal(reading.start, date);
   const schedule = reading.planetarySchedule;
   const expected = await calendarPlanetaryDay(date, options.timeZone, city, true);
-  assert.deepEqual(schedule.cycles, expected.cycles);
+  assert.deepEqual(schedule.cycles.map(({ time, range, zone, ...hour }) => hour), expected.cycles);
+  assert(schedule.cycles.some(hour => /EDT – .* EST$/u.test(hour.range)), "fall-back range labels both offsets");
+  assert(schedule.cycles.every(hour => hour.time && hour.zone && hour.range));
+  assert.deepEqual(schedule.activities.Mercury, ["Writing and trade", "Writing"]);
+  assert.deepEqual(schedule.activities.Venus, ["Courtship", "Art and music", "Leisure"]);
+  assert.deepEqual(schedule.activities.Moon, []);
   const cycle = expected.cycles.filter(hour => hour.planetaryDate === date);
   assert.equal(cycle.length, 24);
   assert.equal(calendarLocalDateKey(cycle[23].end, options.timeZone), "2026-11-02");

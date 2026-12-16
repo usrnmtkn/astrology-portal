@@ -4,38 +4,20 @@ import { ModalPortal } from "../../components/ModalPortal";
 import { AspectBadge } from "../../components/charts/AspectBadge";
 import { pointGlyph } from "../../components/charts/chartAssets";
 import { calendarLocalDateKey } from "./calendarPhaseLabel";
-import { calendarActivityHourRules } from "../../../../../src/shared/features/calendar/calendarActivityGuidance";
 import type { PlanetarySchedule } from "../../../../../api/_lib/calendar-planetary-planning";
-import type { CalendarPlanetaryHour as Hour } from "../../../../../src/shared/features/calendar/calendarPlanetaryHours";
 
-const aspectVerbs: Record<string, string> = {
-  conjunction: "conjoins", opposition: "opposes", square: "squares", trine: "trines", sextile: "sextiles"
-};
+type Hour = PlanetarySchedule["cycles"][number];
 
-function clockFor(timeZone: string) {
-  const clock = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" });
-  const zone = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" });
-  const time = (at: string) => clock.format(Date.parse(at));
-  const abbreviation = (at: string) => zone.formatToParts(Date.parse(at)).find(part => part.type === "timeZoneName")?.value;
-  function range(start: string, end: string) {
-    const from = time(start), to = time(end);
-    if (abbreviation(start) !== abbreviation(end)) return `${from} ${abbreviation(start)} – ${to} ${abbreviation(end)}`;
-    return `${from.slice(-2) === to.slice(-2) ? from.slice(0, -3) : from} – ${to}`;
-  }
-  return { time, range, abbreviation };
-}
-
-function HourTags({ hour, remaining }: { hour: Hour; remaining?: number }) {
-  const rules = calendarActivityHourRules.filter(rule => rule.ruler === hour.ruler);
-  if (!remaining && !rules.length) return null;
+function HourTags({ labels, remaining }: { labels: string[]; remaining?: number }) {
+  if (!remaining && !labels.length) return null;
   return <span className="planetary-tags">
     {remaining && <span className="planetary-tags__now">Now · {remaining} min left</span>}
-    {rules.map(rule => <span key={rule.activity}>{rule.focus}</span>)}
+    {labels.map(label => <span key={label}>{label}</span>)}
   </span>;
 }
 
-function HourGroup({ hours, schedule, current, now, clock, location, visible, onToggle }: {
-  hours: Hour[]; schedule: PlanetarySchedule; current?: Hour; now: number; clock: ReturnType<typeof clockFor>;
+function HourGroup({ hours, schedule, current, now, location, visible, onToggle }: {
+  hours: Hour[]; schedule: PlanetarySchedule; current?: Hour; now: number;
   location: string; visible: boolean; onToggle: () => void;
 }) {
   const rowsId = useId();
@@ -48,7 +30,7 @@ function HourGroup({ hours, schedule, current, now, clock, location, visible, on
       <button type="button" className="planetary-group__heading" aria-expanded={visible} aria-controls={rowsId} onClick={onToggle}>
         {day ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
         <span className="planetary-group__label">{day ? "Day" : "Night"}</span>
-        <span className="planetary-group__time">{day ? "Sunrise" : "Sunset"} {clock.time(hours[0].start)}</span>
+        <span className="planetary-group__time">{day ? "Sunrise" : "Sunset"} {hours[0].time}</span>
         <span className="planetary-group__toggle"><ChevronDown size={20} aria-hidden="true" /></span>
       </button>
     </h3>
@@ -64,7 +46,6 @@ function HourGroup({ hours, schedule, current, now, clock, location, visible, on
         const active = hour === current;
         const open = expanded === undefined ? active : expanded === hour.start;
         const remaining = active ? Math.ceil((Date.parse(hour.end) - now) / 60000) : undefined;
-        const range = clock.range(hour.start, hour.end);
         const next = schedule.cycles.find(other => other.start > hour.start && other.ruler === hour.ruler);
         const aspects = schedule.aspects.filter(event => event.startsAt >= hour.start && event.startsAt < hour.end);
         return <button type="button" key={hour.start} className="planetary-row" aria-expanded={open}
@@ -72,18 +53,18 @@ function HourGroup({ hours, schedule, current, now, clock, location, visible, on
           <span className="planetary-row__disc" aria-hidden="true">{pointGlyph(hour.ruler)}</span>
           <span className="planetary-row__heading">
             <strong>{hour.ruler} hour</strong>
-            <span className="planetary-row__time">{range}</span>
+            <span className="planetary-row__time">{hour.range}</span>
           </span>
           <ChevronDown aria-hidden="true" />
-          <HourTags hour={hour} remaining={remaining} />
+          <HourTags labels={schedule.activities[hour.ruler]} remaining={remaining} />
           {aspects.map(({ aspect, title, startsAt }) => <span className="planetary-row__aspect" key={title + startsAt}>
             <AspectBadge aspect={aspect} />
-            <span>{title.replace(` ${aspect} `, ` ${aspectVerbs[aspect] ?? aspect} `)} · {clock.time(startsAt)}</span>
+            <span>{title}</span>
           </span>)}
           {open && <span className="planetary-row__detail">
             <span>{day ? "Day" : "Night"} hour {hours.indexOf(hour) + 1} of 12 · {Math.round((Date.parse(hour.end) - Date.parse(hour.start)) / 60000)} min</span>
-            <span>{location} · {clock.abbreviation(hour.start)}</span>
-            {next && <span className="planetary-row__next">Next {hour.ruler} hour · {clock.time(next.start)}</span>}
+            <span>{location} · {hour.zone}</span>
+            {next && <span className="planetary-row__next">Next {hour.ruler} hour · {next.time}</span>}
           </span>}
         </button>;
       })}
@@ -112,7 +93,6 @@ export function CalendarPlanetaryHours({ date, timeZone, location, schedule, hea
   const hours = schedule.cycles.filter(hour => hour.planetaryDate === cycleDate);
   const first = hours[0];
   const weekday = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long" }).format(Date.parse(first.start));
-  const clock = clockFor(timeZone);
 
   useEffect(() => {
     // Tick at the countdown boundary, including unequal hours and sunrise.
@@ -134,7 +114,7 @@ export function CalendarPlanetaryHours({ date, timeZone, location, schedule, hea
         <span className="planetary-summary__copy">
           <span className="planetary-eyebrow">{current ? "Planetary Hour" : `${weekday}, ${first.ruler} day`}</span>
           <span className="planetary-summary__title"><strong>{current ? `${current.ruler} hour` : "Planetary hours"}</strong></span>
-          {current && <HourTags hour={current} />}
+          {current && <HourTags labels={schedule.activities[current.ruler]} />}
         </span>
         <ChevronRight aria-hidden="true" />
       </button>
@@ -163,7 +143,7 @@ export function CalendarPlanetaryHours({ date, timeZone, location, schedule, hea
       </button>}
       {(["day", "night"] as const).map(period => <HourGroup key={cycleDate + period}
         hours={hours.filter(hour => hour.period === period)} schedule={schedule} current={current}
-        now={now} clock={clock} location={location} visible={visiblePeriod === period}
+        now={now} location={location} visible={visiblePeriod === period}
         onToggle={() => setSelectedPeriod(visiblePeriod === period ? null : period)} />)}
     </ModalPortal>}
   </>;
