@@ -14,7 +14,7 @@ from tldrastro_api.models import (
     Position,
     Zodiac,
 )
-from tldrastro_api.services.ephemeris import start_ephemeris_trace, tracked_calc_ut
+from tldrastro_api.services.ephemeris import configure_swiss, start_ephemeris_trace, tracked_calc_ut
 from tldrastro_api.services.timezone import resolve_timezone_name
 
 SIGNS: List[Tuple[str, str]] = [
@@ -197,9 +197,8 @@ def configured_flags(settings: ChartSettings) -> int:
 
 def configure_ephemeris(settings: ChartSettings) -> None:
     service_settings = get_settings()
-    if service_settings.ephemeris_path:
-        swe.set_ephe_path(service_settings.ephemeris_path)
-    start_ephemeris_trace(service_settings.ephemeris_path)
+    data_path = configure_swiss(swe, service_settings.ephemeris_path)
+    start_ephemeris_trace(data_path)
     if settings.zodiac == Zodiac.sidereal and settings.ayanamsa:
         # Additional named ayanamsa mapping can be added when sidereal support is activated.
         pass

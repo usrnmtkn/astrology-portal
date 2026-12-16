@@ -1,3 +1,4 @@
+import legacyOffsets from "./swiss-calendar-legacy.json" with { type: "json" };
 import { createHash } from "node:crypto";
 import { getCalendarSubscriptionEvents, type LunarCalendarEvent } from "../../apps/web/src/services/ephemeris.js";
 import { calendarEventGeneratedContentKeys, calendarSkyV4LunationContentKey } from "../../apps/web/src/features/calendar/calendarContentKeys.js";
@@ -103,7 +104,19 @@ function calendarPlanningFactsByDate(events: LunarCalendarEvent[], firstDate: st
   }
   return byDate;
 }
-const factsModified = "2026-11-18T00:05:00Z";
+// The v2 UID was a hash of the entire timestamp-bearing event id. Preserve
+// that identity across feed refreshes, while publishing the new v3 times.
+export function subscriptionIdentity(id: string) {
+  const key = createHash("sha256").update(id).digest("hex").slice(0, 24);
+  const offset = (legacyOffsets as Record<string, number>)[key];
+  if (offset === undefined) return id;
+  return id.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z$/i, stamp => {
+    const old = new Date(Date.parse(stamp.toUpperCase()) + offset).toISOString();
+    return stamp.endsWith("z") ? old.toLowerCase() : old;
+  });
+}
+
+const factsModified = "2026-12-16T18:00:00Z";
 export async function buildCalendarFeedEntries(options: CalendarSubscriptionOptions, origin: string, now = new Date(), onlyId?: string): Promise<FeedEntry[]> {
   const dailyDate = onlyId?.startsWith("daily-") ? onlyId.slice(6) : null;
   const year = Number((dailyDate ?? calendarLocalDateKey(now.toISOString(), options.timeZone)).slice(0, 4));
@@ -121,7 +134,7 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
   const allFacts = [...new Map(collected.map(event => [event.id, event])).values()]
     .map(event => ({ ...event, dateKey: calendarLocalDateKey(event.startsAt, options.timeZone) }));
   const facts = allFacts.filter(event => {
-    if (onlyId && event.id !== onlyId) return false;
+    if (onlyId && event.id !== onlyId && subscriptionIdentity(event.id) !== onlyId) return false;
     if (event.type === "void") {
       return exportVoidOfCourse && Boolean(onlyId || event.endsAt
         && Date.parse(event.startsAt) < end.getTime() && Date.parse(event.endsAt) > start.getTime());
@@ -150,7 +163,8 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
   const entries: FeedEntry[] = facts.map(event => {
     const text = event.type === "aspect" || event.type === "void" ? null
       : selectCalendarFeedCopy(contentKeys(event), event.dateKey, copy.rows, copy.publications);
-    return { readingId: event.id, uid: `astro-${createHash("sha256").update(event.id).digest("hex")}@tldrastro`, title: event.title,
+    const stableId = subscriptionIdentity(event.id);
+    return { readingId: onlyId ?? event.id, uid: `astro-${createHash("sha256").update(stableId).digest("hex")}@tldrastro`, title: event.title,
       description: text?.body ?? reader.eventBody(event, options.timeZone, allFacts), start: event.startsAt, end: event.endsAt && event.endsAt > event.startsAt ? event.endsAt : new Date(Date.parse(event.startsAt) + 60000).toISOString(),
       allDay: false, category: eventFeedCategory(event), url: calendarReadingUrl(origin, event.dateKey, event.id, options.timeZone),
       ...version(text?.updatedAt) };

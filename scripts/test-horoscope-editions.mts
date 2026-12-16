@@ -10,7 +10,7 @@ import {prepareHoroscopeWriting,writeHoroscopeSign} from '../src/astro-writing/h
 
 const briefUrl='/api/admin/generated-content?horoscopeBrief=true&period=weekly&date=2026-09-24&timeZone=America/New_York';
 const deployment=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
-assert(deployment.functions['api/admin/generated-content.ts'].includeFiles.includes('node_modules/swisseph-wasm/wasm/*'));
+assert(deployment.functions['api/admin/generated-content.ts'].includeFiles.includes('packages/swisseph-wasm/wasm/*'));
 const functionFiles=new Set(globSync(deployment.functions['api/admin/generated-content.ts'].includeFiles));
 assert(globSync(deployment.functions['api/**/*.ts'].includeFiles).every(file=>functionFiles.has(file)), 'Horoscope calculation packaging must preserve every existing admin runtime source');
 assert(Object.keys(deployment.functions).indexOf('api/admin/generated-content.ts')<Object.keys(deployment.functions).indexOf('api/**/*.ts'));

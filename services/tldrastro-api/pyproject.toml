@@ -11,7 +11,6 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
   "fastapi>=0.110,<1.0",
   "pydantic>=2.6,<3.0",
-  "pyswisseph==2.10.3.2",
   "timezonefinder>=6.5,<7.0",
   "tzdata>=2024.1",
   "uvicorn[standard]>=0.27,<1.0"
@@ -28,7 +27,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-tldrastro_api = ["data/*.json"]
+tldrastro_api = ["data/*.json", "data/swiss-v3/*.se3"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

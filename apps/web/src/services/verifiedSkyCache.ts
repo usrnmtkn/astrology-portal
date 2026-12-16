@@ -65,6 +65,7 @@ export function isVerifiedSkySnapshot(value: unknown): value is SkySnapshot {
     && finiteCoordinate(snapshot.location?.longitude)
     && snapshot.calculationProvenance?.calculationVersion
       === ASTROLOGY_CALCULATION_CONTRACT.calculationVersion
+    && snapshot.calculationProvenance?.engineVersion === ASTROLOGY_CALCULATION_CONTRACT.engineVersion
     && snapshot.calculationProvenance?.lilithType
       === ASTROLOGY_CALCULATION_CONTRACT.lilithType
     && snapshot.calculationProvenance?.actualEphemeris === "swiss"

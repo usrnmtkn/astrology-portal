@@ -109,7 +109,7 @@ test("Vite development mode serves working Swiss Ephemeris data", async ({ page 
   expect(calculated.ascendantLongitude).toBeLessThan(360);
 });
 
-test("trimmed browser Swiss Ephemeris data matches the full package across dates", async ({ page }) => {
+test("browser Swiss Ephemeris data matches Node across the supported range", async ({ page }) => {
   test.setTimeout(45_000);
   const manifest = JSON.parse(
     fs.readFileSync(path.join(repoRoot, "apps/web/dist/.vite/manifest.json"), "utf8")
@@ -120,7 +120,7 @@ test("trimmed browser Swiss Ephemeris data matches the full package across dates
   const fullSwiss = new SwissEph();
   await fullSwiss.initSwissEph();
 
-  for (const isoDate of ["1990-01-01T17:00:00.000Z", "2026-08-09T16:00:00.000Z"]) {
+  for (const isoDate of ["1990-01-01T17:00:00.000Z", "2026-08-09T16:00:00.000Z", "1800-01-01T00:00:00.000Z", "2399-12-31T23:59:59.000Z"]) {
     const date = new Date(isoDate);
     const julianDay = fullSwiss.julday(
       date.getUTCFullYear(),
@@ -150,6 +150,7 @@ test("trimmed browser Swiss Ephemeris data matches the full package across dates
       return ephemeris.getAstrodienstSky(requestedLocation, new Date(requestedDate));
     }, { chunk: ephemerisChunk, isoDate, location });
 
+    expect(calculated.calculationProvenance.engineVersion).toBe("3.01.01");
     expect(calculated.ascendantLongitude).toBeCloseTo(expectedAscendant, 3);
     for (const expectedPosition of expected) {
       const actual = calculated.positions.find(

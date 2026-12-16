@@ -1,0 +1,2 @@
+include vendor/*.zip vendor/*.txt
+recursive-include src/tldrastro_api/data/swiss-v3 *.se3

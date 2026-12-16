@@ -31,7 +31,7 @@
     "ogl": "1.0.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "swisseph-wasm": "^0.0.5",
+    "swisseph-wasm": "3.1.1",
     "typescript": "^5.8.3",
     "vite": "^7.0.0"
   },

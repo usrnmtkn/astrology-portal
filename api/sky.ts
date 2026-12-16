@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { getAstrodienstSky, getLunarCalendarDayEvents } from "../apps/web/src/services/ephemeris.js";
+import { getAstrodienstSky, getLunarCalendarDayEvents, SwissEphemerisCoverageError } from "../apps/web/src/services/ephemeris.js";
 import { ASTROLOGY_CALCULATION_CONTRACT, factsFromSkySnapshot } from "../apps/web/src/services/astrologyFacts.js";
 import type { LocationInput } from "../apps/web/src/types.js";
 import { parseCalculationDate } from "./_lib/calculation-date.js";
@@ -51,7 +51,11 @@ return async function handler(req: IncomingMessage, res: ServerResponse) {
     sky.calculationProvenance = { ...sky.calculationProvenance!, source: "server-swisseph-wasm" };
     sky.facts = factsFromSkySnapshot(sky);
     if (complete) {
-      sky.dailyEvents = await getLunarCalendarDayEvents(location, date);
+      try {
+        sky.dailyEvents = await getLunarCalendarDayEvents(location, date);
+      } catch (error) {
+        if (!(error instanceof SwissEphemerisCoverageError)) throw error;
+      }
     }
     res.statusCode = 200;
     res.end(JSON.stringify({ sky }));

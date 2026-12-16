@@ -182,7 +182,7 @@
       "maxDuration": 60
     },
     "api/native-transit-facts.ts": {
-      "includeFiles": "node_modules/swisseph-wasm/wasm/*",
+      "includeFiles": "packages/swisseph-wasm/wasm/*",
       "maxDuration": 60
     },
     "api/content-reader.ts": {
@@ -193,20 +193,20 @@
       "maxDuration": 15
     },
     "api/calendar-feed.ts": {
-      "includeFiles": "node_modules/swisseph-wasm/wasm/*",
+      "includeFiles": "packages/swisseph-wasm/wasm/*",
       "maxDuration": 60
     },
     "api/sky.ts": {
-      "includeFiles": "node_modules/swisseph-wasm/wasm/*",
+      "includeFiles": "packages/swisseph-wasm/wasm/*",
       "maxDuration": 15
     },
     "api/sky-reader.ts": {
       "regions": ["pdx1"],
-      "includeFiles": "{api/_lib/local-env.ts,node_modules/swisseph-wasm/wasm/*,server/initial-sky-reader/dist/**}",
+      "includeFiles": "{api/_lib/local-env.ts,packages/swisseph-wasm/wasm/*,server/initial-sky-reader/dist/**}",
       "maxDuration": 15
     },
     "api/admin/sky-article-facts.ts": {
-      "includeFiles": "node_modules/swisseph-wasm/wasm/*"
+      "includeFiles": "packages/swisseph-wasm/wasm/*"
     },
     "api/admin/sky-draft-writing.ts": {
       "includeFiles": "{api/_lib,artifacts,config,src/astro-writing,packages/astro-knowledge/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/{public/content,src/content},tldr-astro-phrasebank,data/writing}/**/*.{*js,json,jsonl,md,ts}"
@@ -216,7 +216,7 @@
     },
     "api/admin/sky-article-template-slots.ts": {
       "maxDuration": 300,
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*writing,packages/*/{gen*,scripts,data,config,ref*,voice,sources/authored/owner*},apps/web/{public,src}/{content,features/calendar/data},tldr*phrasebank,data/writing}/**/*.{*js,json*,md,ts}}"
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*writing,packages/*/{gen*,scripts,data,config,ref*,voice,sources/authored/owner*},apps/web/{public,src}/{content,features/calendar/data},tldr*phrasebank,data/writing}/**/*.{*js,json*,md,ts}}"
     },
     "api/admin/personal-transit-writing.ts": {
       "includeFiles": "{api/_lib,artifacts,config,src/astro-writing,packages/astro-knowledge/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/{public/content,src/content},tldr-astro-phrasebank,data/writing}/**/*.{*js,json,jsonl,md,ts}"
@@ -228,7 +228,7 @@
       "includeFiles": "api/_lib/**/*.{js,ts}"
     },
     "api/admin/generated-content.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{gen*,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/{public,src}/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json,md,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{gen*,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/{public,src}/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json,md,ts}}",
       "maxDuration": 60
     },
     "api/admin/package-source.ts": {
@@ -238,35 +238,35 @@
       "includeFiles": "{AGENTS.md,docs/qa/release-queue.md,config/{agent-memory-sources,writing-effective-rules}-v1.json,{docs/{writing,content-management},data/{writing,agent-memory},skills/tldr*,.agents/skills/satori-writer,tldr*phrasebank,packages/*/review}/**/*.{jsonl,md}}"
     },
     "api/calendar-reading.ts": {
-      "includeFiles": "node_modules/swisseph-wasm/wasm/*",
+      "includeFiles": "packages/swisseph-wasm/wasm/*",
       "maxDuration": 60
     },
     "api/admin/lunation-writing.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/*/{public/content,src/content},tldr-astro-phrasebank,data/writing}/**/*}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/*/{public/content,src/content},tldr-astro-phrasebank,data/writing}/**/*}",
       "maxDuration": 300
     },
     "api/admin/horoscope-writing.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner*},apps/web/{public,src}/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json*,md,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner*},apps/web/{public,src}/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json*,md,ts}}",
       "maxDuration": 300
     },
     "api/admin/planetary-horoscope-writing.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,config,src/*-writing,packages/astro-knowledge/{generated,data,voice},tldr-astro-phrasebank,data/writing}/**/*.{*js,json*,md,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,config,src/*-writing,packages/astro-knowledge/{generated,data,voice},tldr-astro-phrasebank,data/writing}/**/*.{*js,json*,md,ts}}",
       "maxDuration": 300
     },
     "api/admin/calendar-lunation-writing.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/*/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json,jsonl,md,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/*/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json,jsonl,md,ts}}",
       "maxDuration": 300
     },
     "api/admin/calendar-daily-writing.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/*/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json,jsonl,md,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/*/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json,jsonl,md,ts}}",
       "maxDuration": 300
     },
     "api/cron/run-horoscope-batches.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner*},apps/web/{public,src}/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json*,md,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner*},apps/web/{public,src}/content,tldr-astro-phrasebank,data/writing}/**/*.{*js,json*,md,ts}}",
       "maxDuration": 300
     },
     "api/admin/content-baseline-recovery.ts": {
-      "includeFiles": "{node_modules/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/{public,src}/content,tldr-astro-phrasebank}/**/*.{cjs,js,json,md,mjs,ts}}",
+      "includeFiles": "{packages/swisseph-wasm/wasm/*,{api/_lib,artifacts,config,src/*-writing,packages/*/{generated,scripts,data,config,reference,voice,sources/authored/owner-author-book},apps/web/{public,src}/content,tldr-astro-phrasebank}/**/*.{cjs,js,json,md,mjs,ts}}",
       "maxDuration": 60
     },
     "api/**/*.ts": {

@@ -9,7 +9,7 @@ import {
 } from "../apps/web/src/services/ephemeris.ts";
 import { transitToNatalOrbLimit } from "../apps/web/src/astrologyConfig.ts";
 const base = {
-  version: "tldrastro-calculation-v5",
+  version: "tldrastro-calculation-v6",
   referenceAt: "2026-11-16T17:00:00.000Z",
   timeZone: "America/New_York",
 };

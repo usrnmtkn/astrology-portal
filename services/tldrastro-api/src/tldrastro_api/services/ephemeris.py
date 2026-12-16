@@ -1,3 +1,4 @@
+import os
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -8,8 +9,19 @@ REQUESTED_ENGINE = "swiss"
 _trace: ContextVar[Optional[Dict[str, Any]]] = ContextVar("ephemeris_trace", default=None)
 
 
+BUNDLED_DATA = Path(__file__).resolve().parents[1] / "data" / "swiss-v3"
+
+
+def configure_swiss(swe: Any, extra_path: Optional[str]) -> str:
+    # The immutable, wheel-pinned v3 files take priority over the optional volume.
+    bundled = str(BUNDLED_DATA)
+    path = os.pathsep.join([bundled, extra_path]) if extra_path else bundled
+    swe.set_ephe_path(path)
+    return bundled
+
+
 def _version(swe: Any) -> Optional[str]:
-    value = getattr(swe, "__version__", None)
+    value = getattr(swe, "version", None) or getattr(swe, "__version__", None)
     return str(value) if value is not None else None
 
 
@@ -18,7 +30,7 @@ def _engine_from_flags(swe: Any, flags: int) -> str:
         return "jpl"
     if flags & swe.FLG_SWIEPH:
         return "swiss"
-    if flags & swe.FLG_MOSEPH:
+    if flags & 4:  # Legacy Moshier bit. The v3 header aliases FLG_MOSEPH to SWIEPH.
         return "moshier"
     return "unknown"
 
@@ -125,9 +137,7 @@ def _probe(swe: Any) -> Tuple[List[Dict[str, object]], List[str], List[int]]:
     engines: List[str] = []
     returned_flags: List[int] = []
 
-    # True Black Moon Lilith uses the osculating apogee from semo_18.se1, the
-    # Moon ephemeris. Probing it here prevents a runtime from reporting ready
-    # when planet data exists but the Moon/true-apogee file is unavailable.
+    # Exercise the lunar osculating apogee as well as both luminaries.
     for label, body_id in (
         ("Sun", swe.SUN),
         ("Moon", swe.MOON),
@@ -174,8 +184,7 @@ def ephemeris_status(ephemeris_path: Optional[str] = None) -> Dict[str, object]:
     path_configured = bool(ephemeris_path)
     path_available = Path(ephemeris_path).is_dir() if ephemeris_path else None
 
-    if ephemeris_path:
-        swe.set_ephe_path(ephemeris_path)
+    configure_swiss(swe, ephemeris_path)
 
     checks, engines, returned_flags = _probe(swe)
     available = bool(checks) and all(bool(check.get("ok")) for check in checks)
@@ -192,6 +201,7 @@ def ephemeris_status(ephemeris_path: Optional[str] = None) -> Dict[str, object]:
         "ready": ready,
         "library": "pyswisseph",
         "version": _version(swe),
+        "bindingVersion": str(getattr(swe, "__version__", "")),
         "requestedEngine": REQUESTED_ENGINE,
         "actualEngine": actual_engine,
         "actualEngines": engines,

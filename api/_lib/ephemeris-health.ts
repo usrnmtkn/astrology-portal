@@ -26,7 +26,7 @@ export async function checkCalculationReadiness(fetcher: typeof fetch = fetch, t
           && (check.returnedFlags! & SWISS_EPHEMERIS_FLAG) === SWISS_EPHEMERIS_FLAG && (check.returnedFlags! & MOSHIER_EPHEMERIS_FLAG) === 0)) {
         return { ok: false, elapsedMs: elapsed(start), code: "unready", error: "The calculation service could not verify Swiss Ephemeris readiness." };
       }
-      return { ok: true, elapsedMs: elapsed(start), detail: { host: new URL(target).host, actualEngine: "swiss" } };
+      return { ok: true, elapsedMs: elapsed(start), detail: { host: new URL(target).host, actualEngine: "swiss", engineVersion: engine.version } };
     }, { timeoutMs });
   } catch (error) {
     const code = (error as Error)?.name === "TimeoutError" ? "timeout" : "unavailable";
@@ -44,7 +44,7 @@ export async function checkRuntimeEphemeris(calculate = getAstrodienstSky, date 
         || sky.calculationProvenance?.nodeType !== ASTROLOGY_CALCULATION_CONTRACT.nodeType) {
         return { ok: false, elapsedMs: elapsed(start), code: "invalid_facts", error: "The runtime calculation did not return verified facts for the requested inputs." };
       }
-      return { ok: true, elapsedMs: elapsed(start), detail: { actualEngine: "swiss", positions: sky.positions.length, calculationVersion: sky.calculationProvenance!.calculationVersion } };
+      return { ok: true, elapsedMs: elapsed(start), detail: { actualEngine: "swiss", engineVersion: sky.calculationProvenance?.engineVersion, positions: sky.positions.length, calculationVersion: sky.calculationProvenance!.calculationVersion } };
     }, { timeoutMs });
   } catch (error) {
     const code = (error as Error)?.name === "TimeoutError" ? "timeout" : "unavailable";

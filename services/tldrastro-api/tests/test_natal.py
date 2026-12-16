@@ -71,7 +71,8 @@ def test_north_node_uses_true_node_ephemeris_across_dates():
     # the same checksum-pinned Swiss files on every platform.
     ephemeris_path = os.getenv("TLDR_ASTRO_EPHEMERIS_PATH")
     if ephemeris_path:
-        swe.set_ephe_path(ephemeris_path)
+        from tldrastro_api.services.ephemeris import configure_swiss
+        configure_swiss(swe, ephemeris_path)
 
     for date_value, time_value in [("1994-04-12", "08:35"), ("2026-07-31", "12:00")]:
         payload = natal_payload()

@@ -67,7 +67,9 @@ def test_status_accepts_swiss_when_the_configured_path_is_used(monkeypatch, tmp_
     assert status["ready"] is True
     assert status["actualEngine"] == "swiss"
     assert status["fallback"] is False
-    assert fake.path == str(tmp_path)
+    from os import pathsep
+    from tldrastro_api.services.ephemeris import BUNDLED_DATA
+    assert fake.path.split(pathsep) == [str(BUNDLED_DATA), str(tmp_path)]
 
 
 def test_status_probes_true_lilith_before_reporting_swiss_ready(monkeypatch, tmp_path):

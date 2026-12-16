@@ -122,9 +122,9 @@ def test_natal_provenance_hashes_canonical_report_values_not_platform_float_nois
     assert original is not None
     assert natal.metadata.ephemeris is not None
     assert natal.metadata.ephemeris.actualEngine == "swiss"
-    assert original.inputHash == "7b87743a43b044a39423999af5427fc435b939e41096a33f1fccc4feecb27f77"
+    assert original.inputHash == "b042ba0b8ba65211c4108b871bcd3067ed3abf8fc5e7d3701b7e9124f5541fbc"
     assert original.resultHash == "a6849716003afe171049473a4912f4133d4b2145ee223b5301fa913fe3d75731"
-    assert original.provenanceHash == "1f96fb4a3183d2f8c1e2749d05c9af8a08d565d999940f72c03ac38659573944"
+    assert original.provenanceHash == "ddbadd29ad6aed8147d171c7785b974790d46db77618fa4cce6398929ab227dc"
 
     platform_drift = natal.model_copy(deep=True)
     platform_drift.positions[0].longitude += 0.00000001

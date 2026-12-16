@@ -20,9 +20,9 @@ cp .env.example .env
 uvicorn tldrastro_api.main:app --reload --port 8000
 ```
 
-The API test and production runtime is Python 3.11. PySwissEph is pinned in
-`pyproject.toml` because changes to its calculation data can move contacts
-across aspect-orb boundaries.
+The service uses Python 3.11. Its build compiles the Swiss Ephemeris 3.01.01
+core with the PySwissEph 2.10.3.2 API. Install a C compiler first. Use a clean
+environment so a separately installed swisseph module cannot mask this build.
 
 Then open:
 
@@ -33,18 +33,11 @@ Then open:
 
 ## Swiss Ephemeris
 
-The Python package dependency is `pyswisseph`, imported as `swisseph`.
-
-Set `TLDR_ASTRO_EPHEMERIS_PATH` to the directory containing Swiss Ephemeris data
-files if the runtime cannot locate them automatically:
-
-```bash
-TLDR_ASTRO_EPHEMERIS_PATH=/path/to/ephemeris uvicorn tldrastro_api.main:app --reload --port 8000
-```
-
-The service uses Swiss Ephemeris for natal, sky, transit, timing, synastry, and
-composite calculations. Keep licensed ephemeris data outside git and point the
-runtime at it with `TLDR_ASTRO_EPHEMERIS_PATH`.
+The extension is imported as `swisseph`. The wheel includes the public DE441
+data from the same pinned release as the browser. The packaged files have
+priority over the optional read-only mount at `TLDR_ASTRO_EPHEMERIS_PATH`.
+Do not copy a private license, customer file or production volume into Git.
+See [build inputs](vendor/README.md) for exact sources and compatibility changes.
 
 ## Tests
 
@@ -54,21 +47,11 @@ Run the full API suite from the service directory:
 python -m pytest
 ```
 
-CI downloads checksum-pinned planet, Moon, and main-asteroid data files from
-the official Swiss Ephemeris repository and validates a Swiss-only profile.
-`sepl_18.se1` supplies the planets, `semo_18.se1` supplies the Moon and true
-(osculating) Black Moon Lilith, and `seas_18.se1` supplies asteroids and Chiron.
-To run the same profile locally, configure both values:
-
-```bash
-TLDR_ASTRO_EPHEMERIS_PATH=/path/to/ephemeris \
-TLDR_ASTRO_TEST_EPHEMERIS_ENGINES=swiss \
-python -m pytest
-```
-
-Production requires the Swiss-only profile. `/ready` probes the Sun, Moon, and
-true Black Moon Lilith and rejects fallback when `TLDR_ASTRO_EPHEMERIS_PATH` is
-configured, including when the Moon/true-apogee data file is absent.
+CI verifies the compiled version and checksums of the three public .se3 files.
+The middle file covers most queries. Its neighbours supply the data needed at
+the 1800 and 2399 boundaries. The suite requires Swiss flags for the Sun, Moon,
+true lunar node, osculating apogee and Chiron. The readiness endpoint reports
+the core and binding versions separately. Missing required data fails closed.
 
 ## Timezone Lookup
 
@@ -114,7 +97,7 @@ Required production configuration:
 - `TLDR_ASTRO_EPHEMERIS_PATH`: mounted directory containing licensed Swiss Ephemeris files.
 - `PORT`: optional; hosting providers usually set this automatically.
 
-Keep Swiss Ephemeris data files out of git. Mount them as a private disk, secret
+Keep private Swiss Ephemeris assets out of Git. Mount them as a private disk, secret
 file volume, or host directory depending on the provider.
 
 Health checks:

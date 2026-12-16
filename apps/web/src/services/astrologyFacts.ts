@@ -10,6 +10,7 @@ export type AstrologyCalculationProvenance = {
   source: string;
   library: string;
   libraryVersion: string;
+  engineVersion?: string;
   ephemerisFiles: string[];
   zodiac: "tropical" | "sidereal";
   frame: "geocentric" | "topocentric";
@@ -72,8 +73,9 @@ export const MOSHIER_EPHEMERIS_FLAG = 4;
 export const ASTROLOGY_CALCULATION_CONTRACT: AstrologyCalculationProvenance = {
   source: "local-swisseph-wasm",
   library: "swisseph-wasm",
-  libraryVersion: "0.0.5",
-  ephemerisFiles: ["swisseph.wasm", "swisseph.data", "semo_18.se1"],
+  libraryVersion: "3.1.1",
+  engineVersion: "3.01.01",
+  ephemerisFiles: ["swisseph.wasm", "swisseph.data", "sepl_18.se3"],
   zodiac: "tropical",
   frame: "geocentric",
   houseSystem: "whole_sign",
@@ -84,8 +86,9 @@ export const ASTROLOGY_CALCULATION_CONTRACT: AstrologyCalculationProvenance = {
   // be reused for Lilith-bearing facts.
   lilithType: "true",
   // v4 invalidated earlier applying/separating flags and unverified aspect endpoints.
+  // v6 separates DE441 and the corrected v3 lunar calculation from v2 caches.
   // v5 replaces cached node-distance eclipse labels with native shadow calculations.
-  calculationVersion: "tldrastro-calculation-v5"
+  calculationVersion: "tldrastro-calculation-v6"
 };
 
 export function astrologyCalculationProvenance(returnedEphemerisFlags: Iterable<number>): AstrologyCalculationProvenance {
