@@ -30,9 +30,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const origin = process.env.CALENDAR_PUBLIC_ORIGIN || "https://tldrastro.vercel.app";
     const [event] = await buildCalendarFeedEntries({ include: [...calendarFeedCategories], reminder: "None", timeZone, location }, origin, instant, id);
     if (!event) return send(404, { error: "This calendar event is not available." });
-    const reading: CalendarSubscriptionReading = {
+    const reading: CalendarSubscriptionReading & Pick<typeof event, "planetarySchedule"> = {
       id: event.readingId, title: event.title, body: event.description, start: event.start, end: event.end,
-      allDay: event.allDay, url: event.url, sourceUrl: event.sourceUrl, cancelled: event.cancelled
+      allDay: event.allDay, url: event.url, sourceUrl: event.sourceUrl, cancelled: event.cancelled,
+      planetarySchedule: event.planetarySchedule
     };
     return send(200, { reading });
   } catch { return send(503, { error: "This reading could not load. Please try again." }); }

@@ -15,6 +15,7 @@ export default defineConfig({
     'calendar-pressure-release.spec.ts',
     'calendar-month-overview.spec.ts',
     'calendar-moon-ui.spec.ts',
+    'calendar-planetary-hours.spec.ts',
     'calendar-aspect-sky-navigation.spec.ts',
     'calendar-event-sky-navigation.spec.ts',
     'calendar-sky-history-coverage.spec.ts',

@@ -12,9 +12,12 @@ import { calendarFeedDescription, calendarReadingUrl } from "../../apps/web/src/
 import { allCalendarRows } from "./calendar-subscriptions.js";
 import { isGovernedReaderEligible } from "../../apps/web/src/content/fallbackArchitectureV3/resolver/readerEligibility.browser.js";
 import { calendarActivityGuidance, calendarActivityBody } from "../../src/shared/features/calendar/calendarActivityGuidance.js";
-import { calendarPlanetaryDay, shiftCalendarDate } from "./calendar-planetary-planning.js";
+import { calendarPlanetaryDay, shiftCalendarDate, type PlanetarySchedule } from "./calendar-planetary-planning.js";
 
-export type FeedEntry = CalendarFeedEvent & { readingId: string; sourceUrl?: string; uid: string; modified: string; sequence: number; cancelled?: boolean };
+export type FeedEntry = CalendarFeedEvent & {
+  planetarySchedule?: PlanetarySchedule;
+  readingId: string; sourceUrl?: string; uid: string; modified: string; sequence: number; cancelled?: boolean
+};
 const factCache = new Map<string, Promise<LunarCalendarEvent[]>>();
 async function yearFacts(year: number, includeVoidOfCourse: boolean) {
   const key = `${year}:${includeVoidOfCourse}`;
@@ -158,7 +161,8 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
     const factsByDate = calendarPlanningFactsByDate(allFacts, from, through, options.timeZone);
     for (let date = from; date < through; date = shiftCalendarDate(date, 1)) {
       const id = `daily-${date}`;
-      const hours = await calendarPlanetaryDay(date, options.timeZone, planningLocation);
+      const hours = await calendarPlanetaryDay(date, options.timeZone, planningLocation, Boolean(dailyDate));
+      const nightEnd = dailyDate && hours.cycles.filter(hour => hour.planetaryDate === date).at(-1)?.end;
       const readings = calendarActivityGuidance(date, factsByDate.get(date) ?? [], event => {
         const text = event.type === "aspect" || event.type === "void" ? null
           : selectCalendarFeedCopy(contentKeys(event), event.dateKey, copy.rows, copy.publications);
@@ -166,6 +170,14 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
       }, options.timeZone);
       entries.push({
         readingId: id, uid: `${id}@tldrastro`, title: "Daily planning · Love, work, creativity & rest",
+        // Only the interactive reading needs uncut sunrise-to-sunrise cycles.
+        // The subscription continues to use the civil-day windows below.
+        planetarySchedule: dailyDate ? {
+          cycles: hours.cycles,
+          aspects: nightEnd ? allFacts.flatMap(event => event.type === "aspect" && event.aspect
+            && event.startsAt >= hours.cycles[0].start && event.startsAt < nightEnd
+            ? [{ startsAt: event.startsAt, aspect: event.aspect, title: event.title }] : []) : []
+        } : undefined,
         description: calendarActivityBody(readings, options.timeZone, hours),
         start: date, end: shiftCalendarDate(date, 1), allDay: true, category: "daily-guidance",
         url: calendarReadingUrl(origin, date, id, options.timeZone, planningLocation), ...version()

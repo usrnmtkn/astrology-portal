@@ -350,6 +350,18 @@ try {
   assert.equal(dailyReading.status, 200);
   const reading = dailyReading.json().reading;
   assert.equal(reading.start, date);
+  const schedule = reading.planetarySchedule;
+  const expected = await calendarPlanetaryDay(date, options.timeZone, city, true);
+  assert.deepEqual(schedule.cycles, expected.cycles);
+  const cycle = expected.cycles.filter(hour => hour.planetaryDate === date);
+  assert.equal(cycle.length, 24);
+  assert.equal(calendarLocalDateKey(cycle[23].end, options.timeZone), "2026-11-02");
+  assert.equal(expected.cycles.at(-1)?.ruler, cycle[23].ruler);
+  assert(schedule.aspects.length > 0);
+  for (const aspect of schedule.aspects) {
+    assert.deepEqual(Object.keys(aspect).sort(), ["aspect", "startsAt", "title"]);
+    assert(aspect.startsAt >= schedule.cycles[0].start && aspect.startsAt < cycle[23].end);
+  }
   assert.match(reading.body, /Courtship · Venus hours/u);
   assert.match(reading.body, /Leisure · Venus hours/u);
   assert(!/\b(?:Moon|Mars|Sun|Neptune) hours|\{\{/u.test(reading.body));
