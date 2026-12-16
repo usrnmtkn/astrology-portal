@@ -117,12 +117,26 @@ for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
     const date = "2026-11-01";
     await page.goto(`/#calendar?view=day&date=${date}`);
     const panel = page.getByRole("region", { name: "Daily planning", exact: true });
-    await expect(panel).toContainText("Courtship · Venus hours", { timeout: 45_000 });
+    const opener = panel.getByRole("button", { name: /Planetary hours/i });
+    await expect(opener).toBeVisible({ timeout: 45_000 });
+    await opener.click();
+    const hours = page.getByRole("dialog", { name: "Planetary Hours", exact: true });
+    await expect(hours.locator(".planetary-row")).toHaveCount(12);
+    await hours.locator(".planetary-row").first().click();
+    await expect(hours).toContainText("New York · EST");
+    await hours.getByRole("button", { name: /^Night Sunset/ }).click();
+    await expect(hours.locator(".planetary-row")).toHaveCount(12);
+    await hours.getByRole("button", { name: "Close planetary hours" }).click();
+    await expect(opener).toBeFocused();
+    await panel.locator("summary").click();
+    await expect(panel).toContainText("Courtship · Venus hours");
     await expect(panel).toContainText("Leisure · Venus hours");
     expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
     const planning = await panel.innerText();
     await page.reload();
-    await expect(panel).toHaveText(planning, { timeout: 45_000, useInnerText: true });
+    await expect(opener).toBeVisible({ timeout: 45_000 });
+    await panel.locator("summary").click();
+    await expect(panel).toHaveText(planning, { useInnerText: true });
 
     const sheet = await openSheet(page, date);
     const planningSwitch = sheet.getByRole("switch", { name: "Daily planning guidance", exact: true });
@@ -154,7 +168,7 @@ test("daily planning retries a temporary outage and handles an unavailable day",
   let status = 503;
   await page.route("**/api/calendar-reading?id=daily-*&*", async route => {
     const id = new URL(route.request().url()).searchParams.get("id");
-    await route.fulfill({ status, json: status === 200 ? { reading: { id, body: daily } } : {} });
+    await route.fulfill({ status, json: status === 200 ? { reading: { id, body: daily, planetarySchedule: { cycles: [], aspects: [] } } } : {} });
   });
   await page.goto("/#calendar?view=day&date=2026-11-01");
   const error = page.getByRole("status").filter({ hasText: "Daily planning couldn’t load." });
@@ -165,6 +179,7 @@ test("daily planning retries a temporary outage and handles an unavailable day",
   await retry.click();
   const panel = page.getByRole("region", { name: "Daily planning", exact: true });
   await expect(panel).toContainText("Courtship · Venus hours");
+  await expect(panel.locator(".planetary-summary")).toHaveCount(0);
   status = 404;
   const response = page.waitForResponse(response => new URL(response.url()).searchParams.get("id") === "daily-2026-11-01" && response.status() === 404);
   await page.reload();

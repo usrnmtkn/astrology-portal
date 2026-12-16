@@ -7,6 +7,7 @@ import type { SkyPlacementContentStatus } from "../features/sky/skyPlacementCont
 import type { CalendarContentRequest } from "../features/calendar/calendarContentKeys";
 import "../styles/lunar-calendar.css";
 import "../styles/calendar-subscribe.css";
+import "../styles/calendar-planetary-hours.css";
 
 const LunarCalendar = lazy(() =>
   import("../features/calendar/LunarCalendar").then((module) => ({

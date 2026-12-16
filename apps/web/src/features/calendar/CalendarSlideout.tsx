@@ -20,6 +20,7 @@ export function CalendarSlideout({
   variant?: "day" | "event" | "sheet" | "checkin";
 }) {
   const onCloseRef = useRef(onClose);
+  const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -30,7 +31,7 @@ export function CalendarSlideout({
     const scrollY = window.scrollY;
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || overlayRef.current?.inert) return;
       event.preventDefault();
       onCloseRef.current();
     }
@@ -41,7 +42,7 @@ export function CalendarSlideout({
   }, []);
 
   return createPortal(
-    <div className={`calendar-slideout calendar-slideout--${variant} ${className}`} data-screen-label={label}>
+    <div ref={overlayRef} className={`calendar-slideout calendar-slideout--${variant} ${className}`} data-screen-label={label}>
       <button
         aria-label="Close overlay"
         className="calendar-slideout__scrim"
