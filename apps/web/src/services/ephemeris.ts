@@ -1,3 +1,4 @@
+import { chaldeanOrder, type HourRuler } from "../../../../src/shared/features/calendar/calendarPlanetaryHours.js";
 import type { LocationInput, PlanetPosition, SkySnapshot, SolarDaylight, SkyPlacementAspectEvent } from "../types.js";
 import { skyLunationAspectKey } from '../../../../src/shared/skyLunationAspectIdentity.js';
 import { remainingSkyMinutes } from "./skyClock.js";
@@ -3425,6 +3426,32 @@ export function getLunarCalendarWeek(
   }
 
   return request;
+}
+
+/** Exact positions for the interactive hour's ruler and Moon checks. */
+export async function calendarHourSky(instant: string) {
+  const swe = await getSwissEph();
+  const date = new Date(instant);
+  const jd = swe.julday(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), utcHour(date));
+  const sky = {} as Record<HourRuler, { sign: string; longitude: number; speed: number }>;
+  for (const planet of chaldeanOrder) {
+    const id = skyPointPlanetId(swe, planet);
+    if (id === null) throw new Error("Unknown planetary hour ruler");
+    const { values } = calculateSwissUt(swe, jd, id, swe.SEFLG_SWIEPH | swe.SEFLG_SPEED);
+    sky[planet] = { sign: signNameForLongitude(values[0]), longitude: normalizeDegrees(values[0]), speed: values[3] };
+  }
+  return sky;
+}
+
+/** A ruler may change signs during the day, even within a single hour.
+ * Sample the exact start instant instead of reusing the day or current sky. */
+export async function calendarHourPlacements<T extends { ruler: string; start: string }>(hours: T[]) {
+  const swe = await getSwissEph();
+  return hours.map(hour => {
+    const id = skyPointPlanetId(swe, hour.ruler);
+    if (id === null) throw new Error("Unknown planetary hour ruler");
+    return { ...hour, startSign: exactPlanetSign(swe, id, new Date(hour.start)) };
+  });
 }
 
 /** Shared event calculations for subscriptions; omits the visual day grid. */

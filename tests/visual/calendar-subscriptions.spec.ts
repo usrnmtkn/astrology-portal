@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { planetaryHourReadings, planetaryHourContacts } from "../../src/shared/features/calendar/calendarPlanetaryHourReadings";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import calendarHandler from "../../api/calendar";
 import skyHandler from "../../api/sky";
@@ -109,6 +110,23 @@ test("a day with two void windows shows both and subscriptions can exclude them"
   expect(feed).not.toContain("CATEGORIES:void-moons");
 });
 
+// Scroll the real sheet at the reader's height before taking a full-card
+// screenshot. A locator taller than its scrolling ancestor can otherwise
+// capture the page behind the sheet instead of the remainder of the reading.
+async function checkHourCard(page: Page, card: Locator, path: string) {
+  const viewport = page.viewportSize()!;
+  const last = card.locator(".planetary-writeup p").last();
+  await last.evaluate(el => el.scrollIntoView({ block: "end" }));
+  await expect(last).toBeInViewport();
+  expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  const height = await card.evaluate(el => el.scrollHeight);
+  await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, height + 240) });
+  await card.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await expect(card).toBeInViewport({ ratio: 0.99 });
+  await card.screenshot({ path });
+  await page.setViewportSize(viewport);
+}
+
 for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
   test(`planetary-hour planning and its optional feed link reload at ${width}px`, async ({ page }) => {
     test.setTimeout(120_000);
@@ -122,7 +140,23 @@ for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
     await opener.click();
     const hours = page.getByRole("dialog", { name: "Planetary Hours", exact: true });
     await expect(hours.locator(".planetary-row")).toHaveCount(12);
-    await hours.locator(".planetary-row").first().click();
+    // Seven consecutive hours cover all seven rulers. Exercise the real
+    // daily handler, including cards without activity tags or an aspect.
+    const rulers = new Set<string>();
+    for (const row of (await hours.locator(".planetary-row").all()).slice(0, 7)) {
+      await row.click();
+      const ruler = (await row.locator(".planetary-row__heading strong").innerText()).split(" ")[0];
+      rulers.add(ruler);
+      await expect(row.locator(".planetary-row__reading").first()).toHaveText(new RegExp("^" + ruler + " in \\w+ at \\d+:\\d{2} [AP]M$"));
+      await expect(row).toContainText("Next " + ruler + " hour");
+      expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      const entry = row.locator("..");
+      const copy = planetaryHourReadings.rulers[ruler as keyof typeof planetaryHourReadings.rulers];
+      expect(await entry.locator(".planetary-writeup p").evaluateAll(nodes => nodes.slice(0, 2).map(n => n.textContent)))
+        .toEqual([copy.schedule, copy.ritual]);
+      await checkHourCard(page, entry, test.info().outputPath(ruler + ".png"));
+    }
+    expect(rulers.size).toBe(7);
     await expect(hours).toContainText("New York · EST");
     await hours.getByRole("button", { name: /^Night Sunset/ }).click();
     await expect(hours.locator(".planetary-row")).toHaveCount(12);
@@ -366,3 +400,37 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`ow
   await expect(editor.getByRole("status")).toContainText("Event cancelled");
   expect((await fixture.invoke(feedPath)).body).toContain("STATUS:CANCELLED");
 });
+
+for (const [day, at, ruler, index, width] of [
+  ["2027-01-16", "2027-01-16T21:20:00Z", "Venus", 1, 390],
+  ["2027-05-08", "2027-05-08T17:00:00Z", "Moon", 0, 1440]
+] as const) {
+  test("real hour guidance expires at exactness · " + ruler, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    await page.clock.setFixedTime(new Date(at));
+    await page.setViewportSize({ width, height: 950 });
+    const response = page.waitForResponse(r => r.url().includes("/api/calendar-reading?id=daily-" + day));
+    await page.goto("/#calendar?view=day&date=" + day);
+    const schedule = (await (await response).json()).reading.planetarySchedule;
+    const peak = schedule.aspects.find((event: { timing?: { heading: string } }) =>
+      event.timing?.heading === planetaryHourContacts[ruler][index].heading);
+    expect(peak).toBeTruthy();
+    await page.locator(".planetary-summary button").click();
+    const panel = page.getByRole("dialog", { name: "Planetary Hours", exact: true });
+    const card = panel.locator(".planetary-entry:has([aria-current=time])");
+    const timing = planetaryHourContacts[ruler][index];
+    const recurring = planetaryHourReadings.rulers[ruler];
+    await expect(card.locator("h4")).toHaveText(["What to schedule", "Ritual & Manifestation", "Timing Guidance"]);
+    await expect(card.locator("h5")).toHaveText(timing.heading);
+    expect(await card.locator(".planetary-writeup p").allTextContents()).toEqual([recurring.schedule, recurring.ritual, timing.body]);
+    await checkHourCard(page, card, info.outputPath(ruler + "-timing.png"));
+    await page.clock.setFixedTime(new Date(peak.startsAt));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(card.locator("h5")).toHaveCount(0);
+    await expect(card.locator(".planetary-row__aspect")).toContainText(peak.title);
+    await expect(card.locator(".planetary-writeup p")).toHaveText([recurring.schedule, recurring.ritual]);
+    await page.reload();
+    await page.locator(".planetary-summary button").click();
+    await expect(card.locator(".planetary-writeup p")).toHaveText([recurring.schedule, recurring.ritual]);
+  });
+}
