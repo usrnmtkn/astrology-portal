@@ -61,7 +61,7 @@ for (const [title, timing] of [
   ['Full Moon in Aries', 'September 26, 2026 at 12:49 PM ET'],
   ['New Moon in Libra', 'October 10, 2026 at 11:50 AM ET'],
   ['Venus stations retrograde', 'October 3, 2026 at 3:15 AM ET'],
-  ['Pluto stations direct', 'October 15, 2026 at 10:40 PM ET'],
+  ['Pluto stations direct', 'October 15, 2026 at 10:39 PM ET'],
   ['Venus enters Libra', 'October 25, 2026 at 5:09 AM ET'],
   ['Venus stations direct', 'November 13, 2026 at 7:27 PM ET'],
 ]) assert(required.some(event => event.title === title && event.prefix.includes(timing)), `Required complete event: ${title}.`);

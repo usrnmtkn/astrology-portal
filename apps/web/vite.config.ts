@@ -184,6 +184,15 @@ export default defineConfig(({ mode }) => {
     json: { stringify: false },
     worker: {
       format: "es",
+      // Use the same content-addressed loader as the page. Separate worker
+      // builds otherwise emit a byte-identical copy under the name "browser".
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("/swisseph-wasm/")) return "swisseph";
+          }
+        }
+      },
       plugins: () => [
         deploymentAssetsPlugin(),
         browserOnlySwissEphemerisPlugin()
