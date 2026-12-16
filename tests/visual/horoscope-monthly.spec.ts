@@ -1,5 +1,5 @@
 import {showSavedHoroscopeEditions} from '../helpers/horoscope-edition-navigation';
-import {test,expect} from '@playwright/test';
+import {test,expect,type Page} from '@playwright/test';
 import {fork} from 'node:child_process';
 import path from 'node:path';
 import {routeStudioInventoryApi} from '../helpers/studio-inventory-route';
@@ -8,9 +8,7 @@ import {createSeasonalPublicationFixture} from '../helpers/horoscope-publication
 
 test.use({timezoneId:'America/New_York'});
 
-for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dark']] as const){
- test(`Monthly overview: create, recover, review, publish, reload and seasonal navigation ${width} ${theme}`,async({page})=>{
-  test.setTimeout(120000);
+async function monthlyFixture(page:Page,width:number,theme:string){
   const child=fork(path.resolve('tests/helpers/sky-article-save-api.mts'),[],{env:{...process.env,HOROSCOPE_WRITER_FIXTURE:'1',ZODIAC_TEMPLATE_FIXTURE:'1'},execArgv:['--import','tsx'],stdio:['ignore','pipe','pipe','ipc']});
   let sequence=0,stderr='';const pending=new Map<number,{resolve:(v:any)=>void;reject:(e:Error)=>void}>();
   child.stderr?.on('data',value=>stderr+=value);
@@ -22,16 +20,26 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await ready;await page.setViewportSize({width,height:1000});
    await page.clock.setFixedTime(new Date('2026-10-10T12:00:00Z'));
    await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme);localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));if(!localStorage.getItem('tldrastro:horoscopeLocation'))localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},theme);
-   let readerMode='normal';let release:()=>void=()=>{};let hold=false;
+   const reader={mode:'normal',release:()=>{},hold:false};
    await routeStudioInventoryApi(page,{call,answer:async(route,url)=>{
     if(url.pathname==='/api/calendar'){await route.fulfill({json:{ok:true,calendar}});return true;}
     const method=url.pathname==='/api/admin/horoscope-writing'?'writing':url.pathname==='/api/content-reader'?'reader':null;
     if(!method)return false;
-    if(method==='reader'&&route.request().postDataJSON().horoscope&&readerMode==='error'){await route.fulfill({status:503,json:{error:'Fixture unavailable'}});return true;}
-    if(method==='reader'&&hold){await new Promise<void>(r=>release=r);hold=false;}
+    if(method==='reader'&&route.request().postDataJSON().horoscope&&reader.mode==='error'){await route.fulfill({status:503,json:{error:'Fixture unavailable'}});return true;}
+    if(method==='reader'&&reader.hold){await new Promise<void>(r=>reader.release=r);reader.hold=false;}
     const result=await call({method,body:route.request().postDataJSON()});
-    await route.fulfill({status:result.status,json:readerMode==='empty'&&method==='reader'?{...result.payload,rows:[]}:result.payload});return true;
+    await route.fulfill({status:result.status,json:reader.mode==='empty'&&method==='reader'?{...result.payload,rows:[]}:result.payload});return true;
    }});
+
+   return {child,call,reader};
+  }catch(error){child.kill();throw error;}
+}
+
+for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dark']] as const){
+ test(`Monthly overview: create, recover, review, publish, reload and seasonal navigation ${width} ${theme}`,async({page})=>{
+  test.setTimeout(120000);
+  const {child,call,reader}=await monthlyFixture(page,width,theme);
+  try{
    await page.goto('/admin/content#ai-writing');
    const profiles=page.getByRole('region',{name:'Horoscope writing profiles',exact:true});
    await expect(profiles.getByRole('heading',{name:'Weekly instructions',exact:true})).toBeVisible();
@@ -46,6 +54,10 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await page.goto('/admin/content#horoscopes');
    const studio=page.getByRole('region',{name:'Horoscope editions'});
    await studio.getByRole('button',{name:'Monthly',exact:true}).click();
+   // Retain coverage of the historical one-unit workflow, including saved synthesis recovery.
+   const includeSigns=studio.getByRole('checkbox',{name:'Include all twelve rising-sign readings with the overview'});
+   await expect(includeSigns).toBeChecked();
+   await includeSigns.uncheck();
    await expect(studio.getByText('One shared overview covers the first through the last day of this calendar month, for all zodiac signs.')).toBeVisible();
    await studio.getByLabel('Reference date').fill('2026-10-01');
    await studio.getByRole('button',{name:'Continue to writing plan',exact:true}).click();
@@ -176,13 +188,13 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await expect(page.getByRole('article',{name:'Season introduction'}).getByRole('heading',{name:'overview fixture',exact:true})).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    await page.screenshot({path:`test-results/season-introduction-${width}-${theme}.png`,fullPage:true});
-   readerMode='error';await page.getByRole('button',{name:'Monthly',exact:true}).click();await expect(page.getByRole('alert')).toContainText('could not load');
-   readerMode='normal';await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(overview).toContainText('Your complete monthly fixture ends here.');
+   reader.mode='error';await page.getByRole('button',{name:'Monthly',exact:true}).click();await expect(page.getByRole('alert')).toContainText('could not load');
+   reader.mode='normal';await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(overview).toContainText('Your complete monthly fixture ends here.');
    await page.getByRole('button',{name:'Daily',exact:true}).click();await expect(page.getByRole('heading',{name:'No daily reading yet'})).toBeVisible();
    await expect(page.getByRole('button',{name:'Seasonal',exact:true})).toBeVisible();
    await expect(page.getByRole('button',{name:'Monthly',exact:true})).toBeVisible();
-   hold=true;await page.getByRole('button',{name:'Monthly',exact:true}).click();
-   await expect(page.getByText('Loading your horoscope…',{exact:true})).toBeVisible();release();
+   reader.hold=true;await page.getByRole('button',{name:'Monthly',exact:true}).click();
+   await expect(page.getByText('Loading your horoscope…',{exact:true})).toBeVisible();reader.release();
    await expect(overview).toContainText('Your complete monthly fixture ends here.');
    await page.goto('/?date=2026-10-10#calendar?view=month&date=2026-10-10');
    const calendarOverview=page.getByRole('region',{name:'October 2026 Overview',exact:true});
@@ -208,14 +220,14 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await page.goForward();await expect(overview).toContainText('Your complete monthly fixture ends here.');
    await page.goBack();await page.reload();await expect(calendarOverview.locator('p')).toHaveText(summary.split('\n\n'));
    const calendarOverviewError=page.getByRole('region',{name:'The monthly overview could not load.',exact:true});
-   readerMode='error';await page.reload();await expect(calendarOverviewError.getByRole('alert')).toBeVisible();
+   reader.mode='error';await page.reload();await expect(calendarOverviewError.getByRole('alert')).toBeVisible();
    await expect(calendarOverview).toHaveCount(0);await expect(grid).toBeVisible();
-   readerMode='normal';await calendarOverviewError.getByRole('button',{name:'Try again',exact:true}).click();
+   reader.mode='normal';await calendarOverviewError.getByRole('button',{name:'Try again',exact:true}).click();
    await expect(calendarOverview.locator('p')).toHaveText(summary.split('\n\n'));
-   readerMode='empty';await page.reload();
+   reader.mode='empty';await page.reload();
    await expect(grid).toBeVisible();await expect(page.getByText('Loading the monthly overview…',{exact:true})).toHaveCount(0);
    await expect(calendarOverview).toHaveCount(0);await expect(page.getByRole('link',{name:/^Read more: October/})).toHaveCount(0);
-   readerMode='normal';
+   reader.mode='normal';
    expect((await call({method:'writer-state'})).calls).toBe(4);
    // Current navigation follows the reader's civil month, while a saved edition
    // keeps its own month after the calendar rolls forward.
@@ -241,6 +253,69 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await page.goto(href!);
    await expect(overview).toContainText('Your complete monthly fixture ends here.');
    await expect(page.getByRole('button',{name:'Monthly',exact:true})).toHaveAttribute('aria-pressed','true');
+   if(width===390&&theme==='light'){
+    await page.goto('/admin/content#horoscopes?edition='+saved.id);
+    await studio.getByRole('button',{name:'Add twelve sign readings',exact:true}).click();
+    await expect(studio.getByText('1/13 readings ready',{exact:false})).toBeVisible();
+    await expect(studio.getByText(/Up to 24 paid AI requests for 12 readings/)).toBeVisible();
+    const versions=await call({method:'rows'});
+    const revision=versions.find((r:any)=>r.source_snapshot?.targetRowId===saved.id&&r.status==='DRAFT');
+    expect(revision.sections.horoscopeEdition.passages[0]).toEqual(saved.sections.horoscopeEdition.passages[0]);
+    expect(versions.find((r:any)=>r.id===saved.id).sections.horoscopeEdition).toEqual(saved.sections.horoscopeEdition);
+    await page.reload();await expect(studio.getByText('1/13 readings ready',{exact:false})).toBeVisible();
+    await page.goto(href!);await expect(overview).toContainText('Your complete monthly fixture ends here.');
+    await expect(page.getByRole('group',{name:'Zodiac signs'})).toHaveCount(0);
+   }
+  }finally{child.kill();}
+ });
+}
+
+for(const [width,theme] of [[390,'dark'],[1440,'light']] as const){
+ test(`Monthly sign readings: plan, publish, switch and reload ${width} ${theme}`,async({page})=>{
+  // This path waits for the normal poll interval for all 27 simulated operations.
+  test.setTimeout(300000);
+  const {child}=await monthlyFixture(page,width,theme);
+  try{
+   await page.goto('/admin/content#horoscopes');
+   const studio=page.getByRole('region',{name:'Horoscope editions'});
+   const button=(name:string)=>studio.getByRole('button',{name,exact:true});
+   await button('Monthly').click();
+   await expect(studio.getByRole('checkbox',{name:'Include all twelve rising-sign readings with the overview'})).toBeChecked();
+   await studio.getByLabel('Reference date').fill('2026-10-01');
+   await button('Continue to writing plan').click();
+   await expect(studio.getByText('0/13 readings ready',{exact:false})).toBeVisible();
+   await expect(studio.getByRole('group',{name:'Writing plans by sign'}).getByRole('button')).toHaveCount(13);
+   await expect(studio.getByText(/Up to 27 paid AI requests for 13 readings/)).toBeVisible();
+   await expect(button('Generate 13 drafts')).toBeDisabled();
+   await studio.getByLabel('I approve this writing plan for generation.').check();
+   await button('Generate 13 drafts').click();
+   await expect(studio.getByText('13/13 readings ready',{exact:false})).toBeVisible({timeout:230000});
+   await studio.getByRole('group',{name:'Readings by sign'}).getByRole('button',{name:'Pisces'}).click();
+   await button('Continue to publish').click();
+   await expect(button('Publish edition')).toBeDisabled();
+   await studio.getByLabel('I have reviewed and approve the exact wording of every saved reading in this edition.').check();
+   await button('Publish edition').click();
+   const link=studio.getByRole('link',{name:'Read published edition',exact:true});
+   await expect(link).toBeVisible();await page.goto((await link.getAttribute('href'))!);
+   const overview=page.getByRole('article',{name:'Monthly overview',exact:true});
+   await expect(overview).toContainText('Your summary ends here.');
+   await overview.getByRole('button',{name:'Read your sign'}).click();
+   const picker=page.getByRole('group',{name:'Zodiac signs',exact:true});
+   await expect(picker.getByRole('button')).toHaveCount(12);
+   for(const sign of ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']){
+    await picker.getByRole('button',{name:sign+' & '+sign+' Rising',exact:true}).click();
+    await expect(page.getByRole('article',{name:sign+' horoscope',exact:true})).toContainText('complete '+sign.toLowerCase()+' fixture opening.');
+    await expect(overview).toContainText('Your summary ends here.');
+   }
+   await page.reload();
+   await expect(page.getByRole('article',{name:'Pisces horoscope'})).toContainText('complete pisces fixture opening.');
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   await page.screenshot({path:`test-results/monthly-signs-${width}-${theme}.png`,fullPage:true});
+   await page.goto('/?date=2026-10-10#calendar?view=month&date=2026-10-10');
+   const card=page.getByRole('region',{name:'October 2026 Overview',exact:true});
+   await expect(card.locator('p')).toHaveText(['You can read the complete monthly summary fixture.','Your summary ends here.']);
+   await card.getByRole('link',{name:'Read more: October 2026 Overview'}).click();
+   await expect(picker.getByRole('button')).toHaveCount(12);
   }finally{child.kill();}
  });
 }

@@ -47,7 +47,9 @@ export async function prepareHoroscopeBrief(url: URL) {
     const transit = await getSkyPlacementTransitFacts({planet:'Sun',sign:sun.sign,referenceDate:reference,timeZone});
     startsAt = new Date(transit.transitStart).toISOString(); endsAt = new Date(transit.transitEnd).toISOString();
   }
-  const window = validateHoroscopeWindow({period,audience:period==='monthly'?'collective':'rising',timeZone,startsAt,endsAt,...(period === 'seasonal' ? {seasonSign:sun.sign.toLowerCase()} : {})});
+  // Retain the single-overview contract for existing clients. Studio opts into the full edition.
+  const audience = period==='monthly' && url.searchParams.get('monthlySigns')!=='true' ? 'collective' : 'rising';
+  const window = validateHoroscopeWindow({period,audience,timeZone,startsAt,endsAt,...(period === 'seasonal' ? {seasonSign:sun.sign.toLowerCase()} : {})});
   const includeAspects = ['weekly','monthly','seasonal'].includes(period);
   const calculatedEvents = (await getHoroscopeCalendarRangeEvents(location,new Date(startsAt),new Date(endsAt),{includeAspects}))
     .filter(event => event.startsAt >= startsAt && event.startsAt < endsAt);
@@ -113,6 +115,9 @@ export function assertHoroscopeRow(row: Record<string,any>, {enforcePunctuation=
     }
     const ownerFinal = hasExactStudioOwnerApproval(row);
     const edition = validateHoroscopeEdition(row.sections?.horoscopeEdition,row.status === 'LIVE');
+    if (edition.window.period==='monthly' && edition.window.audience==='collective' && previous?.sections?.horoscopeEdition?.window?.audience==='rising') {
+      throw new Error('Keep the twelve sign readings with this monthly overview.');
+    }
     for(const passage of edition.passages){
       const held=row.source_snapshot?.horoscopeGeneration?.candidateHolds?.[passage.sign];
       if(!ownerFinal&&held&&row.status==='LIVE')throw new Error(`${passage.sign}: This generated reading is held for prose review. Edit or reject its saved candidate before continuing.`);

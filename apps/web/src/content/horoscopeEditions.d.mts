@@ -30,3 +30,5 @@ export function horoscopeReadingSigns(edition:HoroscopeEdition):string[];
 export function horoscopeOverviewHeadline(window:HoroscopeWindow):string;
 
 export function horoscopeRejectionPassage(rejection: any, sign: string): {sign: string; headline: string; body: string} | null;
+export function validHoroscopeSign(value?:string|null):string|null;
+export function horoscopeReaderRoute(defaultSign:string,hash?:string):{period:HoroscopePeriod;sign:string;at:string|null;view:string;planet:string|null;placement:string|null;editionId:string|null};

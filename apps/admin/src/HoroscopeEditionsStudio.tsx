@@ -12,7 +12,7 @@ import {studioSignInHref} from '../../../src/shared/services/studioAuthReturn';
 import {PageLoading} from '../../../src/shared/components/PageLoading';
 import {FormattedProse} from '../../../src/shared/components/FormattedProse';
 import {announceContentUpdate} from '../../web/src/services/contentUpdateSignal';
-import {HOROSCOPE_PERIODS,emptyHoroscopeEdition,validateHoroscopeEdition,horoscopeEditionKey,isHoroscopeEditionKey,horoscopeWindowLabel,horoscopeSignLabel,horoscopeCanonicalJson,type HoroscopeEdition,type HoroscopePeriod} from '../../web/src/content/horoscopeEditions.mjs';
+import {HOROSCOPE_PERIODS,validateHoroscopeEdition,isHoroscopeEditionKey,horoscopeWindowLabel,horoscopeSignLabel,horoscopeCanonicalJson,type HoroscopeEdition,type HoroscopePeriod} from '../../web/src/content/horoscopeEditions.mjs';
 
 import {HoroscopeLocation} from '../../../src/shared/features/horoscopes/HoroscopeLocation';
 import {browserTimeZone} from '../../web/src/services/timezones';
@@ -61,6 +61,7 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
   const [minimized,setMinimized]=useState(false),resume=useRef<HTMLButtonElement>(null);
   useEffect(()=>{if(isActive&&minimized)resume.current?.focus({preventScroll:true});},[isActive,minimized]);
   const listRequest=useRef<AbortController|null>(null);
+  const [monthlySigns,setMonthlySigns]=useState(true);
   const [period,setPeriod]=useState<HoroscopePeriod>('weekly'),[date,setDate]=useState(()=>new Intl.DateTimeFormat('en-CA',{timeZone:browserTimeZone()}).format(new Date())),[zone,setZone]=useState(browserTimeZone);
   const [draft,setDraft]=useState<HoroscopeEdition|null>(null),[saved,setSaved]=useState<any>(null),[packet,setPacket]=useState<any>(null),[profile,setProfile]=useState<any>(null);
   const [outlines,setOutlines]=useState<Record<string,string>>({}),[sign,setSign]=useState('aries'),[approved,setApproved]=useState(false);
@@ -223,26 +224,15 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
     if(secret&&requestedEditionId&&!local)void open({id:requestedEditionId},true);
     return()=>{if(opening.current){opening.current.abort();setBusy(false);}};
   },[credentialIdentity,requestedEditionId]);
-  function prepare() {
+  function prepare(expand=false) {
     return withOpening(async(controller,current,link)=>{
-      const read=(url:string)=>request(secret,url,undefined,'GET',controller.signal);
+      const {openEditionDraft}=await import('./horoscopeEditionDraft');
       const params=new URLSearchParams({horoscopeBrief:'true',period,date,timeZone:zone});
-      const [facts,profiles]=await Promise.all([read(endpoint+'?'+params),read(endpoint+'?writingProfiles=true')]);
-      if(!current())return;
-      const edition=emptyHoroscopeEdition(facts.brief.window);
-      const matching=await read(endpoint+'?'+new URLSearchParams({horoscopeEditions:'true',contentKey:horoscopeEditionKey(edition.window)}));
-      if(!current())return;
-      let row=matching.rows?.[0]??rows.find(row=>isHoroscopeEditionKey(row.content_key,edition.window)&&sameEditionValue(row.sections?.horoscopeEdition?.window,edition.window));
-      if(row?.inventory_only)row=await readSaved(row.id,controller.signal);
-      if(!row){
-        const {editionDraft}=await import('./horoscopeEditionDraft');
-        const result=await request(secret,endpoint,{
-          ...editionDraft(edition,{brief:facts.brief,signature:facts.signature},{horoscopeOutlines:{},studioWritingProfile:profiles.profiles.find((p:any)=>p.profile.period===period)??null,editorialImport:null})
-        },'POST',controller.signal);
-        row=result.rows?.[0];
-        if(!row?.id||!row.updated_at||row.status!=='DRAFT'||!isHoroscopeEditionKey(row.content_key,edition.window)||!sameEditionValue(validateHoroscopeEdition(row.sections?.horoscopeEdition),edition))throw new Error('The edition could not be confirmed. Choose Continue to check for the saved edition before trying again.');
-      }
-      if(!current())return;
+      if(period==='monthly'&&(expand||monthlySigns))params.set('monthlySigns','true');
+      let row=await openEditionDraft(params,rows,expand?saved:null,
+        (query,body)=>request(secret,endpoint+query,body,body?(expand?'PATCH':'POST'):'GET',controller.signal),current);
+      if(row?.inventory_only&&current())row=await readSaved(row.id,controller.signal);
+      if(!current()||!row)return;
       const next=adopt(row);
       link(row.id);
       if(next==='generate'&&row.source_snapshot?.horoscopeGeneration?.batch?.status!=='running'&&!row.source_snapshot?.horoscopeGeneration?.active)await loadPlan(row,controller,undefined,current);
@@ -523,7 +513,8 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
   const sharedPending=generation?.weeklyEditorial?.pending??generation?.dailyEditorial?.pending;
   const heldSigns=Object.keys(generation?.heldRequests??{});
   const candidateHolds=Object.entries(generation?.candidateHolds??{}) as [string,any][];
-  const available=draft?pendingReadings(draft,generation).length:0;
+  const pending=draft?pendingReadings(draft,generation):[];
+  const available=pending.length;
   const remainingAfterActive=draft&&active?pendingReadings(draft,generation).filter((p:any)=>p.sign!==active.sign).length:0;
   const batchResume=(isWeekly||isDaily&&Boolean(serverBatch))&&remainingAfterActive>0;
   const resumeCalls=2*remainingAfterActive+(active?.phase==='review'?(active.state==='ready'?1:0):(active?.reviewVersion?1:0))+(generation?.weeklyEditorial||generation?.dailyEditorial?1:0);
@@ -602,7 +593,7 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
     <header className="admin-horoscope-step-heading">
       <p className="admin-field-hint">Step {stepIndex+1} of 4</p>
       <h2 ref={heading} tabIndex={-1}>{isPublished&&step==='publish'?'Your horoscopes are published':stepTitles[stepIndex]}</h2>
-      <p>{step==='setup'?'Create daily or weekly sign readings, a monthly overview for everyone, or a zodiac-season introduction with twelve sign readings.':step==='generate'?'Check the writing plan, then let AI write the drafts using your saved instructions.':step==='edit'?'Read one passage at a time. Make any changes, then continue to the next reading.':isPublished?'This edition is ready to read in the app.':'Review the complete edition below. Publishing makes the complete edition available in the app.'}</p>
+      <p>{step==='setup'?'Create daily or weekly sign readings, or pair a monthly overview or zodiac-season introduction with twelve sign readings.':step==='generate'?'Check the writing plan, then let AI write the drafts using your saved instructions.':step==='edit'?'Read one passage at a time. Make any changes, then continue to the next reading.':isPublished?'This edition is ready to read in the app.':'Review the complete edition below. Publishing makes the complete edition available in the app.'}</p>
     </header>
     <div className="admin-toolbar-actions">
       <a className="admin-source-action" href="#sky-writeups">Planetary horoscopes</a>
@@ -611,6 +602,8 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
     {step!=='setup'&&draft&&<div className="admin-horoscope-summary"><span>{horoscopeSignLabel(draft.window.period)} · {horoscopeWindowLabel(draft.window)}</span><span>{draft.window.timeZone.replaceAll('_',' ')} · {complete}/{total} readings ready{dirty?' · Unsaved changes':''}</span></div>}
     {visibleError&&(typeof visibleError==='string'?<p role="alert">{visibleError}{needsSignIn&&<> <a href={studioSignInHref('/admin/content#horoscopes'+(saved?.id?'?edition='+encodeURIComponent(saved.id):''))}>Sign in to Content Studio</a></>}</p>:step==='generate'&&<details className="admin-workspace-details"><AdminDisclosureSummary>Previous attempt</AdminDisclosureSummary><p>{visibleError.previous}</p></details>)}{message&&<p role="status">{message}</p>}
     {saved&&step!=='setup'&&<div className="admin-horoscope-actions">
+      {draft?.window.period==='monthly'&&draft.window.audience==='collective'&&saved.status!=='ARCHIVED'&&
+        <StudioButton disabled={locked||dirty||checking||heldSigns.length>0||candidateHolds.length>0} onClick={()=>void prepare(true)}>Add twelve sign readings</StudioButton>}
       <StudioButton className={saved.status==='ARCHIVED'?undefined:'admin-danger-button'} disabled={locked||dirty} onClick={()=>void save(false,saved.status==='ARCHIVED'?'DRAFT':'ARCHIVED')}>{saved.status==='ARCHIVED'?'Restore as draft':saved.event_type==='horoscope-edition-revision'?'Archive draft revision':'Archive edition'}</StudioButton>
       {saved.status!=='LIVE'&&<StudioButton className="admin-danger-button" disabled={locked||dirty} onClick={()=>void removeEdition(saved)}>{saved.event_type==='horoscope-edition-revision'?'Delete draft revision':'Delete edition'}</StudioButton>}
       {saved.event_type==='horoscope-edition-revision'&&<StudioButton disabled={locked||dirty} onClick={()=>void open({id:saved.source_snapshot?.targetRowId})}>Open published edition</StudioButton>}
@@ -627,6 +620,7 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
       <div className="admin-horoscope-periods" role="group" aria-label="Edition period">{HOROSCOPE_PERIODS.map(p=><StudioButton key={p} aria-pressed={period===p} disabled={busy} onClick={()=>setPeriod(p)}>{horoscopeSignLabel(p)}</StudioButton>)}</div>
       <label className="admin-review-copy-editor"><span>{period==='daily'?'Date':period==='weekly'?'Choose a date in the week':period==='monthly'?'Choose a date in the calendar month':'Choose a date in the zodiac season'}</span><StudioInput aria-label="Reference date" type="date" value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></label>
       <p className="admin-field-hint">{period==='daily'?'The reading covers this local calendar day.':period==='weekly'?'The week runs Monday through Sunday.':period==='monthly'?'One shared overview covers the first through the last day of this calendar month, for all zodiac signs.':"We’ll calculate the Sun’s zodiac season for this date. A shared introduction comes before the twelve sign readings."}</p>
+      {period==='monthly'&&<label><input type="checkbox" checked={monthlySigns} disabled={busy} onChange={e=>setMonthlySigns(e.target.checked)}/> Include all twelve rising-sign readings with the overview</label>}
       <HoroscopeLocation value={{...place,timeZone:zone}} disabled={busy} onChange={next=>{setPlace(next);setZone(next.timeZone!);}}/>
       <footer className="admin-writing-savebar admin-horoscope-actions"><p>Next: review the writing plan before generating.</p><StudioButton className="admin-primary-button" disabled={busy||!date} onClick={()=>void prepare()}>{busy?'Preparing your edition…':'Continue to writing plan'}</StudioButton></footer>
       <Suspense fallback={<p role="status">Loading saved editions…</p>}><HoroscopeSavedEditions rows={rows} loading={loading} busy={busy} blockedId={dirty||locked?saved?.id:undefined}
@@ -673,7 +667,7 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
         <footer className={`admin-writing-savebar admin-horoscope-actions${candidateHolds.length?' admin-horoscope-held-actions':''}`}>
           {!serverRunning&&!serverPaused&&plan&&(!active||batchResume)&&available>0&&!dirty&&<label><input type="checkbox" checked={planApproved} disabled={busy||needsSync} onChange={e=>setPlanApproved(e.target.checked)}/> I approve this writing plan for generation.</label>}
           {!configured&&plan&&<p role="alert">AI writing is unavailable. Configure the writer before generating, or write the readings yourself.</p>}
-          <Suspense fallback={<p role="status">Loading…</p>}><HoroscopeGenerationDetails view="generation" state={generationState} showBudget={!serverRunning&&!serverPaused&&Boolean(plan)&&!active&&available>0} available={available} retrySign={retrySign} period={draft.window.period}/></Suspense>
+          <Suspense fallback={<p role="status">Loading…</p>}><HoroscopeGenerationDetails view="generation" state={generationState} showBudget={!serverRunning&&!serverPaused&&Boolean(plan)&&!active&&available>0} available={available} retrySign={retrySign} period={draft.window.period} overviewPending={pending.some((p:any)=>p.sign==='overview')}/></Suspense>
           <div className="admin-toolbar-actions"><StudioButton disabled={busy&&!running.current&&!checking} onClick={()=>void moveTo('setup')}>Back to editions</StudioButton><div className="admin-toolbar-actions admin-horoscope-decision-actions">{rejectAllButton}
             <StudioButton disabled={!saved||dirty||checking||busy&&!running.current} onClick={()=>void checkProgress()}>{checking?'Checking saved progress…':'Check saved progress'}</StudioButton>
             {isWeekly&&<StudioButton disabled={locked||dirty||serverPaused||isPublished||!planApproved||!configured||Boolean(generation?.weeklyEditorial?.plan&&generation.weeklyEditorial.plan.scopeHash!==plan?.planHash)||!pendingReadings(draft,generation).includes(passage)} onClick={()=>generate(sign)}>{"Generate "+horoscopeSignLabel(sign)}</StudioButton>}

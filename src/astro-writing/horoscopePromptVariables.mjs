@@ -25,10 +25,18 @@ export function horoscopeProfileEvidence(sourceGuidance) {
   return {comparisons,corrections,passages};
 }
 
+// The saved Monthly profile belongs to the overview. Keep its exact identity,
+// voice and evidence. The sign has its own structure and two-field schema.
+export function monthlySignProfile(profile) {
+  return {...profile,
+    structure:'Write one complete monthly reading for the specified rising sign. Follow a recognizable concern through the developments that actually change it. Distinguish a continuing transit from a station or new ingress. Keep each aspect endpoint in its own whole-sign house. Use this month’s local dates. Leave the separate collective summary to the overview writer. Return only headline and body.',
+    prompt:'Write the requested {{period}} sign reading.\n\nVOICE GUIDANCE\n{{voiceGuidance}}\n\nSIGN STRUCTURE\n{{structure}}\n\nSOURCE GUIDANCE\n{{sourceGuidance}}\n\nCOMPLETE SIGN REFERENCES\n{{primaryOwnerVoiceSources}}\n\nSUPPORTING OWNER PASSAGES\n{{supportingOwnerVoiceSources}}\n\nOWNER POSITIVE COMPARISONS\n{{ownerPositiveComparisons}}\n\nCURRENT OWNER CORRECTIONS\n{{ownerCorrections}}\n\n{{governedFacts}}'};
+}
+
 /** Values come from the selected, governed run context, never template names or URLs. */
-export function buildHoroscopePromptVariables({writingProfile,context,primaryPassages,supportingPassages,factsText,primarySourceLabel=null,sourceGuidanceView=null,voiceGuidanceView=null}) {
+export function buildHoroscopePromptVariables({writingProfile,context,primaryPassages,supportingPassages,factsText,monthlySign=false,primarySourceLabel=null,sourceGuidanceView=null,voiceGuidanceView=null}) {
   studioWritingProfileReceipt(writingProfile,{allowStarter:true});
-  const profile=writingProfile.profile;
+  const profile=monthlySign?monthlySignProfile(writingProfile.profile):writingProfile.profile;
   // Change only the engine heading attached to this run variable, before any
   // protected guide/source text is inserted. Never rewrite expanded prose.
   const originalTemplate=compactVoiceInInstructions(profile)?withoutLegacyVoiceMarker(profile.prompt):profile.prompt;

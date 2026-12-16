@@ -256,7 +256,7 @@ export function prepareDraftRequest({
   const input=[study,proseInput].filter(Boolean).join('\n\n');
   const ownerEvidence=family==='horoscope'&&engineFacts?.window?.period==='weekly'
     ?assertHoroscopeEvidenceDelivered(horoscopeEvidenceReceipt(context,writingProfile,engineFacts.risingSign),input):null;
-  const proseInstructions=daily?DAILY_HOROSCOPE_INSTRUCTIONS:refined?horoscopeProseInstructions(engineFacts.window.period):withGhostwritingSkill(effectiveRulePrompt(baseInstructions, { surface, family }));
+  const proseInstructions=daily?DAILY_HOROSCOPE_INSTRUCTIONS:refined?horoscopeProseInstructions(engineFacts.window.period,engineFacts.risingSign):withGhostwritingSkill(effectiveRulePrompt(baseInstructions, { surface, family }));
   const instructions=weeklyFromSamples?WEEKLY_FROM_SAMPLES_AUTHORITY:compact?withCompactVoiceInstructions(proseInstructions,writingProfile.profile):proseInstructions;
   const request = {
     stage: "draft",

@@ -31,7 +31,8 @@ export function horoscopeReaderTimeZones(period, timeZone) {
 }
 /** An overview is a shared reading, never an extra zodiac sign. Legacy seasons keep their twelve units. */
 export function horoscopeReadingSigns(edition) {
-  if (edition.window.period === 'monthly') return ['overview'];
+  // The signed audience distinguishes legacy overviews from complete months.
+  if (edition.window.period === 'monthly') return edition.window.audience === 'collective' ? ['overview'] : ['overview', ...HOROSCOPE_SIGNS];
   return [...(edition.window.period === 'seasonal' && edition.passages.some(p => p.sign === 'overview') ? ['overview'] : []), ...HOROSCOPE_SIGNS];
 }
 export function horoscopeOverviewHeadline(window) {
@@ -42,7 +43,7 @@ export function validateHoroscopeEdition(value, complete = false) {
   if (!value || value.schema !== HOROSCOPE_EDITION_SCHEMA || !Array.isArray(value.passages)) throw new Error('Invalid horoscope edition.');
   const window = validateHoroscopeWindow(value.window);
   const units = horoscopeReadingSigns({...value,window});
-  if (value.passages.length !== units.length) throw new Error(window.period === 'monthly' ? 'A monthly edition needs one shared overview.' : 'An edition needs all twelve zodiac signs and its included introduction.');
+  if (value.passages.length !== units.length) throw new Error(window.period === 'monthly' ? (window.audience === 'collective' ? 'A monthly edition needs one shared overview.' : 'A monthly edition needs an overview and all twelve zodiac signs.') : 'An edition needs all twelve zodiac signs and its included introduction.');
   const seen = new Set();
   for (const passage of value.passages) {
     if (!passage || !units.includes(passage.sign) || seen.has(passage.sign)
@@ -58,7 +59,7 @@ export function validateHoroscopeEdition(value, complete = false) {
   })};
 }
 export function emptyHoroscopeEdition(window) {
-  const signs = window.period === 'monthly' ? ['overview'] : [...(window.period === 'seasonal' ? ['overview'] : []), ...HOROSCOPE_SIGNS];
+  const signs = window.period === 'seasonal' ? ['overview', ...HOROSCOPE_SIGNS] : horoscopeReadingSigns({window, passages:[]});
   return validateHoroscopeEdition({schema:HOROSCOPE_EDITION_SCHEMA, window, passages:signs.map(sign => ({sign,headline:'',body:''}))});
 }
 export function horoscopeEditionBody(edition) {
@@ -116,4 +117,15 @@ export function horoscopeRejectionPassage(rejection, sign) {
   if (passage.body?.trim()) return passage;
   const candidate = rejection.generation?.candidateHolds?.[sign]?.candidate;
   return candidate?.body?.trim() ? {sign, headline:candidate.headline, body:candidate.body} : null;
+}
+
+export const validHoroscopeSign=value=>HOROSCOPE_SIGNS.includes(value?.toLowerCase())?value.toLowerCase():null;
+/** Reading links retain the chosen sign even when the edition also has an overview. */
+export function horoscopeReaderRoute(defaultSign,hash=window.location.hash) {
+  const params=new URLSearchParams(hash.split('?')[1]??'');
+  const period=params.get('period'),sign=params.get('sign'),id=params.get('edition')??'',at=Date.parse(params.get('at')??'');
+  return {period:HOROSCOPE_PERIODS.includes(period)?period:'daily',sign:HOROSCOPE_SIGNS.includes(sign)?sign:defaultSign,
+    at:Number.isFinite(at)?new Date(at).toISOString():null,view:params.get('view')==='planets'?'planets':'reading',
+    planet:params.get('planet'),placement:validHoroscopeSign(params.get('placement')),
+    editionId:/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/iu.test(id)?id:null};
 }

@@ -40,10 +40,12 @@ const scope={
   seasonal:'SEASONAL SCOPE\nUse the calculated solar-ingress boundaries and the declared audience. A shared introduction has no personal houses; a sign reading uses that rising sign\'s own whole-sign life areas. Introduce each selected event with its supplied local month and day. The development plan sets scope, not mandatory paragraphs. A distinction, new understanding or response may be absent; do not invent one to complete an arc. The season may remain unresolved.'
 };
 
-export function horoscopeProseInstructions(period) {
+export function horoscopeProseInstructions(period, risingSign) {
   if(!usesRefinedHoroscopeProse(period))throw new Error('Choose Weekly, Monthly or Seasonal prose instructions.');
   if(period==='weekly')return weeklyInstructions;
-  return [`${period.toUpperCase()} HOROSCOPE`,authority,facts,scope[period],timing,check,FORECAST_PROSE_DEVELOPMENT,HOROSCOPE_ENDING_GUIDANCE,output].join('\n\n');
+  const signScope=period==='monthly'&&risingSign&&risingSign!=='overview';
+  const unit=signScope?'MONTHLY RISING-SIGN SCOPE\nWrite one sign for the exact local month. Use each selected event’s calculated whole-sign life areas. Follow the saved Monthly voice, vocabulary, source priorities and corrections. Give the supplied local month and day when a selected event first appears. Return headline and body only.':scope[period];
+  return [`${period.toUpperCase()} HOROSCOPE`,authority,facts,unit,timing,check,FORECAST_PROSE_DEVELOPMENT,HOROSCOPE_ENDING_GUIDANCE,output].join('\n\n');
 }
 
 // Consolidate repeated app authority while retaining every complete source

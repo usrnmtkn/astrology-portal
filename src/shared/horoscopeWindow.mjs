@@ -3,7 +3,7 @@ export const HOROSCOPE_PERIODS = Object.freeze(['daily','weekly','monthly','seas
 export function validateHoroscopeWindow(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).some(key => !['period','audience','timeZone','startsAt','endsAt','seasonSign'].includes(key))
-    || !HOROSCOPE_PERIODS.includes(value.period) || value.audience !== (value.period === 'monthly' ? 'collective' : 'rising') || typeof value.timeZone !== 'string'
+    || !HOROSCOPE_PERIODS.includes(value.period) || !(value.audience === 'rising' || (value.period === 'monthly' && value.audience === 'collective')) || typeof value.timeZone !== 'string'
     || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value.startsAt ?? '')
     || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value.endsAt ?? '')) throw new Error('Invalid horoscope dates or audience. Prepare the edition again.');
   new Intl.DateTimeFormat('en', {timeZone:value.timeZone});

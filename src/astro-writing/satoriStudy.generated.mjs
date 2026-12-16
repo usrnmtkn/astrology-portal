@@ -1,5 +1,5 @@
 // Original study notes. Regenerate with scripts/sync-satori-study.mjs.
-export const studyVersion = "ed934fea78bcadf9c1e6257890b3d570308b9110bd5d76501bc5387e0dd7c6dc";
+export const studyVersion = "b7a1bdd70fed90edfb8f7fc31834c9a38b1511cd11a5a3c174aba78dcb12c2e3";
 export const study = {
   "places": {"reference":"Avelar and Ribeiro, On the Heavenly Spheres","note":"Separate what the planet does, how its sign modifies it, its occupied house and the houses it rules. A symbol in a diagram never supplies an individual birth time."},
   "motion": {"reference":"Avelar and Ribeiro, On the Heavenly Spheres","note":"Distinguish station, apparent reversal and direct motion. Match the phase of the cycle to the event facts."},
@@ -59,7 +59,7 @@ export const groups = {
   "tldr-moon-calendar": ["moon","phases","quarters","practice","moons"],
   "tldr-lunations": ["cycle","quarters","practice","full"],
   "tldr-lunar-journal": ["journal","practice","clock","moons"],
-  "tldr-horoscope-editions": ["timing","pace","season1","season2","period"],
+  "tldr-horoscope-editions": ["timing","pace","season1","season2","houses","period"],
   "tldr-event-horoscopes": ["houses","practice","cycle","lunarsigns","houseforecast"],
   "tldr-natal-placements": ["places","empty","functions","placing","unoccupied","rulers"],
   "tldr-natal-insights": ["places","sect","empty","functions","rulers"],
@@ -106,7 +106,8 @@ export const tasks = {
   "sky-horoscopes": {"skill":"tldr-horoscope-editions","title":"Sky and You summary or reflection","method":"Resolve the weekly macro and contributing sections, then preserve the summary and reflection roles. Use only the eligible week type, driver and person. A weekly Moon overview and a personal week report have different readers."},
   "edition-daily": {"skill":"tldr-horoscope-editions","title":"Daily rising-sign edition","method":"Use the supplied daily driver and actual placements in each rising sign’s houses. Develop one recognizable experience per sign. A short Moon contact cannot justify a lasting prediction. Check all twelve unique signs for a full edition."},
   "edition-weekly": {"skill":"tldr-horoscope-editions","title":"Weekly rising-sign edition","method":"Use all twelve rising signs for a complete week. Prioritize a verified active traditional chart ruler, naming it and the resulting house consequences. Use the author’s eligible complete Weekly examples. Distinguish a station during the week from motion already underway."},
-  "edition-monthly": {"skill":"tldr-horoscope-editions","title":"Monthly overview and Calendar reuse","method":"Write one shared overview with the overview identity. Connect the month’s significant shifts in actual order without personal houses. Preserve the supplied overview and any separately specified TLDR excerpt. Do not create twelve sign rows for this reader."},
+  "edition-monthly": {"skill":"tldr-horoscope-editions","title":"Monthly overview and Calendar reuse","method":"Write one shared overview with the overview identity. Connect the month’s significant shifts in actual order without personal houses. Preserve the supplied overview and any separately specified TLDR excerpt. Keep personal houses and sign readings out of the shared passage."},
+  "edition-monthly-sign": {"skill":"tldr-horoscope-editions","title":"Monthly rising-sign reading","method":"Read the local month through this rising sign’s whole-sign houses. Follow its traditional ruler where active and trace what changes between the opening and closing weeks. Connect selected transits and lunations to a specific situation this reader might recognize. Keep each body with its own house and each event with its verified date. Use the complete matching Monthly example for voice. The overview and Calendar TLDR stay separate."},
   "edition-seasonal": {"skill":"tldr-horoscope-editions","title":"Zodiac season introduction and readings","method":"Use the signed solar ingress window, seasonal learning axis and house-by-house relevance. Follow the current approved seasonal workflow, including its scoped positive and negative evidence. Preserve an introduction if the edition includes one. Validate twelve rising readings and retain older editions without inserting a new introduction."},
   "planetary-visit": {"skill":"tldr-event-horoscopes","title":"Planets tab","method":"Return the specified readings collection of twelve sign, house, headline and body units in Aries to Pisces order. One planet in one sign is the subject. The visit alone does not license unrelated aspects, station dates, return history or claims it remains retrograde throughout."},
   "article-horoscopes": {"skill":"tldr-event-horoscopes","title":"Sky article sign sections","method":"Keep native sign and body units distinct from imported articleHoroscopes with its own heading, introduction and passages. Follow the parent article’s supported scope. Never overwrite the article or substitute a Planets edition."},
