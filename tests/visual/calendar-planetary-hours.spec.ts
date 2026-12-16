@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { planetarySchedule } from "../../api/_lib/calendar-planetary-planning";
 import { planetaryHourCycle } from "../../src/shared/features/calendar/calendarPlanetaryHours";
+import { calendarHourPlacements } from "../../api/_lib/calendar-hour-timing";
 import { bundledPublications } from "../helpers/bundled-publications";
 
 // Dec 15 revised Day and Moon views on desktop, mobile web and standalone.
@@ -9,10 +10,14 @@ const cycles = [
   ...planetaryHourCycle("2026-12-14", "2026-12-14T12:07:00Z", "2026-12-14T21:08:00Z", "2026-12-15T12:07:30Z"),
   ...planetaryHourCycle(date, "2026-12-15T12:07:30Z", "2026-12-15T21:08:30Z", "2026-12-16T12:07:30Z")
 ];
-const schedule = planetarySchedule(date, "America/New_York", cycles, [
-  { type: "aspect", title: "Moon trine Venus", aspect: "trine", startsAt: "2026-12-15T21:33:00.000Z" },
-  { type: "aspect", title: "Moon square Mercury", aspect: "square", startsAt: "2026-12-16T10:58:00.000Z" }
-]);
+const aspectBody = "First complete paragraph.\n\nThe **second paragraph** stays with the same aspect.";
+let schedule: Awaited<ReturnType<typeof planetarySchedule>>;
+test.beforeAll(async () => {
+  schedule = await planetarySchedule(date, "America/New_York", await calendarHourPlacements(cycles), [
+    { type: "aspect", title: "Moon trine Venus", aspect: "trine", startsAt: "2026-12-15T21:33:00.000Z" },
+    { type: "aspect", title: "Moon square Mercury", aspect: "square", startsAt: "2026-12-16T10:58:00.000Z" }
+  ], event => event.aspect === "trine" ? aspectBody : "");
+});
 
 async function openCalendar(page: Page, width: number, theme: string, app: boolean, month = false) {
   await page.setViewportSize({ width, height: width > 720 ? 881 : 845 });
@@ -62,7 +67,7 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
         font: [title.fontFamily, title.fontSize, titleText.fontWeight, title.lineHeight, title.letterSpacing, title.margin, title.textAlign],
         rowWeight: getComputedStyle(row.querySelector("strong")!).fontWeight,
         group: [group.fontFamily, group.fontSize, group.fontWeight, group.letterSpacing],
-        rowTop: row.getBoundingClientRect().top
+        rowTop: row.getBoundingClientRect().top - node.querySelector(".planetary-intro")!.getBoundingClientRect().height
       };
     });
     expect(geometry).toMatchObject({ width: width === 1180 ? 530 : width, x: width === 1180 ? 650 : 0, y: app ? 64 : 0,
@@ -82,20 +87,32 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     const active = panel.locator('[aria-current="time"]');
     await expect(active).toHaveAttribute("aria-expanded", "true");
     await expect(active).toContainText("Now · 35 min left");
+    await expect(active.locator(".planetary-row__reading")).toHaveText(/^Mercury in \w+ at 2:38 PM$/);
+    await expect(active).toContainText("Moon hour follows · 3:23 PM");
     await expect(active).toContainText("Next Mercury hour · 10:23 PM");
     await expect(active.locator(".planetary-row__time")).toHaveText("2:38 – 3:23 PM");
     const moon = panel.getByRole("button", { name: /^Moon hour/ });
     await expect(moon.locator(".planetary-row__time")).toHaveText("3:23 – 4:08 PM");
+    await expect(panel.locator(".planetary-intro")).toHaveText(schedule.readings.introduction);
+    const writeup = panel.locator(".planetary-writeup");
+    await expect(writeup.locator("h4")).toHaveText(["What to schedule", "Ritual & Manifestation"]);
+    await expect(writeup.locator("p")).toHaveText([schedule.readings.rulers.Mercury.schedule, schedule.readings.rulers.Mercury.ritual]);
+    expect(await writeup.evaluate(el => {
+      const css = getComputedStyle(el.querySelector("p")!);
+      return [css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight, css.letterSpacing, el.scrollWidth <= el.clientWidth];
+    })).toEqual([expect.stringMatching(/Newsreader/), "19px", "400", "28.5px", "normal", true]);
     const activeColor = await active.evaluate(el => getComputedStyle(el).backgroundColor);
     await page.screenshot({ path: info.outputPath("day.png") });
 
     await moon.click();
     await expect(moon).toHaveAttribute("aria-expanded", "true");
+    await expect(moon).toContainText("Saturn hour follows · 4:08 PM");
     await expect(moon).toContainText("Next Moon hour · 11:38 PM");
     await expect(active).toHaveAttribute("aria-expanded", "false");
     await expect(active).toHaveCSS("background-color", activeColor);
     await expect(active.locator(".planetary-tags > span")).toHaveText(["Now · 35 min left", "Writing and trade", "Writing"]);
     await expect(active.locator(".planetary-row__detail")).toHaveCount(0);
+    await expect(active.locator(".planetary-row__reading")).toHaveCount(0);
     await expect(night).toHaveAttribute("aria-expanded", "false");
     await page.screenshot({ path: info.outputPath("moon.png") });
 
@@ -113,6 +130,18 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     expect(await tag.evaluate(node => getComputedStyle(node).backgroundColor !== getComputedStyle(node.closest("button")!).backgroundColor)).toBe(true);
     await panel.getByRole("button", { name: /Saturn hour/ }).first().click();
     await expect(panel.getByText("Night hour 1 of 12", { exact: false })).toBeVisible();
+    await expect(panel.getByText("Next Saturn hour · Wed 12:52 AM")).toBeVisible();
+    const reading = panel.locator(".planetary-row__aspect + .planetary-row__reading");
+    await expect(reading).toHaveText(aspectBody.replaceAll("**", ""));
+    await expect(reading.locator("strong")).toHaveText("second paragraph");
+    expect(await reading.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight, css.letterSpacing, node.scrollWidth <= node.clientWidth];
+    })).toEqual([expect.stringMatching(/Newsreader/), "19px", "400", "28.5px", "normal", true]);
+    await page.screenshot({ path: info.outputPath("aspect.png") });
+    await panel.locator(".planetary-row").last().click();
+    await expect(reading).toHaveCount(0);
+    await expect(panel.locator(".planetary-row").last()).toContainText("Moon squares Mercury · 5:58 AM");
     await panel.locator(".planetary-row").last().scrollIntoViewIfNeeded();
     await expect(panel.locator(".planetary-row").last()).toBeInViewport();
     await night.click();

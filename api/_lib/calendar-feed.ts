@@ -143,8 +143,13 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
     const category = eventFeedCategory(event);
     return options.include.includes(category) || options.include.includes("key") && isHandoffKeyEvent(event, event.dateKey);
   });
+  // The interactive schedule can include the previous night and extends
+  // to the next sunrise. Resolve each aspect against its own local date.
+  const previous = dailyDate && shiftCalendarDate(dailyDate, -1);
+  const following = dailyDate && shiftCalendarDate(dailyDate, 1);
   const planningFacts = !planningLocation ? [] : dailyDate
-    ? allFacts.filter(event => event.dateKey === dailyDate)
+    ? allFacts.filter(event => event.dateKey === dailyDate ||
+      (event.type === "aspect" && (event.dateKey === previous || event.dateKey === following)))
     : allFacts.filter(event => event.dateKey >= firstDate && event.dateKey < untilDate);
   const [copy, custom] = await Promise.all([
     publishedCopy(planningLocation ? planningFacts : facts),
@@ -185,7 +190,8 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
         readingId: id, uid: `${id}@tldrastro`, title: "Daily planning · Love, work, creativity & rest",
         // Only the interactive reading needs uncut sunrise-to-sunrise cycles.
         // The subscription continues to use the civil-day windows below.
-        planetarySchedule: dailyDate ? planetarySchedule(date, options.timeZone, hours.cycles, allFacts) : undefined,
+        planetarySchedule: dailyDate ? await planetarySchedule(date, options.timeZone, hours.cycles, planningFacts,
+          event => reader.eventBody(event, options.timeZone, allFacts), allFacts) : undefined,
         description: calendarActivityBody(readings, options.timeZone, hours),
         start: date, end: shiftCalendarDate(date, 1), allDay: true, category: "daily-guidance",
         url: calendarReadingUrl(origin, date, id, options.timeZone, planningLocation), ...version()

@@ -293,13 +293,14 @@ for (const width of [390, 1440]) test(`WASM initialization failure recovers thro
   });
   await page.addInitScript(() => {
     const NativeWorker = window.Worker;
-    const evidence = (window as any).__swissRetry = { workers: 0, responses: [] as boolean[], fatal: [] as string[], pending: [] as number[] };
+    const evidence = (window as any).__swissRetry = { workers: 0, responses: [] as boolean[], failures: [] as string[], fatal: [] as string[], pending: [] as number[] };
     window.Worker = class extends NativeWorker {
       constructor(url: string | URL, options?: WorkerOptions) {
         super(url, options);
         evidence.workers++;
         this.addEventListener('message', event => {
           evidence.responses.push(event.data.ok);
+          if (!event.data.ok) evidence.failures.push(event.data.error);
           evidence.pending = evidence.pending.filter(id => id !== event.data.id);
         });
         this.addEventListener('error', event => evidence.fatal.push(event.message));
@@ -329,32 +330,24 @@ for (const width of [390, 1440]) test(`WASM initialization failure recovers thro
   });
   await page.goto('/?date=2026-09-13#sky/placement/sun/virgo');
   await expect(page.getByRole('alert').filter({hasText:'This placement could not load.'})).toBeVisible({ timeout: 60_000 });
-  expect(failedFetches).toBeGreaterThanOrEqual(2);
+  expect(failedFetches).toBeGreaterThan(0);
   const article = page.locator('.sky-detail-article .article-body-inner').first();
   await expect(article).toHaveCount(0);
   const failed = await page.evaluate(() => (window as any).__swissRetry);
   expect(failed.workers).toBe(1);
   expect(failed.responses).toContain(false);
   expect(failed.fatal).toEqual([]);
-  expect(errors.some(error => error.stage === 'failed' && /wasm|WebAssembly|Aborted/iu.test(error.message))).toBe(true);
-  const expectedAssetError = (error: typeof errors[number]) => error.kind === 'console' && (
-    /^wasm streaming compile failed: TypeError: .*HTTP status code is not ok$/u.test(error.message)
-    || error.message === 'falling back to ArrayBuffer instantiation'
-    || error.message === 'failed to asynchronously prepare wasm: both async and sync fetching of the wasm failed'
-    || error.message === 'Aborted(both async and sync fetching of the wasm failed)'
-    || /^Failed to load resource: the server responded with a status of 503\b/u.test(error.message)
-      && /\/wasm\/.*\.wasm$/u.test(error.url ?? '')
-  );
-
-  // More than one initial request can be queued in the worker. Each failed
-  // request resets initialization, and its console events can arrive after its
-  // response. Drain every initial request and observe each terminal pair before
-  // classifying events as retry errors; the final no-error assertion stays strict.
+  // v3 fetches bytes once per initialization and reports the HTTP failure
+  // through the worker. The old streaming loader retried and logged aborts.
   await expect.poll(() => page.evaluate(() => (window as any).__swissRetry.pending)).toEqual([]);
-  const failedAttempts = await page.evaluate(() => (window as any).__swissRetry.responses.filter((ok: boolean) => !ok).length);
-  for(const message of ['failed to asynchronously prepare wasm: both async and sync fetching of the wasm failed','Aborted(both async and sync fetching of the wasm failed)']) {
-    await expect.poll(()=>errors.filter(error=>error.stage==='failed'&&error.kind==='console'&&error.message===message).length).toBe(failedAttempts);
-  }
+  const settled = await page.evaluate(() => (window as any).__swissRetry);
+  const failedAttempts = settled.responses.filter((ok: boolean) => !ok).length;
+  expect(failedAttempts).toBeGreaterThan(0);
+  expect(settled.failures).toEqual(Array(failedAttempts).fill('Swiss Ephemeris asset swisseph.wasm returned 503'));
+  expect(failedFetches).toBe(failedAttempts);
+  const expectedAssetError = (error: typeof errors[number]) => error.kind === 'console'
+    && /^Failed to load resource: the server responded with a status of 503\b/u.test(error.message)
+    && /\/wasm\/.*\.wasm$/u.test(error.url ?? '');
   expect(errors.filter(error => error.stage === 'failed' && !expectedAssetError(error))).toEqual([]);
 
   failAsset = false;
@@ -367,6 +360,7 @@ for (const width of [390, 1440]) test(`WASM initialization failure recovers thro
   expect(recovered.responses).toContain(true);
   expect(recovered.responses.filter((ok: boolean) => !ok)).toHaveLength(failedAttempts);
   expect(recovered.fatal).toEqual([]);
+  expect(recovered.failures).toEqual(settled.failures);
   const completeBody = await article.textContent();
   const title = await page.locator('#sky-detail-title').textContent();
   const presentation = () => page.locator('.sky-detail-article').evaluate(root => ({
