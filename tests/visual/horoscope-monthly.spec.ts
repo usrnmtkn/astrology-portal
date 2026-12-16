@@ -270,7 +270,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
  });
 }
 
-for(const [width,theme] of [[390,'dark'],[1440,'light']] as const){
+for(const [width,theme] of [[390,'dark'],[1440,'light'],[390,'light'],[1440,'dark']] as const){
  test(`Monthly sign readings: plan, publish, switch and reload ${width} ${theme}`,async({page})=>{
   // This path waits for the normal poll interval for all 27 simulated operations.
   test.setTimeout(300000);
@@ -299,7 +299,10 @@ for(const [width,theme] of [[390,'dark'],[1440,'light']] as const){
    await expect(link).toBeVisible();await page.goto((await link.getAttribute('href'))!);
    const overview=page.getByRole('article',{name:'Monthly overview',exact:true});
    await expect(overview).toContainText('Your summary ends here.');
-   await overview.getByRole('button',{name:'Read your sign'}).click();
+   const jump=overview.getByRole('button',{name:'Read your sign'});
+   await expect(jump).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+   await expect(jump).toHaveCSS('text-decoration-line','underline');
+   await jump.click();
    const picker=page.getByRole('group',{name:'Zodiac signs',exact:true});
    await expect(picker.getByRole('button')).toHaveCount(12);
    for(const sign of ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']){

@@ -132,10 +132,10 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
         <h2 className="horoscope-reading-date">{dateTitle}</h2>
         {!dateTitle.includes(year)&&<span className="horoscope-year">{year}</span>}
         {selection.period!=='monthly'&&<div className="horoscope-controls" aria-label="Reading signs"><span className="horoscope-reading-sign"><img src={zodiacAssetHref(zodiacSignIconFiles[signName])!} alt=""/>{signName}</span><span className="horoscope-reading-sign"><span aria-hidden="true">↑</span>{signName} Rising</span></div>}
+        {monthlySign&&<div className="horoscope-personal-signs"><button type="button" className="learn-jump__link" onClick={()=>document.getElementById('monthly-signs')?.scrollIntoView({block:'start'})}>Read your sign</button></div>}
       </header>
       {!duplicateHeadline&&<h3 className="horoscope-passage-title">{passage.headline}</h3>}
       {canonicalHoroscopeTimeZone(currentEdition.window.timeZone)!==timeZone&&<p className="horoscope-timing-note">Dates and timing in this reading use {currentEdition.window.timeZone.replaceAll('_',' ')}. Some events may fall on a different day in {timeZone.replaceAll('_',' ')}.</p>}
-      {monthlySign&&<button type="button" className="learn-jump__link" onClick={()=>document.getElementById('monthly-signs')?.scrollIntoView({block:'start'})}>Read your sign</button>}
       <div className="horoscope-prose"><FormattedProse text={passage.body}/></div>
     </article>
     {monthlySign&&signs}
