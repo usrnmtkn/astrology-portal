@@ -11,6 +11,7 @@ const focus = {
   'edition-daily': ['timing','period','Develop the selected daily driver in this audience’s house. Keep a short-lived contact proportionate to the day.'],
   'edition-weekly': ['pace','period','Connect the week’s developments through the supplied rising sign and houses. When the active chart ruler is established, show what its change means here.'],
   'edition-monthly': ['timing','period','One collective overview. Relate the month’s turning points in order without assigning personal houses.'],
+  'edition-monthly-sign': ['houses','pace','Develop one rising sign’s month through the verified whole-sign houses. Follow the traditional ruler when active. Distinguish a turning point from a longer change and keep the month’s events in order.'],
   'edition-seasonal': ['season2','period','Follow the season’s learning theme. For a rising sign, develop the supplied house consequence. Keep any requested introduction shared.'],
   'planetary-visit': ['houses','houseforecast','Show what this planet does differently in this sign and where that change becomes recognizable for each requested audience.'],
   'article-horoscopes': ['houses','houseforecast','Stay with the parent event. Develop only the requested sign passage through the assigned house.'],
@@ -70,7 +71,35 @@ function chartFunctions(id, facts) {
   return [];
 }
 
+// Only attach study cues for a body and house already bound in this sign’s
+// governed developments. A Moon phase must come from a calculated lunation.
+function monthlyQuestions({developments}) {
+  const cues = new Set();
+  const placement = event => {
+    const planet = houseKeys.get(lower(event.planet));
+    const question = houseQuestion(houses[planet], event.house);
+    if (question) cues.add(planet + ' · House ' + event.house + ' · ' + question);
+  };
+  for (const event of developments?.events ?? []) {
+    if (event.type === 'lunation') {
+      const phase = /^lunation-(new|full)-moon-/iu.exec(event.id)?.[1]?.toLowerCase();
+      const question = houseQuestion(phases[phase], event.house);
+      if (question) cues.add((phase === 'new' ? 'New' : 'Full') + ' Moon · House ' + event.house + ' · ' + question);
+    } else if (event.type === 'aspect') {
+      const [first,second] = event.placements ?? [];
+      if (!first || !second) continue;
+      placement(first);
+      placement(second);
+      const pair = own(interactions, [lower(first.planet),lower(second.planet)].sort().join('/'));
+      if (pair) cues.add(first.planet + ' / ' + second.planet + ' · ' + pair);
+    } else if (event.type === 'station' || (event.type === 'ingress' && lower(event.planet) !== 'moon')) placement(event);
+  }
+  for (const event of developments?.background ?? []) placement(event);
+  return [...cues];
+}
+
 function questions(id, facts) {
+  if (id === 'edition-monthly-sign') return monthlyQuestions(facts);
   if (id === 'sky-aspect-detail') {
     const pair = [lower(facts.aspect?.from), lower(facts.aspect?.to)].sort().join('/');
     return [own(interactions, pair)].filter(Boolean);
@@ -163,6 +192,7 @@ export function writingTask(input = {}) {
   if (facts.schema === 'planetary-horoscope-writing/v1') return 'article-horoscopes';
   const period = input.sections?.horoscopeEdition?.window?.period ??
     (input.family === 'horoscope' ? facts.window?.period : undefined);
+  if (period === 'monthly' && facts.risingSign && facts.risingSign !== 'overview') return 'edition-monthly-sign';
   if (['daily','weekly','monthly','seasonal'].includes(period)) return 'edition-' + period;
   if (facts.schema === 'tldrastro-friends-bond-effect-v1') return 'friends-transits-between-you-two';
   if (facts.schema === 'tldrastro-personal-transit-house-v1') return 'personal-transit-house';

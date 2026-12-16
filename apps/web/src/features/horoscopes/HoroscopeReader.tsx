@@ -9,7 +9,7 @@ import {PageLoading,PageLoadState} from '../../components/PageLoading';
 import {ReaderUnavailable} from '../../components/ReaderUnavailable';
 import {loadReaderRows} from '../../services/readerContentClient';
 import {subscribeToContentUpdates,subscribeToContentRevalidation} from '../../services/contentUpdateSignal';
-import {HOROSCOPE_SIGNS,HOROSCOPE_PERIODS,horoscopeSignLabel,horoscopeEditionAt,horoscopeReadingEdition,horoscopeWindowLabel,horoscopeOverviewHeadline,validHoroscopeTimeZone,canonicalHoroscopeTimeZone,horoscopeReaderTimeZones,type HoroscopePeriod,type HoroscopeEdition,type HoroscopeWindow} from '../../content/horoscopeEditions.mjs';
+import {horoscopeReaderRoute as route,validHoroscopeSign as validSign,HOROSCOPE_PERIODS,horoscopeSignLabel,horoscopeEditionAt,horoscopeReadingEdition,horoscopeWindowLabel,horoscopeOverviewHeadline,validHoroscopeTimeZone,canonicalHoroscopeTimeZone,horoscopeReaderTimeZones,type HoroscopeEdition,type HoroscopeWindow} from '../../content/horoscopeEditions.mjs';
 import '../../styles/horoscopes.css';
 import {nextHoroscopeRefresh,adjacentHoroscopeReference,horoscopeNavigationLabel} from './horoscopeRefresh';
 import {articleHeadingComparisonKey} from '../../utils/articleHeadings';
@@ -26,13 +26,6 @@ const HoroscopeSigns=lazy(()=>import('./HoroscopeSigns'));
 
 const periodNames={daily:'Daily',weekly:'Weekly',monthly:'Monthly',seasonal:'Seasonal'};
 type LocationPreference=LocationInput|'device'|null;
-const validSign=(value?:string)=>HOROSCOPE_SIGNS.includes(value?.toLowerCase()??'')?value!.toLowerCase():null;
-function route(defaultSign:string) {
-  const params=new URLSearchParams(window.location.hash.split('?')[1]??'');
-  const period=params.get('period') as HoroscopePeriod, sign=params.get('sign')??defaultSign.toLowerCase();
-  const id=params.get('edition')??'';
-  return {period:HOROSCOPE_PERIODS.includes(period)?period:'daily' as HoroscopePeriod,sign:HOROSCOPE_SIGNS.includes(sign)?sign:defaultSign,at:params.get('at')&&Number.isFinite(Date.parse(params.get('at')!))?new Date(params.get('at')!).toISOString():null,view:params.get('view')==='planets'?'planets':'reading',planet:params.get('planet'),placement:validSign(params.get('placement')??undefined),editionId:/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/iu.test(id)?id:null};
-}
 const locationKey='tldrastro:horoscopeLocation';
 function savedLocation():LocationPreference {
   try {const value=JSON.parse(localStorage.getItem(locationKey)??'null');return value?.mode==='device'?'device':value&&typeof value.label==='string'&&Number.isFinite(value.latitude)&&Number.isFinite(value.longitude)&&validHoroscopeTimeZone(value.timeZone)?value:null;}catch{return null;}
@@ -90,12 +83,11 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
   },[edition,selection.editionId,selection.at,selection.period,timeZone,version,seasonWindow]);
   function href(next:typeof selection) {return `#horoscopes?period=${next.period}&sign=${next.sign}${next.editionId?'&edition='+next.editionId:''}${next.at?'&at='+encodeURIComponent(next.at):''}${next.view==='planets'?`&view=planets${next.planet?`&planet=${encodeURIComponent(next.planet)}&placement=${next.placement??''}`:''}`:''}`;}
   function select(next:typeof selection) {setSelection(next);window.location.hash=href(next);}
-  function readSign(sign:string){select({...selection,sign});document.querySelector('.horoscope-periods')?.scrollIntoView({block:'start'});}
+  function readSign(sign:string){select({...selection,sign});document.querySelector(monthlySign?'#monthly-sign-reading':'.horoscope-periods')?.scrollIntoView({block:'start'});}
   function planetSelection(position:PlanetPosition){return {...selection,view:'planets',planet:position.planet.toLowerCase().replaceAll(' ','-'),placement:position.sign.toLowerCase()};}
   const planetPositions=skyNodeDisplayPositions(sky?.positions??[]);
   const planetIndex=planetPositions.findIndex(position=>position.planet.toLowerCase().replaceAll(' ','-')===selection.planet&&position.sign.toLowerCase()===selection.placement);
   const planetPosition=planetPositions[planetIndex];
-  const signs=<Suspense fallback={null}><HoroscopeSigns sign={selection.sign} rising={rising} sun={sun} onSelect={readSign}/></Suspense>;
   const reference = selection.at ?? new Date().toISOString();
   const referenceTime = Date.parse(reference);
   const exactEdition=Boolean(selection.editionId&&loadedEditionId===selection.editionId);
@@ -103,6 +95,7 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
   const holdingReading=useMinimumLoading(loading&&!currentEdition);
   const namedSeason=currentEdition?.window.period==='seasonal'?currentEdition.window:seasonWindow&&canonicalHoroscopeTimeZone(seasonWindow.timeZone)===timeZone&&Date.parse(seasonWindow.startsAt)<=Date.now()&&Date.now()<Date.parse(seasonWindow.endsAt)?seasonWindow:null;
   const overview=currentEdition?.passages.find(p=>p.sign==='overview');
+  const monthlySign=selection.period==='monthly'?currentEdition?.passages.find(p=>p.sign===selection.sign):undefined;
   const passage=selection.period==='monthly'?overview:currentEdition?.passages.find(p=>p.sign===selection.sign);
   const date = new Date(currentEdition?.window.startsAt ?? selection.at ?? Date.now());
   const readingZone = currentEdition?.window.timeZone ?? timeZone;
@@ -115,6 +108,7 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
     : selection.period==='daily' ? `${isCurrent?'Today · ':''}${date.toLocaleDateString('en-US',{weekday:'long',timeZone:readingZone})}`
     : isCurrent ? selection.period==='weekly'?'This week':'This month' : periodNames[selection.period];
   const signName=horoscopeSignLabel(selection.sign);
+  const signs=<Suspense fallback={null}><HoroscopeSigns sign={selection.sign} rising={rising} sun={sun} onSelect={readSign} monthlySign={monthlySign} monthLabel={`${dateTitle} ${year}`}/></Suspense>;
   const duplicateHeadline=passage&&[dateTitle,signName,`${signName} & ${signName} Rising`,...(selection.period==='monthly'&&currentEdition?[horoscopeOverviewHeadline(currentEdition.window)]:[])].some(title=>articleHeadingComparisonKey(title)===articleHeadingComparisonKey(passage.headline));
   const previousAt = currentEdition ? new Date(Date.parse(currentEdition.window.startsAt) - 1).toISOString()
     : selection.period === 'seasonal' && namedSeason ? new Date(Date.parse(namedSeason.startsAt) - 1).toISOString() : adjacentHoroscopeReference(selection.period, reference, timeZone, -1);
@@ -138,17 +132,20 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
         <h2 className="horoscope-reading-date">{dateTitle}</h2>
         {!dateTitle.includes(year)&&<span className="horoscope-year">{year}</span>}
         {selection.period!=='monthly'&&<div className="horoscope-controls" aria-label="Reading signs"><span className="horoscope-reading-sign"><img src={zodiacAssetHref(zodiacSignIconFiles[signName])!} alt=""/>{signName}</span><span className="horoscope-reading-sign"><span aria-hidden="true">↑</span>{signName} Rising</span></div>}
+        {monthlySign&&<div className="horoscope-personal-signs"><button type="button" className="learn-jump__link" onClick={()=>document.getElementById('monthly-signs')?.scrollIntoView({block:'start'})}>Read your sign</button></div>}
       </header>
       {!duplicateHeadline&&<h3 className="horoscope-passage-title">{passage.headline}</h3>}
       {canonicalHoroscopeTimeZone(currentEdition.window.timeZone)!==timeZone&&<p className="horoscope-timing-note">Dates and timing in this reading use {currentEdition.window.timeZone.replaceAll('_',' ')}. Some events may fall on a different day in {timeZone.replaceAll('_',' ')}.</p>}
       <div className="horoscope-prose"><FormattedProse text={passage.body}/></div>
-    </article></>:<section className="learn-sheet horoscope-reading horoscope-empty">
+    </article>
+    {monthlySign&&signs}
+    </>:<section className="learn-sheet horoscope-reading horoscope-empty">
       <svg className="horoscope-empty-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="80" cy="80" r="64" className="horoscope-empty-art__disc"/><circle cx="80" cy="80" r="64" className="horoscope-empty-art__orbit"/><path d="M98 56a30 30 0 1 0 6 42 24 24 0 0 1-6-42z" className="horoscope-empty-art__moon"/><path d="M112 40l2.5 6.5L121 49l-6.5 2.5L112 58l-2.5-6.5L103 49l6.5-2.5z" className="horoscope-empty-art__star"/><circle cx="46" cy="52" r="2.5" className="horoscope-empty-art__dot"/><circle cx="120" cy="104" r="2" className="horoscope-empty-art__dot"/><circle cx="52" cy="112" r="1.5" className="horoscope-empty-art__dot"/></svg>
       <h2>{selection.editionId?'Find another reading':`No ${selection.period} reading yet`}</h2>
       <p role="status">{selection.editionId?'This published edition is no longer available.':`The ${selection.period} horoscopes haven’t been published for ${timeZone.replaceAll('_',' ')} yet.`}</p>
 
     </section>}
-    {!error&&currentEdition&&passage&&context&&<Suspense fallback={null}><HoroscopeContext facts={context} body={passage.body} sign={selection.period==='monthly'?'':selection.sign} timeZone={readingZone}/></Suspense>}
+    {!error&&currentEdition&&passage&&context&&<Suspense fallback={null}><HoroscopeContext facts={context} body={monthlySign?.body??passage.body} sign={passage.sign==='overview'&&!monthlySign?'':selection.sign} timeZone={readingZone}/></Suspense>}
     <nav className="horoscope-edition-nav" aria-label="Horoscope editions">
       {[previousAt,nextAt].map((at,index)=>{const Icon=index?ChevronRight:ChevronLeft;return <button key={index} type="button" className={index?'horoscope-edition-next':undefined} disabled={!at||Boolean(index&&Date.parse(at)>Date.now())} onClick={()=>at&&select({...selection,editionId:null,at})}><span className="horoscope-edition-arrow"><Icon aria-hidden="true"/></span><span className="horoscope-edition-label"><small>{index?'Next':'Previous'}</small><span>{horoscopeNavigationLabel(selection.period,at,readingZone,currentEdition?.window??namedSeason)}</span></span></button>;})}
       {(selection.at||selection.editionId)&&<button className="horoscope-edition-current" type="button" onClick={()=>select({...selection,editionId:null,at:null})}>Current reading</button>}

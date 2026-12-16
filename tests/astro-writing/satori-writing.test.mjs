@@ -7,7 +7,7 @@ import { draftStudy, satoriGuidance, satoriVoice, studioStudy, studioTasks, writ
 test('Every writing task resolves to its specialist and portable references', () => {
   const data = { study, groups, tasks, houses, phases, interactions, functions };
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'), studyVersion);
-  assert.equal(studioTasks.length, 87);
+  assert.equal(studioTasks.length, 88);
   assert.equal(new Set(studioTasks.map(row => row.skill)).size, 26);
   assert.equal(Object.keys(study).length, 48);
   for (const {id, skill} of studioTasks) {
@@ -88,4 +88,20 @@ test('Only supplied bodies, houses and phases select original supporting questio
   const actual = satoriGuidance('personal-transit-detail',{transiting:'mars',natal:'venus',body:'foreign text'});
   assert(actual.includes(functions.mars.motion) && actual.includes(functions.venus.capacity));
   assert(!actual.includes(functions.mars.capacity) && !actual.includes('foreign text'));
+});
+
+test('Monthly study follows the selected sign’s calculated houses and both aspect endpoints', () => {
+  const facts = {window:{period:'monthly'},risingSign:'aries',developments:{events:[
+    {type:'lunation',id:'lunation-new-moon-december',house:9},
+    {type:'lunation',id:'lunation-full-moon-december',house:4},
+    {type:'aspect',placements:[{planet:'Sun',house:9},{planet:'Jupiter',house:5}]},
+    {type:'station',planet:'Saturn',house:1},
+    {type:'lunation',id:'undated',house:6}
+  ]}};
+  const reading = draftStudy('horoscope',facts,'horoscopes');
+  for(const text of ['edition-monthly-sign','New Moon · House 9','Full Moon · House 4','Sun · House 9','Jupiter · House 5','Sun / Jupiter','Saturn · House 1'])assert(reading.includes(text),text);
+  assert(!reading.includes('Moon · House 6'));
+  const overview = draftStudy('horoscope',{...facts,risingSign:'overview'},'horoscopes');
+  assert(overview.includes('edition-monthly')&&!overview.includes('edition-monthly-sign'));
+  assert(!overview.includes('New Moon · House 9'));
 });

@@ -38,7 +38,7 @@ import {buildHoroscopeDevelopments} from './horoscopeDevelopments.mjs';
 import {SEASONAL_MEANING_BANK,resolveSeasonalMeaning,seasonalMeaningForRising} from './seasonalHoroscopeMeaning.mjs';
 import {loadSeasonalHoroscopeEvidence} from './seasonalHoroscopeEvidence.mjs';
 import {loadSeasonalArgumentEvidence} from './seasonalArgumentEvidence.mjs';
-import {loadMonthlyHoroscopeEvidence} from './monthlyHoroscopeEvidence.mjs';
+import {loadMonthlyHoroscopeEvidence,monthlySignExamples} from './monthlyHoroscopeEvidence.mjs';
 import {HOROSCOPE_RHETORICAL_REVIEW,HOROSCOPE_WRITER_EVALUATION_COVERAGE} from './horoscopeRhetoricalReview.mjs';
 import {buildHellenisticMeaningSupport} from './hellenisticMeaningSupport.mjs';
 import {GHOSTWRITING_SKILL_INSTRUCTIONS} from './ghostwritingSkill.mjs';
@@ -83,7 +83,10 @@ function loadSources(period) {
   // The seasonal adapter resolves complete units in the existing governed corpus.
   // Other surfaces retain their own evidence pool and selection behavior.
   if(['seasonal','monthly'].includes(period))examples.push(...loadSeasonalHoroscopeEvidence(read,{includeOverviews:true}));
-  if(period==='monthly')examples.push(...loadMonthlyHoroscopeEvidence(read));
+  if(period==='monthly'){
+    const [overview]=loadMonthlyHoroscopeEvidence(read);
+    examples.push(overview,...monthlySignExamples(read,overview,voice.entries));
+  }
   if(period==='seasonal')examples.push(...loadSeasonalArgumentEvidence(read));
   const matrix=withoutOwnerRejectedEvidence(lines('data/writing/matrix-evidence-index/TLDR-Matrix-Evidence-Index.jsonl'),corrections,'copy');
   const approved=withoutOwnerRejectedEvidence(lines('data/writing/OWNER_APPROVED_EXAMPLES.jsonl'),corrections);
@@ -104,7 +107,8 @@ function loadSources(period) {
       gift:e.collective_shift,challenge:'Consider the limits of this temporary emphasis without assuming an outcome.'}];
   }));
   const seasonalBank=period==='seasonal'?json(SEASONAL_MEANING_BANK):null;
-  const sources={dailyComponents,configurationDefinitions,seasonalBank,voice,examples,matrix,approved,phrases,houses,aspects,placements,corrections,hashes,sha256:digest(hashes),sceneLexicon:matrixSceneNounLexicon(matrix)};
+  const monthlyRulers=period==='monthly'?Object.fromEntries(json(HOROSCOPE_SIGN_DEFINITIONS).entries.map(e=>[e.id,e.traditionalRuler])):null;
+  const sources={monthlyRulers,dailyComponents,configurationDefinitions,seasonalBank,voice,examples,matrix,approved,phrases,houses,aspects,placements,corrections,hashes,sha256:digest(hashes),sceneLexicon:matrixSceneNounLexicon(matrix)};
   repositorySources.set(period,sources);return sources;
 }
 
@@ -162,6 +166,7 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
   const targetApproved=sources.approved.filter(e=>String(e.contentKey).toLowerCase().includes(planet)&&String(e.contentKey).toLowerCase().includes(sign));
   const entries=horoscopeReadingSigns(edition).map(rising=>{
     const overview=rising==='overview';
+    const monthlySign=edition.window.period==='monthly'&&!overview;
     const house=overview?null:((HOROSCOPE_SIGNS.indexOf(sign)-HOROSCOPE_SIGNS.indexOf(rising)+12)%12)+1;
     const domain=overview?{plainTranslation:'shared experiences across all zodiac signs; no personal house placement'}:sources.houses.find(h=>h.id===String(house));
     if(!domain?.plainTranslation)throw new Error('The calculated house has no topic definition.');
@@ -177,8 +182,8 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
     const savedOutline=String(row.source_snapshot?.horoscopeOutlines?.[rising]??'').trim();
     const datedScope=developments.events.filter(d=>edition.window.period!=='daily'||!isOrdinaryMoonIngress(d)).map(d=>`${d.title} (${d.localTiming}${d.house?`; house ${d.house}: ${d.domain}`:''})`).join('; ');
     const argumentInput={thesis:savedOutline?savedOutline.replace(/\s+/gu,' '):overview?`Develop one shared ${edition.window.period==='seasonal'?'season introduction':'monthly overview'} for all readers. Explain how selected dated developments relate, using the owner's complete collective essays for language and movement. ${edition.window.period==='seasonal'?'Integrate the supplied zodiac-season meaning and learning axis; leave personal houses to the twelve sign readings.':'Begin with a true TLDR: what this month is about, what may change for people and what they may understand differently by its end. Then develop that meaning through selected dated events across the calendar month. The TLDR comes before the dated forecast. Do not assign a rising sign or personal house.'}`:`Develop a connected ${edition.window.period} interpretation for ${rising} from the supplied developments and their individual life areas. Let a meaningful concern emerge from those facts; the reference ${planet} placement is not a prescribed story.`,
-      transit_job:edition.window.period==='monthly'?'First synthesize the supplied planetary arcs into a month-specific human thesis. Choose connected developments for what each changes in that thought. Dates remain fact references, not the paragraph outline.':`Consider the dated developments with their own planet, sign, house and governed meaning: ${datedScope||'No dated developments with governed meaning are available; stay within the reference-instant coverage.'}`,
-      recognition:edition.window.period==='monthly'?'Let the selected developments retain their distinct meaning. The saved synthesis establishes their relationships; the owner essays supply prose movement.':edition.window.period==='weekly'?'Explain the supported situation in ordinary words: what someone might do, want or experience and why this week\'s astrology matters. Develop the thought without requiring a psychological revelation. Details should deepen the concern, not supply a catalogue of tasks.':'Develop what the chosen circumstances could mean to this reader: a desire, fear, pleasure, conflict, loyalty or decision only where the selected facts and house support it. Observable detail should deepen that concern, not become a catalogue of activities or administrative tasks.',
+      transit_job:monthlySign?'Choose a development that changes this reader’s circumstances during the local month. Connect selected contacts through their own houses and verified dates.':edition.window.period==='monthly'?'First synthesize the supplied planetary arcs into a month-specific human thesis. Choose connected developments for what each changes in that thought. Dates remain fact references, not the paragraph outline.':`Consider the dated developments with their own planet, sign, house and governed meaning: ${datedScope||'No dated developments with governed meaning are available; stay within the reference-instant coverage.'}`,
+      recognition:monthlySign?'Consider the rising sign’s ruler, a change of direction, and the most active life areas. Explain what might become possible or clearer for this reader.':edition.window.period==='monthly'?'Let the selected developments retain their distinct meaning. The saved synthesis establishes their relationships; the owner essays supply prose movement.':edition.window.period==='weekly'?'Explain the supported situation in ordinary words: what someone might do, want or experience and why this week\'s astrology matters. Develop the thought without requiring a psychological revelation. Details should deepen the concern, not supply a catalogue of tasks.':'Develop what the chosen circumstances could mean to this reader: a desire, fear, pleasure, conflict, loyalty or decision only where the selected facts and house support it. Observable detail should deepen that concern, not become a catalogue of activities or administrative tasks.',
       complication:edition.window.period==='weekly'?'A complication belongs only when the selected astrology and concern support it. Enjoyment, curiosity or attraction need no hidden problem, invented motive or corrective lesson. This field is a scope note, not a required turn in the prose.':'Follow what changes or becomes harder to ignore in the selected concern. A complication is optional; do not manufacture a crisis, trauma, childhood history or a repeated compromise plot.',
       response:edition.window.period==='monthly'?'Consider the whole month and what the selected developments change. The saved profile controls the prose and ending.':edition.window.period==='weekly'?'Let the ending follow this particular concern and the saved Weekly guidance. No recognition, advice, permission statement or polished conclusion is compulsory. Do not reuse the same lesson across signs or weeks.':'Let the ending follow from the recognition developed in this reading. A useful response may be an action, a changed understanding or permission earned by the passage; no compulsory checklist or moral.',
       scope_guard:`Publication window: ${edition.window.startsAt} to ${edition.window.endsAt} in ${edition.window.timeZone}. The ${edition.window.period} publication window is not a transit duration. Dated sky events support timing; reference positions verify an instant, not an ingress or how long a placement lasts. Ongoing placements may inform this reading without an invented duration. No unsupplied future events, aspects, guaranteed personal events or imported historical dates.`,
@@ -191,10 +196,12 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
     const exactMatrix=evidence.meaning.filter(e=>!String(e.contentKey).includes('/houseactivations/')||String(e.contentKey).includes(`/houseactivations/${rising}|`));
     const signForecasts=examples.filter(e=>overview?e.horoscopeAudienceSign==='overview':e.horoscopeAudienceSign&&e.horoscopeAudienceSign!=='overview'&&(edition.window.period!=='weekly'||e.horoscopePeriod==='weekly')&&(primaryPeriod!=='seasonal'||e.horoscopeAudienceSign===rising));
     const seasonal=edition.window.period==='seasonal';
-    const primary=seasonal?examples.filter(e=>e.seasonalArgumentPrimary):signForecasts;
+    const matchingMonthly=monthlySign?signForecasts.filter(e=>e.horoscopePeriod==='monthly'&&e.horoscopeAudienceSign===rising):[];
+    const matchingSeasonal=monthlySign?signForecasts.filter(e=>e.horoscopePeriod==='seasonal'&&e.horoscopeAudienceSign===rising):[];
+    const primary=monthlySign?[...matchingMonthly,...matchingSeasonal]:seasonal?examples.filter(e=>e.seasonalArgumentPrimary):signForecasts;
     // These explicit owner assignments supersede generic topical snippets for
     // Seasonal only. Keep complete same-audience readings as supporting examples.
-    const proseExamples=seasonal?[...primary,...(overview?[]:signForecasts)]:[...examples,...relevantSelected];
+    const proseExamples=monthlySign?[...matchingMonthly,...matchingSeasonal,...relevantSelected]:seasonal?[...primary,...(overview?[]:signForecasts)]:[...examples,...relevantSelected];
     const retrievalQuery=edition.window.period==='daily'?dailyOwnerEvidenceQuery(developments,{rising,savedOutline}):edition.window.period==='weekly'?{version:WEEKLY_EVIDENCE_VERSION,
       humanSituation:[savedOutline,...periodDomains].filter(Boolean).join('\n'),
       mechanism:JSON.stringify([...developments.events,...developments.background]),surface:'weekly',register:'second_person'}:null;
@@ -209,7 +216,7 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
       sceneEvidenceInventoryCounts:scenes.counts,corrections,phraseEvidence:sources.phrases,
       primaryRegisterContentKeys:primary.map(e=>e.contentKey),requirePrimaryRegister:true,
       includeAllPrimaryRegisterPassages:edition.window.period==='monthly'&&overview,
-      preferredEvidenceContentKeys:edition.window.period==='daily'?[]:(edition.window.period==='monthly'&&overview
+      preferredEvidenceContentKeys:monthlySign?matchingMonthly.map(e=>e.contentKey):edition.window.period==='daily'?[]:(edition.window.period==='monthly'&&overview
         ?signForecasts.filter(e=>e.horoscopePeriod==='monthly').map(e=>e.contentKey)
         :signForecasts.filter(e=>e.horoscopeAudienceSign===rising).map(e=>e.contentKey))};
     const context=retrieveOwnerContext(plan,{...contextOptions,contentFamily:'horoscope',register:'second_person'});
@@ -218,7 +225,7 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
     try{assertPositiveOwnerEvidenceContext(context,{family:'horoscope'});}catch(error){
       if(error.code!=='OWNER_EVIDENCE_ROLE_MISSING'||error.detail?.role!=='argument')throw error;
     }
-    return {sign:rising,house,seasonalMeaning:overview?seasonalMeaning:seasonalMeaningForRising(seasonalMeaning,rising,sources.houses),anchor:{planet,sign},developments,configurationEvidence,domain:domain.plainTranslation,outline:savedOutline||argumentInput.thesis,
+    return {sign:rising,house,...(monthlySign?{traditionalRuler:sources.monthlyRulers[rising]}:{}),seasonalMeaning:overview?seasonalMeaning:seasonalMeaningForRising(seasonalMeaning,rising,sources.houses),anchor:{planet,sign},developments,configurationEvidence,domain:domain.plainTranslation,outline:savedOutline||argumentInput.thesis,
       ...(['daily','weekly'].includes(edition.window.period)?{ownerOutline:savedOutline||null}:{}),
       argumentOutline,meaningInput,plan,contextOptions,ownerContext:context,validationCorrections:context.corrections,sourceIds:context.sameFamilyExamples.map(e=>e.id),
       approvedStyleReference:approvedVoiceStyleReference({family:'horoscope',surface:'horoscopes'}).receipt,
@@ -232,9 +239,12 @@ export function prepareHoroscopeWriting(row,{studioCorrections=[],feedbackReceip
 }
 
 export function horoscopePlanPreview(prepared) {
-  const writerCalls=prepared.edition.passages.filter(p=>!p.headline.trim()&&!p.body.trim()).length;
+  const pending=prepared.edition.passages.filter(p=>!p.headline.trim()&&!p.body.trim());
+  const writerCalls=pending.length;
+  const monthly=prepared.edition.window.period==='monthly';
+  const synthesisCalls=monthly&&pending.some(p=>p.sign==='overview')?1:0;
   return {version:horoscopeWritingVersionFor(prepared.edition.window.period),...(prepared.edition.window.period!=='seasonal'?{reviewVersion:HOROSCOPE_RHETORICAL_REVIEW,reviewCalls:writerCalls}:{}),planHash:prepared.planHash,sourceHash:prepared.sourceHash,window:prepared.edition.window,
-    readings:prepared.entries.map(e=>({sign:e.sign,anchor:e.anchor,house:e.house,domain:e.domain,outline:e.outline,
+    readings:prepared.entries.map(e=>({sign:e.sign,anchor:e.anchor,house:e.house,...(e.traditionalRuler?{traditionalRuler:e.traditionalRuler}:{}),domain:e.domain,outline:e.outline,
       argument:e.argumentOutline,developments:e.developments,seasonalMeaning:e.seasonalMeaning,sourceIds:e.sourceIds,meaningSupport:e.meaningSupport,approvedStyleReference:e.approvedStyleReference,
       ...(e.configurationEvidence?{configurationEvidence:e.configurationEvidence}:{}),
       ...(prepared.edition.window.period==='weekly'?{ownerEvidence:horoscopeEvidenceReceipt(e.ownerContext,prepared.writingProfile,e.sign)}:{})})),writerCalls,
@@ -242,7 +252,7 @@ export function horoscopePlanPreview(prepared) {
     feedback:prepared.feedbackReceipt,
     ...(prepared.edition.window.period==='weekly'?{batchEditorialVersion:WEEKLY_BATCH_EDITORIAL,batchPlanningCalls:1,batchReviewCalls:1,maximumPaidCalls:writerCalls*2+2}:{}),
     ...(prepared.edition.window.period==='daily'?{batchEditorialVersion:DAILY_BATCH_EDITORIAL,batchReviewCalls:1,maximumPaidCalls:writerCalls*2+1}:{}),
-    synthesisCalls:prepared.edition.window.period==='monthly'&&prepared.edition.passages.some(p=>!p.headline.trim()&&!p.body.trim())?1:0};
+    ...(monthly?{maximumPaidCalls:writerCalls*2+synthesisCalls}:{}),synthesisCalls};
 }
 
 export function horoscopeWriterContextInput(input,prepared,sign) {
@@ -278,7 +288,12 @@ export function horoscopeWriterContextInput(input,prepared,sign) {
 /** The writer and unsigned export must receive identical fact projections. */
 export function horoscopeWriterEngineFacts(prepared,entry) {
   const period=prepared.edition.window.period;
-  return {...prepared.brief,...(prepared.meaningResearchBySign?{meaningResearchBySign:prepared.meaningResearchBySign}:{}),risingSign:entry.sign,anchor:entry.anchor,house:entry.house,developments:entry.developments,seasonalMeaning:entry.seasonalMeaning,
+  const monthly=period==='monthly';
+  const brief=monthly?{...prepared.brief,
+    window:{...prepared.brief.window,audience:entry.sign==='overview'?'collective':'rising'},
+    signs:(prepared.brief.signs??[]).filter(s=>s.sign===entry.sign),
+    ...(entry.traditionalRuler?{traditionalRuler:entry.traditionalRuler}:{})}:prepared.brief;
+  return {...brief,...(prepared.meaningResearchBySign?{meaningResearchBySign:prepared.meaningResearchBySign}:{}),risingSign:entry.sign,anchor:entry.anchor,house:entry.house,developments:entry.developments,seasonalMeaning:entry.seasonalMeaning,
     ...(entry.configurationEvidence?{configurationEvidence:entry.configurationEvidence}:{}),
     ...(['daily','weekly'].includes(period)?{ownerOutline:entry.ownerOutline??null}:{}),
     ...(period==='daily'?{componentMeanings:dailyComponentMeanings(entry.developments,loadSources('daily').dailyComponents)}:{})};

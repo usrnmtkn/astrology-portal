@@ -56,7 +56,7 @@ for (const [, a, b, question] of pairs.matchAll(/^\| (\w+) \/ (\w+) \| ([^|]+) \
   interactions[[a, b].sort().join('/').toLowerCase()] = plain(question);
 }
 assert.equal(Object.keys(groups).length, 26);
-assert.equal(Object.keys(tasks).length, 87);
+assert.equal(Object.keys(tasks).length, 88);
 assert.equal(Object.keys(study).length, 48);
 assert.equal(Object.keys(houses).length, 10);
 assert.equal(Object.keys(phases).length, 2);
@@ -84,4 +84,4 @@ const output = '// Original study notes. Regenerate with scripts/sync-satori-stu
     + Object.entries(value).map(([id, v]) => '  ' + JSON.stringify(id) + ': ' + JSON.stringify(v)).join(',\n') + '\n};\n').join('');
 if (mode === '--write') writeFileSync(destination, output);
 else assert(readFileSync(destination, 'utf8') === output, 'Study snapshot differs. Review the source changes before syncing.');
-console.log('Verified 87 tasks, 26 skills, 48 source notes, 120 placements, 24 Moon questions and 45 pairs.');
+console.log('Verified 88 tasks, 26 skills, 48 source notes, 120 placements, 24 Moon questions and 45 pairs.');
