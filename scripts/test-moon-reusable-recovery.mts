@@ -22,7 +22,7 @@ assert(recoveryFunction?.includeFiles,'Moon recovery calculates its event and ne
 assert(recoveryFunction.includeFiles.length<=256,'Keep the deployment asset pattern within Vercel limits');
 assert.equal(recoveryFunction.maxDuration,60,'Allow the same calculated-event runtime as generated-content');
 const recoveryFiles=new Set(globSync(recoveryFunction.includeFiles));
-const ephemerisFiles=globSync('node_modules/swisseph-wasm/wasm/*');
+const ephemerisFiles=globSync('packages/swisseph-wasm/wasm/*');
 assert(ephemerisFiles.some(file=>file.endsWith('.wasm')),'The actual calculation engine must be installed');
 for(const file of ephemerisFiles)assert(recoveryFiles.has(file),`Recovery function is missing ephemeris asset ${file}`);
 for(const file of ['api/_lib/moon-reusable-recovery.ts','api/_lib/lunation-article-facts.ts','apps/web/src/content/fallbackArchitectureV3/dist/tldr-content.js'])assert(recoveryFiles.has(file),`Recovery function is missing ${file}`);

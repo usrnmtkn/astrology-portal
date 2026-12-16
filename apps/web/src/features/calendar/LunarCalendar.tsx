@@ -197,9 +197,9 @@ const viewModeOptions: Array<{ value: LunarCalendarViewMode; label: string }> = 
   { value: "month", label: "Month" }
 ];
 
-// v17 combines lunation context with the complete Chiron and node events.
+// v18 refreshes Swiss Ephemeris 2 timestamps and event IDs after the v3 migration.
 // Earlier cached calendars can omit events or retain older source identities.
-const calendarStorageVersion = "v17";
+const calendarStorageVersion = "v18";
 const calendarStorageTtlMs = 12 * 60 * 60_000;
 const enableLunarArcContent = String(import.meta.env.VITE_ENABLE_LUNAR_ARC_CONTENT ?? "true").toLowerCase() !== "false";
 const enableCalendarApi = import.meta.env.PROD

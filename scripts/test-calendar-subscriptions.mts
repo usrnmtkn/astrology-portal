@@ -35,7 +35,7 @@ try {
   const deployment = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   const patterns = Object.keys(deployment.functions);
   assert(patterns.indexOf("api/calendar-feed.ts") < patterns.indexOf("api/**/*.ts"), "Vercel must match the feed's explicit configuration before the catch-all");
-  assert.equal(deployment.functions["api/calendar-feed.ts"].includeFiles, "node_modules/swisseph-wasm/wasm/*");
+  assert.equal(deployment.functions["api/calendar-feed.ts"].includeFiles, "packages/swisseph-wasm/wasm/*");
   await fixture.db.exec("set role anon");
   await assert.rejects(fixture.db.query("select * from calendar_subscriptions"), /permission denied/);
   await assert.rejects(fixture.db.query("insert into calendar_feed_events(draft) values ('{}')"), /permission denied/);
@@ -206,6 +206,17 @@ try {
   const allSub = (await fixture.invoke("/api/calendar-subscriptions", "POST", { ...options, include: standardCategories })).json().subscription;
   const allFeed = await fixture.invoke(`/feed/${allSub.token}.ics`);
   assert.equal(allFeed.status, 200);
+  // A saved v2 Pluto station is the largest measured 2026–27 shift.
+  const legacyStation = "station-pluto-direct-2027-10-18T03:52:31.999Z";
+  const stationReading = await fixture.invoke(readingPath(legacyStation, "2027-10-17"));
+  assert.equal(stationReading.status, 200);
+  assert.equal(stationReading.json().reading.id, legacyStation);
+  const currentStation = events2027.find(e => e.type === "station" && e.planet === "Pluto" && e.direction === "direct")!;
+  assert.notEqual(currentStation.id, legacyStation);
+  const stableUid = "astro-" + (await import("node:crypto")).createHash("sha256").update(legacyStation).digest("hex") + "@tldrastro";
+  const refreshed = allFeed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").filter(item => item.includes("UID:" + stableUid));
+  assert.equal(refreshed.length, 1);
+  assert(refreshed[0].includes(encodeURIComponent(currentStation.id)));
   const allEntries = allFeed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT");
   const august = await getLunarCalendarMonth(
     { label: "New York", latitude: 40.7128, longitude: -74.006, timeZone: options.timeZone },

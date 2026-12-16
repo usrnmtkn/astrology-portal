@@ -18,100 +18,44 @@ import { createHash } from "node:crypto";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const apiRoot = resolve(repoRoot, "api");
 const adminAppRoot = resolve(repoRoot, "apps/admin");
-const swissEphFullDataPath = resolve(repoRoot, "node_modules/swisseph-wasm/wasm/swisseph.data");
-const swissAssets = ["swisseph.data", "swisseph.wasm"].map(name => ({ name,
-  source: readFileSync(resolve(repoRoot, "apps/web/public/wasm", name)) }));
+const swissAssets = ["swisseph.data", "swisseph.wasm", "sepl_12.se3", "sepl_24.se3"].map(name => ({ name,
+  source: readFileSync(resolve(repoRoot, "packages/swisseph-wasm/wasm", name)) }));
 const swissAssetVersion = createHash("sha256").update(Buffer.concat(swissAssets.map(asset => asset.source))).digest("hex").slice(0,16);
 
 export function versionedSwissAssetsPlugin() {
-  return { name: "tldr-versioned-swiss-assets", apply: "build" as const,
-    generateBundle() {
-      for (const asset of swissAssets) this.emitFile({ type: "asset", fileName: `wasm/${swissAssetVersion}/${asset.name}`, source: asset.source });
-    }
-  };
-}
-
-const swissEphFullDataManifest = 'files:[{filename:"/sweph/seas_18.se1",start:0,end:223002},{filename:"/sweph/seasnam.txt",start:223002,end:10153224},{filename:"/sweph/sefstars.txt",start:10153224,end:10286461},{filename:"/sweph/seleapsec.txt",start:10286461,end:10286743},{filename:"/sweph/semo_18.se1",start:10286743,end:11591514},{filename:"/sweph/seorbel.txt",start:11591514,end:11597371},{filename:"/sweph/sepl_18.se1",start:11597371,end:12081426}],remote_package_size:12081426';
-const swissEphWebDataManifest = 'files:[{filename:"/sweph/seas_18.se1",start:0,end:223002},{filename:"/sweph/seleapsec.txt",start:223002,end:223284},{filename:"/sweph/semo_18.se1",start:223284,end:1528055},{filename:"/sweph/seorbel.txt",start:1528055,end:1533912},{filename:"/sweph/sepl_18.se1",start:1533912,end:2017967}],remote_package_size:2017967';
-
-export function trimSwissEphemerisWebDataPlugin() {
   return {
-    name: "tldr-trim-swiss-ephemeris-web-data",
-    apply: "build" as const,
-    enforce: "pre" as const,
-    transform(code, id) {
-      if (!id.includes("swisseph-wasm/wasm/swisseph.js")) {
-        return undefined;
-      }
-
-      if (!code.includes(swissEphFullDataManifest)) {
-        throw new Error("The swisseph-wasm data manifest changed; review the web data trim before building.");
-      }
-
-      return code.replace(swissEphFullDataManifest, swissEphWebDataManifest);
+    name: "tldr-versioned-swiss-assets",
+    generateBundle() {
+      for (const asset of swissAssets) this.emitFile({ type: "asset", fileName: "wasm/" + swissAssetVersion + "/" + asset.name, source: asset.source });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const asset = swissAssets.find(a => "/wasm/" + a.name === req.url?.split("?")[0]);
+        if (!asset || !["GET", "HEAD"].includes(req.method ?? "GET")) return next();
+        res.setHeader("content-type", asset.name.endsWith(".wasm") ? "application/wasm" : "application/octet-stream");
+        res.setHeader("content-length", String(asset.source.byteLength));
+        res.setHeader("cache-control", "no-cache");
+        res.end(req.method === "HEAD" ? undefined : asset.source);
+      });
     }
-  };
+  } satisfies import("vite").Plugin;
 }
 
 export function browserOnlySwissEphemerisPlugin() {
-  const wasmNodeBootstrap = 'if(ENVIRONMENT_IS_NODE){const{createRequire}=await import("module");var require=createRequire(import.meta.url)}';
-  const sourceNodeBranch = /    \/\/ In Node\.js environment, we need to help locate the WASM and data files\n    if \(typeof process[^]*?    \} else \{\n      \/\/ Browser environment\n([^]*?)\n    \}\n\n    this\.SweModule/u;
-
   return {
     name: "tldr-browser-only-swiss-ephemeris",
     apply: "build" as const,
     enforce: "pre" as const,
     transform(code, id) {
-      if (id.includes("swisseph-wasm/src/swisseph.js")) {
-        const match = code.match(sourceNodeBranch);
-        if (!match) {
-          throw new Error("The swisseph-wasm environment branch changed; review the browser-only build transform.");
-        }
-        return code.replace(
-          sourceNodeBranch,
-          `    // Browser assets use a content-addressed path.\n${match[1].replace("new URL('../wasm/' + path, import.meta.url).href", `'/wasm/${swissAssetVersion}/' + path`)}\n\n    this.SweModule`
-        );
+      if (id.endsWith("/swisseph-wasm/browser.js")) {
+        if (!code.includes('"/wasm/"')) throw new Error("Swiss browser asset root missing");
+        return code.replace('"/wasm/"', JSON.stringify("/wasm/" + swissAssetVersion + "/"));
       }
-
-      if (id.includes("swisseph-wasm/wasm/swisseph.js")) {
-        if (!code.includes(wasmNodeBootstrap)) {
-          throw new Error("The swisseph-wasm Node bootstrap changed; review the browser-only build transform.");
-        }
-        return code.replace(
-          wasmNodeBootstrap,
-          'if(ENVIRONMENT_IS_NODE){throw new Error("The web Swiss Ephemeris bundle cannot run in Node.js")}'
-        );
+      if (id.endsWith("/swisseph-wasm/wasm/swisseph.js")) {
+        // Binary bytes are verified before instantiation. Avoid emitting a
+        // redundant unversioned copy through Emscripten's fallback URL.
+        return code.replace('new URL("swisseph.wasm",import.meta.url).href', '""');
       }
-
-      return undefined;
-    }
-  };
-}
-
-export function serveFullSwissEphemerisDataInDevPlugin() {
-  return {
-    name: "tldr-serve-full-swiss-ephemeris-data-in-dev",
-    apply: "serve" as const,
-    enforce: "pre" as const,
-    configureServer(server) {
-      const fullData = readFileSync(swissEphFullDataPath);
-      const wasm = readFileSync(resolve(repoRoot, "apps/web/public/wasm/swisseph.wasm"));
-
-      server.middlewares.use((req, res, next) => {
-        const requestPath = new URL(req.url ?? "/", "http://localhost").pathname;
-
-        const bytes = requestPath === "/wasm/swisseph.data" ? fullData : requestPath === "/wasm/swisseph.wasm" ? wasm : null;
-        if (!bytes || !["GET", "HEAD"].includes(req.method ?? "GET")) {
-          next();
-          return;
-        }
-
-        res.statusCode = 200;
-        res.setHeader("content-type", requestPath.endsWith(".wasm") ? "application/wasm" : "application/octet-stream");
-        res.setHeader("content-length", String(bytes.byteLength));
-        res.setHeader("cache-control", "no-cache");
-        res.end(req.method === "HEAD" ? undefined : bytes);
-      });
     }
   };
 }
@@ -228,10 +172,8 @@ export default defineConfig(({ mode }) => {
       previewCompressionPlugin(),
       suppressUnrelatedMonorepoHotUpdatesPlugin(),
       localApiRoutePlugin(),
-      serveFullSwissEphemerisDataInDevPlugin(),
       versionedSwissAssetsPlugin(),
       browserOnlySwissEphemerisPlugin(),
-      trimSwissEphemerisWebDataPlugin(),
       react(),
       internPublicJsonStringsPlugin(),
       internApplicationStringsPlugin()
@@ -242,10 +184,18 @@ export default defineConfig(({ mode }) => {
     json: { stringify: false },
     worker: {
       format: "es",
+      // Use the same content-addressed loader as the page. Separate worker
+      // builds otherwise emit a byte-identical copy under the name "browser".
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("/swisseph-wasm/")) return "swisseph";
+          }
+        }
+      },
       plugins: () => [
         deploymentAssetsPlugin(),
-        browserOnlySwissEphemerisPlugin(),
-        trimSwissEphemerisWebDataPlugin()
+        browserOnlySwissEphemerisPlugin()
       ]
     },
     resolve: {
@@ -495,7 +445,7 @@ export default defineConfig(({ mode }) => {
             if (id.includes("node_modules/libphonenumber-js")) {
               return "phone-auth";
             }
-            if (id.includes("node_modules/swisseph-wasm")) {
+            if (id.includes("/swisseph-wasm/")) {
               return "swisseph";
             }
             if (id.includes("node_modules")) {
@@ -510,8 +460,6 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       fs: {
-        // swisseph-wasm resolves its .data and .wasm files relative to the
-        // workspace-level node_modules directory in development.
         allow: [repoRoot]
       }
     },

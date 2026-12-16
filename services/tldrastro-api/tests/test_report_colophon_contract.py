@@ -35,9 +35,9 @@ EXPECTED_NATAL_ANGLES = {
 }
 EXPECTED_PROVENANCE = {
     "schemaVersion": "canonical-natal-v2",
-    "inputHash": "7b87743a43b044a39423999af5427fc435b939e41096a33f1fccc4feecb27f77",
+    "inputHash": "b042ba0b8ba65211c4108b871bcd3067ed3abf8fc5e7d3701b7e9124f5541fbc",
     "resultHash": "a6849716003afe171049473a4912f4133d4b2145ee223b5301fa913fe3d75731",
-    "provenanceHash": "1f96fb4a3183d2f8c1e2749d05c9af8a08d565d999940f72c03ac38659573944",
+    "provenanceHash": "ddbadd29ad6aed8147d171c7785b974790d46db77618fa4cce6398929ab227dc",
 }
 
 

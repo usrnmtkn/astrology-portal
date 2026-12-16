@@ -32,6 +32,8 @@ declare module "swisseph-wasm" {
     };
 
     initSwissEph(): Promise<void>;
+    ensureCoverage(...dates: Date[]): Promise<void>;
+    version(): string;
     julday(year: number, month: number, day: number, hour: number): number;
     calc_ut(jd: number, planet: number, flags: number): Float64Array;
     sidtime(jd: number): number;

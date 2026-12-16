@@ -27,9 +27,18 @@ export function parseCalendarSkyEventRoute(route: string) {
   return { type: match[1], point: match[2], variant: match[3], date };
 }
 
+export function calendarRouteWindow(route: NonNullable<ReturnType<typeof parseCalendarSkyEventRoute>>) {
+  // A slow outer-planet crossing can shift almost half an hour centuries
+  // from today. Never use that window for a lunar phase or a station.
+  if (route.type === "ingress" && ["neptune", "pluto"].includes(route.point)) return 30 * 60_000;
+  return route.type === "station" || route.type === "ingress" ? 180_000 : 2_000;
+}
+
 export function calendarSkyEventMatches(route: NonNullable<ReturnType<typeof parseCalendarSkyEventRoute>>, event: LunarCalendarEvent) {
   const identity = eventIdentity(event);
-  // Month and week grids can refine the same second from different brackets.
+  // v2 links encode the old instant. Only match the same event and variant.
+  // The caller requires a unique occurrence. The internal station solver
+  // still verifies each cycle at the original two-second precision.
   return identity?.type === route.type && identity.point === route.point && identity.variant === route.variant
-    && Math.abs(Date.parse(event.startsAt) - +route.date) <= 2000;
+    && Math.abs(Date.parse(event.startsAt) - +route.date) <= calendarRouteWindow(route);
 }

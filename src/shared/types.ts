@@ -107,6 +107,7 @@ export type SkySnapshot = {
     source: string;
     library: string;
     libraryVersion: string;
+    engineVersion?: string;
     ephemerisFiles: string[];
     zodiac: "tropical" | "sidereal";
     frame: "geocentric" | "topocentric";

@@ -1,44 +1,17 @@
-#!/usr/bin/env node
-
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {createHash} from "node:crypto";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const sourcePath = path.join(repoRoot, "node_modules/swisseph-wasm/wasm/swisseph.data");
-const targetPath = path.join(repoRoot, "apps/web/public/wasm/swisseph.data");
-
-const sourceSize = 12_081_426;
-const retainedSegments = [
-  { name: "seas_18.se1", start: 0, end: 223_002 },
-  { name: "seleapsec.txt", start: 10_286_461, end: 10_286_743 },
-  { name: "semo_18.se1", start: 10_286_743, end: 11_591_514 },
-  { name: "seorbel.txt", start: 11_591_514, end: 11_597_371 },
-  { name: "sepl_18.se1", start: 11_597_371, end: 12_081_426 }
-];
-
-const source = fs.readFileSync(sourcePath);
-assert.equal(
-  source.byteLength,
-  sourceSize,
-  `Unexpected swisseph-wasm data size; review the retained segment map before upgrading the package.`
-);
-
-const trimmed = Buffer.concat(
-  retainedSegments.map(({ start, end }) => source.subarray(start, end))
-);
-
-if (process.argv.includes("--check")) {
-  const current = fs.readFileSync(targetPath);
-  assert.ok(
-    current.equals(trimmed),
-    "The web Swiss Ephemeris data package is stale. Run node scripts/build-web-swisseph-data.mjs."
-  );
-  console.log(`Web Swiss Ephemeris data package is current (${trimmed.byteLength} bytes).`);
-  process.exit(0);
+const packageRoot = new URL("../packages/swisseph-wasm/",import.meta.url);
+const webRoot = new URL("../apps/web/public/wasm/",import.meta.url);
+const loader = fs.readFileSync(new URL("engine.js",packageRoot),"utf8");
+for (const name of ["swisseph.data","swisseph.wasm","sepl_12.se3","sepl_24.se3"]) {
+  const bytes=fs.readFileSync(new URL("wasm/"+name,packageRoot));
+  const hash=createHash("sha256").update(bytes).digest("hex");
+  assert(loader.includes(JSON.stringify(name)+": "+JSON.stringify(hash)), "Unverified asset "+name);
+  if (name.endsWith(".se3")) continue;
+  const target=new URL(name,webRoot);
+  if (process.argv.includes("--check")) assert(fs.readFileSync(target).equals(bytes),"Stale web asset "+name);
+  else fs.writeFileSync(target,bytes);
 }
-
-fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-fs.writeFileSync(targetPath, trimmed);
-console.log(`Wrote ${targetPath} (${trimmed.byteLength} bytes from ${retainedSegments.length} required files).`);
+console.log("Verified Swiss Ephemeris 3.01.01 web assets.");

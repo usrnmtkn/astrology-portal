@@ -49,15 +49,16 @@ try {
   const provenance = {
     source: "local-swisseph-wasm",
     library: "swisseph-wasm",
-    libraryVersion: "0.0.5",
-    ephemerisFiles: ["swisseph.wasm", "swisseph.data", "semo_18.se1"],
+    libraryVersion: "3.1.1",
+    engineVersion: "3.01.01",
+    ephemerisFiles: ["swisseph.wasm", "swisseph.data", "sepl_18.se3"],
     zodiac: "tropical",
     frame: "geocentric",
     houseSystem: "whole_sign",
     planetHouseSystem: "whole_sign",
     nodeType: "true",
     lilithType: "true",
-    calculationVersion: "tldrastro-calculation-v5",
+    calculationVersion: "tldrastro-calculation-v6",
     actualEphemeris: "swiss",
     returnedEphemerisFlags: [258]
   };

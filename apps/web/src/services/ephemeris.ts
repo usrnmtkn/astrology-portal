@@ -16,7 +16,7 @@ import {
 import { debugInfoForZonedDateTime } from "./timezones.js";
 import { assertCanonicalSkyPoints } from "./canonicalSkyAspectProfile.js";
 import { memoizeSwissCalculation } from "./swissCalculationCache.js";
-import { calendarSkyEventMatches, parseCalendarSkyEventRoute } from "./calendarSkyEventIdentity.js";
+import { calendarRouteWindow, calendarSkyEventMatches, parseCalendarSkyEventRoute } from "./calendarSkyEventIdentity.js";
 import { traditionalSignRulers } from "../content/skySunSeason.js";
 import { SKY_PLACEMENT_ASPECT_TARGETS, transitAspectDefinitions } from "../astrologyConfig.js";
 import { PERSONAL_DAILY_ORB, personalDayBounds, personalTransitId, type PersonalDailyPeak } from "./personalDailyTransits.js";
@@ -33,7 +33,7 @@ export async function getRetrogradeHistory(input: { planet: string; referenceDat
   if (!(retrogradeHistoryPlanets as readonly string[]).includes(planet)) {
     return calculateRetrogradeHistory(input, () => { throw new Error("Unsupported retrograde planet."); });
   }
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(input.referenceDate);
   const { planetId } = placementPlanet(swe, planet);
   const returnedFlags = new Set<number>();
   const sample = (time: number) => {
@@ -323,7 +323,7 @@ function themeForPoint(point: string) {
   return themes[point] ?? point.toLowerCase();
 }
 
-async function getSwissEph() {
+async function getSwissEph(...dates: Date[]) {
   if (!swissEphPromise) {
     swissEphPromise = (async () => {
       const { default: SwissEph } = await import("swisseph-wasm");
@@ -337,7 +337,11 @@ async function getSwissEph() {
     });
   }
 
-  return swissEphPromise;
+  const engine = await swissEphPromise;
+  if (dates.some(date => date.getUTCFullYear() <= 1801 || date.getUTCFullYear() >= 2398)) {
+    await engine.ensureCoverage(...dates);
+  }
+  return engine;
 }
 
 export async function preloadSwissEphemeris() {
@@ -345,7 +349,7 @@ export async function preloadSwissEphemeris() {
 }
 
 export async function relationshipForecastDayFor(pairs: NatalForecastInput[], date: string, timeZone: string) {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(new Date(date));
   return calculateRelationshipForecastDay(pairs,date,timeZone,(planet,time) => {
     const id = skyPointPlanetId(swe,planet);
     if (id === null) throw new Error("Unsupported relationship forecast planet.");
@@ -378,11 +382,21 @@ export function validateSwissEphemerisReturnFlag(
   }
 }
 
-// The shipped *_18.se1 files and calculation API cover 1800 through 2399.
+// The shipped Swiss Ephemeris 3 files and calculation API cover 1800 through 2399.
 // Optional history can exhaust that coverage without invalidating current facts.
 const swissEphemerisStartJd = Date.UTC(1800, 0, 1) / 86_400_000 + 2_440_587.5;
 const swissEphemerisEndJd = Date.UTC(2400, 0, 1) / 86_400_000 + 2_440_587.5;
-class SwissEphemerisCoverageError extends Error {}
+export class SwissEphemerisCoverageError extends Error {}
+
+// A complete window may require an instant beyond the public date range.
+// Only omit that optional result. Current positions and engine faults must fail closed.
+function withinCoverage<T>(calculate: () => T): T | undefined {
+  try { return calculate(); }
+  catch (error) {
+    if (error instanceof SwissEphemerisCoverageError) return undefined;
+    throw error;
+  }
+}
 
 const calculateSwissUt = memoizeSwissCalculation(function calculateSwissUt(
   swe: SwissEphInstance,
@@ -1392,7 +1406,7 @@ function moonEventForLocalDayOrNext(
  * source rows can join the selected-row read rather than a later round trip. */
 export async function getInitialSkySourceSelection(location: LocationInput, date: Date) {
   const sky=await getAstrodienstSky(location,date,{includeTransitWindows:false,includeAspectTiming:false,includeDailyEvents:false});
-  sky.moonEvent=moonEventForLocalDayOrNext(await getSwissEph(),date,location.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
+  sky.moonEvent=moonEventForLocalDayOrNext(await getSwissEph(date),date,location.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
   return sky;
 }
 
@@ -2487,7 +2501,7 @@ async function calculateNatalTransitTiming(
   aroundDate: Date,
   options: NatalTransitTimingOptions
 ): Promise<NatalTransitTiming | null> {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(aroundDate);
   // The South Node is exactly opposite the true North Node. Rotate the
   // fixed target, retaining the requested aspect and the same physical motion.
   const planetId = skyPointPlanetId(swe, transitingPlanet === "South Node" ? "North Node" : transitingPlanet);
@@ -2565,7 +2579,7 @@ export async function natalDailyTransitPeaksFor(
 ): Promise<PersonalDailyPeak[]> {
   const reference = new Date(referenceAt);
   const { dateKey, start, end, recentStart } = personalDayBounds(reference, timeZone);
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(reference);
   const result: PersonalDailyPeak[] = [];
   for (const planet of transitingPlanets) {
     const planetId = skyPointPlanetId(swe, planet === "South Node" ? "North Node" : planet);
@@ -2939,7 +2953,7 @@ function enrichSkyAspectTiming(
   timeZone?: string
 ) {
   return addSkyAspectRelations(aspects.map((aspect) => {
-    const timing = skyAspectTimingFor(swe, aspect, positions, reference, timeZone);
+    const timing = withinCoverage(() => skyAspectTimingFor(swe, aspect, positions, reference, timeZone));
     if (!timing) return aspect;
     const exactAt = timing.exactPasses[Math.max(0, timing.passIndex - 1)]?.exactAt ?? null;
     return {
@@ -3166,7 +3180,7 @@ export async function getLunarCalendarDayEvents(location: LocationInput, anchor:
   const key = `${timeZone}|${gridStart.toISOString()}|${gridEnd.toISOString()}`;
   let pending = skyWeekEventsCache.get(key);
   if (!pending) {
-    pending = getSwissEph().then(swe => {
+    pending = getSwissEph(gridStart, gridEnd).then(swe => {
       const moonIngresses = findMoonIngresses(swe,
         new Date(gridStart.getTime() - 5 * 86_400_000),
         new Date(gridEnd.getTime() + 5 * 86_400_000), timeZone);
@@ -3191,8 +3205,19 @@ export type CalendarSkyEventSnapshot = {
 export async function getCalendarSkyEventSnapshot(location: LocationInput, route: string): Promise<CalendarSkyEventSnapshot | null> {
   const identity = parseCalendarSkyEventRoute(route);
   if (!identity) return null;
-  const matches = (await getLunarCalendarDayEvents(location, identity.date))
-    .filter(event => calendarSkyEventMatches(identity.variant === "retrograde-passage" && event.phase === "retrograde-passage"
+  const candidates = [...await getLunarCalendarDayEvents(location, identity.date)];
+  // Re-evaluate adjacent local days only when a legacy link could straddle midnight.
+  const zone = location.timeZone || "UTC";
+  if ((identity.type === "station" && identity.variant !== "retrograde-passage") || identity.type === "ingress") {
+    const windowMs = calendarRouteWindow(identity);
+    for (const offset of [-windowMs, windowMs]) {
+      const nearby = new Date(+identity.date + offset);
+      if (localDateKey(nearby, zone) !== localDateKey(identity.date, zone)) {
+        candidates.push(...await getLunarCalendarDayEvents(location, nearby));
+      }
+    }
+  }
+  const matches = candidates.filter(event => calendarSkyEventMatches(identity.variant === "retrograde-passage" && event.phase === "retrograde-passage"
       // An ongoing entry belongs to the requested local civil day. Its midnight
       // changes with the selected zone; exact physical events retain their instant.
       ? { ...identity, date: new Date(event.startsAt) } : identity, event));
@@ -3212,7 +3237,7 @@ export async function getCalendarSkyEventSnapshot(location: LocationInput, route
   let eventPosition = { ...position };
   if (event.direction === "retrograde" && event.planet !== "Lilith") {
     if (event.phase === "station-retrograde" || event.type === "ingress") {
-      const swe = await getSwissEph();
+      const swe = await getSwissEph(instant);
       const planetId = skyPointPlanetId(swe, event.planet!);
       if (planetId === null) throw new Error("Unsupported Calendar station point.");
       // Station direction is calculated just after the zero-speed instant.
@@ -3342,7 +3367,7 @@ async function calculateLunarCalendarMonth(
   month: Date = new Date(),
   options: LunarCalendarMonthOptions = {}
 ): Promise<LunarCalendarMonth> {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(month);
   const detail = options.detail ?? "full";
   const timeZone = location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const parts = localDateParts(month, location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
@@ -3387,7 +3412,7 @@ async function calculateLunarCalendarWeek(
   anchor: Date = new Date(),
   options: LunarCalendarMonthOptions = {}
 ): Promise<LunarCalendarMonth> {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(anchor);
   const detail = options.detail ?? "full";
   const timeZone = location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const parts = localDateParts(anchor, timeZone);
@@ -3477,7 +3502,7 @@ export function getLunarCalendarRangeEvents(
 
   if (cached) return cached;
 
-  const request = getSwissEph().then((swe) => {
+  const request = getSwissEph(start, end).then((swe) => {
     const searchStart = new Date(start.getTime() - 2 * 86_400_000);
     const searchEnd = new Date(end.getTime() + 2 * 86_400_000);
 
@@ -3509,7 +3534,7 @@ export async function getHoroscopeCalendarRangeEvents(
   end: Date,
   options: {includeAspects?: boolean} = {}
 ): Promise<LunarCalendarEvent[]> {
-  const [lunar, swe] = await Promise.all([getLunarCalendarRangeEvents(location, start, end), getSwissEph()]);
+  const [lunar, swe] = await Promise.all([getLunarCalendarRangeEvents(location, start, end), getSwissEph(start, end)]);
   const timeZone = location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const searchStart = new Date(start.getTime() - 2 * 86_400_000);
   const searchEnd = new Date(end.getTime() + 2 * 86_400_000);
@@ -3523,7 +3548,7 @@ export async function getHoroscopeCalendarRangeEvents(
 
 /** Studio-only snapshots. These do not alter Calendar events or reader timings. */
 export async function getHoroscopeRelationalContext(start: Date, seasonSign: string, events: LunarCalendarEvent[]) {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(start);
   const ids = [swe.SE_SUN,swe.SE_MOON,swe.SE_MERCURY,swe.SE_VENUS,swe.SE_MARS,swe.SE_JUPITER,swe.SE_SATURN,swe.SE_URANUS,swe.SE_NEPTUNE,swe.SE_PLUTO];
   const vectorAt = (id:number,date:Date) => calculateSwissUt(swe,
     swe.julday(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),utcHour(date)+date.getUTCMilliseconds()/3600000),
@@ -3641,7 +3666,7 @@ export async function getSolarDaylight(
     return cached;
   }
 
-  const request = getSwissEph().then((swe) => solarDaylightForDay(swe, location, date));
+  const request = getSwissEph(date).then((swe) => solarDaylightForDay(swe, location, date));
 
   solarDaylightCache.set(key, request);
 
@@ -3825,7 +3850,7 @@ function findSkyPlacementResidencyAspects(
 /** Exact, bounded evidence for the dated ingress writer, using the same Swiss
  * roots as Sky and Calendar. A long residency is explicitly a partial search. */
 export async function getSkyIngressArticleEvents(planet: string, start: Date, end: Date, timeZone: string) {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(start, end);
   const subject = placementPlanet(swe, planet);
   const searchEnd = new Date(Math.min(end.getTime(), start.getTime() + 366 * 86_400_000));
   const complete = searchEnd.getTime() === end.getTime();
@@ -3901,7 +3926,7 @@ export async function getSkyPlacementSnapshot(
   timingScope: "all" | "placement" = "all"
 ): Promise<SkySnapshot> {
   if (Number.isNaN(referenceDate.getTime())) throw new Error("Sky Placement referenceDate must be valid.");
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(referenceDate);
   // Moon placement pages share this route boundary but have a much shorter
   // residency than the continuous-placement article families.
   const requested = requestedPlanet.trim().toLowerCase();
@@ -3946,7 +3971,7 @@ export async function getSkyPlacementTransitFacts({
 }): Promise<SkyPlacementTransitFacts> {
   if (Number.isNaN(referenceDate.getTime())) throw new Error("Sky Placement referenceDate must be valid.");
   new Intl.DateTimeFormat("en-US", { timeZone }).format(referenceDate);
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(referenceDate);
   const { planet, planetId, longitudeOffset } = placementPlanet(swe, requestedPlanet);
   const sign = placementSign(requestedSign);
   const sample = findNextPlacementSample(swe, planet, planetId, sign, referenceDate, longitudeOffset);
@@ -4015,7 +4040,7 @@ export async function getAstrodienstSky(
   date: Date = new Date(),
   options: SkyCalculationOptions = {}
 ): Promise<SkySnapshot> {
-  const swe = await getSwissEph();
+  const swe = await getSwissEph(date);
   const jd = swe.julday(
     date.getUTCFullYear(),
     date.getUTCMonth() + 1,
@@ -4061,10 +4086,10 @@ export async function getAstrodienstSky(
       ? residencyStationsFor(swe, planet, planetId, transitWindow.residencyPasses)
       : undefined;
     const structuralTransitFacts = includePositionWindows && !(options.deferPlacementHistory && options.includeAspectTiming === false)
-      ? skyPlacementStructuralTransitFacts(swe, planet, planetId, sign, transitWindow, date)
+      ? withinCoverage(() => skyPlacementStructuralTransitFacts(swe, planet, planetId, sign, transitWindow, date)) ?? {}
       : {};
     const retrogradeWindow = includePositionWindows
-      ? retrogradeCycleFactsFor(swe, planet, planetId, date, motion)
+      ? withinCoverage(() => retrogradeCycleFactsFor(swe, planet, planetId, date, motion)) ?? {}
       : {};
 
     return {
@@ -4117,14 +4142,14 @@ export async function getAstrodienstSky(
     midheavenLongitude,
     houseCusps,
     moonPhase: moonPhaseName(sun.longitude, moon.longitude),
-    moonStatus: options.includeDailyEvents === false ? undefined : moonStatusFor(swe, date),
-    moonSignTransition: options.includeDailyEvents === false ? undefined : moonSignTransitionForDay(swe, date, location.timeZone),
-    moonEvent: options.includeDailyEvents === false ? undefined : moonEventForLocalDayOrNext(
+    moonStatus: options.includeDailyEvents === false ? undefined : withinCoverage(() => moonStatusFor(swe, date)),
+    moonSignTransition: options.includeDailyEvents === false ? undefined : withinCoverage(() => moonSignTransitionForDay(swe, date, location.timeZone)),
+    moonEvent: options.includeDailyEvents === false ? undefined : withinCoverage(() => moonEventForLocalDayOrNext(
       swe,
       date,
       location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-    ),
-    solarDaylight: options.includeDailyEvents === false ? undefined : solarDaylightForDay(swe, location, date),
+    )),
+    solarDaylight: options.includeDailyEvents === false ? undefined : withinCoverage(() => solarDaylightForDay(swe, location, date)),
     dominantElement: elementForSign(sun.sign),
     positions: displayPositions.map((position) => ({ ...position })),
     aspects: timedAspects

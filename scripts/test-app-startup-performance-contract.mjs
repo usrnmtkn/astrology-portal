@@ -263,21 +263,10 @@ assert.match(viteSource, /fallback-content-deferred-core/u, "The deferred natal 
 assert.match(viteSource, /fallback-content-empty-house/u, "Empty-house content must have a stable on-demand cache chunk.");
 assert.match(viteSource, /fallback-content-sky-placement/u, "The on-demand Sky Placement source partition must have a stable cache chunk.");
 assert.match(viteSource, /fallback-content-lunation-book/u, "The on-demand protected lunation book must have a stable cache chunk.");
-assert.match(
-  viteSource,
-  /tldr-trim-swiss-ephemeris-web-data/u,
-  "The browser build must trim unused Swiss Ephemeris catalogs from its on-demand data package."
-);
-assert.match(
-  viteSource,
-  /remote_package_size:2017967/u,
-  "The browser Swiss Ephemeris loader must pin the generated data-package size."
-);
-assert.equal(
-  webSwissEphemerisData.byteLength,
-  2_017_967,
-  "The browser Swiss Ephemeris data package must retain only the calculation files used by the app."
-);
+assert.match(viteSource, /tldr-versioned-swiss-assets/u, "Swiss assets must use an immutable versioned path.");
+assert.equal(webSwissEphemerisData.byteLength, 2_409_021, "The normal path loads only sepl_18.se3.");
+assert.deepEqual(webSwissEphemerisData, fs.readFileSync(path.join(repoRoot,"packages/swisseph-wasm/wasm/swisseph.data")));
+assert.match(ephemerisSource, /engine\.ensureCoverage/u, "Adjacent files must load on date demand.");
 assert.doesNotMatch(
   ephemerisSource,
   /\.fixstar(?:2)?(?:_ut|_mag)?\s*\(/u,

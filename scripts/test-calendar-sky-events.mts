@@ -55,7 +55,10 @@ try {
         assert.equal(position.speed, Number(expected[3].toFixed(6)), `${key}: ${planet} direct Swiss speed`);
       }
     } else assert(snapshotFamilies.has(family), `${key}: snapshot must load`);
-    const at = Date.parse(event.startsAt);
+    // Keep the original URL fixture. Compare the direct astronomical
+    // brackets with the unique recalculated v3 event.
+    const v3 = events.find((e: LunarCalendarEvent) => calendarSkyEventMatches(identity, e))!;
+    const at = Date.parse(v3.startsAt);
     if (event.type === 'ingress') {
       assert.equal(signs[Math.floor(norm(calc(at - 120000, event.planet!)[0]) / 30)], event.fromSign, `${key}: before ingress`);
       assert.equal(signs[Math.floor(norm(calc(at + 120000, event.planet!)[0]) / 30)], event.toSign, `${key}: after ingress`);

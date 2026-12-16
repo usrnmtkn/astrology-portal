@@ -7,7 +7,7 @@ import {defaultHoroscopeProfile} from '../src/astro-writing/horoscopeWritingProf
 installHoroscopeWriterFixture();
 const deployment=JSON.parse(fs.readFileSync('vercel.json','utf8'));
 const packaged=new Set(globSync(deployment.functions['api/admin/horoscope-writing.ts'].includeFiles));
-assert(globSync('node_modules/swisseph-wasm/wasm/*').every(file=>packaged.has(file)),'Draft reset must deploy its Swiss calculation assets');
+assert(globSync('packages/swisseph-wasm/wasm/*').every(file=>packaged.has(file)),'Draft reset must deploy its Swiss calculation assets');
 assert(globSync(deployment.functions['api/**/*.ts'].includeFiles).every(file=>packaged.has(file)),'Keep the existing writing runtime assets');
 for(const period of ['daily','weekly','seasonal'] as const){
  const prepared=await store.invoke('GET',undefined,`/api/admin/generated-content?horoscopeBrief=true&period=${period}&date=2026-09-24&timeZone=Asia/Tokyo`);

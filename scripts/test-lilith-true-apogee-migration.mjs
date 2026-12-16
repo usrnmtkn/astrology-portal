@@ -168,10 +168,10 @@ try {
     "Runtime provenance must record the validated Swiss return flags."
   );
   assert.ok(provenance?.ephemerisFiles.includes("swisseph.data"), "Provenance must name the loaded Swiss data pack.");
-  assert.ok(provenance?.ephemerisFiles.includes("semo_18.se1"), "Provenance must name the lunar ephemeris inside the data pack.");
+  assert.ok(provenance?.ephemerisFiles.includes("sepl_18.se3"), "Provenance must name the lunar ephemeris inside the data pack.");
   assert.equal(
     provenance?.calculationVersion,
-    "tldrastro-calculation-v5",
+    "tldrastro-calculation-v6",
     "The current calculation contract must reject cached older placements and timing."
   );
   assert.doesNotThrow(() => ephemeris.validateSwissEphemerisReturnFlag(

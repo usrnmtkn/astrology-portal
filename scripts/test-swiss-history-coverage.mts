@@ -17,7 +17,7 @@ try {
     define: { 'import.meta.env': '{}' }, logLevel: 'silent',
     plugins: [{ name: 'actual-history-test-access', setup(builder) {
       builder.onLoad({ filter: /\/services\/ephemeris\.ts$/ }, args => ({ loader: 'ts',
-        contents: readFileSync(args.path, 'utf8') + '\nexport {calculateSwissUt, previousSameSignResidencyFor, SwissEphemerisCoverageError, signResidencyWindowFor};',
+        contents: readFileSync(args.path, 'utf8') + '\nexport {calculateSwissUt, previousSameSignResidencyFor, signResidencyWindowFor};',
         resolveDir: path.dirname(args.path) }));
     } }]
   });
@@ -32,7 +32,7 @@ try {
     date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600);
   for (const at of ['2026-11-04T17:00:00Z', '2044-08-12T16:00:00Z', '2044-08-13T16:00:00Z', '2044-08-14T16:00:00Z', '2045-08-13T16:00:00Z', '2385-05-20T16:00:00Z', '2385-05-21T16:00:00Z', '1820-08-26T16:00:00Z', '1820-08-27T16:00:00Z']) {
     const response = { statusCode: 0, body: '', setHeader() {}, end(body: string) { this.body = body; } };
-    await actual.handler({ method: 'GET', url: `/api/sky?${new URLSearchParams({ at, lat: String(location.latitude), lon: String(location.longitude), timeZone: location.timeZone, version: 'tldrastro-calculation-v5', detail: 'full' })}` }, response);
+    await actual.handler({ method: 'GET', url: `/api/sky?${new URLSearchParams({ at, lat: String(location.latitude), lon: String(location.longitude), timeZone: location.timeZone, version: 'tldrastro-calculation-v6', detail: 'full' })}` }, response);
     assert.equal(response.statusCode, 200, `${at}: actual full Sky handler must succeed`);
     const { sky } = JSON.parse(response.body);
     assert.equal(sky.calculationProvenance.actualEphemeris, 'swiss');
@@ -70,7 +70,23 @@ try {
     if (at === '2044-08-13T16:00:00Z') assert(sky.dailyEvents.some((e: any) => e.type === 'aspect' && e.aspect === 'conjunction' && e.planets.includes('Jupiter') && e.planets.includes('Lilith')));
   }
 
-  for (const at of ['1800-01-01T12:00:00Z', '2399-12-31T12:00:00Z']) {
+  assert.equal(swiss.version(), '3.01.01');
+  // Independent native 3.01.01 reference at the 2026 and 2027 Earth-file boundaries.
+  for (const [jd, reference] of [[2461044.2562958347, 108.04282015150481], [2461409.5159247057, 241.72330669855384]]) {
+    const times = [-3, 0.5, 4].map(seconds => jd + seconds / 86400);
+    const [a, b, c] = times.map(t => swiss.calc_ut(t, swiss.SE_MOON, swiss.SEFLG_SWIEPH)[0]);
+    assert(Math.abs(b - reference) * 3600 < 0.0001);
+    assert(Math.abs(b - (a + (c-a) * (times[1]-times[0]) / (times[2]-times[0]))) * 3600 < 0.0001);
+  }
+  for (const at of ['1800-01-01T00:00:00Z', '2399-12-31T23:59:59Z']) {
+    const response = { statusCode: 0, body: '', setHeader() {}, end(body: string) { this.body = body; } };
+    const query = new URLSearchParams({at, lat: '40.7128', lon: '-74.006', timeZone: location.timeZone, version: 'tldrastro-calculation-v6', detail: 'full'});
+    await actual.handler({method: 'GET', url: '/api/sky?' + query}, response);
+    assert.equal(response.statusCode, 200, at);
+    const {sky} = JSON.parse(response.body);
+    assert.equal(sky.calculationProvenance.engineVersion, '3.01.01');
+    assert.equal(sky.dailyEvents, undefined, 'Never return a partial week as complete.');
+    assert.equal(sky.positions.length, ids.length + 1);
     const jd = julianDay(new Date(at));
     const expected = swiss.calc_ut(jd, 9, swiss.SEFLG_SWIEPH);
     const observed = actual.calculateSwissUt(swiss, jd, 9, swiss.SEFLG_SWIEPH);

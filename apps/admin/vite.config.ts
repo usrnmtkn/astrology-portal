@@ -2,7 +2,7 @@ import { memoryGraphReferencePlugin } from "../../scripts/memory-graph-reference
 import { adminLazyBoundaryManifestPlugin } from "../../scripts/admin-lazy-boundary-manifest-plugin.mjs";
 import { studioCoreEditorBoundaryPlugin } from "../../scripts/studio-core-editor-boundary-plugin.mjs";
 import { lunationReaderContractPlugin } from '../../scripts/lunation-reader-contract-plugin.mjs';
-import { browserOnlySwissEphemerisPlugin, trimSwissEphemerisWebDataPlugin, serveFullSwissEphemerisDataInDevPlugin, versionedSwissAssetsPlugin } from "../web/vite.config";
+import { browserOnlySwissEphemerisPlugin, versionedSwissAssetsPlugin } from "../web/vite.config";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { appStartupHtmlPlugin } from "../../scripts/app-startup-html-plugin.mjs";
@@ -134,13 +134,13 @@ export default defineConfig(({ command, mode }) => {
   };
 
   return {
-    plugins: [startupPartition, lunationReaderContractPlugin(), studioCoreEditorBoundaryPlugin(), adminLazyBoundaryManifestPlugin(repoRoot), memoryGraphReferencePlugin(), appStartupHtmlPlugin(), deploymentAssetsPlugin(), localApiRoutePlugin(), browserOnlySwissEphemerisPlugin(), trimSwissEphemerisWebDataPlugin(), serveFullSwissEphemerisDataInDevPlugin(), versionedSwissAssetsPlugin(), {
+    plugins: [startupPartition, lunationReaderContractPlugin(), studioCoreEditorBoundaryPlugin(), adminLazyBoundaryManifestPlugin(repoRoot), memoryGraphReferencePlugin(), appStartupHtmlPlugin(), deploymentAssetsPlugin(), localApiRoutePlugin(), browserOnlySwissEphemerisPlugin(), versionedSwissAssetsPlugin(), {
       name: "studio-swiss-ephemeris-assets",
       generateBundle() {
         for (const name of ["swisseph.wasm", "swisseph.data"]) this.emitFile({ type: "asset", fileName: `wasm/${name}`, source: readFileSync(resolve(repoRoot, "apps/web/public/wasm", name)) });
       }
     }, react()],
-    worker: { format: "es", plugins: () => [deploymentAssetsPlugin(), browserOnlySwissEphemerisPlugin(), trimSwissEphemerisWebDataPlugin()] },
+    worker: { format: "es", plugins: () => [deploymentAssetsPlugin(), browserOnlySwissEphemerisPlugin()] },
     assetsInclude: ["**/*.wasm"],
     define: {
       __LOCAL_CONTENT_GENERATION_SECRET__: JSON.stringify(localContentSecret)

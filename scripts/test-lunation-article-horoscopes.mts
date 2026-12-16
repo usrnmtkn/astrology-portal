@@ -110,6 +110,16 @@ try {
     { from: 'Sun', to: 'Venus', orb: 0.5 }, { from: 'Moon', to: 'Mars', orb: 0.5 }
   ]).map(entry => `${entry.from}/${entry.to}`), ['Moon/Mars', 'Sun/Venus', 'Sun/Saturn'],
     'Lunar aspects use calculated separation, with Moon priority at equal orbs.');
+  const opposition = { from: "Sun", to: "Moon", separation: 179.9999, exactAngle: 180, orb: 0 };
+  const solar = { from: "Sun", to: "Pluto", separation: 90.3306, exactAngle: 90, orb: 0.3 };
+  const lunar = { from: "Moon", to: "Pluto", separation: 89.6693, exactAngle: 90, orb: 0.3 };
+  for (const contacts of [[solar, lunar], [lunar, solar]]) {
+    assert.deepEqual(reader.lunationAspectCandidates([...contacts, opposition]), [opposition, lunar, solar],
+      "Full Moon squares tied within the event sampling precision retain Moon priority.");
+  }
+  assert.equal(reader.lunationAspectCandidates([lunar, solar])[0], solar, "Without opposition, retain the measured separation.");
+  assert.equal(reader.lunationAspectCandidates([opposition, {...lunar, separation:89.66}, solar])[1], solar,
+    "A genuinely closer Sun contact ranks first.");
   const identity = lunationHoroscopeIdentities("full-moon", "taurus")[0];
   assert.equal(isLunationHoroscopeKey(identity.contentKey), true);
   assert.equal(contentWiringStatus({ content_key: identity.contentKey, lane: "reference" }).state, "connected");
