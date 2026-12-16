@@ -369,8 +369,14 @@ try {
   assert.equal(reading.start, date);
   const schedule = reading.planetarySchedule;
   const expected = await calendarPlanetaryDay(date, options.timeZone, city, true);
-  assert.deepEqual(schedule.cycles.map(({ time, range, zone, weekday, ...hour }) => hour), expected.cycles);
+  assert.deepEqual(schedule.cycles.map(({ time, range, zone, weekday, display, ...hour }) => hour), expected.cycles);
   assert(schedule.cycles.every(hour => hour.startSign && hour.weekday));
+  const firstHour = schedule.cycles.find(hour => hour.planetaryDate === date)!;
+  assert.equal(firstHour.display.day, "Sunday, Sun day");
+  assert.equal(firstHour.display.position, "Sun in Scorpio at " + firstHour.time);
+  assert.match(firstHour.display.duration, /^Day hour 1 of 12 · [0-9]+ min$/u);
+  assert.match(firstHour.display.following!, /^Venus hour follows · /u);
+  assert.match(firstHour.display.next!, /^Next Sun hour · /u);
   assert(schedule.cycles.some(hour => hour.ruler === "Sun" && hour.startSign === "Scorpio" && hour.weekday === "Sun"));
   assert(schedule.cycles.some(hour => /EDT – .* EST$/u.test(hour.range)), "fall-back range labels both offsets");
   assert(schedule.cycles.every(hour => hour.time && hour.zone && hour.range));

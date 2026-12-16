@@ -9,11 +9,6 @@ import type { PlanetarySchedule } from "../../../../../api/_lib/calendar-planeta
 
 type Hour = PlanetarySchedule["cycles"][number];
 
-function localStart(hour: Hour, other: Hour) {
-  const day = other.weekday !== hour.weekday ? other.weekday + " " : "";
-  return day + other.time + (other.zone !== hour.zone ? " " + other.zone : "");
-}
-
 function HourTags({ labels, remaining }: { labels: string[]; remaining?: number }) {
   if (!remaining && !labels.length) return null;
   return <span className="planetary-tags">
@@ -52,8 +47,7 @@ function HourGroup({ hours, schedule, current, now, location, visible, onToggle 
         const active = hour === current;
         const open = expanded === undefined ? active : expanded === hour.start;
         const remaining = active ? Math.ceil((Date.parse(hour.end) - now) / 60000) : undefined;
-        const next = schedule.cycles.find(other => other.start > hour.start && other.ruler === hour.ruler);
-        const following = schedule.cycles.find(other => other.start === hour.end);
+        const display = hour.display;
         const aspects = schedule.aspects.filter(event => {
           const at = Date.parse(event.startsAt);
           return at >= Date.parse(hour.start) && at < Date.parse(hour.end);
@@ -74,7 +68,7 @@ function HourGroup({ hours, schedule, current, now, location, visible, onToggle 
             </span>
             <ChevronDown aria-hidden="true" />
             <HourTags labels={schedule.activities[hour.ruler]} remaining={remaining} />
-            {open && hour.startSign && <span className="planetary-row__reading">{hour.ruler} in {hour.startSign} at {hour.time}</span>}
+            {open && display?.position && <span className="planetary-row__reading">{display.position}</span>}
             {aspects.map(({ aspect, title, startsAt, body }) => <Fragment key={title + startsAt}>
               <span className="planetary-row__aspect">
                 <AspectBadge aspect={aspect} />
@@ -83,10 +77,10 @@ function HourGroup({ hours, schedule, current, now, location, visible, onToggle 
               {open && body && <span className="planetary-row__reading"><FormattedText text={body} /></span>}
             </Fragment>)}
             {open && <span className="planetary-row__detail">
-              <span>{day ? "Day" : "Night"} hour {hours.indexOf(hour) + 1} of 12 · {Math.round((Date.parse(hour.end) - Date.parse(hour.start)) / 60000)} min</span>
+              <span>{display?.duration}</span>
               <span>{location} · {hour.zone}</span>
-              {following && <span className="planetary-row__next">{following.ruler} hour follows · {localStart(hour, following)}</span>}
-              {next && <span>Next {hour.ruler} hour · {localStart(hour, next)}</span>}
+              {display?.following && <span className="planetary-row__next">{display.following}</span>}
+              {display?.next && <span>{display.next}</span>}
             </span>}
           </button>
           {open && copy && <div id={readingId} className="planetary-writeup">
@@ -128,7 +122,6 @@ export function CalendarPlanetaryHours({ date, timeZone, location, schedule, hea
   const visiblePeriod = selectedPeriod === undefined ? activePeriod : selectedPeriod;
   const hours = schedule.cycles.filter(hour => hour.planetaryDate === cycleDate);
   const first = hours[0];
-  const weekday = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long" }).format(Date.parse(first.start));
 
   useEffect(() => {
     // Tick at the countdown boundary, including unequal hours and sunrise.
@@ -152,7 +145,7 @@ export function CalendarPlanetaryHours({ date, timeZone, location, schedule, hea
         onClick={() => { setNow(Date.now()); setSelectedPeriod(undefined); setFromSunrise(false); setOpen(true); }}>
         <span className="planetary-summary__glyph" aria-hidden="true">{pointGlyph(current?.ruler ?? first.ruler)}</span>
         <span className="planetary-summary__copy">
-          <span className="planetary-eyebrow">{current ? "Planetary Hour" : `${weekday}, ${first.ruler} day`}</span>
+          <span className="planetary-eyebrow">{current ? "Planetary Hour" : first.display?.day}</span>
           <span className="planetary-summary__title"><strong>{current ? `${current.ruler} hour` : "Planetary hours"}</strong></span>
           {current && <HourTags labels={schedule.activities[current.ruler]} />}
         </span>
@@ -170,7 +163,7 @@ export function CalendarPlanetaryHours({ date, timeZone, location, schedule, hea
             dragStart.current = null;
           }} />
         <h2 tabIndex={-1} id={titleId}><strong>Planetary Hours</strong></h2>
-        <div className="planetary-subtitle">{weekday}, {first.ruler} day</div>
+        <div className="planetary-subtitle">{first.display?.day}</div>
         <button className="modal-close" type="button" aria-label="Close planetary hours" onClick={() => setOpen(false)}>
           <X aria-hidden="true" size={18} />
         </button>
