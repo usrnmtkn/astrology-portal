@@ -269,6 +269,7 @@
 
 .planetary-row .planetary-tags,
 .planetary-row__aspect,
+.planetary-row__reading,
 .planetary-row__detail {
   grid-column: 2 / -1;
   min-width: 0;
@@ -299,6 +300,50 @@
   width: var(--calendar-phase-emoji);
   height: var(--calendar-phase-emoji);
   font-size: var(--type-compact-row-size);
+}
+
+.planetary-entry { min-width: 0; }
+.planetary-entry:has(.planetary-writeup) {
+  background: var(--surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.planetary-writeup {
+  padding: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--line-strong);
+  color: var(--calendar-ink);
+}
+
+.planetary-writeup h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-section-heading-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-title);
+}
+
+.planetary-writeup h4:not(:first-child) { margin-top: var(--space-5); }
+.planetary-writeup h5 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-row-value);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-meta);
+}
+
+.planetary-intro { margin: 0; padding-top: var(--space-4); }
+.planetary-writeup p { margin: 0; }
+.planetary-intro,
+.planetary-writeup p,
+.planetary-row__reading {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .planetary-row__detail {

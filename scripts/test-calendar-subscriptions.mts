@@ -1,3 +1,4 @@
+import { verifyHourReadings } from "../tests/helpers/calendar-hour-readings.mts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { calendarSubscriptionFixture } from "../tests/helpers/calendar-subscription-fixture.js";
@@ -17,6 +18,7 @@ import { isHandoffKeyEvent } from "../apps/web/src/features/calendar/calendarHan
 import { verifyCalendar2027ApprovedReadings } from "../tests/helpers/calendar-2027-approved-copy.js";
 
 verifyCalendarFeedRuntimeImports();
+await verifyHourReadings();
 const fixture = await calendarSubscriptionFixture();
 const options = { include: ["key"], reminder: "At the time", timeZone: "America/New_York" };
 const owner = { authorization: "Bearer fixture-owner" };
@@ -249,11 +251,27 @@ try {
   await fixture.db.query("insert into content_publications(content_key,state,revision,row_id,row_updated_at,updated_at) select content_key,'live',1,id,updated_at,updated_at from generated_interpretations where id=$1", [lunarRowId]);
   const lunarReadingPath = readingPath(lunar.id, calendarLocalDateKey(lunar.startsAt, options.timeZone));
   assert.equal((await fixture.invoke(lunarReadingPath)).json().reading.body, lunarBody, "The linked reading preserves the entire lunation-specific source");
+  const city = { latitude: 40.7128, longitude: -74.006, label: "New York" };
+  const lunarDate = calendarLocalDateKey(lunar.startsAt, options.timeZone);
+  const localDay = await calendarPlanetaryDay(lunarDate, options.timeZone, city);
+  const sunrise = localDay.cycles.find(hour => hour.planetaryDate === lunarDate)!.start;
+  // Exercise the adjacent civil date in the sunrise-to-sunrise schedule.
+  const adjacent = shiftCalendarDate(lunarDate, lunar.startsAt < sunrise ? -1 : 1);
+  const adjacentPath = readingPath("daily-" + adjacent, adjacent) + "&" + new URLSearchParams(calendarLocationParams(city));
+  async function scheduledAspect() {
+    const response = await fixture.invoke(adjacentPath);
+    assert.equal(response.status, 200);
+    const match = response.json().reading.planetarySchedule.aspects.find((event: { startsAt: string }) => event.startsAt === lunar!.startsAt);
+    assert(match, "An exact contact remains visible even if its copy is unavailable");
+    return match;
+  }
+  assert.equal((await scheduledAspect()).body, lunarBody, "The hour carries the complete, unedited reading for the actual contact");
   const lunarFeed = (await fixture.invoke(`/feed/${allSub.token}.ics`)).body.replace(/\r\n /gu, "");
   const lunarEntry = lunarFeed.split("BEGIN:VEVENT").find(entry => entry.includes(`event=${encodeURIComponent(lunar.id)}`));
   assert(lunarEntry?.includes(`DESCRIPTION:${escapeCalendarText(lunarBody)}`), "The actual ICS uses the complete Calendar lunation-specific reading");
   await fixture.db.query("update content_publications set state='retired',revision=revision+1 where content_key=$1", [lunarKey]);
   assert.equal((await fixture.invoke(lunarReadingPath)).json().reading.body, "", "A request-scoped retirement cannot revive generic or older lunar copy");
+  assert.equal((await scheduledAspect()).body, undefined, "A retired passage stays out of the hour");
   const events2028 = await getCalendarSubscriptionEvents(2028);
   const newYearMoon = events2028.find(event => event.title === "Moon conjunction Lilith" && event.startsAt.startsWith("2028-01-01"))!;
   assert(newYearMoon && Math.abs(Date.parse(newYearMoon.startsAt) - Date.parse("2028-01-01T03:52:00Z")) <= 2000);
@@ -294,7 +312,6 @@ try {
   const phaseKey = "fallback-hook/moon-phase/first-quarter";
   const retiredPhase = new Map([[phaseKey, { content_key: phaseKey, state: "retired", revision: 1 } as any]]);
   assert.equal(calendarFeedCopyReader(retiredPhase).eventBody(quarter, options.timeZone, events2027), "", "Retired quarter copy cannot reappear through a bundled fallback");
-  const city = { latitude: 40.7128, longitude: -74.006, label: "New York" };
   // Gadbury's Diary for 1694 and Simotta's Theater of the Planetary Houres
   // give the weekday rulers and continue the sequence through sunset.
   const bookTable = [
@@ -352,9 +369,18 @@ try {
   assert.equal(reading.start, date);
   const schedule = reading.planetarySchedule;
   const expected = await calendarPlanetaryDay(date, options.timeZone, city, true);
-  assert.deepEqual(schedule.cycles.map(({ time, range, zone, ...hour }) => hour), expected.cycles);
+  assert.deepEqual(schedule.cycles.map(({ time, range, zone, weekday, display, ...hour }) => hour), expected.cycles);
+  assert(schedule.cycles.every(hour => hour.startSign && hour.weekday));
+  const firstHour = schedule.cycles.find(hour => hour.planetaryDate === date)!;
+  assert.equal(firstHour.display.day, "Sunday, Sun day");
+  assert.equal(firstHour.display.position, "Sun in Scorpio at " + firstHour.time);
+  assert.match(firstHour.display.duration, /^Day hour 1 of 12 · [0-9]+ min$/u);
+  assert.match(firstHour.display.following!, /^Venus hour follows · /u);
+  assert.match(firstHour.display.next!, /^Next Sun hour · /u);
+  assert(schedule.cycles.some(hour => hour.ruler === "Sun" && hour.startSign === "Scorpio" && hour.weekday === "Sun"));
   assert(schedule.cycles.some(hour => /EDT – .* EST$/u.test(hour.range)), "fall-back range labels both offsets");
   assert(schedule.cycles.every(hour => hour.time && hour.zone && hour.range));
+  assert.equal(Object.keys(schedule.readings.rulers).length, 7);
   assert.deepEqual(schedule.activities.Mercury, ["Writing and trade", "Writing"]);
   assert.deepEqual(schedule.activities.Venus, ["Courtship", "Art and music", "Leisure"]);
   assert.deepEqual(schedule.activities.Moon, []);
@@ -364,12 +390,35 @@ try {
   assert.equal(expected.cycles.at(-1)?.ruler, cycle[23].ruler);
   assert(schedule.aspects.length > 0);
   for (const aspect of schedule.aspects) {
-    assert.deepEqual(Object.keys(aspect).sort(), ["aspect", "startsAt", "title"]);
+    const { body, timing, ...contact } = aspect;
+    if (timing) assert(timing.heading && timing.body && !timing.body.includes("{{"));
+    assert.deepEqual(Object.keys(contact).sort(), ["aspect", "startsAt", "title"]);
+    if (body !== undefined) assert(body.trim() && !body.includes("{{"));
     assert(aspect.startsAt >= schedule.cycles[0].start && aspect.startsAt < cycle[23].end);
   }
   assert.match(reading.body, /Courtship · Venus hours/u);
   assert.match(reading.body, /Leisure · Venus hours/u);
   assert(!/\b(?:Moon|Mars|Sun|Neptune) hours|\{\{/u.test(reading.body));
+  // The actual handler, local solar hours and Swiss event feed, not a
+  // title-only fixture. A real aspect can have no matching hour passage.
+  for (const [day, instant, ruler, heading] of [
+    ["2027-01-16", "2027-01-16T21:37", "Venus", "🟠 Challenging · Venus square Mars"],
+    ["2027-01-18", "2027-01-19T00:38", "Moon", undefined],
+    ["2027-01-18", "2027-01-19T01:01", "Moon", "🟠 Challenging · Moon square Mars"],
+    ["2027-05-08", "2027-05-08T17:04", "Moon", "🟢 Harmonious · Moon sextile Jupiter"],
+    ["2027-05-08", "2027-05-08T19:37", "Jupiter", undefined],
+    ["2027-09-19", "2027-09-20T00:28", "Mars", "🟢 Harmonious · Mars sextile Jupiter"],
+    ["2026-08-17", "2026-08-17T16:15", "Venus", undefined], // Void Moon and approaching Saturn opposition
+    ["2027-02-19", "2027-02-19T14:56", "Saturn", undefined] // Saturn in fall
+  ] as const) {
+    const result = await fixture.invoke(readingPath("daily-" + day, day) + "&" + params);
+    assert.equal(result.status, 200);
+    const plan = result.json().reading.planetarySchedule as typeof schedule;
+    const hit = plan.aspects.find(a => a.startsAt.startsWith(instant));
+    assert(hit, instant);
+    assert.equal(plan.cycles.find(h => h.start <= hit.startsAt && h.end > hit.startsAt)?.ruler, ruler);
+    assert.equal(hit.timing?.heading, heading, instant);
+  }
   const planningEntry = dailyEntries.find(entry => entry.includes(`UID:${id}@tldrastro`));
   assert(planningEntry?.includes(escapeCalendarText(calendarFeedDescription(reading.body, reading.url))));
   const overlapDate = "2026-08-13";
