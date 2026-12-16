@@ -1,4 +1,4 @@
-import { planetaryHourReadings, planetaryHourContacts } from "../../src/shared/features/calendar/calendarPlanetaryHourReadings";
+import { planetaryHourReadings, planetaryHourContacts } from "../../api/_lib/calendar-planetary-hour-readings";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import calendarHandler from "../../api/calendar";

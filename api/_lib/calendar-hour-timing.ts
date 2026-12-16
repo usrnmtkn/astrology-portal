@@ -1,10 +1,33 @@
-import { calendarHourSky, type LunarCalendarEvent } from "../../apps/web/src/services/ephemeris.js";
+import { getAstrodienstSky, type LunarCalendarEvent } from "../../apps/web/src/services/ephemeris.js";
 import { planetSignDebilities } from "../../apps/web/src/services/planetSignDignity.mjs";
 import { chaldeanOrder, type CalendarPlanetaryHour, type HourRuler } from "../../src/shared/features/calendar/calendarPlanetaryHours.js";
-import { planetaryHourContacts, type HourContactReading } from "../../src/shared/features/calendar/calendarPlanetaryHourReadings.js";
+import { planetaryHourContacts, type HourContactReading } from "./calendar-planetary-hour-readings.js";
 
 export type HourFact = Pick<LunarCalendarEvent, "type" | "startsAt" | "endsAt" | "title" | "aspect" | "planets" | "fromSign" | "toSign">;
-type Sky = Awaited<ReturnType<typeof calendarHourSky>>;
+type Sky = Record<HourRuler, { sign: string; longitude: number; speed: number }>;
+
+// Only geocentric positions are needed here. The selected location already
+// determines the UTC sunrise/sunset boundaries. Use the existing core Swiss
+// snapshot, without the transit-window or daily-event scans.
+async function calendarHourSky(instant: string): Promise<Sky> {
+  const { positions } = await getAstrodienstSky(undefined, new Date(instant), {
+    includeTransitWindows: false, includeAspectTiming: false, includeDailyEvents: false
+  });
+  const sky = {} as Sky;
+  for (const planet of chaldeanOrder) {
+    const point = positions.find(p => p.planet === planet);
+    if (!point?.sign || point.longitude == null || point.speed == null) throw new Error("Missing planetary hour position");
+    sky[planet] = { sign: point.sign, longitude: point.longitude, speed: point.speed };
+  }
+  return sky;
+}
+
+export async function calendarHourPlacements<T extends Pick<CalendarPlanetaryHour, "ruler" | "start">>(hours: T[]) {
+  return Promise.all(hours.map(async hour => {
+    const sky = await calendarHourSky(hour.start);
+    return { ...hour, startSign: sky[hour.ruler].sign };
+  }));
+}
 
 // A contact belongs to just one sunrise-based interval. Local clock strings
 // can repeat, or round across a boundary, and are for display only.

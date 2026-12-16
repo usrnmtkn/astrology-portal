@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { planetarySchedule } from "../../api/_lib/calendar-planetary-planning";
 import { planetaryHourCycle } from "../../src/shared/features/calendar/calendarPlanetaryHours";
-import { calendarHourPlacements } from "../../apps/web/src/services/ephemeris";
+import { calendarHourPlacements } from "../../api/_lib/calendar-hour-timing";
 import { bundledPublications } from "../helpers/bundled-publications";
 
 // Dec 15 revised Day and Moon views on desktop, mobile web and standalone.

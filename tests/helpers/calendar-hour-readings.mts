@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { hourContact, timingForContact, type HourFact } from "../../api/_lib/calendar-hour-timing.js";
-import { planetaryHourContacts, planetaryHourReadings as copy } from "../../src/shared/features/calendar/calendarPlanetaryHourReadings.js";
+import { planetaryHourContacts, planetaryHourReadings as copy } from "../../api/_lib/calendar-planetary-hour-readings.js";
 import type { CalendarPlanetaryHour, HourRuler } from "../../src/shared/features/calendar/calendarPlanetaryHours.js";
 
 export async function verifyHourReadings() {

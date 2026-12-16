@@ -1,6 +1,6 @@
-import { calendarHourPlacements, getSolarDaylight } from "../../apps/web/src/services/ephemeris.js";
-import { planetaryHourReadings } from "../../src/shared/features/calendar/calendarPlanetaryHourReadings.js";
-import { timingForContact, type HourFact } from "./calendar-hour-timing.js";
+import { getSolarDaylight } from "../../apps/web/src/services/ephemeris.js";
+import { planetaryHourReadings } from "./calendar-planetary-hour-readings.js";
+import { calendarHourPlacements, timingForContact, type HourFact } from "./calendar-hour-timing.js";
 import { zonedDateTimeToUtc } from "../../apps/web/src/services/timezones.js";
 import type { CalendarLocation } from "../../src/shared/features/calendar/calendarSubscription.js";
 import { calendarActivityHourRules } from "../../src/shared/features/calendar/calendarActivityGuidance.js";

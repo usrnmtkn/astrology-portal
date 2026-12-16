@@ -1,4 +1,4 @@
-import type { HourRuler } from "./calendarPlanetaryHours.js";
+import type { HourRuler } from "../../src/shared/features/calendar/calendarPlanetaryHours.js";
 
 // Verbatim Calendar readings, 2026-12-16. The hour ruler and contact together
 // identify a passage. Never substitute names, signs or a different angle.
