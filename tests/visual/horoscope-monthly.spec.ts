@@ -8,7 +8,7 @@ import {createSeasonalPublicationFixture} from '../helpers/horoscope-publication
 
 test.use({timezoneId:'America/New_York'});
 
-async function monthlyFixture(page:Page,width:number,theme:string){
+async function monthlyFixture(page:Page,width:number,theme:string,advanceTimers=false){
   const child=fork(path.resolve('tests/helpers/sky-article-save-api.mts'),[],{env:{...process.env,HOROSCOPE_WRITER_FIXTURE:'1',ZODIAC_TEMPLATE_FIXTURE:'1'},execArgv:['--import','tsx'],stdio:['ignore','pipe','pipe','ipc']});
   let sequence=0,stderr='';const pending=new Map<number,{resolve:(v:any)=>void;reject:(e:Error)=>void}>();
   child.stderr?.on('data',value=>stderr+=value);
@@ -18,7 +18,9 @@ async function monthlyFixture(page:Page,width:number,theme:string){
    const location={label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'};
    const calendar=await getLunarCalendarMonth(location,new Date('2026-10-10T16:00:00Z'));
    await ready;await page.setViewportSize({width,height:1000});
-   await page.clock.setFixedTime(new Date('2026-10-10T12:00:00Z'));
+   const time=new Date('2026-10-10T12:00:00Z');
+   if(advanceTimers)await page.clock.install({time});
+   else await page.clock.setFixedTime(time);
    await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme);localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));if(!localStorage.getItem('tldrastro:horoscopeLocation'))localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},theme);
    const reader={mode:'normal',release:()=>{},hold:false};
    await routeStudioInventoryApi(page,{call,answer:async(route,url)=>{
@@ -272,9 +274,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
 
 for(const [width,theme] of [[390,'dark'],[1440,'light'],[390,'light'],[1440,'dark']] as const){
  test(`Monthly sign readings: plan, publish, switch and reload ${width} ${theme}`,async({page})=>{
-  // This path waits for the normal poll interval for all 27 simulated operations.
-  test.setTimeout(300000);
-  const {child}=await monthlyFixture(page,width,theme);
+  const {child}=await monthlyFixture(page,width,theme,true);
   try{
    await page.goto('/admin/content#horoscopes');
    const studio=page.getByRole('region',{name:'Horoscope editions'});
@@ -289,7 +289,14 @@ for(const [width,theme] of [[390,'dark'],[1440,'light'],[390,'light'],[1440,'dar
    await expect(button('Generate 13 drafts')).toBeDisabled();
    await studio.getByLabel('I approve this writing plan for generation.').check();
    await button('Generate 13 drafts').click();
-   await expect(studio.getByText('13/13 readings ready',{exact:false})).toBeVisible({timeout:230000});
+   // Advance the browser clock through provider polling. The UI still makes
+   // every request, saves each review and renders all thirteen completed rows.
+   const completed=studio.getByText('13/13 readings ready',{exact:false});
+   await expect.poll(async()=>{
+    await page.clock.fastForward(3100);
+    return completed.isVisible();
+   },{intervals:[200],timeout:120000}).toBe(true);
+   await expect(completed).toBeVisible();
    await studio.getByRole('group',{name:'Readings by sign'}).getByRole('button',{name:'Pisces'}).click();
    await button('Continue to publish').click();
    await expect(button('Publish edition')).toBeDisabled();
