@@ -13967,13 +13967,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
           menuOpen={menuOpen} menuRef={menuTriggerRef}
           onMenu={() => {
             setMobileSkyControlsOpen(false);
-            setMenuOpen((isOpen) => {
-              if (!isOpen && userProfile) {
-                preloadYouExperience();
-                preloadFriendsExperience();
-              }
-              return !isOpen;
-            });
+            setMenuOpen(isOpen => !isOpen);
           }}
           menu={menuOpen && <PortalSiteMenu
             skyActive={isTodayMode && routeIssue !== "page"} navigationMode={navigationMode}

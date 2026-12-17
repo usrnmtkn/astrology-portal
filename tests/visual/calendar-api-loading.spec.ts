@@ -191,3 +191,31 @@ for (const width of [390, 1440]) test(`Calendar reveals downstream actions with 
     await expect(page.getByRole('dialog')).toBeVisible();
   } finally { release(); }
 });
+
+test('Direct Calendar starts both modules while App is pending and keeps the base styles first', async ({ page }) => {
+  await bundledPublications(page);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  const requested = new Set<string>();
+  page.on('request', request => {
+    const match = new URL(request.url()).pathname.match(/^\/assets\/(App|CalendarRoute|LunarCalendar)-[^/]+\.js$/);
+    if (match) requested.add(match[1]);
+  });
+  await page.route(/\/assets\/App-[^/]+\.js(?:\?|$)/, async route => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.goto('/#calendar?view=day', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => [...requested].sort()).toEqual(['App', 'CalendarRoute', 'LunarCalendar']);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole('region', { name: 'Lunar calendar', exact: true })).toBeVisible();
+  const styles = await page.locator('link[rel="stylesheet"]').evaluateAll(links =>
+    links.map(link => new URL((link as HTMLLinkElement).href).pathname));
+  const base = styles.findIndex(path => path.startsWith('/assets/styles-'));
+  expect(base).toBeGreaterThanOrEqual(0);
+  expect(styles.findIndex(path => path.startsWith('/assets/CalendarRoute-'))).toBeGreaterThan(base);
+  expect(styles.findIndex(path => path.startsWith('/assets/lunar-calendar-'))).toBeGreaterThan(base);
+});

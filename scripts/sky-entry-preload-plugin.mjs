@@ -65,8 +65,37 @@ export function skyEntryPreloadPlugin(env = process.env) {
           && Object.keys(chunk.modules ?? {}).some(id => id.endsWith("/fallbackArchitectureV3/bundled-sky-placement-rows-v3.json")));
         if (!placements) throw new Error("Sky preload could not locate the built placement rows.");
         visit(placements.fileName);
+        // Direct Calendar visits otherwise wait for App before discovering
+        // both route modules. Only hint JS here. Vite still owns CSS order,
+        // module execution, and error handling when the route actually opens.
+        const calendarFiles = [app.fileName, ...["/routes/CalendarRoute.tsx", "/features/calendar/LunarCalendar.tsx"].map(id => {
+          const entry = Object.values(bundle).find(chunk => chunk.type === "chunk" && chunk.facadeModuleId?.endsWith(id));
+          if (!entry) throw new Error(`Calendar preload could not locate ${id}.`);
+          return entry.fileName;
+        })].map(file => deploymentAssetUrl(file, env));
         return [{ tag: "script", injectTo: "head-prepend", children:
-          `(()=>{if(location.pathname!=="/"||!(${isInitialSkyReaderHash.toString()})(location.hash))return;const boot=${JSON.stringify(bootstrapFiles)};const files=(${canOpenPreparedSky.toString()})()?${JSON.stringify(preparedFiles)}:!location.hash||/^#\\/?sky\\/?$/.test(location.hash)?${JSON.stringify(appFiles)}:${JSON.stringify([...files].map(file => deploymentAssetUrl(file, env)))};const preload=(items,priority)=>{for(const file of items){const href="/"+file;if([...document.querySelectorAll('link[rel="modulepreload"]')].some(link=>link.getAttribute("href")===href))continue;const link=document.createElement("link");link.rel="modulepreload";link.crossOrigin="";link.fetchPriority=priority;link.href=href;document.head.appendChild(link);}};preload(boot,"high");window.addEventListener("tldr:sky-bootstrap-started",()=>{const style=document.createElement("link");style.rel="preload";style.as="style";style.crossOrigin="";style.fetchPriority="high";style.href="/${deploymentAssetUrl(readerStyles.fileName, env)}";document.head.appendChild(style);preload(files,"low");},{once:true});})();`
+          `(()=>{
+            if(location.pathname!=="/")return;
+            const preload=(items,priority)=>{
+              const seen=new Set(Array.from(document.querySelectorAll('link[rel="modulepreload"]'),link=>link.getAttribute("href")));
+              for(const file of items){
+                const href="/"+file;
+                if(seen.has(href))continue;
+                seen.add(href);
+                const link=document.createElement("link");
+                link.rel="modulepreload";link.crossOrigin="";link.fetchPriority=priority;link.href=href;
+                document.head.appendChild(link);
+              }
+            };
+            if(/^#\\/?calendar(?:[/?]|$)/.test(location.hash)){
+              const params=new URL(location.href).searchParams;
+              if(!params.has("code")&&params.get("auth")!=="login")preload(${JSON.stringify(calendarFiles)},"auto");
+              return;
+            }
+            if(!(${isInitialSkyReaderHash.toString()})(location.hash))return;
+            const boot=${JSON.stringify(bootstrapFiles)};const files=(${canOpenPreparedSky.toString()})()?${JSON.stringify(preparedFiles)}:!location.hash||/^#\\/?sky\\/?$/.test(location.hash)?${JSON.stringify(appFiles)}:${JSON.stringify([...files].map(file => deploymentAssetUrl(file, env)))};
+            preload(boot,"high");window.addEventListener("tldr:sky-bootstrap-started",()=>{const style=document.createElement("link");style.rel="preload";style.as="style";style.crossOrigin="";style.fetchPriority="high";style.href="/${deploymentAssetUrl(readerStyles.fileName, env)}";document.head.appendChild(style);preload(files,"low");},{once:true});
+          })();`
         }, {tag:"script",injectTo:"head-prepend",children:primer.outputFiles[0].text}, { tag: "script", injectTo: "head-prepend", children:
           `if(location.pathname==="/"&&(${isInitialSkyReaderHash.toString()})(location.hash)&&!new URL(location.href).searchParams.has("code"))void import("/${deploymentAssetUrl(bootstrap.fileName, env)}").catch(()=>{});`
         }];
