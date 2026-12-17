@@ -253,3 +253,30 @@ test('guest profile button opens sign-up', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create an account', exact: true })).toBeVisible();
 });
+
+test('Opening a saved reader menu waits for intent before loading You and Friends', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('tldrastro:userProfile', JSON.stringify({
+      id: 'header-fixture', name: 'Synthetic Reader', email: 'header@example.test', provider: 'email', charts: [],
+    }));
+  });
+  await page.route('**/api/content-reader', route => route.fulfill({
+    json: { schema: READER_ROW_SCHEMA, rows: [], publications: [], nextCursor: null },
+  }));
+  const requested = new Set<string>();
+  page.on('request', request => {
+    const match = new URL(request.url()).pathname.match(/^\/assets\/(YouPage|FriendsRoute|FriendsWorkspaceShell|ManualChartsPanel)-[^/]+\.js$/);
+    if (match) requested.add(match[1]);
+  });
+  await page.goto('/learn');
+  await page.getByRole('button', { name: 'Open menu', exact: true }).press('Enter');
+  const you = page.getByRole('menuitem', { name: 'You', exact: true });
+  await expect(you).toBeVisible();
+  await expect(page.locator('.profile-nav-button .profile-avatar')).toHaveText('SR');
+  expect([...requested]).toEqual([]);
+  await you.focus();
+  await expect.poll(() => [...requested]).toEqual(['YouPage']);
+  await page.getByRole('menuitem', { name: 'Friends', exact: true }).hover();
+  await expect.poll(() => [...requested].sort()).toEqual(['FriendsRoute', 'FriendsWorkspaceShell', 'ManualChartsPanel', 'YouPage']);
+});

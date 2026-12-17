@@ -13,6 +13,8 @@ import { appStartupHtmlPlugin } from "./app-startup-html-plugin.mjs";
 const preloadPlugin = skyEntryPreloadPlugin();
 const chunk = (fileName, imports, extra = {}) => ({ type: "chunk", fileName, imports, ...extra });
 const bundle = {
+  "assets/calendar.js": chunk("assets/calendar.js", [], { facadeModuleId: "/repo/apps/web/src/routes/CalendarRoute.tsx" }),
+  "assets/lunar.js": chunk("assets/lunar.js", [], { facadeModuleId: "/repo/apps/web/src/features/calendar/LunarCalendar.tsx" }),
   "assets/styles-test.css": {type:"asset",fileName:"assets/styles-test.css"},
   "assets/bootstrap.js": chunk("assets/bootstrap.js", ["assets/sky-api.js", "assets/publications.js"], { facadeModuleId: "/repo/apps/web/src/initialSkyBootstrap.ts" }),
   "assets/sky-api.js": chunk("assets/sky-api.js", ["assets/bootstrap.js"], { modules: { "/repo/apps/web/src/services/skyApi.ts": {} } }),
@@ -35,23 +37,28 @@ const bundle = {
 const [hint] = preloadPlugin.transformIndexHtml.handler("", { bundle });
 for (const [pathname, hash, expected, mode = null] of [
   ["/", "", 7], ["/", "#sky", 7], ["/", "#/sky/", 7], ["/", "#sky", 7, "member"], ["/", "#sky/placement/sun/virgo", 8], ["/", "#sky/placement/north-node", 8], ["/", "#sky/retrograde/venus", 8], ["/", "#sky/archive/sun/virgo/2026", 0], ["/", "#sky/placement/sun/virgo/extra", 0],
-  ["/admin/content", "#sky", 0], ["/", "#calendar", 0], ["/", "#you", 0]
+  ["/admin/content", "#sky", 0], ["/", "#you", 0]
 ]) {
   const links = [];
   const listeners = [];
+  let scans = 0;
   const localStorage = { getItem: key => key === "tldrastro:portalMode" ? mode : null, length: 0 };
   runInNewContext(hint.children, {
     URL, localStorage, sessionStorage: { length: 0 }, location: { pathname, hash, href: `https://example.test${pathname}${hash}` }, window: {
     localStorage,
     addEventListener(name, listener, options) { assert.equal(name, "tldr:sky-bootstrap-started"); assert.equal(options.once, true); listeners.push(listener); }
   }, document: {
-    querySelectorAll: () => links, createElement: () => ({ getAttribute(name) { return this[name]; } }),
+    querySelectorAll: () => { scans++; return links.filter(link => link.rel === "modulepreload"); }, createElement: () => ({ getAttribute(name) { return this[name]; } }),
     head: { appendChild: link => links.push(link) }
   } });
   assert.equal(links.length, expected ? 3 : 0, `${pathname}${hash}: only the independent request graph starts first`);
   assert(links.every(link => link.fetchPriority === "high"));
+  // Another script may have discovered a dependency between the two waves.
+  if (expected) links.push({ rel: "modulepreload", href: "/assets/react.js", getAttribute(name) { return this[name]; } });
   for (const listener of listeners) listener();
+  assert.equal(scans, expected ? 2 : 0, "Scan existing module hints only once per preload wave.");
   const preloads = links.filter(link => link.rel === "modulepreload");
+  assert.equal(new Set(preloads.map(link => link.href)).size, preloads.length, "No duplicate module hints.");
   assert.equal(preloads.length, expected, `${pathname}${hash}: preload scope`);
   if (expected && (!hash || /^#\/?sky\/?$/u.test(hash))) {
     assert.equal(preloads.some(link => link.href.endsWith("/prepared.js")), mode === null);
@@ -75,6 +82,18 @@ assert.throws(() => preloadPlugin.transformIndexHtml.handler("", { bundle: witho
 
 const pinnedPlugin = skyEntryPreloadPlugin({ VERCEL_SKEW_PROTECTION_ENABLED: "1", VERCEL_DEPLOYMENT_ID: "dpl_sky_fixture" });
 const [pinnedHint, , pinnedBootstrap] = pinnedPlugin.transformIndexHtml.handler("", { bundle });
+for (const [path, direct] of [
+  ["/#calendar", true], ["/#/calendar?view=day", true], ["/?date=2026-10-02#calendar", true],
+  ["/#calendars", false], ["/admin/content#calendar", false], ["/?code=test#calendar", false], ["/?auth=login#calendar", false]
+]) {
+  const links = [];
+  runInNewContext(pinnedHint.children, { URL, location: new URL(path, "https://example.test"), document: {
+    querySelectorAll: () => [], createElement: () => ({}), head: { appendChild: link => links.push(link) }
+  } });
+  assert.deepEqual(links.map(link => link.href), direct
+    ? ["app", "calendar", "lunar"].map(name => `/assets/${name}.js?dpl=dpl_sky_fixture`) : [], path);
+  assert(links.every(link => link.rel === "modulepreload"), "Calendar leaves stylesheet insertion to Vite.");
+}
 const pinnedLinks = [], pinnedListeners = [];
 runInNewContext(pinnedHint.children, { URL, location: { pathname: "/", hash: "#sky", href: "https://example.test/#sky" }, window: {
   addEventListener(_name, listener) { pinnedListeners.push(listener); }
