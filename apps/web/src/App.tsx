@@ -10473,7 +10473,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       ? `live-${skyDateTimeFromInput(getInitialTransitDate(), initialLocationState.location, true).toISOString()}`
       : getInitialTransitDate()
   );
-  const initialCacheDetail = isTodayMode && !skyDetailRoutePathFromUrl() ? "placements" : "full";
+  const initialCacheDetail = (isTodayMode || mode === "calendar") && !skyDetailRoutePathFromUrl() ? "placements" : "full";
   const initialCachedSky = readCachedSkySnapshot(scopedSkySnapshotCacheKey(initialSkyCacheKey, initialCacheDetail))
     ?? (initialCacheDetail === "placements" ? readCachedSkySnapshot(initialSkyCacheKey) : null);
   const [initialFreshSky] = useState<SkySnapshot | null>(() => {
@@ -12449,7 +12449,10 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     };
   }, [skyStatus]);
 
-  const skyCalculationDetail = isTodayMode && !skyDetailRoutePath ? "placements" : "full";
+  // Calendar gets exact event times from its own full calendar response.
+  // Keep the position windows for season dates, and calculate Sky's extended
+  // aspect timing only when opening a detail that uses it.
+  const skyCalculationDetail = (isTodayMode || isCalendarMode) && !skyDetailRoutePath ? "placements" : "full";
   const skyUsesLiveClock = isTodayMode || mode === "calendar";
   const coreSkyDelayMs = mode === "profile" ? 500 : 0;
   useEffect(() => {

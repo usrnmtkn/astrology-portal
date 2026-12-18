@@ -244,8 +244,11 @@ test("Calendar cold mobile and desktop deliver controls and complete reading wit
         const page = await context.newPage();
         const calculationDownloads: string[] = [];
         const studioEditorDownloads: string[] = [];
+        const selectedSkyRequests: string[] = [];
         context.on("request", request => {
-          const path = new URL(request.url()).pathname;
+          const url = new URL(request.url());
+          const path = url.pathname;
+          if (path === "/api/sky" || path === "/api/sky-reader") selectedSkyRequests.push(path + ":" + url.searchParams.get("detail"));
           if (/^\/wasm\/(?:[a-f0-9]{16}\/)?swisseph\.(?:wasm|data)$/.test(path)) calculationDownloads.push(path);
           if (/\/assets\/studio-editor-tools-[^/]+\.js$/u.test(path)) studioEditorDownloads.push(path);
         });
@@ -297,6 +300,7 @@ test("Calendar cold mobile and desktop deliver controls and complete reading wit
           }))),
           contentType: 'application/json'
         });
+        expect(selectedSkyRequests).toEqual(["/api/sky:placements"]);
         expect(studioEditorDownloads).toEqual([]);
         expect(calculationDownloads.sort()).toEqual([
           expect.stringMatching(/^\/wasm\/[a-f0-9]{16}\/swisseph\.data$/),

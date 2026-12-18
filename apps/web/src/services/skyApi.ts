@@ -23,20 +23,24 @@ export function getSkyFromApi(location: LocationInput, date: Date, complete: boo
     lon: String(location.longitude), timeZone: location.timeZone || "UTC",
     version: ASTROLOGY_CALCULATION_CONTRACT.calculationVersion, detail });
   const key = params.toString();
-  let request = pending.get(key);
+  // Calendar needs placement facts, but resolves its own prose. Keep an
+  // in-flight Calendar request distinct from Sky's combined reader response.
+  const includeReader = detail === "placements" && (!globalThis.location || isInitialSkyReaderHash(globalThis.location.hash));
+  const requestKey = includeReader ? "reader:" + key : key;
+  let request = pending.get(requestKey);
   if (!request) {
-    const primedTransport = detail === "placements" ? takeInitialSkyTransport(key) : null;
+    const primedTransport = includeReader ? takeInitialSkyTransport(key) : null;
     request = withRequestDeadline(async signal => {
       let payload: { sky: SkySnapshot; initialReader?: unknown };
       try {
         if (primedTransport) payload = await primedTransport.request as typeof payload;
         else {
-          const response = await fetch(`/api/${detail === "placements" ? "sky-reader" : "sky"}?${key}`, { signal, priority: detail === "placements" ? "high" : "auto" });
+          const response = await fetch(`/api/${includeReader ? "sky-reader" : "sky"}?${key}`, { signal, priority: detail === "placements" ? "high" : "auto" });
           if (!response.ok) throw new Error("Sky API unavailable.");
           payload = await response.json();
         }
       } catch (error) {
-        if (detail !== "placements" || signal.aborted || isCancelled(error)) throw error;
+        if (!includeReader || signal.aborted || isCancelled(error)) throw error;
         const response = await fetch(`/api/sky?${key}`, { signal, priority: "high" });
         if (!response.ok) throw new Error("Sky API unavailable.");
         payload = await response.json();
@@ -52,7 +56,7 @@ export function getSkyFromApi(location: LocationInput, date: Date, complete: boo
         || complete && (!Array.isArray(sky.dailyEvents) || sky.positions.some(p => !p.transitStart || !p.transitEnd))) {
         throw new Error("Sky facts incomplete or mismatched.");
       }
-      if (detail === "placements" && await acceptInitialSkyReader(sky, payload.initialReader)) {
+      if (includeReader && await acceptInitialSkyReader(sky, payload.initialReader)) {
         const { admitInitialSkyReaderPublications } = await import("./contentPublications");
         admitInitialSkyReaderPublications();
         // The complete selected reading is known now. Prepare its existing
@@ -67,9 +71,9 @@ export function getSkyFromApi(location: LocationInput, date: Date, complete: boo
     }, error => {
       if (!isCancelled(error)) observeEphemerisHealth("sky-api", false);
       throw error;
-    }).finally(() => pending.delete(key));
-    pending.set(key, request);
-    if (detail === "placements") trackInitialSkyReaderRequest(request);
+    }).finally(() => pending.delete(requestKey));
+    pending.set(requestKey, request);
+    if (includeReader) trackInitialSkyReaderRequest(request);
   }
   return request.then(sky => ({ ...sky, location }));
 }
