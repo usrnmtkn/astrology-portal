@@ -61,6 +61,7 @@ const race=await Promise.all([call('generate',{requestHash:prep.requestHash,auth
 assert.deepEqual(race.map(v=>v.status).sort(),[202,409]);row=race.find(v=>v.status===202).row;assert.equal(calls,1);
 assert.deepEqual(request,{...prep.request,instructions:prep.instructions});assert(request.input.includes('Latest edit.'));assert(!request.instructions.includes('SPINE'));
 assert(request.instructions.includes(GHOSTWRITING_SKILL_INSTRUCTIONS));
+assert(request.instructions.includes('Avoid slogans and wordplay'));
 assert(request.instructions.includes('Today events and next-day events are separate'));
 assert(request.instructions.includes('current owner writing rules remain authoritative'));
 assert(!request.instructions.includes('Write one paragraph'));
