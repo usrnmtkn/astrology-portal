@@ -74,10 +74,10 @@ test('Calendar opens the complete void-of-course reading for a period that began
   const card = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
   const opening = 'The Moon is void of course in Taurus until it enters Gemini';
   await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(opening + '...');
-  const window = await card.locator('time').innerText();
+  const interval = await card.locator('time').innerText();
   await card.click();
   const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
-  await expect(detail.locator('.calendar-reading__meta')).toHaveText(window);
+  await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
   await expect(detail.locator('.calendar-reading__body')).toContainText(opening + '. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new.');
   await page.keyboard.press('Escape');
   await expect(detail).toHaveCount(0);
@@ -86,6 +86,26 @@ test('Calendar opens the complete void-of-course reading for a period that began
   await expect(card).toBeVisible();
   await card.click();
   await expect(detail.locator('.calendar-reading__body')).toContainText('before beginning something new.');
+});
+
+test('Calendar keeps both void periods on one day distinct', async ({ page }) => {
+  await page.addInitScript(value => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(value)), location);
+  await actualCalendarApi(page);
+  await page.goto('/?date=2026-08-13#calendar?view=day&date=2026-08-13');
+  const cards = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
+  await expect(cards).toHaveCount(2);
+  for (const [index, signs] of ['Leo until it enters Virgo', 'Virgo until it enters Libra'].entries()) {
+    const card = cards.nth(index);
+    await expect(card).toContainText(signs);
+    const interval = await card.locator('time').innerText();
+    await card.click();
+    const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
+    await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
+    await expect(detail.locator('.calendar-reading__body')).toContainText(signs);
+    await expect(detail.locator('.calendar-reading__body')).toContainText('before beginning something new.');
+    await page.keyboard.press('Escape');
+    await expect(detail).toHaveCount(0);
+  }
 });
 
 test('Calendar loads transit meanings when a newly selected day needs them', async ({ page }) => {

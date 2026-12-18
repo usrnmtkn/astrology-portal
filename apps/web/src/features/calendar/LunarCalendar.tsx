@@ -2542,7 +2542,8 @@ export function LunarCalendar({
   const seasonDaysLeft = seasonDaysAway == null ? null : Math.max(0, seasonDaysAway);
   const openEventReading = (event: LunarCalendarEvent) => {
     setReadingAsJournal(false);
-    if (onOpenTransit && (event.type === "aspect" || calendarSkyEventRoute(event))) {
+    // A void period belongs to the selected Calendar day, even when it began the night before.
+    if (onOpenTransit && event.type !== "void" && (event.type === "aspect" || calendarSkyEventRoute(event))) {
       setReadingEvent(null);
       setDaySlideoutOpen(false);
       onOpenTransit(event);

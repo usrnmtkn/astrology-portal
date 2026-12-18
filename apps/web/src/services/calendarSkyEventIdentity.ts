@@ -3,7 +3,7 @@ import type { LunarCalendarEvent } from "./ephemeris.js";
 const slug = (value: string) => value.trim().toLowerCase().replace(/\s+/gu, "-");
 
 function eventIdentity(event: LunarCalendarEvent) {
-  if (event.type === "aspect" || event.type === "void") return null;
+  if (event.type === "aspect") return null;
   const point = event.type === "lunation"
     ? /first quarter/iu.test(event.title) ? "first-quarter" : /last|third quarter/iu.test(event.title) ? "last-quarter"
       : /new moon/iu.test(event.title) ? "new-moon" : /full moon/iu.test(event.title) ? "full-moon" : ""
