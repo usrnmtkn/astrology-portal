@@ -37,7 +37,7 @@ for (const scenario of [
     await page.getByRole("button", { name: "Calendar", exact: true }).click();
   }
   const daysLeft = scenario.timeZone === "America/New_York" ? 8 : 9;
-  const season = page.getByRole("button", { name: `Virgo season · ${daysLeft}${scenario.width < 600 ? "D" : " days"} left`, exact: true });
+  const season = page.getByRole("button", { name: `Virgo season ${daysLeft} days left`, exact: true });
   await expect(season).toBeVisible({ timeout: 60_000 });
   await season.click();
   const reading = page.locator(".sky-detail-article");

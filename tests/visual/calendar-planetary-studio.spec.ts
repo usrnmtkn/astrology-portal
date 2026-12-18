@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { test, expect } from '@playwright/test';
 import { studioApiStore } from '../helpers/studio-api-store';
 import { routeStudioInventoryApi } from '../helpers/studio-inventory-route';
@@ -290,7 +291,7 @@ for(const {width,theme,summary} of governedProfiles){
         const card=page.locator('.calendar-day-events .calendar-stoic-card').filter({hasText:sample.event.title}).first();
         for(let reload=0;reload<2;reload++){
           if(reload)await page.reload();else await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
-          await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(summary||sample.body,{useInnerText:true,timeout:60000});
+          await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(summary || sample.body), { timeout: 60000 });
         }
         await card.click();const body=page.locator('.sky-detail-body .article-body-inner').first();
         await expect(body.locator('p')).toHaveText(paragraphs,{timeout:60000});

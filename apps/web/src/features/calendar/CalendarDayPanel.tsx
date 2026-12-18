@@ -372,7 +372,8 @@ export function CalendarDayPanel({
               const wide = isSeason || (!isSeason && rest.length % 2 === 1 && rest.at(-1) === card);
 
               const metaBelowTitle = embedded ? kind !== "void" : card.event.type === "aspect";
-              if (loading) return <StoicCardSkeleton key={card.event.id} wide={wide} moon={kind === "moon"} title={card.title} excerpt={card.excerpt} meta={card.meta} metaBelowTitle={metaBelowTitle} />;
+              const excerpt = embedded && card.excerpt ? calendarEventPreview(card.excerpt) : card.excerpt;
+              if (loading) return <StoicCardSkeleton key={card.event.id} wide={wide} moon={kind === "moon"} title={card.title} excerpt={excerpt} meta={card.meta} metaBelowTitle={metaBelowTitle} />;
 
               return (
                 <button
@@ -389,7 +390,7 @@ export function CalendarDayPanel({
                     <strong>{card.title}</strong>
                     {metaBelowTitle ? <time className="calendar-stoic-card__meta" dateTime={card.event.startsAt}>{card.meta}</time> : null}
                   </span>
-                  {card.excerpt ? <FormattedProse className="calendar-stoic-card__excerpt" text={embedded ? calendarEventPreview(card.excerpt) : card.excerpt} /> : null}
+                  {excerpt ? <FormattedProse className="calendar-stoic-card__excerpt" text={excerpt} /> : null}
                   <span className="calendar-stoic-card__cta">
                     {metaBelowTitle ? null : <time dateTime={card.event.startsAt}>{card.meta}</time>}
                     {!embedded && card.isKey ? <span className="calendar-stoic-card__key">⭐ Key</span> : null}

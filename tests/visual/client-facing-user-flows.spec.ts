@@ -3064,7 +3064,7 @@ test.describe("client-facing user flow case studies", () => {
     await page.goto("/#calendar?view=day&date=2026-09-20", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("region", { name: "Selected week", exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: "Month", exact: true })).toBeEnabled();
-    await page.locator("button.calendar-checkin-card").click();
+    await page.locator("button.calendar-entry-button").click();
     const editor = page.getByRole("dialog", { name: "Check-in", exact: true });
     for (let step = 0; step < 3; step++) await editor.getByRole("button", { name: "Next", exact: true }).click();
     await editor.locator("textarea").fill("Keep this private draft during recovery.");
@@ -3097,7 +3097,7 @@ test.describe("client-facing user flow case studies", () => {
       ? route.fulfill({ status: 503, json: { message: "Fixture unavailable" } })
       : route.fulfill({ json: [{ user_id: fixtureUserId, kind: "tag", label: "My saved tag" }] }));
     await page.goto("/#calendar?view=day&date=2026-09-20");
-    await page.locator("button.calendar-checkin-card").click();
+    await page.locator("button.calendar-entry-button").click();
     const editor = page.getByRole("dialog", { name: "Check-in", exact: true });
     await expect(editor.getByRole("button", { name: "Next", exact: true })).toBeVisible({ timeout: 2_000 });
     for (let step = 0; step < 3; step++) await editor.getByRole("button", { name: "Next", exact: true }).click();
@@ -3129,7 +3129,7 @@ test.describe("client-facing user flow case studies", () => {
       await route.fulfill({ json: [] });
     });
     await page.goto("/#calendar?view=day&date=2026-09-20");
-    await page.locator("button.calendar-checkin-card").click();
+    await page.locator("button.calendar-entry-button").click();
     const editor = page.getByRole("dialog", { name: "Check-in", exact: true });
     await expect(editor.getByRole("alert")).toContainText("saved check-in could not load", { timeout: 10_000 });
     await expect(editor.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
@@ -3189,7 +3189,7 @@ test.describe("client-facing user flow case studies", () => {
       await expect(strip).toBeVisible();
       await expect(page.getByLabel("Upcoming lunar milestones")).toHaveCount(0);
       // The complete reading reveals the downstream rows that make this page scrollable.
-      await expect(page.locator("button.calendar-checkin-card")).toBeVisible();
+      await expect(page.locator("button.calendar-entry-button")).toBeVisible();
       const initialTop = (await strip.boundingBox())!.y;
       await strip.hover();
       await page.mouse.wheel(0, 600);
@@ -3200,7 +3200,7 @@ test.describe("client-facing user flow case studies", () => {
       await page.getByRole("tab", { name: "Day", exact: true }).click();
       const checkIn = page.getByRole("dialog", { name: "Check-in", exact: true });
       async function openNotes(open = true) {
-        if (open) await page.locator("button.calendar-checkin-card").click();
+        if (open) await page.locator("button.calendar-entry-button").click();
         await expect(checkIn).toBeVisible();
         for (let step = 0; step < 3; step++) await checkIn.getByRole("button", { name: "Next", exact: true }).click();
       }
@@ -3251,7 +3251,7 @@ test.describe("client-facing user flow case studies", () => {
       let releaseCheckIns!: () => void;
       checkInsGate = new Promise<void>(resolve => { releaseCheckIns = resolve; });
       await page.reload();
-      await page.locator("button.calendar-checkin-card").click();
+      await page.locator("button.calendar-entry-button").click();
       try {
         await expect(checkIn.getByRole("status")).toContainText("Loading your check-in");
         await expect(checkIn.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
@@ -3265,7 +3265,7 @@ test.describe("client-facing user flow case studies", () => {
       await expect(tagSheet.getByRole("button", { name: "Delete tag Weekend", exact: true })).toHaveCount(0);
       refuseCheckInLoad = true;
       await page.reload();
-      await page.locator("button.calendar-checkin-card").click();
+      await page.locator("button.calendar-entry-button").click();
       await expect(checkIn.getByRole("alert")).toContainText("Your saved check-in could not load");
       await expect(checkIn.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
       refuseCheckInLoad = false;
@@ -3282,9 +3282,9 @@ test.describe("client-facing user flow case studies", () => {
     await seedClientState(page, { now: "2026-09-20T16:00:00.000Z" });
     await expectClientRouteLoads(page, "/#calendar?view=day&date=2026-09-20");
     await expect(page.getByLabel("Lunar calendar")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Check in/ })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Write Daily Entry", exact: true })).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("button", { name: /Check in/ }).click();
+    await page.getByRole("button", { name: "Write Daily Entry", exact: true }).click();
     const checkIn = page.getByRole("dialog", { name: "Check-in" });
     await expect(checkIn.getByRole("heading", { name: "How are you feeling?" })).toBeVisible();
     await expect(checkIn.getByText("Sign in to save this check-in with your account.")).toHaveCount(0);

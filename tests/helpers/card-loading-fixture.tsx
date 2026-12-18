@@ -20,7 +20,7 @@ function Fixture({ loading, long, empty, failed, later, showSky, missingCopy, fo
     <CalendarDayPanel dateKey="2026-09-01" title="Moon in Virgo" dateLine="September 1" metaLine="Waxing Moon" paragraphs={[]} embedded showSky={showSky} showCheckIn={false}
       contentState={failed ? "error" : loading ? "loading" : "ready"} onOpenEvent={noop} onCheckIn={noop}
       events={empty ? [] : ["ingress", "moon", "season"].map((kind, index) => ({
-        event: { ...event, id: `${event.id}-${index}`, planets: [...event.planets] }, kind: kind as "ingress" | "moon" | "season", title: "Virgo season", excerpt: missingCopy ? undefined : formatted ? "**First formatted paragraph.**\n\nA separate complete paragraph.\n\n- First list item.\n- Second list item." : long ? "Full editorial excerpts retain all their text across every viewport. ".repeat(10) : "First excerpt line.\nSecond excerpt line.", meta: "Sep 1"
+        event: { ...event, id: `${event.id}-${index}`, planets: [...event.planets] }, kind: kind as "ingress" | "moon" | "season", title: "Virgo season", excerpt: missingCopy ? undefined : formatted ? "- **First list item.**\n- Second list item.\n\nA separate complete paragraph." : long ? "Full editorial excerpts retain all their text across every viewport. ".repeat(10) : "First excerpt line.\nSecond excerpt line.", meta: "Sep 1"
       }))}
       seasonTransits={empty ? [] : Array.from({ length: 3 }, (_, index) => ({ id: `transit-${index}`, glyph: "☉", title: "Sun in Virgo", meta: "Sep 1–30" }))} />
   </>;

@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { test, expect } from '@playwright/test';
 import { studioApiStore } from '../helpers/studio-api-store';
 import { bundledPublications } from '../helpers/bundled-publications';
@@ -106,7 +107,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       });
       await page.goto('/?date=2026-09-23#calendar?view=day&date=2026-09-23');
       const card = page.locator('.calendar-stoic-card').filter({ has: page.getByText('Moon enters Pisces', { exact: true }) });
-      for (const paragraph of revision.split('\n\n')) await expect(card).toContainText(paragraph, { timeout: 30_000 });
+      await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(revision), { timeout: 30_000 });
       await card.click();
       const drawer = page.locator('.sky-detail-article');
       await expect(drawer.locator('#sky-detail-title')).toHaveText('Moon enters Pisces');

@@ -231,12 +231,12 @@ for (const width of [390, 1440]) test(`Calendar reveals downstream actions with 
     await page.goto('/?date=2026-10-02#calendar?view=day&date=2026-10-02', { waitUntil: 'domcontentloaded' });
     const day = page.getByLabel('Selected lunar day', { exact: true });
     await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'true');
-    await expect(day.locator('.calendar-checkin-card, .calendar-day-events, .calendar-season-transits')).toHaveCount(0);
+    await expect(day.locator('.calendar-entry-button, .calendar-day-events, .calendar-season-transits')).toHaveCount(0);
     release();
     await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 });
-    await expect(day.getByRole('button', { name: /Check in/ })).toBeVisible();
+    await expect(day.getByRole('button', { name: "Write Daily Entry", exact: true })).toBeVisible();
     await expect(day.getByRole('button', { name: 'Mercury squares Mars', exact: true })).toBeVisible();
-    await day.getByRole('button', { name: /Check in/ }).click();
+    await day.getByRole('button', { name: "Write Daily Entry", exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   } finally { release(); }
 });
