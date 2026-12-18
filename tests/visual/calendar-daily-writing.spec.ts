@@ -35,9 +35,17 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await page.reload();await expect(editor.getByLabel('Calendar references',{exact:true})).toHaveValue('Synthetic Calendar references opening.\n\nComplete synthetic final sentence.');
    await editor.getByLabel('Writing date',{exact:true}).fill('2026-10-06');await editor.getByLabel('Writing time zone',{exact:true}).fill('America/New_York');await editor.getByRole('button',{name:'Open date',exact:true}).click();
    await editor.getByRole('tab',{name:'Writer input',exact:true}).click();
+   const beforePlan=await call({method:'rows'});
+   await expect(editor.getByRole('button',{name:'Save notes',exact:true})).toBeDisabled();
+   await editor.getByRole('button',{name:'Preview writer input',exact:true}).click();
+   await expect(editor.getByLabel('Complete writer input')).toHaveValue(/DAILY SYNTHESIS PLAN/);
+   await expect(editor.getByLabel('Complete writer input')).not.toHaveValue(/APPROVED THOUGHT/);
+   await expect(editor.getByRole('button',{name:'Generate one draft',exact:true})).toBeDisabled();
+   await checkWritingExport(page,editor,'DAILY SYNTHESIS PLAN');
+   expect(await call({method:'rows'})).toEqual(beforePlan);
    await editor.getByLabel('Thought for this date',{exact:true}).fill('Synthetic owner concern with a specific mechanism.');
    await editor.getByLabel('Exclusions for this date',{exact:true}).fill('Synthetic excluded frame.');
-   await editor.getByRole('button',{name:'Save thought',exact:true}).click();await expect(editor.getByRole('status')).toHaveText('Thought saved.');
+   await editor.getByRole('button',{name:'Save notes',exact:true}).click();await expect(editor.getByRole('status')).toHaveText('Notes saved.');
    const beforeExport=await call({method:'rows'});
    await checkWritingExport(page,editor,'Synthetic Calendar references opening.\n\nComplete synthetic final sentence.');
    expect(await call({method:'rows'})).toEqual(beforeExport);
@@ -56,7 +64,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    await expect(editor.getByRole('button',{name:'Generate one draft',exact:true})).toBeDisabled();
    await editor.getByRole('checkbox').check();await expect(editor.getByRole('button',{name:'Generate one draft',exact:true})).toBeEnabled();
    await editor.getByLabel('Thought for this date',{exact:true}).fill('Synthetic changed concern.');await expect(editor.getByLabel('Complete writer input')).toHaveCount(0);
-   await editor.getByRole('button',{name:'Save thought',exact:true}).click();await expect(editor.getByRole('status')).toHaveText('Thought saved.');
+   await editor.getByRole('button',{name:'Save notes',exact:true}).click();await expect(editor.getByRole('status')).toHaveText('Notes saved.');
    await page.reload();await editor.getByRole('tab',{name:'Writer input',exact:true}).click();await expect(editor.getByLabel('Thought for this date',{exact:true})).toHaveValue('Synthetic changed concern.');
    await editor.getByRole('button',{name:'Preview writer input',exact:true}).click();await expect(editor.getByRole('heading',{level:3})).toHaveText('Input ready for review');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

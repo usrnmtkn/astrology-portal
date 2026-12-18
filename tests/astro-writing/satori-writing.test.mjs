@@ -115,5 +115,7 @@ test('Calendar and edition prompts retain the current lunar source rules and dai
   }
   const daily = satoriGuidance('calendar-daily-passage');
   assert(daily.includes(tasks['calendar-daily-passage'].method));
+  assert(daily.includes('optional owner note'));
+  assert(daily.includes('Otherwise derive one theme'));
   assert(daily.includes('every exact aspect on the selected local date'));
 });

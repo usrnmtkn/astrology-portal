@@ -26,6 +26,7 @@ export default async function handler(req:IncomingMessage,res:ServerResponse) {
     }
     const key=target(input.date,input.timeZone);
     let row=await readDailyRow(key);
+    const savedWorkspace=row ? row.sections.workspace : {thought:'',exclusions:''};
     if(action==='load'){
       if(Object.hasOwn(input,'writerResultId')){
         let review;
@@ -34,7 +35,7 @@ export default async function handler(req:IncomingMessage,res:ServerResponse) {
         catch{throw new AdminHttpError(400,'The saved writer result could not be verified. Reopen it in Daily writing.');}
         return sendAdminJson(res,200,{ok:true,review});
       }
-      return sendAdminJson(res,200,{ok:true,row,workspace:row?.sections.workspace??{thought:'',exclusions:''},profileRow:await readDailyRow(DAILY_PROFILE_KEY),emptyProfile:emptyProfile(),configured:Boolean(process.env.OPENAI_API_KEY)});
+      return sendAdminJson(res,200,{ok:true,row,workspace:savedWorkspace,profileRow:await readDailyRow(DAILY_PROFILE_KEY),emptyProfile:emptyProfile(),configured:Boolean(process.env.OPENAI_API_KEY)});
     }
     if(input.expectedUpdatedAt!==(row?.updated_at??null))throw new AdminHttpError(409,'This daily workspace changed. Reload before continuing.');
     const persist=async(sections:any)=>row=await saveDailyRow(key,row?.updated_at??null,sections,row,actor);
@@ -44,9 +45,9 @@ export default async function handler(req:IncomingMessage,res:ServerResponse) {
       await persist({...row?.sections,workspace});
       return sendAdminJson(res,200,{ok:true,row});
     }
-    if(!row)throw new AdminHttpError(409,'Save the thought for this date first.');
-    const workspace=validateTextFields(row.sections.workspace,['thought','exclusions'],12000);
-    let operation=row.sections.run?.active;
+    if(!row&&action==='poll')throw new AdminHttpError(409,'There is no daily writer request to retrieve.');
+    const workspace=validateTextFields(savedWorkspace,['thought','exclusions'],12000);
+    let operation=row?.sections.run?.active;
     if(action==='prepare')return sendAdminJson(res,200,{ok:true,prepared:await prepareDaily(input.date,input.timeZone,workspace)});
     if(action==='export'){
       const value=await prepareDaily(input.date,input.timeZone,workspace);
@@ -75,10 +76,10 @@ export default async function handler(req:IncomingMessage,res:ServerResponse) {
     }
     const prepared=await prepareDaily(input.date,input.timeZone,workspace);
     if(input.authorizeWriterCall!==true||input.requestHash!==prepared.requestHash)throw new AdminHttpError(409,'Review the current input and explicitly authorize one writer call.');
-    if((row.sections.run?.results??[]).some((r:any)=>r.requestHash===prepared.requestHash))throw new AdminHttpError(409,'This exact input already has a saved result. Review it before changing the input.');
+    if((row?.sections.run?.results??[]).some((r:any)=>r.requestHash===prepared.requestHash))throw new AdminHttpError(409,'This exact input already has a saved result. Review it before changing the input.');
     operation={id:randomUUID(),startedAt:new Date().toISOString(),actor,responseId:null,...prepared};
     // Compare-and-swap reserves the request before any paid dispatch, including concurrent tabs.
-    await persist({...row.sections,run:{...row.sections.run,active:operation}});
+    await persist({...row?.sections,workspace,run:{...row?.sections.run,active:operation}});
     const {response,payload}=await responses.startStoredWritingResponse({archiveContext:{contentKey:row.content_key,operationId:operation.id},apiKey,role:'WRITER',surface:'calendar-daily',family:'calendar-daily',request:prepared.request,governedInstructions:prepared.instructions,fetchImpl:(url:any,options:any)=>fetch(url,{...options,signal:AbortSignal.timeout(25000)})});
     if(!response.ok||typeof payload.id!=='string'||!/^resp_[A-Za-z0-9_-]+$/u.test(payload.id))throw new AdminHttpError(503,'No writer result was confirmed. The saved request stays reserved; no retry was made.');
     operation={...operation,responseId:payload.id};

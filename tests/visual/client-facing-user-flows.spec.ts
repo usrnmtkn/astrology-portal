@@ -921,32 +921,32 @@ async function expectLunarSelectedCardMinimalFonts(page: Page, label: string) {
 
 async function expectLunarSelectedCardEventAlignment(page: Page, label: string) {
   const result = await page.evaluate(() => {
-    const reference = document.querySelector(".calendar-day-events, .calendar-sky-card");
-    const contentTrack = document.querySelector(".calendar-day-panel");
-    const body = document.querySelector(".calendar-sky-card");
-    const after = document.querySelector(".calendar-day-events");
-    const events = Array.from(document.querySelectorAll(".calendar-stoic-card"));
+    const panel = document.querySelector(".calendar-day-panel.is-embedded");
+    const rail = panel?.querySelector(".calendar-day-overview");
+    const body = panel?.querySelector(".calendar-daily-overview");
+    const reference = panel?.querySelector(".calendar-day-events");
+    const events = Array.from(reference?.querySelectorAll(".calendar-stoic-card") ?? []);
 
-    if (!reference || events.length === 0) {
-      return { checked: 0, failures: [] };
+    if (!panel || !reference || !rail || !body || !events.length) {
+      return { checked: 0, failures: ["missing daily overview, context or events"] };
     }
 
     const referenceRect = reference.getBoundingClientRect();
     const failures: string[] = [];
-    const trackRect = contentTrack?.getBoundingClientRect();
-
-    if (trackRect && body && after) {
-      [
-        ["body", body.getBoundingClientRect()],
-        ["after", after.getBoundingClientRect()]
-      ].forEach(([name, rect]) => {
-        const leftDelta = Math.abs((rect as DOMRect).left - trackRect.left);
-        const rightDelta = Math.abs((rect as DOMRect).right - trackRect.right);
-
-        if (leftDelta > 1 || rightDelta > 1) {
-          failures.push(`${name} track left ${leftDelta.toFixed(1)}px right ${rightDelta.toFixed(1)}px`);
-        }
-      });
+    const trackRect = panel.getBoundingClientRect();
+    const railRect = rail.getBoundingClientRect();
+    const split = matchMedia("(min-width: 1000px)").matches;
+    const gap = parseFloat(getComputedStyle(panel).columnGap) || 0;
+    const expectedLeft = split ? trackRect.left + (trackRect.width + gap) / 3 : trackRect.left;
+    const expectedRailRight = split ? expectedLeft - gap : trackRect.right;
+    if (Math.abs(railRect.left - trackRect.left) > 1 || Math.abs(railRect.right - expectedRailRight) > 1) {
+      failures.push("context cards miss the first column");
+    }
+    for (const row of [body, reference]) {
+      const rect = row.getBoundingClientRect();
+      if (Math.abs(rect.left - expectedLeft) > 1 || Math.abs(rect.right - trackRect.right) > 1) {
+        failures.push(row.className + " misses the reading column");
+      }
     }
 
     events.slice(0, 8).forEach((event, index) => {
@@ -957,7 +957,8 @@ async function expectLunarSelectedCardEventAlignment(page: Page, label: string) 
     });
     const grid = document.querySelector(".calendar-day-events__grid");
     const columns = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0;
-    const firstRow = events.slice(0, columns).map(event => event.getBoundingClientRect());
+    const firstRow = events.map(event => event.getBoundingClientRect()).filter(rect => Math.abs(rect.top - events[0].getBoundingClientRect().top) <= 1);
+    if (columns !== (split ? 2 : 1)) failures.push("unexpected event column count");
     if (firstRow.length && (Math.abs(firstRow[0].left - referenceRect.left) > 1
       || Math.abs(firstRow.at(-1)!.right - referenceRect.right) > 1)) {
       failures.push("event columns do not fill the selected-day content track");

@@ -1,3 +1,4 @@
+import { calendarEventPreview } from "../../apps/web/src/content/skySunSummaryExcerpt";
 import { expect, test } from "@playwright/test";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import calendarHandler from "../../api/calendar";
@@ -71,7 +72,12 @@ for (const [index, item] of cases.entries()) test(`complete approved text ${item
   const name = event.type === "aspect" ? new RegExp(`${event.planets![0]}.*${event.planets![1]}`) : new RegExp(event.type === "station" ? `Chiron.*stations.*${event.direction}` : "Chiron enters Taurus");
   const card = page.locator('[aria-label="Selected lunar day"]').getByRole("button", { name }).first();
   await expect(card).toBeVisible({ timeout: 60000 });
-  if (event.type !== "ingress") for (const unit of units) await expect.poll(async () => visiblePassage(await card.innerText())).toContain(visiblePassage(unit));
+  if (event.type !== "ingress") {
+    // The calendar shows the approved opening. The article, reload, export
+    // and feed below must still carry every complete approved source.
+    const preview = visiblePassage(calendarEventPreview(units.join("\n\n")));
+    await expect.poll(async () => visiblePassage(await card.locator(".calendar-stoic-card__excerpt").innerText())).toBe(preview);
+  }
   await card.click();
   const article = page.locator(".sky-detail-article");
   await expect(article).toBeVisible({ timeout: 60000 });
