@@ -3283,9 +3283,9 @@ test.describe("client-facing user flow case studies", () => {
     await seedClientState(page, { now: "2026-09-20T16:00:00.000Z" });
     await expectClientRouteLoads(page, "/#calendar?view=day&date=2026-09-20");
     await expect(page.getByLabel("Lunar calendar")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Write Daily Entry", exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Check in", exact: true })).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("button", { name: "Write Daily Entry", exact: true }).click();
+    await page.getByRole("button", { name: "Check in", exact: true }).click();
     const checkIn = page.getByRole("dialog", { name: "Check-in" });
     await expect(checkIn.getByRole("heading", { name: "How are you feeling?" })).toBeVisible();
     await expect(checkIn.getByText("Sign in to save this check-in with your account.")).toHaveCount(0);

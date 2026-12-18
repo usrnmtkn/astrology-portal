@@ -234,9 +234,9 @@ for (const width of [390, 1440]) test(`Calendar reveals downstream actions with 
     await expect(day.locator('.calendar-entry-button, .calendar-day-events, .calendar-season-transits')).toHaveCount(0);
     release();
     await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 });
-    await expect(day.getByRole('button', { name: "Write Daily Entry", exact: true })).toBeVisible();
+    await expect(day.getByRole('button', { name: "Check in", exact: true })).toBeVisible();
     await expect(day.getByRole('button', { name: 'Mercury squares Mars', exact: true })).toBeVisible();
-    await day.getByRole('button', { name: "Write Daily Entry", exact: true }).click();
+    await day.getByRole('button', { name: "Check in", exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   } finally { release(); }
 });

@@ -104,7 +104,30 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       expect(readingBox.width).toBeCloseTo(topBox.width, 0);
       expect(topBox.y - readingBox.y - readingBox.height).toBeCloseTo(12, 0);
     }
-    await expect(overview.locator(".calendar-entry-button")).toHaveText("Write Daily Entry");
+    // December 18 owner reference: dashed Check in card under the season on Day.
+    const checkIn = overview.locator(".calendar-entry-button");
+    await expect(checkIn).toHaveAccessibleName("Check in");
+    await expect(checkIn).toHaveAccessibleDescription("Record your mood and sleep for this day");
+    await expect(checkIn.locator("strong")).toHaveText("Check in");
+    await expect(checkIn.locator("small")).toHaveText("Record your mood and sleep for this day");
+    await expect(checkIn).toHaveCSS("border-top-style", "dashed");
+    await expect(checkIn).toHaveCSS("background-color", await reading.evaluate(el => getComputedStyle(el).backgroundColor));
+    const bounds = await checkIn.evaluate(el => {
+      const [star, copy, arrow] = Array.from(el.children, child => child.getBoundingClientRect());
+      const card = el.getBoundingClientRect();
+      const hint = el.querySelector("small")!;
+      return {
+        last: el === el.parentElement!.lastElementChild,
+        aligned: card.left < star.left && star.right < copy.left && copy.right < arrow.left && arrow.right < card.right,
+        fits: hint.scrollWidth <= hint.clientWidth + 1 && hint.scrollHeight <= hint.clientHeight + 1,
+        width: card.width, left: card.left
+      };
+    });
+    expect(bounds).toMatchObject({ last: true, aligned: true, fits: true });
+    expect(bounds.width).toBeCloseTo(topBox.width, 0);
+    expect(bounds.left).toBeCloseTo(topBox.x, 0);
+    await expect(checkIn.locator("svg.calendar-checkin-card__star.is-empty")).toBeVisible();
+    await expect(checkIn.locator("svg:last-child")).toBeVisible();
     const sunEnd = await sun.locator('p').last().boundingBox();
     const moonStart = await moon.locator('p').first().boundingBox();
     expect(moonStart!.y).toBeGreaterThan(sunEnd!.y);

@@ -193,7 +193,7 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 844 }
       await page.getByRole('button', { name: /^Phone/ }).click();
       overlay = page.getByRole('dialog');
     } else if (name === 'Calendar check-in') {
-      await page.getByRole('button', { name: "Write Daily Entry", exact: true }).click();
+      await page.getByRole('button', { name: "Check in", exact: true }).click();
       overlay = page.getByRole('dialog', { name: 'Check-in' });
     } else {
       await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();

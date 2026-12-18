@@ -2896,6 +2896,11 @@ button.calendar-reading__card {
   white-space: nowrap;
 }
 
+.calendar-checkin-card .calendar-checkin-card__hint {
+  white-space: normal;
+  text-wrap: pretty;
+}
+
 .calendar-checkin-card__meters {
   display: grid;
   gap: var(--lunar-space-8);
@@ -3946,14 +3951,6 @@ button.calendar-reading__card {
     gap: var(--lunar-space-12);
   }
 
-  .calendar-checkin-card__hint.is-web {
-    display: none;
-  }
-
-  .calendar-checkin-card__hint.is-mobile {
-    display: block;
-  }
-
   .calendar-day-events__grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4030,14 +4027,6 @@ button.calendar-reading__card {
   height: var(--calendar-journal-mark-height);
   border-radius: var(--radius-pill);
   background: var(--calendar-disabled);
-}
-
-.calendar-checkin-card__hint.is-mobile {
-  display: none;
-}
-
-.calendar-checkin-card__hint.is-web {
-  display: block;
 }
 
 .calendar-reading__time-row,
@@ -4234,7 +4223,7 @@ button.calendar-reading__card {
 .lunar-calendar-week-view .lunar-week-day__sign .astro-glyph { color: inherit; opacity: 1; }
 :is(.theme-dark, [data-theme="dark"]) .lunar-calendar-week-view :is(
   .calendar-sky-card__body, .calendar-sky-card__lockup, .calendar-season-pill,
-  .planetary-day, .calendar-stoic-card, .calendar-season-transits ul
+  .planetary-day, .calendar-stoic-card, .calendar-checkin-card, .calendar-season-transits ul
 ) { box-shadow: var(--nav-rest-shadow); }
 .lunar-calendar-week-view .lunar-week-day > :is(.lunar-week-day__season, .lunar-week-day__events) { display: none; }
 .lunar-calendar-week-view .lunar-week-strip .lunar-week-day .lunar-week-day__date {
@@ -4285,16 +4274,6 @@ button.calendar-reading__card {
   color: var(--calendar-secondary);
 }
 .expand-day[aria-expanded="true"] svg { transform: rotate(90deg); }
-.calendar-entry-button {
-  width: 100%;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--calendar-ink);
-  color: var(--calendar-card);
-  min-height: var(--size-6);
-  font: var(--weight-medium) var(--type-ui-copy-size) / var(--leading-label) var(--font-ui);
-}
-
 /* One icon column for the season, hour and Moon. */
 .lunar-calendar-week-view .calendar-season-pill {
   --calendar-glyph-chip: var(--size-4);
@@ -4385,6 +4364,10 @@ button.calendar-reading__card {
 }
 @media (max-width: 720px) {
   .lunar-calendar-view.is-week { padding-inline: var(--space-2); }
+  .calendar-day-overview .calendar-checkin-card {
+    padding-inline: var(--lunar-space-10);
+    gap: var(--space-2);
+  }
   .lunar-calendar-week-view .lunar-week-day::before { max-width: none; border-radius: var(--calendar-card-radius); }
   .lunar-calendar-week-view .lunar-week-strip .lunar-week-day { padding-block: var(--space-2); gap: var(--space-1); }
   .lunar-calendar-week-view .lunar-week-strip .lunar-week-day .lunar-week-day__date { font-size: var(--type-row-title-size); }
