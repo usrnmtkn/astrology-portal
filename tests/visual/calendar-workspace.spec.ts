@@ -558,7 +558,7 @@ for (const [width,theme] of [[1440,'light'],[390,'dark'],[390,'light'],[1440,'da
         const article=reader.locator('.sky-detail-article');
         for(const paragraph of shared.split('\n\n')) await expect(article).toContainText(paragraph);
         await expect(article).not.toContainText('Complete pending Moon final sentence.');
-        await reader.keyboard.press('Escape');
+        await reader.getByRole('button',{name:'Close detail',exact:true}).click();
         await expect(article).toHaveCount(0);
       };
       await checkPublishedIngress();

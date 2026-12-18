@@ -327,9 +327,9 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
         return element.y - nav.y - nav.height;
       };
       const directory = label === 'Circle' || label === 'Charts';
-      const expectedGap = label === 'Saved chart' ? 40 : directory ? 32 : width <= 720 ? 64 : 80;
+      const expectedGap = label === 'Calendar' ? 36 : label === 'Saved chart' ? 40 : directory ? 32 : width <= 720 ? 64 : 80;
       await expect.poll(gap, { message: `${label} uses its approved navigation clearance` }).toBeCloseTo(expectedGap, 0);
-      if (label !== 'Saved chart' && !directory) gaps.push(await gap());
+      if (label !== 'Saved chart' && label !== 'Calendar' && !directory) gaps.push(await gap());
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label).toBe(true);
       await page.screenshot({ path: `test-results/design-page-clearance-${label.toLowerCase()}-${width}-${theme}.png` });
     }
@@ -1546,7 +1546,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     { route: 'sky/placement/mercury/scorpio', title: '#sky-detail-title', body: '.article-body-inner p', surface: '.sky-detail-card' },
     { route: 'articles', title: '.articles-library-header h1', body: '.article-cover__caption h2', surface: '.articles-library-card' },
     { route: 'articles/article%2Fguide%2Fhandoff-five', title: '.learn-article-header h1', body: '.learn-article-body p', surface: '.learn-sheet--article' },
-    { route: 'calendar', title: '.lunar-calendar-header h1', body: '.calendar-sky-card__body p:not([aria-hidden])', surface: '.calendar-sky-card' },
+    { route: 'calendar', title: '.lunar-calendar-header h1', body: '.calendar-daily-overview p:not([aria-hidden])', surface: '.calendar-daily-overview' },
   ];
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   for (const item of cases) {
@@ -1558,12 +1558,14 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     const directPlacement = item.route === 'sky/placement/mercury/scorpio';
     const compactTitle = width <= 800 && ['sky', 'sky/placement/mercury/scorpio'].includes(item.route);
     const desktopPlacementTitle = directPlacement && !compactTitle;
-    const [titleSize, titleLeading] = desktopPlacementTitle ? ['44px', '48.4px']
+    const calendarDay = item.route === 'calendar';
+    const [titleSize, titleLeading] = calendarDay ? (width <= 370 ? ['24px', '26.88px'] : ['26px', '29.12px'])
+      : desktopPlacementTitle ? ['44px', '48.4px']
       : compactTitle ? ['34px', directPlacement ? '36.72px' : '35.7px']
       : ['36px', articlesLibrary ? '39.6px' : '40.32px'];
-    await expect(title).toHaveCSS('font-family', /Newsreader/);
+    await expect(title).toHaveCSS('font-family', calendarDay ? /ui-sans-serif/ : /Newsreader/);
     await expect(title).toHaveCSS('font-size', titleSize);
-    await expect(title).toHaveCSS('font-weight', '400');
+    await expect(title).toHaveCSS('font-weight', calendarDay ? '500' : '400');
     await expect(title).toHaveCSS('line-height', titleLeading);
     await expect(page.locator('h1')).toHaveCount(1);
     if (articlesLibrary) {
@@ -1574,10 +1576,11 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
       }
     } else {
       for (const paragraph of await page.locator(item.body).all()) {
+        const lead = calendarDay && await paragraph.evaluate(node => node.matches('.calendar-daily-overview__lead > section:first-child > p:first-child'));
         const preview = desktopPlacementTitle && await paragraph.evaluate(node => Boolean(node.closest('.article-related-aspects')));
         await expect(paragraph, item.route).toHaveCSS('font-family', /Newsreader/);
-        await expect(paragraph, item.route).toHaveCSS('font-size', desktopPlacementTitle ? preview ? '20px' : '26px' : '19px');
-        await expect(paragraph, item.route).toHaveCSS('line-height', desktopPlacementTitle ? preview ? '29px' : '37.7px' : '28.5px');
+        await expect(paragraph, item.route).toHaveCSS('font-size', lead ? '21px' : desktopPlacementTitle ? preview ? '20px' : '26px' : '19px');
+        await expect(paragraph, item.route).toHaveCSS('line-height', lead ? '31.5px' : desktopPlacementTitle ? preview ? '29px' : '37.7px' : '28.5px');
         await expect(paragraph, item.route).toHaveCSS('font-weight', '400');
         await expect(paragraph, item.route).toHaveCSS('letter-spacing', desktopPlacementTitle ? preview ? '-0.1px' : '-0.13px' : 'normal');
       }
@@ -1586,7 +1589,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
     await expect(page.locator('.profile-nav-button + .menu-toggle')).toBeVisible();
     if (theme === 'dark') {
       await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(18, 20, 24)'); await expect(page.locator('body')).toHaveCSS('background-image', /^none(?:, none)*$/);
-      if(item.route !== 'articles') { const surface = page.locator(item.route === 'sky' && width <= 800 ? '.sky-debility-ledger' : item.surface).first(); await expect(surface).toHaveCSS('background-color', 'rgb(28, 31, 38)'); await expect(surface).toHaveCSS('box-shadow', 'none'); }
+      if(item.route !== 'articles') { const surface = page.locator(item.route === 'sky' && width <= 800 ? '.sky-debility-ledger' : item.surface).first(); await expect(surface).toHaveCSS('background-color', 'rgb(28, 31, 38)'); await expect(surface).toHaveCSS('box-shadow', calendarDay ? /0px 12px 32px -8px/ : 'none'); }
       if(item.route.startsWith('you')) {
         const profile=page.getByRole('button',{name:'Your profile',exact:true});
         await expect(profile).toHaveAttribute('aria-current','page');
@@ -1610,8 +1613,16 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['light', 'dark']
       await expect(page.locator('.key-dates-panel[open], .retrograde-cycles__section[open]')).toHaveCount(0);
       for (const panel of await page.locator('.key-dates-panel > summary, .retrograde-cycles__section > summary').all()) { await expect(panel).toHaveCSS('font-size', '26px'); await expect(panel).toHaveCSS('line-height', '29.9px'); }
     }
-    // Compact Calendar intentionally hides the duplicate Today tag.
-    if (item.route === 'calendar' && width > 720) await expectReadableTheme(page, '.calendar-sky-card__today, .lunar-calendar-day__number.is-today-disc');
+    if (calendarDay) {
+      const selected = page.locator('.lunar-week-day.is-selected');
+      const colors = await selected.evaluate(day => [
+        getComputedStyle(day, '::before').backgroundColor,
+        getComputedStyle(day.querySelector('.lunar-week-day__date')!).color,
+      ]);
+      expect(colors).toEqual(theme === 'dark'
+        ? ['rgb(236, 238, 242)', 'rgb(28, 31, 38)']
+        : ['rgb(28, 31, 38)', 'rgb(255, 255, 255)']);
+    }
     if (item.route === 'articles') {
       for (const label of await page.locator('.articles-library-filters input').all()) { await expect(label).toHaveCSS('font-family', /system-ui/); await expect(label).toHaveCSS('font-size', '15px'); }
       await expect(page.locator('.articles-library-filters [role=tab]')).toHaveText(['All','Articles','Guides']);
