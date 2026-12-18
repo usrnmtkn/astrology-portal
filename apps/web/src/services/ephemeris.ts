@@ -1,3 +1,4 @@
+import { lunarPhaseAt } from "../../../../src/shared/lunarPhase.js";
 import type { LocationInput, PlanetPosition, SkySnapshot, SolarDaylight, SkyPlacementAspectEvent } from "../types.js";
 import { skyLunationAspectKey } from '../../../../src/shared/skyLunationAspectIdentity.js';
 import { remainingSkyMinutes } from "./skyClock.js";
@@ -435,20 +436,6 @@ const calculateSwissUt = memoizeSwissCalculation(function calculateSwissUt(
     swe.SweModule._free(errorPointer);
   }
 });
-
-function moonPhaseName(sunLongitude: number, moonLongitude: number) {
-  const phase = normalizeDegrees(moonLongitude - sunLongitude);
-
-  if (phase < 8) return "New Moon";
-  if (phase < 67.5) return "Waxing Crescent";
-  if (phase < 112.5) return "First Quarter";
-  if (phase < 157.5) return "Waxing Gibbous";
-  if (phase < 202.5) return "Full Moon";
-  if (phase < 247.5) return "Waning Gibbous";
-  if (phase < 292.5) return "Last Quarter";
-
-  return "Waning Crescent";
-}
 
 function exactPlanetLongitude(swe: SwissEphInstance, planetId: number, date: Date) {
   const jd = swe.julday(
@@ -1436,14 +1423,6 @@ function monthGridRange(month: Date, timeZone: string) {
   const gridEnd = shiftLocalCalendarDay(gridStart, 42, timeZone);
 
   return { gridStart, gridEnd };
-}
-
-function moonPhaseIllumination(swe: SwissEphInstance, date: Date) {
-  return illuminationFromPhaseAngle(moonSunPhaseAngle(swe, date));
-}
-
-function illuminationFromPhaseAngle(phase: number) {
-  return Math.round(((1 - Math.cos((phase * Math.PI) / 180)) / 2) * 100);
 }
 
 function refinePhaseEvent(
@@ -3319,7 +3298,7 @@ function buildLunarCalendarRange(
     const moonLongitude = exactPlanetLongitude(swe, swe.SE_MOON, noon);
     const moonSign = signForLongitude(moonLongitude);
     const sunLongitude = exactPlanetLongitude(swe, swe.SE_SUN, noon);
-    const phaseAngle = normalizeDegrees(moonLongitude - sunLongitude);
+    const phase = lunarPhaseAt(sunLongitude, moonLongitude);
     const dayEnd = shiftLocalCalendarDay(dayStart, 1, timeZone);
     const voidOfCoursePeriods = voidEvents.flatMap(event => {
       const from = new Date(event.startsAt);
@@ -3339,8 +3318,8 @@ function buildLunarCalendarRange(
       inMonth: localParts.month === monthAnchor.getMonth() + 1 && localParts.year === monthAnchor.getFullYear(),
       moonSign: moonSign.sign,
       moonSignGlyph: moonSign.signGlyph,
-      moonPhase: moonPhaseName(sunLongitude, moonLongitude),
-      illumination: illuminationFromPhaseAngle(phaseAngle),
+      moonPhase: phase.name,
+      illumination: phase.illumination,
       voidOfCourse: voidOfCoursePeriods[0] ?? null,
       ...(detail === "full" ? { voidOfCoursePeriods } : {}),
       activeAspects: detail === "full" ? activeSkyAspectsForDay(swe, noon) : [],
@@ -4121,6 +4100,7 @@ export async function getAstrodienstSky(
   const timedAspects = options.includeTransitWindows && options.includeAspectTiming !== false
     ? enrichSkyAspectTiming(swe, calculatedAspects, positions, date, location.timeZone)
     : calculatedAspects;
+  const lunarPhaseAngle = moonSunPhaseAngle(swe, date);
   const snapshot: SkySnapshot = {
     calculationDetail: options.includeTransitWindows ? options.includeAspectTiming === false ? "placements" : "full" : "core",
     ...(options.includeTransitWindows && options.deferPlacementHistory && options.includeAspectTiming === false
@@ -4141,7 +4121,8 @@ export async function getAstrodienstSky(
     midheaven,
     midheavenLongitude,
     houseCusps,
-    moonPhase: moonPhaseName(sun.longitude, moon.longitude),
+    lunarPhaseAngle,
+    moonPhase: lunarPhaseAt(0, lunarPhaseAngle).name,
     moonStatus: options.includeDailyEvents === false ? undefined : withinCoverage(() => moonStatusFor(swe, date)),
     moonSignTransition: options.includeDailyEvents === false ? undefined : withinCoverage(() => moonSignTransitionForDay(swe, date, location.timeZone)),
     moonEvent: options.includeDailyEvents === false ? undefined : withinCoverage(() => moonEventForLocalDayOrNext(

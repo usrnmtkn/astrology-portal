@@ -1,3 +1,4 @@
+import { lunarSnapshot } from "../../../src/shared/lunarPhase.js";
 import { placementCardCountdowns } from "./services/placementCardTiming";
 import { FormattedParagraph, FormattedText } from "./components/FormattedProse";
 import { skySummaryEventPlacements } from "./content/skySummaryEventPlacements";
@@ -331,9 +332,10 @@ export function SkyCards({
   const events = sky.dailyEvents ?? (dailyEvents.key === requestKey ? dailyEvents.events : []);
   const sun = sky.positions.find((position) => position.planet === "Sun");
   const moon = sky.positions.find((position) => position.planet === "Moon");
+  const lunar = lunarSnapshot(sky);
   // Use the event-time ephemeris event supplied by the snapshot. Do not infer
   // a future event sign from the Moon's mean motion for this narrative.
-  const todayLunation = events.filter(event => event.type === "lunation" && event.primary !== false && event.sign).sort((a, b) => (a.eclipseType === "solar" ? 0 : a.eclipseType === "lunar" ? 1 : a.title.includes("New") ? 2 : 3) - (b.eclipseType === "solar" ? 0 : b.eclipseType === "lunar" ? 1 : b.title.includes("New") ? 2 : 3))[0];
+  const todayLunation = events.filter(event => event.type === "lunation" && event.primary !== false && /^(New|Full) Moon\b/i.test(event.title) && event.dateKey === dayKey && event.sign).sort((a, b) => (a.eclipseType === "solar" ? 0 : a.eclipseType === "lunar" ? 1 : a.title.includes("New") ? 2 : 3) - (b.eclipseType === "solar" ? 0 : b.eclipseType === "lunar" ? 1 : b.title.includes("New") ? 2 : 3))[0];
   const event = todayLunation ? { name: todayLunation.title.includes("Full") ? "Full Moon" : "New Moon", sign: todayLunation.sign!, occursAt: todayLunation.startsAt, eclipseType: todayLunation.eclipseType } : sky.moonEvent;
   const selectedDate = new Date(sky.generatedAt);
   const eventDate = event ? new Date(event.occursAt) : null;
@@ -402,6 +404,7 @@ export function SkyCards({
           <p>
             <span>{dateLabel}</span>
             <span>{locationLabel}</span>
+            {lunar && <span className="sky-lunar-phase">{lunar.name}{lunar.name.endsWith("Moon") ? "" : " Moon"} in {lunar.moonSign} · {lunar.illumination}% lit</span>}
           </p>
         </header>
 

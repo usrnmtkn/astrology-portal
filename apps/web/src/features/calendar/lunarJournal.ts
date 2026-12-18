@@ -129,8 +129,8 @@ export function flattenLunarJournalBody(blocks: LunarJournalBlock[]) {
   return parts.join("\n\n").trim();
 }
 
-export function matchLunarJournalEntry(event: LunarCalendarEvent) {
-  const hit = matchLunarJournalIndex(event);
+export function matchLunarJournalEntry(event: LunarCalendarEvent, promptsOnly = false) {
+  const hit = matchLunarJournalIndex(event, promptsOnly);
   if (!hit?.contentKey) return null;
   return LUNAR_JOURNAL_ENTRIES.find((entry) => entry.contentKey === hit.contentKey) ?? null;
 }
@@ -184,18 +184,22 @@ export type ResolvedLunarJournal = {
 
 export function resolveLunarJournal(
   event: LunarCalendarEvent,
-  generatedContent?: Map<string, LiveGeneratedContent> | null
+  generatedContent?: Map<string, LiveGeneratedContent> | null,
+  promptsOnly = false
 ): ResolvedLunarJournal | null {
-  const entry = matchLunarJournalEntry(event);
+  const entry = matchLunarJournalEntry(event, promptsOnly);
   if (!entry) return null;
   const live = generatedContent?.get(entry.contentKey);
+  const resolveBlocks = (blocks: LunarJournalBlock[]) => reorderLunarJournalBlocks(
+    promptsOnly ? blocks.filter(block => ["prompt", "tarot", "cycle"].includes(block.type)) : blocks
+  );
   const liveBlocks = live ? liveJournalBlocks(live) : null;
   if (live && liveBlocks?.length) {
     return {
       entry,
       contentKey: live.contentKey,
       headline: live.headline?.trim() || entry.title,
-      blocks: reorderLunarJournalBlocks(liveBlocks),
+      blocks: resolveBlocks(liveBlocks),
       source: "live"
     };
   }
@@ -203,7 +207,7 @@ export function resolveLunarJournal(
     entry,
     contentKey: entry.contentKey,
     headline: entry.title,
-    blocks: reorderLunarJournalBlocks(entry.blocks),
+    blocks: resolveBlocks(entry.blocks),
     source: "package"
   };
 }

@@ -237,7 +237,7 @@ export function CalendarDayPanel({
   elementTag?: string;
   elementClass?: string;
   phaseEmoji?: string;
-  phaseReading?: { body: string; onOpen?: () => void };
+  phaseReading?: { body: string; preview?: string; onOpen?: () => void };
   sunSummary?: SummaryPart[];
   sky?: SkySnapshot | null;
   paragraphs: string[];
@@ -295,12 +295,18 @@ export function CalendarDayPanel({
           </> : null}
         </p>
       </div>
+      {embedded && loading && phaseReading && <>
+        <span className="calendar-phase-open" aria-hidden="true"><ChevronRight size={16} /></span>
+        <p className="calendar-phase-preview" aria-hidden="true">
+          <SkeletonText>{phaseReading.preview ?? calendarReadingPreview(phaseReading.body)}</SkeletonText>
+        </p>
+      </>}
       {phase && <>
         <button className="calendar-phase-open" type="button" aria-label={"Read " + title}
           aria-describedby={phaseId} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
           <ChevronRight size={16} aria-hidden="true" />
         </button>
-        <p id={phaseId} className="calendar-phase-preview">{calendarReadingPreview(phase.body)}</p>
+        <p id={phaseId} className="calendar-phase-preview">{phase.preview ?? calendarReadingPreview(phase.body)}</p>
         {!phase.onOpen && openPhaseDate === dateKey && (
           <CalendarSlideout label={title} onClose={() => setOpenPhaseDate(null)}>
             <h2 className="calendar-reading__title">{title}</h2>

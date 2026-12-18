@@ -30,6 +30,13 @@ export function calendarPhaseLabelForDay(
     return principalLunationLabel(lunation);
   }
 
+  // Older imports may have only a percentage. Prefer the calculated phase
+  // even at a week boundary and on days of equal rounded illumination.
+  if (day.moonPhase) {
+    const quarter = day.events.find(event => event.type === "lunation" && /^(First|Last|Third) Quarter/.test(event.title));
+    return quarter ? principalLunationLabel(quarter).replace(/ Moon$/, "") : day.moonPhase;
+  }
+
   const dayIndex = calendarDays.findIndex((calendarDay) => calendarDay.dateKey === day.dateKey);
   const previousDay = dayIndex > 0 ? calendarDays[dayIndex - 1] : null;
   const nextDay = dayIndex >= 0 && dayIndex < calendarDays.length - 1 ? calendarDays[dayIndex + 1] : null;

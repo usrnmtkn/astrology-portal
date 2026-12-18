@@ -64,7 +64,7 @@ function signFromTitle(title: string) {
   return SIGNS.find((sign) => new RegExp(`\\b${sign}\\b`, "i").test(title)) ?? "";
 }
 
-export function matchLunarJournalIndex(event: LunarCalendarEvent) {
+export function matchLunarJournalIndex(event: LunarCalendarEvent, promptsOnly = false) {
   const type = journalTypeForEvent(event);
   if (!type) return null;
   const sign = (event.sign ?? event.toSign ?? signFromTitle(event.title)).trim();
@@ -77,6 +77,16 @@ export function matchLunarJournalIndex(event: LunarCalendarEvent) {
     return signOk && Number.isFinite(at) && Number.isFinite(start) && Number.isFinite(end) && at >= start && at <= end;
   });
   if (inWindow) return inWindow;
+  // A dated Moon journal belongs to one cycle, including its eclipse and
+  // times. Recurring Sun season material has its own reusable sign contract.
+  if (type !== "season" && type !== "equinox") {
+    if (!sign || !Number.isFinite(at)) return null;
+    const sameSign = pool.filter(entry => entry.sign.toLowerCase() === sign.toLowerCase());
+    // Imported journal calendars can be rounded to the minute with a
+    // one-hour DST offset. Only match this occurrence, never a prior year.
+    const close = sameSign.find(entry => Math.abs(at - journalInstant(entry.start)) < 61 * 60_000);
+    return close ?? (promptsOnly ? sameSign[0] : null) ?? null;
+  }
   return pool.find((entry) => entry.sign && sign && entry.sign.toLowerCase() === sign.toLowerCase())
     ?? pool.at(-1)
     ?? null;

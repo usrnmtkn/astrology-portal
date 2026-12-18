@@ -4,8 +4,8 @@ import { readerResponse } from '../helpers/reader-response';
 import { LUNAR_JOURNAL_ENTRIES, lunarJournalSkyParagraphs } from '../../apps/web/src/features/calendar/lunarJournal';
 
 for (const scenario of [
-  { date: '2026-10-18', type: 'firstq', sign: 'Capricorn', label: 'First Quarter Moon in Capricorn' },
-  { date: '2026-10-03', type: 'lastq', sign: 'Cancer', label: 'Last Quarter Moon in Cancer' }
+  { date: '2025-09-29', type: 'firstq', sign: 'Capricorn', label: 'First Quarter Moon in Capricorn' },
+  { date: '2025-10-13', type: 'lastq', sign: 'Cancer', label: 'Last Quarter Moon in Cancer' }
 ]) for (const width of [390, 1440]) for (const published of [false, true]) {
   test(`Calendar keeps complete quarter writing ${scenario.date} ${width} ${published ? 'published' : 'bundled'}`, async ({ page }) => {
     test.setTimeout(120_000);
@@ -42,11 +42,7 @@ for (const scenario of [
         if (reloaded) await page.reload();
         await expect(page.getByRole('tab', { name: view, exact: true })).toHaveAttribute('aria-selected', 'true');
         await expect(quarter.locator('.calendar-day-group__excerpt')).toHaveText(paragraphs, { timeout: 60_000 });
-        if (scenario.type === 'firstq') {
-          // Swiss Ephemeris puts a late ingress on the same date. The quarter
-          // write-up must coexist with that separate Moon passage.
-          await expect(group.locator('.calendar-day-group__blurb')).toContainText('You may notice the change more tomorrow than tonight.');
-        }
+        await expect(quarter).toContainText(scenario.label);
       }
       if (view === 'Month') await group.screenshot({ path: `test-results/calendar-quarter-${scenario.date}-${width}-${published ? 'published' : 'bundled'}.png` });
     }
@@ -253,4 +249,17 @@ test('Calendar still advances the live Moon at its real ingress', async ({ page 
   await expect(page.locator('.calendar-sky-card__element')).toHaveCount(0);
   await expect(page.locator('.calendar-sky-card__meta')).toContainText('Lunar day');
   await expect(page.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false');
+});
+
+test("A later quarter with a late ingress keeps the separate Moon passage without inheriting last year's journal", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify({
+    label: 'New York, NY', latitude: 40.7128, longitude: -74.006, timeZone: 'America/New_York'
+  })));
+  await bundledPublications(page);
+  await page.goto('/?date=2026-10-18#calendar?view=month&date=2026-10-18');
+  await page.getByRole('tab', { name: 'Week', exact: true }).click();
+  const group = page.locator('#calendar-day-group-2026-10-18');
+  await expect(group).toContainText('First Quarter Moon in Capricorn', { timeout: 60_000 });
+  await expect(group.locator('.calendar-day-group__blurb')).toContainText('You may notice the change more tomorrow than tonight.');
+  await expect(group).not.toContainText('Working with your Libra New Moon intention');
 });

@@ -293,7 +293,7 @@ for (const scenario of [
       if (await expand.isVisible()) await expand.click();
       await expect(guidance).toContainText(transitionBody);
       await expect(guidance).not.toContainText(record.body);
-      await expect(page.getByRole('heading', { name: `Waning Gibbous Moon in ${scenario.sign}`, exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: `${scenario.date === "2026-10-27" ? "Full" : "Waning Gibbous"} Moon in ${scenario.sign}`, exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       if (load === 0) await page.reload();
     }

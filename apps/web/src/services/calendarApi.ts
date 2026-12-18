@@ -45,7 +45,7 @@ export async function getLunarCalendarFromApi(
     const params = new URLSearchParams({
       mode,
       detail,
-      factsVersion: "calendar-complete-events-v10",
+      factsVersion: "calendar-complete-events-v11",
       date: requestedDate,
       lat: String(location.latitude),
       lon: String(location.longitude),
@@ -77,7 +77,7 @@ export async function getLunarCalendarFromApi(
 // without making every healthy Calendar visit download the ephemeris engine.
 const pendingRanges = new Map<string, Promise<LunarCalendarEvent[]>>();
 export function getLunarCalendarRangeEventsFromApi(location: LocationInput, start: Date, end: Date) {
-  const params = new URLSearchParams({ mode: "range", factsVersion: "calendar-complete-events-v10", start: start.toISOString(), end: end.toISOString(),
+  const params = new URLSearchParams({ mode: "range", factsVersion: "calendar-complete-events-v11", start: start.toISOString(), end: end.toISOString(),
     lat: String(location.latitude), lon: String(location.longitude), label: location.label,
     timeZone: location.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" });
   const key = params.toString();

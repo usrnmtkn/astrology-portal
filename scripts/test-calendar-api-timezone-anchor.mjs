@@ -252,3 +252,24 @@ try {
 }
 
 console.log("Calendar API timezone, exact Moon ingress dates, DST/year boundaries, direct-ephemeris parity, and wrong-week contracts passed.");
+
+// Independently check the phase against the Swiss positions, including the
+// day after a quarter, the midnight boundary and the change of sign.
+for (const [instant, sign, phase] of [
+  ["2026-12-17T05:41:00Z", "Pisces", "Waxing Crescent"],
+  ["2026-12-17T05:44:00Z", "Pisces", "First Quarter"],
+  ["2026-12-17T14:33:00Z", "Pisces", "First Quarter"],
+  ["2026-12-17T14:36:00Z", "Aries", "First Quarter"],
+  ["2026-12-18T23:14:00Z", "Aries", "First Quarter"],
+  ["2026-12-24T01:26:00Z", "Cancer", "Waxing Gibbous"],
+  ["2026-12-24T01:30:00Z", "Cancer", "Full Moon"]
+]) {
+  const sky = await getAstrodienstSky({ latitude: 40.7128, longitude: -74.006, label: "New York, NY", timeZone: "America/New_York" },
+    new Date(instant), { includeTransitWindows: false, includeDailyEvents: false });
+  const moon = sky.positions.find(p => p.planet === "Moon");
+  const sun = sky.positions.find(p => p.planet === "Sun");
+  const angle = (moon.longitude - sun.longitude + 360) % 360;
+  assert.equal(moon.sign, sign, instant);
+  assert.equal(sky.moonPhase, phase, instant);
+  assert.equal(["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"][Math.floor(angle / 45)], phase, instant);
+}

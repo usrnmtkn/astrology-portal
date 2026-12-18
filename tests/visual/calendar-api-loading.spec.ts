@@ -168,8 +168,12 @@ for (const scenario of [
     await expect(ending).toBeHidden();
     const phase = day.locator('.calendar-day-overview .calendar-sky-card__lockup');
     const preview = phase.locator('.calendar-phase-preview');
-    const firstTwo = "Working with your Sagittarius New Moon intention through Pisces's intuitive energy. Your expansion needs both vision and surrender.";
-    await expect(preview).toHaveText(firstTwo);
+    await expect(preview).toContainText('Moon in Pisces square Sun in Sagittarius');
+    // At 7 AM local the Moon is still in Pisces, even though it enters
+    // Aries later on the selected date.
+    await expect(page.locator('.lunar-week-day.is-selected')).toHaveAccessibleName(/Moon in Pisces/);
+    await expect(page.locator('.lunar-week-day.is-selected .lunar-week-day__sign')).toContainText('♓');
+    await expect(preview).not.toContainText("Working with your Sagittarius New Moon intention");
     // The exact quarter takes precedence over the 55% daily estimate.
     const disc = phase.locator('.calendar-sky-card__visual path');
     await expect(disc).toHaveAttribute('d', 'M12 2A10 10 0 0 1 12 22Z');
@@ -177,9 +181,10 @@ for (const scenario of [
     const open = phase.getByRole('button', { name: 'Read First Quarter Moon in Pisces' });
     await expect(open.locator('svg')).toBeVisible();
     await open.press('Enter');
-    const detail = page.getByRole('dialog', { name: 'Event detail' });
+    const detail = page.getByRole('dialog', { name: 'First Quarter Moon in Pisces' });
     await expect(detail.locator('h2').first()).toHaveText('First Quarter Moon in Pisces');
-    await expect(detail).toContainText(firstTwo + ' This is where belief meets trust.');
+    await expect(detail).toContainText('Full Moon in Cancer');
+    await expect(detail).toContainText('Dec 23');
     await page.keyboard.press('Escape');
     await expect(detail).toHaveCount(0);
     await expect(preview).toBeVisible();

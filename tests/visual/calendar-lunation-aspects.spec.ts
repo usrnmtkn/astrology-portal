@@ -62,7 +62,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await page.addInitScript(({ theme, old, location }) => {
       localStorage.setItem("tldrastro:theme", theme);
       localStorage.setItem("tldrastro:selectedLocation", JSON.stringify(location));
-      localStorage.setItem("tldr-lunar-calendar|v17|week|2026-10-25|40.7128|-74.0060|America/New_York",
+      localStorage.setItem("tldr-lunar-calendar|v18|week|2026-10-25|40.7128|-74.0060|America/New_York",
         JSON.stringify({ savedAt: Date.now(), detail: "full", calendar: old }));
     }, { theme, old, location: defaultLocation });
     await bundledPublications(page);
@@ -83,8 +83,8 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     const venus = page.locator(".calendar-day-events .calendar-stoic-card").filter({ hasText: /Moon opposes Venus Rx/ });
     await expect(venus).toBeVisible({ timeout: 60_000 });
     await expect(venus).toContainText("6:59p");
-    expect(calendarVersions).toContain("calendar-complete-events-v10");
-    expect(await page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith("tldr-lunar-calendar|v18|")))).toBe(true);
+    expect(calendarVersions).toContain("calendar-complete-events-v11");
+    expect(await page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith("tldr-lunar-calendar|v19|")))).toBe(true);
     await venus.click();
     const detail = page.locator('.sky-detail-article');
     await expect(detail.locator('#sky-detail-title')).toHaveText(/Moon.*Opposition.*Venus/i);
