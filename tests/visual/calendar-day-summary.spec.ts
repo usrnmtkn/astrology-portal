@@ -65,6 +65,11 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
     await expect(card.locator('mark')).toHaveCount(0);
     await expect(card.getByRole('region', { name: 'Exact today', exact: true })).toHaveCount(0);
     const primaryEvents = events.filter(event => event.primary);
+    const extraSkyRequests: string[] = [];
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (url.pathname === '/api/sky' || url.pathname === '/api/sky-reader') extraSkyRequests.push(url.pathname);
+    });
     if (empty) await expect(card.locator('.calendar-stoic-card')).toHaveCount(day.voidOfCourse ? 1 : 0);
     for (const event of primaryEvents) {
       const [from, to] = event.planets;
@@ -76,6 +81,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       await expectSkyAspectBody(page, copy.body);
       await page.getByRole('button', { name: 'Close detail', exact: true }).click();
     }
+    expect(extraSkyRequests, 'An event must not reload the selected day’s Sky snapshot').toEqual([]);
     expect(await card.locator('.calendar-sky-card__body').evaluate(el => [...el.querySelectorAll('section')].map(child => child.getAttribute('aria-label') || child.getAttribute('aria-labelledby'))))
       .toEqual(expect.arrayContaining(['Sun in season']));
     const overview = card.locator('.calendar-day-overview');
