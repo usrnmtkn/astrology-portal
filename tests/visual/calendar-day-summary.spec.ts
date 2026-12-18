@@ -65,6 +65,11 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
     await expect(card.locator('mark')).toHaveCount(0);
     await expect(card.getByRole('region', { name: 'Exact today', exact: true })).toHaveCount(0);
     const primaryEvents = events.filter(event => event.primary);
+    const extraSkyRequests: string[] = [];
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (url.pathname === '/api/sky' || url.pathname === '/api/sky-reader') extraSkyRequests.push(url.pathname);
+    });
     if (empty) await expect(card.locator('.calendar-stoic-card')).toHaveCount(day.voidOfCourse ? 1 : 0);
     for (const event of primaryEvents) {
       const [from, to] = event.planets;
@@ -76,8 +81,30 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       await expectSkyAspectBody(page, copy.body);
       await page.getByRole('button', { name: 'Close detail', exact: true }).click();
     }
+    expect(extraSkyRequests, 'An event must not reload the selected day’s Sky snapshot').toEqual([]);
     expect(await card.locator('.calendar-sky-card__body').evaluate(el => [...el.querySelectorAll('section')].map(child => child.getAttribute('aria-label') || child.getAttribute('aria-labelledby'))))
       .toEqual(expect.arrayContaining(['Sun in season']));
+    const overview = card.locator('.calendar-day-overview');
+    const reading = card.locator('.calendar-sky-card__body');
+    await expect(reading).toHaveCount(1);
+    await expect(reading.locator('[data-guidance-key] p').first()).toBeVisible();
+    const surface = (node: Element) => {
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.borderRadius, style.boxShadow];
+    };
+    expect(await reading.evaluate(surface)).toEqual(await overview.locator(".calendar-sky-card__lockup").evaluate(surface));
+    const topBox = (await overview.boundingBox())!;
+    const readingBox = (await reading.boundingBox())!;
+    if (width >= 1000) {
+      expect(readingBox.x - topBox.x - topBox.width).toBeCloseTo(20, 0);
+      expect(readingBox.width).toBeCloseTo(2 * topBox.width + 20, 0);
+      expect(readingBox.y).toBeCloseTo(topBox.y, 0);
+    } else {
+      expect(readingBox.x).toBeCloseTo(topBox.x, 0);
+      expect(readingBox.width).toBeCloseTo(topBox.width, 0);
+      expect(topBox.y - readingBox.y - readingBox.height).toBeCloseTo(12, 0);
+    }
+    await expect(overview.locator(".calendar-entry-button")).toHaveText("Write Daily Entry");
     const sunEnd = await sun.locator('p').last().boundingBox();
     const moonStart = await moon.locator('p').first().boundingBox();
     expect(moonStart!.y).toBeGreaterThan(sunEnd!.y);
@@ -91,7 +118,12 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       const style = getComputedStyle(el);
       return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing];
     };
-    expect(await sun.locator('p').evaluate(typography)).toEqual(await moon.locator('p').first().evaluate(typography));
+    const lead = await sun.locator('p').first().evaluate(typography);
+    const body = await moon.locator('p').first().evaluate(typography);
+    expect(lead[0]).toBe(body[0]);
+    expect(lead[2]).toBe(body[2]);
+    expect(parseFloat(lead[1])).toBeGreaterThan(parseFloat(body[1]));
+    await expect(overview.locator('.calendar-sky-card__visual svg')).toHaveCount(1);
     expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await card.screenshot({ path: `test-results/calendar-summary-${width}-${theme}${empty ? '-empty' : ''}.png` });
     await sun.getByRole('link').click();
@@ -145,12 +177,15 @@ for (const scenario of [
     await bundledPublications(page);
     // Calendar facts come through the real API/worker path, with a browser zone
     // independent of the selected location. No synthetic ingress facts are used.
+    const preview = 'Once the Moon enters Aquarius, finishing the task may matter less than understanding why the same problem keeps showing up...';
     const expected = 'Once the Moon enters Aquarius, finishing the task may matter less than understanding why the same problem keeps showing up. A little distance can make the pattern easier to see.';
     await page.goto(`/?date=${scenario.date}#calendar?view=day&date=${scenario.date}`);
     const card = page.locator('.calendar-stoic-card').filter({ has: page.getByText('Moon enters Aquarius', { exact: true }) });
     await expect(card).toBeVisible({ timeout: 90_000 });
-    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(expected);
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(preview);
     const guidance = page.getByRole('region', { name: 'Moon guidance', exact: true });
+    const expand = page.getByRole("button", {name:"Read full daily overview"});
+    if (await expand.isVisible()) await expand.click();
     await expect(guidance).toContainText(expected);
     expect((await guidance.innerText()).trim().length).toBeGreaterThan(expected.length);
     await expect(guidance).not.toContainText('before it enters Aquarius tomorrow');
@@ -158,7 +193,7 @@ for (const scenario of [
       clipped: el.scrollHeight > el.clientHeight + 1, clamp: getComputedStyle(el).webkitLineClamp
     }))).toEqual({ clipped: false, clamp: 'none' });
     const strip = page.getByRole('region', { name: 'Selected week', exact: true });
-    await expect(strip.locator(`[data-calendar-date="${scenario.date}"] .is-enter .astro-glyph__mask`)).toHaveCSS("mask-image", /aquarius/);
+    await expect(strip.locator(`[data-calendar-date="${scenario.date}"] .is-enter .astro-glyph`)).toHaveText("♒\uFE0E");
     await card.screenshot({ path: `test-results/calendar-moon-ingress-${scenario.width}-${scenario.zone.replace('/', '-')}.png` });
     await card.click();
     const detail = page.locator('.sky-detail-article');
@@ -167,7 +202,7 @@ for (const scenario of [
     await expect(detail).toContainText(scenario.zone === 'Asia/Tokyo' ? 'September 22, 2026 at 2:14 AM' : 'September 21, 2026 at 1:14 PM');
     await page.getByRole('button', { name: 'Close detail', exact: true }).click();
     await page.reload();
-    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(expected, { timeout: 60_000 });
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(preview, { timeout: 60_000 });
     await strip.locator(`[data-calendar-date="${scenario.wrongDate}"]`).click();
     await expect(card).toHaveCount(0);
     await page.getByRole('tab', { name: 'Week', exact: true }).click();
@@ -181,7 +216,7 @@ for (const scenario of [
     await page.getByRole('button', { name: 'Close detail', exact: true }).click();
     await page.getByRole('tab', { name: 'Month', exact: true }).click();
     const monthDay = page.locator(`.lunar-calendar-day[data-calendar-date="${scenario.date}"]`);
-    await expect(monthDay.locator('.is-enter .astro-glyph__mask')).toHaveCSS("mask-image", /aquarius/, { timeout: 60_000 });
+    await expect(monthDay.locator('.is-enter .astro-glyph')).toHaveText("♒\uFE0E", { timeout: 60_000 });
     await monthDay.click();
     await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(expected);
     await card.click();
@@ -230,7 +265,11 @@ for (const scenario of [
     await page.goto(`/?date=${dateKey}#calendar?view=day&date=${dateKey}`);
     const guidance = page.getByRole('region', { name: 'Moon guidance', exact: true });
     for (let load = 0; load < 2; load++) {
-      await expect(guidance).toHaveText(`The Moon stays in ${scenario.sign} for most of today and enters ${scenario.nextSign} at 9:10 PM EDT. ${record.body} ${transitionBody}`, { timeout: 60_000 });
+      await expect(guidance).toContainText("The Moon stays in " + scenario.sign + " for most of today and enters " + scenario.nextSign + " at 9:10 PM EDT.", { timeout: 60_000 });
+      const expand = page.getByRole("button", {name:"Read full daily overview"});
+      if (await expand.isVisible()) await expand.click();
+      await expect(guidance).toContainText(transitionBody);
+      await expect(guidance).not.toContainText(record.body);
       await expect(page.getByRole('heading', { name: `Waning Gibbous Moon in ${scenario.sign}`, exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       if (load === 0) await page.reload();

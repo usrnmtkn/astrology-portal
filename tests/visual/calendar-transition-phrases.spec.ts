@@ -137,6 +137,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
         const copy = view === 'day' ? page.getByLabel('Selected lunar day', { exact: true }).locator('[data-guidance-key]') : page.locator('.calendar-day-group__blurb').filter({ hasText: 'Synthetic saved Aries continuation.' });
         await expect(copy).toContainText('Synthetic saved Aries continuation.', { timeout: 60_000 });
         await expect(copy).toContainText('Synthetic Full Moon in Aries on September 26.');
+        if (view === 'day') await page.getByRole('button', { name: 'Read full daily overview', exact: true }).click();
         await expect(copy).toContainText('Synthetic transition phrase final sentence stays complete.');
         const link = copy.getByRole('link', { name: 'Full Moon in Aries', exact: true });
         await expect(link).toHaveAttribute('href', /^\/#calendar\?view=day&date=2026-09-26&event=lunation-full-moon-/u);
@@ -146,6 +147,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
         await expect(copy).not.toContainText(original.body);
         await page.reload();
         await expect(copy).toContainText('Synthetic Full Moon in Aries on September 26.');
+        if (view === 'day') await page.getByRole('button', { name: 'Read full daily overview', exact: true }).click();
         await expect(copy).toContainText('Synthetic transition phrase final sentence stays complete.');
         await expect(link).toBeVisible();
         await expect(copy).not.toContainText('The Full Moon was yesterday.');

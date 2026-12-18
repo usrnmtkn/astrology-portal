@@ -12,7 +12,7 @@ export type PlanetarySchedule = {
     display: { day: string; position?: string; duration: string; following?: string; next?: string } })[];
   activities: Record<string, string[]>;
   readings: typeof planetaryHourReadings;
-  aspects: { startsAt: string; aspect: string; title: string; body?: string; timing?: { heading: string; body: string } }[];
+  aspects: { startsAt: string; aspect: string; title: string; involvesRuler?: boolean; body?: string; timing?: { heading: string; body: string } }[];
 };
 
 const activities = Object.fromEntries(chaldeanOrder.map(ruler => [
@@ -72,8 +72,11 @@ export async function planetarySchedule<T extends HourFact>(
     const label = title.replace(` ${aspect} `, ` ${aspectVerbs[aspect] ?? aspect} `);
     const body = readAspect?.(event);
     const timing = await timingForContact(hour, event, context);
-    aspects.push({ startsAt, aspect, title: `${label} · ${time(startsAt)}`, ...(body && { body }), ...(timing && { timing }) });
+    const involvesRuler = event.planets?.includes(hour.ruler);
+    aspects.push({ startsAt, aspect, title: `${label} · ${time(startsAt)}`,
+      ...(involvesRuler && { involvesRuler }), ...(body && { body }), ...(timing && { timing }) });
   }
+  aspects.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   return { cycles: displayHours, activities, aspects, readings: planetaryHourReadings };
 }
 

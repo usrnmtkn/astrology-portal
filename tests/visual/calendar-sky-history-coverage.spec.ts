@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { expect, test } from '@playwright/test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import calendarHandler from '../../api/calendar';
@@ -64,7 +65,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
     await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
     const card = page.locator('.calendar-day-events').getByRole('button', { name: /Jupiter(?: Rx)? conjoins Lilith(?: Rx)?/ });
     await expect(card).toBeVisible({ timeout: 60_000 });
-    await expect(card).toContainText(body.split('\n\n')[2]);
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(body));
     await card.click();
     await expect(page).toHaveURL(new RegExp(`#sky/aspect/jupiter/conjunction/lilith/at/${encodeURIComponent(event.startsAt)}$`), { timeout: 60_000 });
     await expectSkyAspectBody(page, body);

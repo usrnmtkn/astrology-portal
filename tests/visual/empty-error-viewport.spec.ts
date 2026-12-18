@@ -35,7 +35,7 @@ const scenarios: Scenario[] = [
   { name: 'You empty chart', path: '/#you', state: '.you-empty-state', text: 'Create your chart' },
   { name: 'You transits error', path: '/#you', state: '.load-error--section', text: 'The transit readings could not load.', chart: true, failure: 'transits', retry: 'Try again' },
   { name: 'Calendar error', path: '/#calendar', state: '.load-error--page', text: 'This day could not load.', failure: 'calendar', retry: 'Try again' },
-  { name: 'Calendar empty check-in', path: '/#calendar?view=day', state: '.calendar-checkin-card.is-empty', text: 'Check in' },
+  { name: 'Calendar empty check-in', path: '/#calendar?view=day', state: '.calendar-entry-button', text: 'Write Daily Entry' },
   { name: 'Account journal empty', path: '/#account?view=journal', state: '.settings-card', text: 'No check-ins yet' },
   { name: 'Account journal error', path: '/#account?view=journal', state: '[aria-label="Journal history"]', text: 'Your check-ins could not load.', failure: 'journal', retry: 'Retry' },
   { name: 'Settings blocked empty', path: '/#settings?view=blocked-accounts', state: '.settings-blocked-summary', text: 'None' },

@@ -10473,7 +10473,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       ? `live-${skyDateTimeFromInput(getInitialTransitDate(), initialLocationState.location, true).toISOString()}`
       : getInitialTransitDate()
   );
-  const initialCacheDetail = isTodayMode && !skyDetailRoutePathFromUrl() ? "placements" : "full";
+  const initialCacheDetail = mode === "calendar" || (isTodayMode && !skyDetailRoutePathFromUrl()) ? "placements" : "full";
   const initialCachedSky = readCachedSkySnapshot(scopedSkySnapshotCacheKey(initialSkyCacheKey, initialCacheDetail))
     ?? (initialCacheDetail === "placements" ? readCachedSkySnapshot(initialSkyCacheKey) : null);
   const [initialFreshSky] = useState<SkySnapshot | null>(() => {
@@ -12449,7 +12449,10 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     };
   }, [skyStatus]);
 
-  const skyCalculationDetail = isTodayMode && !skyDetailRoutePath ? "placements" : "full";
+  // The Calendar already has exact event times. Its dated articles calculate
+  // their own snapshots at the event instant. Keep the day underneath them
+  // on the same selection so closing an article never reloads the overview.
+  const skyCalculationDetail = isCalendarMode || (isTodayMode && !skyDetailRoutePath) ? "placements" : "full";
   const skyUsesLiveClock = isTodayMode || mode === "calendar";
   const coreSkyDelayMs = mode === "profile" ? 500 : 0;
   useEffect(() => {

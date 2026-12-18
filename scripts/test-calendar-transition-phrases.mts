@@ -149,7 +149,7 @@ for (const [dateKey, kind, lead] of [['2026-09-27', 'dayAfterFullMoon', 'Yesterd
 console.log('PASS: the two Full Moon context templates render verified dates and dated links, preserving existing fallbacks when a link is unavailable.');
 
 // The Moon passage introduces its calculated signs at every timing boundary.
-for (const hour of [0, 5, 6, 10, 11, 14, 15, 19, 20, 23]) {
+for (const hour of [0, 5, 6, 10, 11, 12, 14, 15, 19, 20, 23]) {
   const context = { ...base, moonSign: 'Virgo', nextMoonSign: 'Libra', moonChangesSignToday: true,
     moonSignExitHour: hour, nextMoonSignEntryTime: '4:10 AM EDT' };
   const passage = 'Once the Moon enters Libra, this synthetic passage begins.\n\nIts complete final sentence stays intact.';
@@ -158,7 +158,10 @@ for (const hour of [0, 5, 6, 10, 11, 14, 15, 19, 20, 23]) {
   const options = { pairTransition: passage, transitionPhrase: (key: string) =>
     key === calendarMoonContextKey('lateIngress') ? late : key.startsWith('authored/calendar-timing/') ? timing : undefined };
   const result = resolveCalendarMoonFallback(context, options)!;
-  assert.equal(result.body, `Synthetic timing wrapper for Libra at 4:10 AM EDT. Use the second pass to make the system easier, not stricter. ${hour < 20 ? passage : late}`,
+  const dominantSignCopy = hour < 12
+    ? 'If the compromise keeps landing on the same person, that is part of the story.'
+    : 'Use the second pass to make the system easier, not stricter.';
+  assert.equal(result.body, `Synthetic timing wrapper for Libra at 4:10 AM EDT. ${dominantSignCopy} ${hour < 20 ? passage : late}`,
     `Calculated opening precedes the complete Moon-sign and ingress copy at hour ${hour}`);
   assert.deepEqual(calendarMoonWritingParagraphs([{ ...result, role: 'leftover' }], 1), result.body.split('\n\n'));
   const rows = [

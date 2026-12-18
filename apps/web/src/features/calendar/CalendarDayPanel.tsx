@@ -1,3 +1,4 @@
+import { calendarReadingPreview, calendarEventPreview, openingSentences } from "../../content/skySunSummaryExcerpt";
 import { CalendarPassageProse } from './CalendarPassageProse';
 import { ReaderPassageEditLink } from '../../components/ReaderPassageEditLink';
 import { useId, useState, type ReactNode } from "react";
@@ -27,6 +28,7 @@ import { calendarKindFromEvent, type CalendarEventKind } from "./calendarKinds";
 import { PageLoadError } from "../../components/PageLoading";
 
 export type CalendarDayEventCard = {
+  contentKey?: string | null;
   event: LunarCalendarEvent;
   kind?: CalendarEventKind;
   title: string;
@@ -49,6 +51,22 @@ export type CalendarMoonPassage = {
   paragraphs: string[];
   role?: "lunation" | "leftover";
 };
+
+// Match the calendar's existing eight phases, with the waxing side on the right.
+function MoonPhaseGlyph({ phase }: { phase: string }) {
+  const waning = ["🌖", "🌗", "🌘"].includes(phase);
+  const crescent = phase === "🌒" || phase === "🌘";
+  const gibbous = phase === "🌔" || phase === "🌖";
+  const edge = crescent ? "A6 10 0 0 0 12 2" : gibbous ? "A6 10 0 0 1 12 2" : "Z";
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.6" fill={phase === "🌕" ? "currentColor" : "none"} />
+      {phase !== "🌑" && phase !== "🌕" && (
+        <path d={"M12 2A10 10 0 0 1 12 22" + edge} transform={waning ? "translate(24 0) scale(-1 1)" : undefined} />
+      )}
+    </svg>
+  );
+}
 
 function MoonPassage({ passage }: { passage: CalendarMoonPassage }) {
   const [expanded, setExpanded] = useState(false);
@@ -76,6 +94,32 @@ function MoonPassage({ passage }: { passage: CalendarMoonPassage }) {
           {expanded ? "Read less" : "Read more"}
         </button>
       ) : null}
+    </section>
+  );
+}
+
+function DailyOverview({ paragraphs, sun, moonKey, lunation, hasActions, children }: {
+  paragraphs: string[]; lunation: boolean; hasActions: boolean; sun?: ReactNode; moonKey?: string; children: ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  const full = paragraphs.join("\n\n");
+  const preview = lunation ? paragraphs[0] || "" : openingSentences(full, sun ? 4 : 5);
+  const hasMore = preview !== full || hasActions;
+  return (
+    <section className="calendar-sky-card__body calendar-daily-overview" aria-label="Daily overview" aria-busy={false}>
+      <div id={id} className="calendar-daily-overview__lead">
+        {sun}
+        {full && <section aria-label={moonKey ? "Moon guidance" : undefined} data-guidance-key={moonKey}>
+          {(expanded ? paragraphs : preview.split("\n\n")).map((text, i) => <CalendarPassageProse key={i} text={text} />)}
+        </section>}
+        {(!hasMore || expanded) && children}
+      </div>
+      {hasMore && <button type="button" className="expand-day" aria-controls={id} aria-expanded={expanded}
+        aria-label={expanded ? "Collapse daily overview" : "Read full daily overview"}
+        onClick={() => setExpanded(value => !value)}>
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>}
     </section>
   );
 }
@@ -151,9 +195,12 @@ export function CalendarDayPanel({
   title,
   dateLine,
   metaLine,
+  seasonLabel,
+  season,
   elementTag,
   elementClass,
   phaseEmoji,
+  phaseReading,
   sunSummary = [],
   sky = null,
   paragraphs,
@@ -180,9 +227,12 @@ export function CalendarDayPanel({
   title: string;
   dateLine: string;
   metaLine: string;
+  seasonLabel?: string;
+  season?: ReactNode;
   elementTag?: string;
   elementClass?: string;
   phaseEmoji?: string;
+  phaseReading?: { body: string; onOpen?: () => void };
   sunSummary?: SummaryPart[];
   sky?: SkySnapshot | null;
   paragraphs: string[];
@@ -208,36 +258,82 @@ export function CalendarDayPanel({
   const holding = useMinimumLoading(contentState === "loading");
   const loading = contentState !== "error" && holding;
   const geometry = useSkeletonGeometry(`calendar:${dateKey}`, loading, ".calendar-stoic-card, .calendar-season-transits li");
-  const seasonFirst = [...events].sort((left, right) => {
+  const orderedEvents = [...events].sort((left, right) => {
+    if (embedded) return Date.parse(left.event.startsAt) - Date.parse(right.event.startsAt);
     const leftSeason = (left.kind ?? calendarKindFromEvent(left.event)) === "season" ? 0 : 1;
     const rightSeason = (right.kind ?? calendarKindFromEvent(right.event)) === "season" ? 0 : 1;
     return leftSeason - rightSeason;
   });
 
+  const planning = !loading && contentState === "ready" && planningTimeZone && planningLocation
+    ? <CalendarActivityGuidance date={dateKey} timeZone={planningTimeZone} location={planningLocation} surface={embedded ? "day" : "detail"} /> : null;
+  const compactDay = embedded && !loading && contentState === "ready" && (paragraphs.length > 0 || sunSummary.length > 0);
+  const entryButton = showCheckIn && !loading && (
+    <button type="button" className="calendar-entry-button" onClick={onCheckIn}>
+      {checkInEntry ? "Edit Daily Entry" : "Write Daily Entry"}
+    </button>
+  );
+  const eventCount = orderedEvents.length + (orderedEvents.length === 1 ? " event" : " events");
+  const [openPhaseDate, setOpenPhaseDate] = useState<string | null>(null);
+  const phaseId = useId();
+  const phase = embedded && !loading && contentState === "ready" ? phaseReading : undefined;
+  const moonHeading = (
+    <div className="calendar-sky-card__lockup">
+      {contentState !== "error" && phaseEmoji ? <span className="calendar-sky-card__visual" aria-hidden="true">{loading ? <SkeletonBar title /> : embedded ? <MoonPhaseGlyph phase={phaseEmoji} /> : phaseEmoji}</span> : null}
+      <div className="calendar-sky-card__copy">
+        {loading ? <div className="calendar-sky-card__title" aria-hidden="true"><SkeletonText>{title}</SkeletonText></div>
+          : contentState !== "error" ? <h2 className="calendar-sky-card__title">{title}</h2> : null}
+        <p className="calendar-sky-card__meta" aria-hidden={loading || undefined}>
+          {contentState !== "error" ? <>{!embedded && elementTag ? (
+            <span className={`calendar-sky-card__element ${elementClass ?? ""}`}>{loading ? <SkeletonText>{elementTag}</SkeletonText> : elementTag}</span>
+          ) : null}
+          {metaLine ? <span>{loading ? <SkeletonText>{metaLine}</SkeletonText> : metaLine}</span> : null}
+          {seasonLabel && <span className={embedded ? "sr-only" : undefined}>{loading ? <SkeletonText>{seasonLabel}</SkeletonText> : seasonLabel}</span>}
+          </> : null}
+        </p>
+      </div>
+      {phase && <>
+        <button className="calendar-phase-open" type="button" aria-label={"Read " + title}
+          aria-describedby={phaseId} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+        <p id={phaseId} className="calendar-phase-preview">{calendarReadingPreview(phase.body)}</p>
+        {!phase.onOpen && openPhaseDate === dateKey && (
+          <CalendarSlideout label={title} onClose={() => setOpenPhaseDate(null)}>
+            <h2 className="calendar-reading__title">{title}</h2>
+            <div className="calendar-reading__body"><CalendarPassageProse text={phase.body} /></div>
+          </CalendarSlideout>
+        )}
+      </>}
+    </div>
+  );
   const body = (
       <article ref={geometry} aria-label="Selected lunar day" className={`calendar-day-panel${embedded ? " is-embedded" : ""}`} data-calendar-date={dateKey}>
         {loading && !showSky ? <LoadingStatus>Loading this day’s reading…</LoadingStatus> : null}
+        {embedded && !showSky && (planning || season || entryButton) && <div className="calendar-day-overview">{planning}{season}{entryButton}</div>}
         {showSky ? (
         <section className={`calendar-sky-card${embedded ? "" : " is-flush"}`}>
-          <p className="calendar-sky-card__date">
+          <p className={embedded ? "sr-only" : "calendar-sky-card__date"}>
             <span>{dateLine}</span>
             {isToday ? <span className="calendar-sky-card__today">Today</span> : null}
           </p>
-          <div className="calendar-sky-card__lockup">
-            {contentState !== "error" && phaseEmoji ? <span className="calendar-sky-card__visual" aria-hidden="true">{loading ? <SkeletonBar title /> : phaseEmoji}</span> : null}
-            <div className="calendar-sky-card__copy">
-              {loading ? <div className="calendar-sky-card__title" aria-hidden="true"><SkeletonText>{title}</SkeletonText></div>
-                : contentState !== "error" ? <h2 className="calendar-sky-card__title">{title}</h2> : null}
-              <p className="calendar-sky-card__meta" aria-hidden={loading || undefined}>
-                {contentState !== "error" ? <>{elementTag ? (
-                  <span className={`calendar-sky-card__element ${elementClass ?? ""}`}>{loading ? <SkeletonText>{elementTag}</SkeletonText> : elementTag}</span>
-                ) : null}
-                {metaLine ? <span>{loading ? <SkeletonText>{metaLine}</SkeletonText> : metaLine}</span> : null}
-                </> : null}
-              </p>
+          {compactDay && <DailyOverview paragraphs={paragraphs} lunation={moonPassages[0]?.role === "lunation"} hasActions={Boolean(prompt || journalAction)} key={dateKey} moonKey={moonPassages[0]?.contentKey}
+            sun={sunSummary.length > 0 && <section aria-label="Sun in season">
+              <CalendarSummaryText date={dateKey} parts={sunSummary} sky={sky} />
+            </section>}>
+            {prompt ? <FormattedProse className="calendar-sky-card__prompt" text={prompt} /> : null}
+            {journalAction}
+            <ReaderPassageEditLink href={editHref} />
+          </DailyOverview>}
+          {embedded ? (
+            <div className="calendar-day-overview">
+              {planning}
+              {moonHeading}
+              {season}
+              {entryButton}
             </div>
-          </div>
-          <div className="calendar-sky-card__body" aria-busy={loading}>
+          ) : moonHeading}
+          {!compactDay && <div className="calendar-sky-card__body" aria-busy={loading}>
             {loading ? <><LoadingStatus>Loading this day’s reading…</LoadingStatus><p aria-hidden="true"><SkeletonBar /><br /><SkeletonBar /></p></> : contentState === "error" ? (
               <PageLoadError message="This day’s reading could not load." onRetry={onRetryContent} />
             ) : <>
@@ -257,32 +353,32 @@ export function CalendarDayPanel({
             {journalAction}
             <ReaderPassageEditLink href={editHref} />
             </>}
-          </div>
+          </div>}
         </section>
         ) : null}
 
         {/* The reading's cold height is unknown. Reveal the following controls
             with it so loading prose cannot push a visible action down the page. */}
-        {showCheckIn && (!showSky || !loading) ? <CheckInCard entry={checkInEntry} onCheckIn={onCheckIn} /> : null}
-        {!loading && contentState === "ready" && planningTimeZone && planningLocation
-          ? <CalendarActivityGuidance date={dateKey} timeZone={planningTimeZone} location={planningLocation} nested /> : null}
+        {!embedded && planning}
 
-        {(!showSky || !loading) && (loading || seasonFirst.length > 0) ? (
-        <section className="calendar-day-events" aria-busy={loading} aria-label={loading ? undefined : `${seasonFirst.length} events`}>
-          <span className="calendar-section-label">{loading ? <span aria-hidden="true"><SkeletonBar short /></span> : <>{seasonFirst.length} {seasonFirst.length === 1 ? "event" : "events"}</>}</span>
+        {(!showSky || !loading) && (loading || orderedEvents.length > 0) ? (
+        <section className="calendar-day-events" aria-busy={loading} aria-label={loading ? undefined : eventCount}>
+          <span className="calendar-section-label">{loading ? <span aria-hidden="true"><SkeletonBar short /></span> : eventCount}</span>
           <div className="calendar-day-events__grid">
-            {loading && seasonFirst.length === 0 ? <><StoicCardSkeleton /><StoicCardSkeleton /></> : seasonFirst.map((card) => {
+            {loading && orderedEvents.length === 0 ? <><StoicCardSkeleton /><StoicCardSkeleton /></> : orderedEvents.map((card) => {
               const kind: CalendarEventKind = card.kind ?? calendarKindFromEvent(card.event);
-              const rest = seasonFirst.filter((item) => (item.kind ?? calendarKindFromEvent(item.event)) !== "season");
+              const rest = orderedEvents.filter((item) => (item.kind ?? calendarKindFromEvent(item.event)) !== "season");
               const isSeason = (card.kind ?? calendarKindFromEvent(card.event)) === "season";
               const wide = isSeason || (!isSeason && rest.length % 2 === 1 && rest.at(-1) === card);
 
-              const metaBelowTitle = card.event.type === "aspect";
-              if (loading) return <StoicCardSkeleton key={card.event.id} wide={wide} moon={kind === "moon"} title={card.title} excerpt={card.excerpt} meta={card.meta} metaBelowTitle={metaBelowTitle} />;
+              const metaBelowTitle = embedded ? kind !== "void" : card.event.type === "aspect";
+              const excerpt = embedded && card.excerpt ? calendarEventPreview(card.excerpt) : card.excerpt;
+              if (loading) return <StoicCardSkeleton key={card.event.id} wide={wide} moon={kind === "moon"} title={card.title} excerpt={excerpt} meta={card.meta} metaBelowTitle={metaBelowTitle} />;
 
               return (
                 <button
                   aria-label={card.title}
+                  data-content-key={card.contentKey ?? undefined}
                   className={`calendar-stoic-card is-revealing${wide ? " is-wide" : ""}${kind === "moon" ? " calendar-stoic-card--moon" : ""}`}
                   key={card.event.id}
                   onClick={() => onOpenEvent(card.event)}
@@ -294,10 +390,10 @@ export function CalendarDayPanel({
                     <strong>{card.title}</strong>
                     {metaBelowTitle ? <time className="calendar-stoic-card__meta" dateTime={card.event.startsAt}>{card.meta}</time> : null}
                   </span>
-                  {card.excerpt ? <FormattedProse className="calendar-stoic-card__excerpt" text={card.excerpt} /> : null}
+                  {excerpt ? <FormattedProse className="calendar-stoic-card__excerpt" text={excerpt} /> : null}
                   <span className="calendar-stoic-card__cta">
-                    {metaBelowTitle ? null : <span>{card.meta}</span>}
-                    {card.isKey ? <span className="calendar-stoic-card__key">⭐ Key</span> : null}
+                    {metaBelowTitle ? null : <time dateTime={card.event.startsAt}>{card.meta}</time>}
+                    {!embedded && card.isKey ? <span className="calendar-stoic-card__key">⭐ Key</span> : null}
                     <ChevronRight size={16} aria-hidden="true" />
                   </span>
                 </button>
@@ -306,6 +402,8 @@ export function CalendarDayPanel({
           </div>
         </section>
         ) : null}
+
+        {!embedded && showCheckIn && (!showSky || !loading) ? <CheckInCard entry={checkInEntry} onCheckIn={onCheckIn} /> : null}
 
         {(!showSky || !loading) && (loading || seasonTransits.length > 0) ? (
           <section className="calendar-season-transits" aria-busy={loading} aria-label="Season-long transits">

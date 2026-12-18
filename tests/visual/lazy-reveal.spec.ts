@@ -95,12 +95,13 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await expect.poll(() => page.evaluate(() => (window as any).animations.length)).toBe(firstAnimations + (theme === "dark" ? 0 : 1));
     await page.screenshot({ path: info.outputPath("resolved.png"), fullPage: true });
 
-    // Full prose is deliberately preserved: capture its actual growth rather
-    // than forcing text truncation to make a fixed-line skeleton test pass.
+    // The embedded cards and their loading placeholders use the same sentence excerpt.
     await page.evaluate(() => (window as any).renderFixture({ long: true }));
     writeFileSync(info.outputPath("unbounded-copy-heights.json"), JSON.stringify(await sizes(), null, 2));
     await info.attach("unbounded-copy-heights", { path: info.outputPath("unbounded-copy-heights.json"), contentType: "application/json" });
-    // Known full prose sizes its skeleton using the same paragraph renderer.
+    await expect(page.locator(".calendar-stoic-card__excerpt").first()).toHaveText(
+      "Full editorial excerpts retain all their text across every viewport. Full editorial excerpts retain all their text across every viewport..."
+    );
     const longResolved = await sizes();
     await page.evaluate(() => (window as any).renderFixture({ loading: true }));
     const longPending = await sizes();
@@ -126,6 +127,8 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await page.evaluate(() => (window as any).renderFixture({ loading: false, missingCopy: false, formatted: true }));
     await expect(page.locator(".calendar-day-events")).toHaveAttribute("aria-busy", "false");
     await expect(page.locator(".calendar-stoic-card ul")).toHaveCount(3);
+    await expect(page.locator(".calendar-stoic-card li")).toHaveCount(6);
+    await expect(page.locator(".calendar-stoic-card").first()).not.toContainText("A separate complete paragraph.");
     const formattedResolved = await sizes();
     await page.evaluate(() => (window as any).renderFixture({ loading: true }));
     const formattedPending = await sizes();

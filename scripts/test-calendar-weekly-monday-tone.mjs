@@ -121,20 +121,20 @@ assert.match(
   /function calendarEventEditorialContent\(/u,
   "Day, Week, Weekly, and Month event copy must resolve through one canonical editorial-content adapter."
 );
-assert.ok(
-  (calendarSource.match(/calendarEventEditorialContent\(/gu) ?? []).length >= 5,
-  "Every Calendar view must reuse the canonical event editorial-content adapter."
-);
+// Week and Month share a row builder and the same event-opening callback.
+assert.match(calendarSource, /const selectedDayEventCards = [\s\S]*?const editorial = calendarEventEditorialContent\([\s\S]*?contentKey: editorial.contentKey/u);
+assert.match(calendarSource, /function TransitCard\([\s\S]*?const editorial = calendarEventEditorialContent\(/u);
+assert.equal((calendarSource.match(/onOpenEvent=\{\(event\) => openDayGroupEvent\(event, day.dateKey\)\}/gu) ?? []).length, 2);
+assert.match(calendarSource, /const openDayGroupEvent = [\s\S]*?openEventReading\(event\)/u);
 assert.match(
   calendarSource,
   /data-content-key=\{editorial\.contentKey\}/u,
   "Rendered event cards must expose their canonical content key for cross-view QA."
 );
-assert.match(
-  calendarSource,
-  /function calendarCanonicalEventDateLine\([\s\S]*?weekday: "long",[\s\S]*?month: "long",[\s\S]*?day: "numeric"/u,
-  "Every view must assemble event copy with the same absolute local date line."
-);
+assert.match(calendarSource, /function calendarCanonicalEventDateLine\([\s\S]*?return skyAspectReadingDateLine\(event\.startsAt, timeZone\)/u);
+const dateSource = fs.readFileSync(path.join(repoRoot, "apps/web/src/services/skyAspectReaderFacts.ts"), "utf8");
+assert.match(dateSource, /function skyAspectReadingDateLine\([\s\S]*?timeZone, weekday: "long", month: "long", day: "numeric"/u,
+  "Every view must assemble event copy with the same absolute local date line.");
 assert.match(
   calendarSource,
   /generated\/calendar-event\/\$\{event\.type\}\/\$\{event\.id\}/u,
@@ -147,8 +147,8 @@ assert.doesNotMatch(
 );
 assert.match(
   calendarSource,
-  /const selectedPackageWeeklyMoon = selectedDay[\s\S]*?packagedWeeklyMoon\(\s*selectedDay/u,
-  "Day view must continue resolving the approved Moon-in-sign guidance after the duplicate weekly summary is removed."
+  /const selectedMoonWriting = readingDay[\s\S]*?calendarMoonCycleFallbackPiece\(readingDay/u,
+  "Day must use its daily Moon cycle directly, without the weekly source."
 );
 assert.match(
   resolverSource,

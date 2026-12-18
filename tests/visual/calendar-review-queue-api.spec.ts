@@ -179,7 +179,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"] as const)
       const guidance = page.locator(`[data-guidance-key="${lunationKey}"]`);
       const paragraphs = lunationRevision.split("\n\n");
       await expect(guidance.locator("p")).toHaveText([paragraphs[0]], { timeout: 30_000 });
-      await guidance.getByRole("button", { name: "Read more", exact: true }).click();
+      await page.getByRole("region", { name: "Daily overview", exact: true }).getByRole("button", { name: "Read full daily overview", exact: true }).click();
       await expect(guidance.locator("p")).toHaveText(paragraphs);
       await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("tldrastro:fallbackArchitectureV3:dashboardBundle:sky") ?? "null")?.schema)).toBe("fallback-architecture-v3-dashboard-overlay-cache-v10");
       // A scoped visit must discard the obsolete unscoped cache as well, so
@@ -190,7 +190,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"] as const)
       await page.screenshot({ path: `test-results/lunation-reader-${width}-${theme}.png`, fullPage: true });
       await page.reload();
       await expect(guidance.locator("p")).toHaveText([paragraphs[0]]);
-      await guidance.getByRole("button", { name: "Read more", exact: true }).click();
+      await page.getByRole("region", { name: "Daily overview", exact: true }).getByRole("button", { name: "Read full daily overview", exact: true }).click();
       await expect(guidance.locator("p")).toHaveText(paragraphs);
       expect(errors).toEqual([]);
     } finally { store.close(); }

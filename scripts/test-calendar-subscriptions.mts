@@ -401,7 +401,9 @@ try {
   assert.equal(expected.cycles.at(-1)?.ruler, cycle[23].ruler);
   assert(schedule.aspects.length > 0);
   for (const aspect of schedule.aspects) {
-    const { body, timing, ...contact } = aspect;
+    const { body, timing, involvesRuler, ...contact } = aspect;
+    if (involvesRuler !== undefined) assert.equal(involvesRuler, true);
+    if (timing) assert.equal(involvesRuler, true, "An unrelated contact must never supply timing guidance");
     if (timing) assert(timing.heading && timing.body && !timing.body.includes("{{"));
     assert.deepEqual(Object.keys(contact).sort(), ["aspect", "startsAt", "title"]);
     if (body !== undefined) assert(body.trim() && !body.includes("{{"));

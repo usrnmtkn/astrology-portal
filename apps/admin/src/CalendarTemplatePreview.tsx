@@ -96,9 +96,9 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
       .catch(reason => { if (active) setLoaded({ key: sourceKey, error: reason instanceof Error ? reason.message : "Could not load saved writing." }); });
     return () => { active = false; };
   }, [sourceKey, loadRows]);
-  const baseValues = useMemo(() => calendarPreviewValues({ sunSign, moonSign, calculation,
+  const baseValues = useMemo(() => calendarPreviewValues({ period, sunSign, moonSign, calculation,
     rows: (sources ?? []).map(row => row.content_key === draft?.contentKey ? { ...row, previewBody: draft.body, sections: draft.sections } : row), moonKey
-  }), [sunSign, moonSign, calculation, sources, moonKey, draft]);
+  }), [period, sunSign, moonSign, calculation, sources, moonKey, draft]);
   const template = skyForecastTemplates[period];
   const saved = sources?.find(row => row.content_key === template.contentKey);
   const templateSections = draft?.contentKey === template.contentKey ? draft.sections : saved?.sections;
@@ -134,7 +134,7 @@ export default function CalendarTemplatePreview({ period, rows, loadRows, draft,
   }
   if (writing.planetaryHighlights?.trim()) values.hasPlanetaryHighlights = { text: "yes", kind: "copy", sourceKey: template.contentKey };
   if (writing.lunationConnection?.trim()) values.hasLunationConnection = { text: "yes", kind: "copy", sourceKey: template.contentKey };
-  const passages = calendarMoonPassages(sources ?? [], moonSign);
+  const passages = period === "weekly-sky" ? calendarMoonPassages(sources ?? [], moonSign) : [];
   const segments = calendarTemplateSegments(pattern, values, customTemplates).flatMap(segment => {
     const parts = segment.name ? values[segment.name]?.parts : undefined;
     if (!parts) return [segment];

@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -38,7 +39,7 @@ test('Reusable Full Moon passage survives Calendar to Sky navigation and reload'
     await page.goto('/?date=2028-09-04#calendar?view=day&date=2028-09-04');
     const card=page.locator('.calendar-day-events .calendar-stoic-card').filter({hasText:/Moon squares Uranus/});
     await expect(card).toBeVisible({timeout:60_000});
-    await expect.poll(async()=>whole(await card.innerText())).toBe(true);
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(body));
     await card.click();
     const article=page.locator('.sky-detail-article');
     await expect.poll(async()=>whole(await article.innerText())).toBe(true);
@@ -175,13 +176,13 @@ for (const [width, theme, zone] of [[1440, 'light', 'America/New_York'], [1440, 
       const article=page.locator('.sky-detail-article');
       const mercuryCard=page.locator('.calendar-day-events .calendar-stoic-card').filter({hasText:/Moon opposes Mercury/});
       await expect(mercuryCard).toBeVisible({timeout:60_000});
-      await expect.poll(async()=>whole(await mercuryCard.innerText(),mercuryLunarBody)).toBe(true);
+      await expect(mercuryCard.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(mercuryLunarBody));
       await mercuryCard.click();
       await expect.poll(async()=>whole(await article.innerText(),mercuryLunarBody)).toBe(true);
       await page.goto('/?date=2026-08-28#calendar?view=day&date=2026-08-28');
       const card=page.locator('.calendar-day-events .calendar-stoic-card').filter({hasText:/Moon squares Uranus/});
       await expect(card).toBeVisible({timeout:60_000});
-      await expect.poll(async()=>whole(await card.innerText(),lunarBody)).toBe(true);
+      await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(lunarBody));
       await card.click();
       await expect.poll(async()=>whole(await article.innerText(),lunarBody)).toBe(true);
       await page.reload();
@@ -192,7 +193,7 @@ for (const [width, theme, zone] of [[1440, 'light', 'America/New_York'], [1440, 
       await page.goto(`/?date=${venusDate}#calendar?view=day&date=${venusDate}`);
       const venus=page.locator('.calendar-day-events .calendar-stoic-card').filter({hasText:/Moon conjoins Venus/});
       await expect(venus).toBeVisible({timeout:60_000});
-      await expect.poll(async()=>whole(await venus.innerText(),newMoonBody)).toBe(true);
+      await expect(venus.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(newMoonBody));
       await venus.click();
       await expect.poll(async()=>whole(await article.innerText(),newMoonBody)).toBe(true);
       await page.reload();

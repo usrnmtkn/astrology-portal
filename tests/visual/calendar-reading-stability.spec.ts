@@ -250,6 +250,7 @@ test('Calendar still advances the live Moon at its real ingress', async ({ page 
   await expect(heading).toContainText('Moon in Capricorn', { timeout: 60_000 });
   await page.clock.fastForward(90_000);
   await expect(heading).toContainText('Moon in Aquarius', { timeout: 60_000 });
-  await expect(page.locator('.calendar-sky-card__element')).toHaveText('Air');
+  await expect(page.locator('.calendar-sky-card__element')).toHaveCount(0);
+  await expect(page.locator('.calendar-sky-card__meta')).toContainText('Lunar day');
   await expect(page.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false');
 });

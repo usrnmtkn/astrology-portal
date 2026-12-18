@@ -221,10 +221,13 @@ for (const [width,theme] of [[1440,'light'],[390,'dark'],[390,'light'],[1440,'da
       await page.setViewportSize({width,height:1000});
       await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
       await expect(page.getByRole('region',{name:'Moon guidance',exact:true})).toBeVisible({timeout:60000});
+      const readOverview=page.getByRole('button',{name:'Read full daily overview',exact:true});
+      await readOverview.click();
       await expect.poll(()=>checks).toBeGreaterThan(0);
       await expect(page.getByRole('link',{name:'Edit this passage',exact:true})).toHaveCount(0);
       denied=false;
       await page.reload();
+      await readOverview.click();
       const overviewLink=page.getByRole('link',{name:'Edit this passage',exact:true});
       await expect(overviewLink).toHaveAttribute('href',studioPassageEditHref({surface:'calendar',date,timeZone,sourceKey:datedKey})!,{timeout:60000});
       await expectEditLinkStyle(overviewLink);

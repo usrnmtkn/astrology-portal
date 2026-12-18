@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { test, expect, type Page } from '@playwright/test';
 import { studioApiStore } from '../helpers/studio-api-store';
 import { routeStudioInventoryApi } from '../helpers/studio-inventory-route';
@@ -248,8 +249,8 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
       await page.addInitScript(() => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify({ label: 'New York, NY', latitude: 40.7128, longitude: -74.006, timeZone: 'America/New_York' })));
       await page.goto('/?date=2026-09-22#calendar?view=day&date=2026-09-22');
       const card = page.locator('.calendar-day-events .calendar-stoic-card').filter({ hasText: /Moon squares Venus/ });
-      await expect(card).toContainText('Complete synthetic opening.', { timeout: 60000 });
-      await expect(card).toContainText('Complete synthetic final sentence.');
+      await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(passage), { timeout: 60000 });
+      await expect(card).not.toContainText('Complete synthetic final sentence.');
       await expect(card).not.toContainText(generic.body);
       await card.click();
       const detail = page.locator('.sky-detail-article');

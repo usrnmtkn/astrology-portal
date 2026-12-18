@@ -1628,7 +1628,7 @@
 @media (max-width: 760px) {
   :root {
     --calendar-segmented-bg: var(--surface);
-    --calendar-tab-bg: var(--color-brand);
+    --calendar-tab-bg: var(--ink);
     --calendar-tab-fg: var(--color-white);
   }
 }

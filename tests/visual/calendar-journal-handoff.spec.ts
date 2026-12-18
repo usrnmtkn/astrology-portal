@@ -24,12 +24,12 @@ async function seed(page: Page, theme: string) {
   }));
 }
 
-async function expectBody(page: Page, selector: string) {
+async function expectBody(page: Page, selector: string, size = 19) {
   for (const style of await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
     const s = getComputedStyle(node);
     return { font: s.fontFamily, size: s.fontSize, weight: s.fontWeight, leading: s.lineHeight, tracking: s.letterSpacing };
   }))) {
-    expect(style).toEqual({ font: expect.stringContaining('Newsreader'), size: '19px', weight: '400', leading: '28.5px', tracking: 'normal' });
+    expect(style).toEqual({ font: expect.stringContaining('Newsreader'), size: `${size}px`, weight: '400', leading: `${size * 1.5}px`, tracking: 'normal' });
   }
 }
 
@@ -42,6 +42,7 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await page.route('**/rest/v1/calendar_check_ins?**', route => route.fulfill({ json: [] }));
     await page.route('**/rest/v1/calendar_check_in_library?**', route => route.fulfill({ json: [] }));
     await page.goto('/?date=2026-10-10#calendar?view=day&date=2026-10-10');
+    await page.getByRole("button", { name: "Read full daily overview" }).click();
     await page.getByRole('button', { name: 'New Moon in Libra journal', exact: true }).click();
     const reading = page.getByRole('dialog', { name: 'Event detail', exact: true });
     const prompt = reading.getByRole('button', { name: 'Write about this', exact: true }).first();
@@ -57,6 +58,7 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await expect(journal.locator('textarea')).toBeEditable();
 
     await page.goto('/?date=2026-09-26#calendar?view=day&date=2026-09-26');
+    await page.getByRole('button', { name: 'Read full daily overview' }).click();
     await page.getByRole('button', { name: 'Full Moon in Aries journal', exact: true }).click();
     const previous = reading.getByRole('button', { name: 'Read New Moon in Aries · Apr 17, 2026', exact: true });
     await previous.press('Enter', { timeout: 60_000 });
@@ -124,11 +126,14 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await page.goto('/?date=2026-10-25#calendar?view=day&date=2026-10-25');
     const dayTitle = page.locator('h2.calendar-sky-card__title');
     await expect(dayTitle).toBeVisible();
-    await expect(dayTitle).toHaveCSS('font-size', '26px');
+    await expect(dayTitle).toHaveCSS('font-size', '18px');
     await expect(page.locator('.calendar-sky-card__meta')).toContainText('♏\uFE0E Scorpio season');
     await page.locator('.calendar-sky-card__lockup').screenshot({ path: test.info().outputPath(`calendar-season-glyph-${theme}-${width}.png`) });
-    await expectBody(page, '.calendar-sky-card__body p');
-    await page.locator('.calendar-checkin-card').click();
+    const opening = '.calendar-daily-overview__lead > section:first-child > p:first-child';
+    await expect(page.locator(opening)).toBeVisible();
+    await expectBody(page, opening, 21);
+    await expectBody(page, '.calendar-daily-overview__lead p:not(' + opening + ')');
+    await page.getByRole('button', { name: 'Write Daily Entry' }).click();
     const dialog = page.getByRole('dialog', { name: 'Check-in', exact: true });
     await expect(dialog.getByRole('heading', { name: 'How are you feeling?' })).toBeVisible();
     expect(await dialog.getByRole('heading').evaluate(node => {
@@ -181,7 +186,7 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await expect(dialog).toHaveCount(0);
     expect(rows[0]).toMatchObject({ mood: 3, sleep: 1, tags: ['work'], mood_note: 'Synthetic journal opening.\nComplete journal ending.', note: 'Complete additional note.' });
     await page.reload();
-    await expect(page.locator('.calendar-checkin-card')).toContainText('Good');
+    await expect(page.getByRole('button', { name: 'Edit Daily Entry' })).toBeVisible();
     await page.goto('/#account?view=journal');
     await expect(page.locator('.account-journal-entry')).toContainText('Synthetic journal opening.');
     await page.locator('.account-journal-entry').click();

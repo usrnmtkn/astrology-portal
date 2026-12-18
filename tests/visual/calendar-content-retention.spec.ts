@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { expect, test } from '@playwright/test';
 import { bundledPublications } from '../helpers/bundled-publications';
 import { readerResponse } from '../helpers/reader-response';
@@ -44,7 +45,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     });
     await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
     const card = page.locator('.calendar-day-events .calendar-stoic-card').filter({ hasText: /Moon sextiles Neptune/ });
-    await expect(card).toContainText(original, { timeout: 60_000 });
+    await expect(card).toContainText(calendarEventPreview(original), { timeout: 60_000 });
     const refresh = async (minute: number) => {
       gate = new Promise<void>(resolve => { release = resolve; });
       held = 0;
@@ -55,31 +56,31 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
       });
       await expect.poll(() => held).toBeGreaterThan(0);
       // The network is held: these checks cannot pass by waiting for a refetch.
-      await expect(card).toContainText(body!, { timeout: 1500 });
+      await expect(card).toContainText(calendarEventPreview(body!), { timeout: 1500 });
     };
     try {
       await refresh(1);
       body = revised;
       release(); gate = null;
-      await expect(card).toContainText(revised);
+      await expect(card).toContainText(calendarEventPreview(revised));
       gate = new Promise<void>(resolve => { release = resolve; });
       held = 0;
       await page.evaluate(() => { window.location.hash = 'sky'; });
       await expect(page.locator('.app-shell')).not.toHaveClass(/mode-calendar/);
       await page.goBack();
-      await expect(card).toContainText(revised);
+      await expect(card).toContainText(calendarEventPreview(revised));
       expect(held).toBe(0); // Returning to the same Calendar uses its loaded keys.
       release(); gate = null;
       await refresh(2);
       failed = true;
       release(); gate = null;
       await expect.poll(() => refreshFailures).toBeGreaterThan(0);
-      await expect(card).toContainText(revised);
+      await expect(card).toContainText(calendarEventPreview(revised));
       failed = false;
       await refresh(3);
       body = null; // A successful empty response withdraws the cached source.
       release(); gate = null;
-      await expect(card).not.toContainText(revised);
+      await expect(card).not.toContainText(calendarEventPreview(revised));
       await card.click();
       const detail = page.locator('.sky-detail-article');
       await expect(detail.locator('#sky-detail-title')).toBeVisible();

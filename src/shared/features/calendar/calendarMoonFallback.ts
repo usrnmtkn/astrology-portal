@@ -63,6 +63,13 @@ function ingressHour(facts: CalendarMoonCycleFacts) {
   return parseHourFromLabel(facts.nextMoonSignEntryTime);
 }
 
+// The transition describes both signs. The supporting passage belongs to the
+// sign occupying most of the day, including a change before sunrise.
+export function calendarContinuationSign(facts: CalendarMoonCycleFacts) {
+  return facts.moonChangesSignToday && facts.nextMoonSign && (ingressHour(facts) ?? 12) < 12
+    ? facts.nextMoonSign : facts.moonSign;
+}
+
 function mentionsSameContext(moonText: string, contextText: string) {
   const markers = ["new moon", "full moon", "eclipse", "first quarter", "last quarter", "season"];
   const moon = moonText.toLowerCase();
@@ -291,9 +298,10 @@ export function resolveCalendarMoonFallback(
     };
   }
 
-  const continuation = moonContinuationSummaryForSign(facts.moonSign, options.moonContinuationSummary, {
+  const continuationSign = calendarContinuationSign(facts);
+  const continuation = moonContinuationSummaryForSign(continuationSign, options.moonContinuationSummary, {
     exactFirstQuarter: facts.exactFirstQuarter,
-    firstQuarterOverride: options.transitionPhrase?.(calendarFirstQuarterContinuationKey(facts.moonSign))
+    firstQuarterOverride: options.transitionPhrase?.(calendarFirstQuarterContinuationKey(continuationSign))
   });
   const transition = facts.nextMoonSign
     ? moonSignTransitionForPair(facts.moonSign, facts.nextMoonSign, options.pairTransition)

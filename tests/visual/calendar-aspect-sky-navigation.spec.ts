@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { expect, test } from '@playwright/test';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import calendarHandler from '../../api/calendar';
@@ -61,10 +62,10 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       await page.goto('/?date=2026-10-02#calendar?view=day&date=2026-10-02');
       const card = page.locator('.calendar-day-events .calendar-stoic-card').filter({ hasText: /Mercury squares Mars/ });
       const excerpt = card.locator('.calendar-stoic-card__excerpt');
-      await expect(excerpt).toHaveText(master, { timeout: 60_000 });
+      await expect(excerpt).toHaveText(calendarEventPreview(master), { timeout: 60_000 });
       await card.screenshot({ path: `test-results/pa092-calendar-master-${width}-${theme}.png` });
       await page.reload();
-      await expect(excerpt).toHaveText(master, { timeout: 60_000 });
+      await expect(excerpt).toHaveText(calendarEventPreview(master), { timeout: 60_000 });
       await card.click();
       await expectSkyAspectBody(page, master);
       await page.reload();
@@ -197,7 +198,13 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       const scope = view === 'week' ? page.locator(`#calendar-day-group-${date}`) : page.locator('.calendar-day-events');
       const card = scope.getByRole('button', { name: /Moon squares Mercury/ });
       await expect(card).toBeVisible({ timeout: 60_000 });
-      if (view !== 'week') await expect(card).toContainText(body.split('\n\n')[0]);
+      await expect(card.locator('.aspect-badge[data-aspect="square"]')).toHaveText('□');
+      if (view !== 'week') await expect(card).toContainText(view === 'day' ? calendarEventPreview(body) : body.split('\n\n')[0]);
+      if (view === 'day') {
+        await expect(scope.locator('.calendar-section-label')).toHaveText(/^\d+ events?$/);
+        await expect(scope.getByRole('button', { name: /^(Show|Hide) readings$/ })).toHaveCount(0);
+        await expect(card.locator('.calendar-stoic-card__excerpt')).toBeVisible();
+      }
       await card.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(new RegExp(`#sky/aspect/moon/square/mercury/at/${encodeURIComponent(event.startsAt)}$`));
@@ -356,7 +363,7 @@ for (const sample of [
         const scope = view === 'weekly' ? page.locator(`#calendar-day-group-${sample.date}`) : page.locator('.calendar-day-events');
         const card = scope.getByRole('button', { name: new RegExp(`${sample.first}(?: Rx)? ${sample.verb} ${sample.second}`) });
         await expect(card).toBeVisible({ timeout: 60_000 });
-        if (view !== 'weekly') await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(selectedBody);
+        if (view !== 'weekly') await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(view === 'day' ? calendarEventPreview(selectedBody) : selectedBody);
         await card.click();
         await expectSkyAspectBody(page, fullBody);
         await page.getByRole('button', { name: 'Close detail', exact: true }).click();
@@ -459,8 +466,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       await expect(currentCard).toContainText(paragraphs[1]);
       await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
       const calendarCard = page.locator('.calendar-day-events').getByRole('button', { name: /Saturn conjoins Neptune/ });
-      await expect(calendarCard).toContainText(paragraphs[0], { timeout: 60_000 });
-      await expect(calendarCard).toContainText(paragraphs[1]);
+      await expect(calendarCard).toContainText(calendarEventPreview(body), { timeout: 60_000 });
       const saved = await store.call({ method: 'rows' });
       expect(saved.find((row: any) => row.content_key === key).body).toBe(body);
       expect(saved.find((row: any) => row.content_key === exactKey).body).toBe(oldBody);

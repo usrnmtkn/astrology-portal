@@ -533,8 +533,8 @@ assert.match(
 );
 assert.match(
   calendarSource,
-  /const selectedPackageWeeklyMoon = selectedDay[\s\S]*?packagedWeeklyMoon\(\s*selectedDay/u,
-  "Day view must resolve its complete approved Moon-in-sign write-up independently."
+  /const selectedMoonWriting = readingDay[\s\S]*?calendarMoonCycleFallbackPiece\(readingDay/u,
+  "Day must use its daily Moon cycle directly, without the weekly source."
 );
 assert.doesNotMatch(
   calendarSource,

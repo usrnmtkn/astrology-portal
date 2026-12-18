@@ -47,7 +47,11 @@ const source = { id: "moon", content_key: "authored/calendar-weekly-moon/cancer/
 assert.equal(calendarMoonPassages([{ ...source, content_key: "authored/calendar-weekly-moon/cancer" }], "Cancer").length, 0);
 assert.equal(calendarMoonPassages([{ ...source, status: "DRAFT" }], "Cancer").length, 0);
 assert.equal(calendarMoonPassages([{ ...source, review_state: "held" }], "Cancer").length, 0);
-const values = calendarPreviewValues({ sunSign: "Virgo", moonSign: "Cancer", rows: [source] });
+const daily = calendarPreviewValues({ period: "daily-sky", sunSign: "Virgo", moonSign: "Cancer", rows: [source], moonKey: source.content_key });
+assert.equal(daily.moonWriteup, undefined, "Even a stale manual selection cannot import a weekly passage into Day.");
+assert(!calendarPreviewSourceKeys("daily-sky", ["Cancer"]).some(key => key.includes("calendar-weekly-moon")));
+assert(calendarPreviewSourceKeys("weekly-sky", ["Cancer"]).includes(source.content_key));
+const values = calendarPreviewValues({ period: "weekly-sky", sunSign: "Virgo", moonSign: "Cancer", rows: [source] });
 assert.equal(values.moonWriteup.text, body);
 assert.equal(values.sunSign.kind, "example");
 assert.equal(values.sunDegree, undefined);
@@ -122,16 +126,20 @@ console.log("Calendar composition editing: exact continuation/season targets, re
 
 const packagedSource = { ...source, id: `package:${source.content_key}`, sections: { packageRecord: { contentKey: source.content_key, content_role: "full_copy", review_status: "approved_reuse", body: source.body } } };
 const workingSource = { ...packagedSource, previewBody: "Fixture draft opening.\n\nFixture complete draft final sentence." };
-assert.equal(calendarPreviewValues({ sunSign: "Virgo", moonSign: "Cancer", rows: [workingSource] }).moonWriteup.text, workingSource.previewBody);
+assert.equal(calendarPreviewValues({ sunSign: "Virgo", moonSign: "Cancer", period: "weekly-sky", rows: [workingSource] }).moonWriteup.text, workingSource.previewBody);
 assert.equal(workingSource.body, source.body, "Previewing a draft never changes its saved eligibility evidence.");
-assert.equal(calendarPreviewValues({ sunSign: "Virgo", moonSign: "Cancer", rows: [{ ...workingSource, body: "Tampered package body", status: "DRAFT" }] }).moonWriteup, undefined, "An invalid saved package cannot become eligible through a draft preview.");
+assert.equal(calendarPreviewValues({ sunSign: "Virgo", moonSign: "Cancer", period: "weekly-sky", rows: [{ ...workingSource, body: "Tampered package body", status: "DRAFT" }] }).moonWriteup, undefined, "An invalid saved package cannot become eligible through a draft preview.");
 
 // An early local ingress has already changed the noon sample. The editor must
 // still link the passage to the calculated departing/arriving pair.
 const earlyIngressDay = await calculateCalendarPreview("daily-sky", "2026-09-22T03:00:00.000Z", "Asia/Tokyo");
 const transitionSource = { ...source, id: "moon-transition", content_key: "authored/calendar-moon-transition/capricorn/aquarius",
   body: "Fixture complete transition opening. Fixture complete transition ending." };
-const earlyValues = calendarPreviewValues({ sunSign: "Virgo", moonSign: "Aquarius", calculation: earlyIngressDay, rows: [transitionSource] });
+const departing = { ...source, id: "departing", content_key: "authored/calendar-moon-continuation-summary/capricorn", body: "Departing sign." };
+const arriving = { ...source, id: "arriving", content_key: "authored/calendar-moon-continuation-summary/aquarius", body: "Arriving sign." };
+const earlyValues = calendarPreviewValues({ sunSign: "Virgo", moonSign: "Aquarius", calculation: earlyIngressDay, rows: [transitionSource, departing, arriving] });
+assert(earlyValues.moonWriteup.text.includes(arriving.body));
+assert(!earlyValues.moonWriteup.text.includes(departing.body));
 assert(earlyValues.moonWriteup.text.includes(transitionSource.body));
 assert.equal(earlyValues.moonWriteup.parts?.find(part => part.name === "transition")?.sourceKey, transitionSource.content_key);
 assert.equal(earlyValues.moonWriteup.parts?.map(part => part.text).join(""), earlyValues.moonWriteup.text);

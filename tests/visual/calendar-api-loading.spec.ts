@@ -109,6 +109,7 @@ for (const offlineRange of [false, true]) test(`Calendar loads complete facts wi
 });
 
 for (const scenario of [
+  { date: '2026-12-17', timeZone: 'America/New_York', latitude: 43.07, longitude: -70.76, noon: '17:00:00.000Z', sun: 'Sagittarius', offline: false, dated: true },
   { date: '2026-10-09', timeZone: 'America/New_York', latitude: 40.7128, longitude: -74.006, noon: '16:00:00.000Z', sun: 'Libra', offline: false },
   { date: '2026-11-01', timeZone: 'America/New_York', latitude: 40.7128, longitude: -74.006, noon: '17:00:00.000Z', sun: 'Scorpio', offline: false },
   { date: '2026-03-08', timeZone: 'Asia/Tokyo', latitude: 35.6762, longitude: 139.6503, noon: '03:00:00.000Z', sun: 'Pisces', offline: false },
@@ -121,11 +122,18 @@ for (const scenario of [
   await page.addInitScript(location => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(location)), {
     label: 'Synthetic passage location', latitude: scenario.latitude, longitude: scenario.longitude, timeZone: scenario.timeZone
   });
-  const row = { id: 'qa-published-passage', content_key: 'calendar-passage/daily/shared',
-    body: 'Synthetic passage under {{sunSign}}.\n\nComplete synthetic ending.', status: 'LIVE', lane: 'serving',
+  const row = { id: 'qa-published-passage', content_key: scenario.dated
+    ? 'calendar-passage/daily/' + scenario.date + '/' + encodeURIComponent(scenario.timeZone) : 'calendar-passage/daily/shared',
+    body: 'Synthetic passage under {{sunSign}}.\n\nSecond sentence. Third sentence. Fourth sentence. Fifth sentence.\n\nComplete synthetic ending.', status: 'LIVE', lane: 'serving',
     review_state: null, surface: 'sky', mode: 'in_depth', provider: 'manual', updated_at: '2026-01-01T00:00:00Z' };
   await page.route('**/api/content-reader', route => {
     const query = route.request().postDataJSON();
+    const seasonKey = 'article/manual/sagittarius-season-2026';
+    if (scenario.dated && query.keys?.includes(seasonKey)) {
+      return route.fulfill({ json: readerResponse([{ ...row, content_key: seasonKey, id: 'qa-season-article',
+        mode: 'article', headline: 'Season article fixture',
+        body: '## Opening heading\n\nFirst sentence. Second sentence. Third sentence.\n\nComplete season ending.' }]) });
+    }
     const matches = (!query.keys || query.keys.includes(row.content_key)) && (!query.ids || query.ids.includes(row.id))
       && (!query.prefix || row.content_key.startsWith(query.prefix)) && (!query.provider || query.provider === row.provider);
     return route.fulfill({ json: readerResponse(matches ? [row] : []) });
@@ -146,7 +154,36 @@ for (const scenario of [
   await page.goto(`/?date=${scenario.date}#calendar?view=day&date=${scenario.date}`);
   const day = page.getByLabel('Selected lunar day', { exact: true });
   await expect(day).toContainText(`Synthetic passage under ${scenario.sun}.`, { timeout: 60_000 });
-  await expect(day).toContainText('Complete synthetic ending.');
+  await expect(day).toContainText('Fifth sentence.');
+  if (scenario.dated) {
+    const lead = day.getByText('Synthetic passage under Sagittarius.', { exact: true });
+    const ending = day.getByText('Complete synthetic ending.', { exact: true });
+    await expect(lead).toBeInViewport();
+    await expect(ending).toBeHidden();
+    await expect(day.locator('.calendar-sky-card__element')).toHaveCount(0);
+    const button = day.getByRole('button', { name: 'Read full daily overview' });
+    await button.click();
+    await expect(ending).toBeVisible();
+    await day.getByRole('button', { name: 'Collapse daily overview' }).press('Enter');
+    await expect(ending).toBeHidden();
+    const phase = day.locator('.calendar-day-overview .calendar-sky-card__lockup');
+    const preview = phase.locator('.calendar-phase-preview');
+    const firstTwo = "Working with your Sagittarius New Moon intention through Pisces's intuitive energy. Your expansion needs both vision and surrender.";
+    await expect(preview).toHaveText(firstTwo);
+    // The exact quarter takes precedence over the 55% daily estimate.
+    const disc = phase.locator('.calendar-sky-card__visual path');
+    await expect(disc).toHaveAttribute('d', 'M12 2A10 10 0 0 1 12 22Z');
+    await expect(disc).not.toHaveAttribute('transform', /scale/);
+    const open = phase.getByRole('button', { name: 'Read First Quarter Moon in Pisces' });
+    await expect(open.locator('svg')).toBeVisible();
+    await open.press('Enter');
+    const detail = page.getByRole('dialog', { name: 'Event detail' });
+    await expect(detail.locator('h2').first()).toHaveText('First Quarter Moon in Pisces');
+    await expect(detail).toContainText(firstTwo + ' This is where belief meets trust.');
+    await page.keyboard.press('Escape');
+    await expect(detail).toHaveCount(0);
+    await expect(preview).toBeVisible();
+  }
   const cores = requests.filter(url => url.pathname === '/api/sky' && url.searchParams.get('detail') === 'core');
   expect(cores).toHaveLength(7);
   expect(new Set(cores.map(url => url.searchParams.get('at'))).size).toBe(7);
@@ -155,8 +192,20 @@ for (const scenario of [
   expect(requests.some(url => url.pathname.startsWith('/wasm/'))).toBe(scenario.offline);
   await page.reload();
   await expect(day).toContainText(`Synthetic passage under ${scenario.sun}.`, { timeout: 60_000 });
+  await day.getByRole("button", { name: "Read full daily overview" }).click();
   await expect(day).toContainText('Complete synthetic ending.');
   expect(requests.some(url => url.pathname.startsWith('/wasm/'))).toBe(scenario.offline);
+  const season = day.locator('.calendar-day-overview .calendar-season-pill');
+  if (scenario.dated) {
+    await expect(season).toHaveAttribute('href', '/#articles/article%2Fmanual%2Fsagittarius-season-2026');
+    await expect(season.locator('.calendar-season-preview')).toHaveText('First sentence. Second sentence.');
+    await season.press('Enter');
+    await expect(page.locator('h1.article-title')).toHaveText('Season article fixture');
+    await expect(page.locator('.learn-article-body')).toContainText('First sentence. Second sentence. Third sentence.');
+    await expect(page.locator('.learn-article-body')).toContainText('Complete season ending.');
+  } else {
+    await expect(season.locator('.calendar-season-preview')).toHaveCount(0);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -182,12 +231,12 @@ for (const width of [390, 1440]) test(`Calendar reveals downstream actions with 
     await page.goto('/?date=2026-10-02#calendar?view=day&date=2026-10-02', { waitUntil: 'domcontentloaded' });
     const day = page.getByLabel('Selected lunar day', { exact: true });
     await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'true');
-    await expect(day.locator('.calendar-checkin-card, .calendar-day-events, .calendar-season-transits')).toHaveCount(0);
+    await expect(day.locator('.calendar-entry-button, .calendar-day-events, .calendar-season-transits')).toHaveCount(0);
     release();
     await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 });
-    await expect(day.getByRole('button', { name: /Check in/ })).toBeVisible();
+    await expect(day.getByRole('button', { name: "Write Daily Entry", exact: true })).toBeVisible();
     await expect(day.getByRole('button', { name: 'Mercury squares Mars', exact: true })).toBeVisible();
-    await day.getByRole('button', { name: /Check in/ }).click();
+    await day.getByRole('button', { name: "Write Daily Entry", exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   } finally { release(); }
 });

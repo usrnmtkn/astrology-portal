@@ -5,6 +5,7 @@ import { readerResponse } from '../helpers/reader-response';
 import { healthyEphemerisProbe } from '../helpers/ephemeris-health';
 
 const weekGuidance = (page: Page, dateKey: string) => page.locator(`#calendar-day-group-${dateKey} .calendar-day-group__blurb`);
+const scorpioDayKey = "generated/calendar-moon-fallback/moonContinuation/2026-08-18";
 const dayGuidance = (page: Page) => page.locator("[data-calendar-date] [data-guidance-key]").first();
 
 test.beforeEach(async ({ page }) => {
@@ -71,9 +72,10 @@ test("offline snapshot publication keeps complete Calendar guidance available du
     await expect(weekly).toHaveText(row.body);
     await page.goto("/#calendar?view=day&date=2026-08-18");
     const day = dayGuidance(page);
-    await expect(day).toHaveAttribute("data-guidance-key", key, { timeout: 15_000 });
+    await expect(day).toHaveAttribute("data-guidance-key", scorpioDayKey, { timeout: 15_000 });
     expect(await day.getAttribute("data-guidance-key")).not.toContain("sky-placement-lived");
-    await expect(day.locator("p")).toHaveText(row.body.split(/\n\n/));
+    await expect(day).toContainText("The Moon spends another day in Scorpio.");
+    await expect(day).not.toContainText(row.body);
   } finally { releaseSnapshot(); releaseLive(); }
 });
 
@@ -150,7 +152,7 @@ test("Calendar full facts can arrive first without a late basic response replaci
       && new URL(response.url()).searchParams.get("detail") === "basic");
     release();
     await basicResponse;
-    await expect(dayGuidance(page)).toHaveAttribute("data-guidance-key", "authored/calendar-weekly-moon/scorpio");
+    await expect(dayGuidance(page)).toHaveAttribute("data-guidance-key", scorpioDayKey);
     const stored = await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("tldr-lunar-calendar|"))
       .map(key => JSON.parse(localStorage.getItem(key)!)));
     expect(stored).toHaveLength(1);
@@ -222,9 +224,13 @@ for (const view of ["weekly", "week"]) test(`Calendar ${view} waits for authored
   const guidance = view === "weekly"
     ? weekGuidance(page, "2026-08-18")
     : dayGuidance(page);
-  await expect(guidance).toHaveAttribute("data-guidance-key", key, { timeout: 25_000 });
+  await expect(guidance).toHaveAttribute("data-guidance-key", view === "weekly" ? key : scorpioDayKey, { timeout: 25_000 });
   expect(await guidance.getAttribute("data-guidance-key")).not.toContain("sky-placement-lived");
-  await expect(view === "weekly" ? guidance : guidance.locator("p")).toHaveText(view === "weekly" ? source.body : source.body.split(/\n\n/));
+  if (view === "weekly") await expect(guidance).toHaveText(source.body);
+  else {
+    await expect(guidance).toContainText("The Moon spends another day in Scorpio.");
+    await expect(guidance).not.toContainText(source.body);
+  }
   await expect(page.locator(".lunar-calendar-loading")).toHaveCount(0);
 });
 
@@ -238,8 +244,11 @@ test("Calendar cold mobile and desktop deliver controls and complete reading wit
         const page = await context.newPage();
         const calculationDownloads: string[] = [];
         const studioEditorDownloads: string[] = [];
+        const selectedSkyRequests: string[] = [];
         context.on("request", request => {
-          const path = new URL(request.url()).pathname;
+          const url = new URL(request.url());
+          const path = url.pathname;
+          if (path === "/api/sky" || path === "/api/sky-reader") selectedSkyRequests.push(path + ":" + url.searchParams.get("detail"));
           if (/^\/wasm\/(?:[a-f0-9]{16}\/)?swisseph\.(?:wasm|data)$/.test(path)) calculationDownloads.push(path);
           if (/\/assets\/studio-editor-tools-[^/]+\.js$/u.test(path)) studioEditorDownloads.push(path);
         });
@@ -291,6 +300,7 @@ test("Calendar cold mobile and desktop deliver controls and complete reading wit
           }))),
           contentType: 'application/json'
         });
+        expect(selectedSkyRequests).toEqual(["/api/sky:placements"]);
         expect(studioEditorDownloads).toEqual([]);
         expect(calculationDownloads.sort()).toEqual([
           expect.stringMatching(/^\/wasm\/[a-f0-9]{16}\/swisseph\.data$/),

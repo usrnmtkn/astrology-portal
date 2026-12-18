@@ -1,3 +1,4 @@
+import { calendarEventPreview } from '../../apps/web/src/content/skySunSummaryExcerpt';
 import { test, expect } from '@playwright/test';
 import { studioApiStore } from '../helpers/studio-api-store';
 import { routeStudioInventoryApi } from '../helpers/studio-inventory-route';
@@ -547,8 +548,20 @@ for (const [width,theme] of [[1440,'light'],[390,'dark'],[390,'light'],[1440,'da
       await expectImpact('Unchanged','Unchanged');
       await reader.reload();
       await expect(reader.getByLabel('Selected lunar day',{exact:true})).toContainText('Complete dated Moon final sentence.',{timeout:60000});
-      await expect(reader.getByRole('region',{name:'Moon guidance',exact:true})).not.toContainText('Complete shared Moon final sentence.');
-      await expect(reader.getByLabel('Selected lunar day',{exact:true})).toContainText('Complete shared Moon final sentence.');
+      const overview=reader.getByRole('region',{name:'Daily overview',exact:true});
+      await expect(overview).toContainText('Complete dated Moon final sentence.');
+      await expect(overview).not.toContainText('Synthetic shared Moon opening');
+      const checkPublishedIngress=async()=>{
+        const event=reader.getByRole('button',{name:'Moon enters Pisces',exact:true});
+        await expect(event.locator('.calendar-stoic-card__excerpt')).toHaveText(calendarEventPreview(shared),{timeout:60000});
+        await event.click();
+        const article=reader.locator('.sky-detail-article');
+        for(const paragraph of shared.split('\n\n')) await expect(article).toContainText(paragraph);
+        await expect(article).not.toContainText('Complete pending Moon final sentence.');
+        await reader.getByRole('button',{name:'Close detail',exact:true}).click();
+        await expect(article).toHaveCount(0);
+      };
+      await checkPublishedIngress();
       await expect(editor.getByLabel('Moon transition reader passage')).toContainText('Complete shared Moon final sentence.');
       // A second edit must fork the LIVE source, survive reload and keep both reader units published.
       const publishedShared=(await store.call({method:'rows'})).find((row:any)=>row.content_key==='authored/calendar-moon-transition/aquarius/pisces'&&row.status==='LIVE');
@@ -573,7 +586,7 @@ for (const [width,theme] of [[1440,'light'],[390,'dark'],[390,'light'],[1440,'da
       await expect(editor.getByLabel('Moon transition reader passage')).toContainText('Complete pending Moon final sentence.');
       await expect(editor.getByLabel('Assembled passage preview')).toContainText('Complete dated Moon final sentence.');
       await reader.reload();
-      await expect(reader.getByLabel('Selected lunar day',{exact:true})).toContainText('Complete shared Moon final sentence.',{timeout:60000});
+      await checkPublishedIngress();
       await expect(reader.getByLabel('Selected lunar day',{exact:true})).not.toContainText('Complete pending Moon final sentence.');
       // Returning the dated passage to shared selection now exposes the exact shared source.
       await editor.getByLabel('Passage editing scope').selectOption('date');
@@ -582,8 +595,8 @@ for (const [width,theme] of [[1440,'light'],[390,'dark'],[390,'light'],[1440,'da
       await editor.getByRole('button',{name:'Use shared template for this date',exact:true}).click();
       await expect(moon).toHaveValue(new RegExp('Complete shared Moon final sentence'));
       await reader.reload();
-      await expect(reader.getByLabel('Selected lunar day',{exact:true})).toContainText('Synthetic shared Moon opening.',{timeout:60000});
-      await expect(reader.getByLabel('Selected lunar day',{exact:true})).toContainText('Complete shared Moon final sentence.');
+      await expect(overview).toContainText('Synthetic shared Moon opening.',{timeout:60000});
+      await expect(overview).toContainText('Complete shared Moon final sentence.');
       // Without a dated override, a pending shared transition changes both reader units.
       await editor.getByLabel('Passage editing scope').selectOption('shared');
       await expect(field).toHaveValue(pendingShared);

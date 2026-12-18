@@ -15,10 +15,10 @@ const typography = (element: Element) => {
 };
 
 for (const scenario of [
-  { width: 390, theme: 'light', zone: 'America/New_York', date: '2026-09-22', before: '2026-09-22T13:20:00Z', eventTime: '8:05p' },
-  { width: 1440, theme: 'dark', zone: 'America/New_York', date: '2026-09-22', before: '2026-09-22T13:20:00Z', eventTime: '8:05p' },
-  { width: 390, theme: 'dark', zone: 'Asia/Tokyo', date: '2026-09-23', before: '2026-09-22T23:30:00Z', eventTime: '9:05a' },
-  { width: 1440, theme: 'light', zone: 'Asia/Tokyo', date: '2026-09-23', before: '2026-09-22T23:30:00Z', eventTime: '9:05a' }
+  { width: 390, theme: 'light', zone: 'America/New_York', date: '2026-09-22', before: '2026-09-22T13:20:00Z', eventTime: '8:05 PM' },
+  { width: 1440, theme: 'dark', zone: 'America/New_York', date: '2026-09-22', before: '2026-09-22T13:20:00Z', eventTime: '8:05 PM' },
+  { width: 390, theme: 'dark', zone: 'Asia/Tokyo', date: '2026-09-23', before: '2026-09-22T23:30:00Z', eventTime: '9:05 AM' },
+  { width: 1440, theme: 'light', zone: 'Asia/Tokyo', date: '2026-09-23', before: '2026-09-22T23:30:00Z', eventTime: '9:05 AM' }
 ]) {
   test(`Calendar current season agrees with Sun before and after ingress ${scenario.width} ${scenario.zone}`, async ({ page }) => {
     test.setTimeout(180_000);
@@ -31,7 +31,7 @@ for (const scenario of [
       const observed: string[] = [];
       (window as typeof window & { observedSeasons: string[] }).observedSeasons = observed;
       new MutationObserver(() => {
-        const label = document.querySelector('.calendar-header-season')?.textContent?.trim();
+        const label = document.querySelector('.calendar-season-pill')?.textContent?.trim();
         if (label && !observed.includes(label)) observed.push(label);
       }).observe(document, { subtree: true, childList: true, characterData: true });
     }, { location, scenario });
@@ -44,24 +44,49 @@ for (const scenario of [
     const panel = page.getByLabel('Selected lunar day', { exact: true });
     const sun = panel.getByRole('region', { name: 'Sun in season', exact: true });
     const title = panel.locator('.calendar-sky-card__title');
-    const badge = page.locator('.calendar-header-season');
+    const badge = page.locator('.calendar-season-pill:visible, .calendar-header-season:visible');
     await expect(sun).toContainText('Sun is in Virgo at 29°', { timeout: 90_000 });
     await expect(sun).toContainText(`The Sun is in Virgo at 29° until ${scenario.zone === 'Asia/Tokyo' ? '9:05 AM GMT+9' : '8:05 PM EDT'} today, when it enters Libra.`);
     await expect(sun).toContainText(transitionBridge);
     await expect(sun.getByRole('link', { name: 'Libra', exact: true })).toHaveAttribute('href', /event=ingress-sun-/);
     await expect(badge).toContainText('Virgo season');
+    const season = page.locator('.calendar-season-pill');
+    await expect(season).toBeVisible();
+    const skyCard = panel.locator('.calendar-day-overview');
+    const cardColor = await skyCard.locator(".calendar-sky-card__lockup").evaluate(card => getComputedStyle(card).backgroundColor);
+    await expect(season).toHaveCSS('background-color', cardColor);
+    await expect(season).toHaveCSS('border-radius', '14px');
+    if (scenario.theme === 'light') expect(cardColor).toBe('rgb(255, 255, 255)');
+    await expect(season.locator('strong')).toHaveText('Virgo season');
+    await expect(season.locator('.astro-glyph')).toHaveText('♍\uFE0E');
+    await expect(season.locator('.astro-glyph')).toBeVisible();
+    const seasonStyle = await season.evaluate(button => {
+      const label = getComputedStyle(button.querySelector('strong')!);
+      return {
+        labelSize: parseFloat(label.fontSize),
+        baseSize: parseFloat(getComputedStyle(button).fontSize),
+        height: button.clientHeight,
+        overflow: button.scrollWidth > button.clientWidth
+      };
+    });
+    expect(seasonStyle.labelSize).toBeGreaterThan(seasonStyle.baseSize);
+    expect(seasonStyle.height).toBeGreaterThanOrEqual(44);
+    expect(seasonStyle.overflow).toBe(false);
     await expect(panel.locator('.calendar-sky-card__meta')).toContainText('Virgo season');
-    await expect(title).not.toHaveText('Libra Season');
+    // The season changes in its own row. The lunar heading stays with the Moon.
+    await expect(title).toHaveText('Waxing Gibbous Moon in Aquarius');
+    await expect(skyCard.locator('.calendar-phase-open, .calendar-phase-preview')).toHaveCount(0);
     expect(await page.evaluate(() => (window as typeof window & { observedSeasons: string[] }).observedSeasons.every(value => value.includes('Virgo season')))).toBe(true);
     const beforeTypography = await title.evaluate(typography);
     const beforeHeading = await title.innerText();
     expect(await page.locator('.lunar-calendar-title-row h1').evaluate(element => element.tagName)).toBe('H1');
     expect(await title.evaluate(element => element.tagName)).toBe('H2');
-    expect(await title.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.calendar-sky-card__body')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await title.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.calendar-sky-card__body')!) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
     // Today's upcoming event remains available, with its exact local time.
     const event = panel.locator('.calendar-stoic-card').filter({ has: page.getByText('Sun enters Libra', { exact: true }) });
-    await expect(event).toContainText(scenario.eventTime);
-    await panel.locator('.calendar-sky-card').screenshot({ path: `test-results/season-before-${scenario.width}-${scenario.theme}.png` });
+    await expect(event.locator('time')).toHaveText(scenario.eventTime.replace(" PM", "p").replace(" AM", "a"));
+    await expect(event.locator('time')).toHaveAttribute('datetime', /^2026-09-23T00:05:/);
+    await skyCard.screenshot({ path: `test-results/season-before-${scenario.width}-${scenario.theme}.png` });
     await page.reload();
     await expect(sun).toContainText('Sun is in Virgo at 29°', { timeout: 60_000 });
     await expect(title).toHaveText(beforeHeading);
@@ -73,14 +98,16 @@ for (const scenario of [
     await expect(sun).toContainText(`The Sun entered Libra at ${scenario.zone === 'Asia/Tokyo' ? '9:05 AM GMT+9' : '8:05 PM EDT'} today, ending Virgo season.`);
     await expect(sun).toContainText(transitionBridge);
     await expect(badge).toContainText('Libra season');
+    await expect(season.locator('strong')).toHaveText('Libra season');
+    await expect(season.locator('.astro-glyph')).toHaveText('♎\uFE0E');
     await expect(panel.locator('.calendar-sky-card__meta')).toContainText('Libra season');
-    await expect(title).toHaveText('Libra Season');
+    await expect(title).toHaveText(beforeHeading);
     await expect(page).toHaveURL(new RegExp(`date=${scenario.date}`));
     expect(await title.evaluate(typography)).toEqual(beforeTypography);
-    await panel.locator('.calendar-sky-card').screenshot({ path: `test-results/season-after-${scenario.width}-${scenario.theme}.png` });
+    await skyCard.screenshot({ path: `test-results/season-after-${scenario.width}-${scenario.theme}.png` });
     await page.reload();
     await expect(sun).toContainText('Sun is in Libra at 0°', { timeout: 60_000 });
-    await expect(title).toHaveText('Libra Season');
+    await expect(title).toHaveText(beforeHeading);
     await expect(badge).toContainText('Libra season');
     // Switching views preserves the live season while keeping the event date.
     await page.getByRole('tab', { name: 'Week', exact: true }).click();
@@ -106,11 +133,11 @@ test('Calendar changes Sun season at the ingress while the tab stays open', asyn
   await page.goto('/?date=2026-09-22#calendar?view=day&date=2026-09-22');
   const sun = page.getByRole('region', { name: 'Sun in season', exact: true });
   await expect(sun).toContainText('Sun is in Virgo', { timeout: 60_000 });
-  await expect(page.locator('.calendar-header-season')).toContainText('Virgo season');
+  await expect(page.locator('.calendar-season-pill')).toContainText('Virgo season');
   await page.clock.fastForward(30_000);
   await expect(sun).toContainText('Sun is in Libra at 0°', { timeout: 60_000 });
-  await expect(page.locator('.calendar-header-season')).toContainText('Libra season');
-  await expect(page.locator('.calendar-sky-card__title')).toHaveText('Libra Season');
+  await expect(page.locator('.calendar-season-pill')).toContainText('Libra season');
+  await expect(page.locator('.calendar-sky-card__title')).toHaveText('Waxing Gibbous Moon in Aquarius');
 });
 
 for (const scenario of [

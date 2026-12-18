@@ -16,7 +16,7 @@ import { skyDailySummaryParts } from "../../web/src/content/skyDailySummary";
 import { isReaderServableGeneratedContentRow } from "../../web/src/content/generatedContentEligibility";
 import { isGovernedReaderEligible } from "../../web/src/content/fallbackArchitectureV3/resolver/readerEligibility.browser";
 import { calendarMoonCycleFactsForDays, type CalendarMoonCycleFacts } from "../../../src/shared/features/calendar/calendarMoonCycle";
-import { resolveCalendarMoonFallback } from "../../../src/shared/features/calendar/calendarMoonFallback";
+import { calendarContinuationSign, resolveCalendarMoonFallback } from "../../../src/shared/features/calendar/calendarMoonFallback";
 import { calendarMoonPhaseCopy } from "../../../src/shared/features/calendar/calendarMoonPhaseCopy";
 import { calendarLunationMacroKey } from "../../../src/shared/features/calendar/calendarDayMoonReading";
 import {lunationTimingValues, renderLunationTiming} from '../../../src/shared/lunationTimingVariables';
@@ -95,7 +95,7 @@ export function calendarPreviewSourceKeys(period: SkyForecastPeriod, signs: stri
         ...calendarSeasonTransitionKeys(slug, lunarSigns[(lunarSigns.indexOf(slug) + 1) % lunarSigns.length]),
         calendarSeasonTransitionSummaryKey(slug, lunarSigns[(lunarSigns.indexOf(slug) + 1) % lunarSigns.length])
       ] : []),
-      ...[1, 2, 3, 4].map(variant => `authored/calendar-weekly-moon/${slug}${variant === 1 ? "" : `/variant-${variant}`}`)
+      ...(period === "weekly-sky" ? [1, 2, 3, 4] : []).map(variant => `authored/calendar-weekly-moon/${slug}${variant === 1 ? "" : `/variant-${variant}`}`)
     ];
   })])];
 }
@@ -126,17 +126,19 @@ export function calendarMoonWriteupForDay(
   day: { date: string; dateKey: string; moonSign: string; moonPhase: string; events?: Array<{ type?: string; title: string; sign?: string; eclipseType?: string; startsAt?: string }> },
   facts: CalendarMoonCycleFacts | undefined,
   seasonSummary?: string,
-  usedAuthoredBodies: Iterable<string> = []
+  usedAuthoredBodies: Iterable<string> = [],
+  allowWeekly = false
 ) {
   const used = new Set([...usedAuthoredBodies].map((body) => normalizedPreviewBody(body)).filter(Boolean));
-  const authored = calendarMoonPassages(rows, day.moonSign).find((row) => !used.has(normalizedPreviewBody(row.body))) ?? null;
+  const authored = allowWeekly ? calendarMoonPassages(rows, day.moonSign).find((row) => !used.has(normalizedPreviewBody(row.body))) ?? null : null;
   const lunation = day.events?.find((event) => event.type === "lunation") ?? null;
   const lunationKey = calendarLunationMacroKey(lunation, day.moonSign);
   const lunationRow = lunationKey
     ? calendarWorkingRow(rows.find((row) => row.content_key === lunationKey && calendarCopyEligible(row)))
     : undefined;
   const startingSign = facts?.moonSign ?? day.moonSign;
-  const summaryKey = moonContinuationSummaryKey(startingSign);
+  const continuationSign = facts ? calendarContinuationSign(facts) : startingSign;
+  const summaryKey = moonContinuationSummaryKey(continuationSign);
   const summaryRow = calendarWorkingRow(rows.find((row) => row.content_key === summaryKey && calendarCopyEligible(row)));
   const nextSign = facts?.nextMoonSign
     || (lunarSigns.includes(startingSign.toLowerCase())
@@ -178,8 +180,8 @@ export function calendarMoonWriteupForDay(
     if (text) candidates.push({ name, text, sourceKey, sourceLabel, kind: "copy" });
   };
   if (resolved.kind !== "authored" && resolved.kind !== "exact-lunation") {
-    const continuation = moonContinuationSummaryForSign(facts.moonSign, summaryRow?.body, { exactFirstQuarter: facts.exactFirstQuarter, firstQuarterOverride: transitionPhrase(calendarFirstQuarterContinuationKey(facts.moonSign)) });
-    const specialKey = calendarFirstQuarterContinuationKey(facts.moonSign);
+    const continuation = moonContinuationSummaryForSign(continuationSign, summaryRow?.body, { exactFirstQuarter: facts.exactFirstQuarter, firstQuarterOverride: transitionPhrase(calendarFirstQuarterContinuationKey(continuationSign)) });
+    const specialKey = calendarFirstQuarterContinuationKey(continuationSign);
     add("continuation", continuation, facts.exactFirstQuarter && calendarTransitionPhraseKeys.includes(specialKey) ? specialKey : summaryKey, "Moon continuation passage");
     if (resolved.contextKind) {
       const contextKey = `authored/calendar-moon-context/${resolved.contextKind}`;
@@ -213,7 +215,8 @@ function calendarMoonFocus(row?: CalendarPreviewRow) {
   return typeof focus === "string" ? focus.trim() : undefined;
 }
 
-export function calendarPreviewValues({ sunSign, moonSign, calculation, rows, moonKey }: {
+export function calendarPreviewValues({ sunSign, moonSign, calculation, rows, moonKey, period = "daily-sky" }: {
+  period?: SkyForecastPeriod;
   sunSign: string; moonSign: string; calculation?: CalendarPreviewCalculation; rows: CalendarPreviewRow[]; moonKey?: string;
 }) {
   const values: Record<string, CalendarPreviewValue> = {};
@@ -239,7 +242,8 @@ export function calendarPreviewValues({ sunSign, moonSign, calculation, rows, mo
       sourceKeys.map((sourceKey, index) => ({ name: index ? 'summary' : 'timing', kind: 'copy', sourceKey,
         text: parts.filter(part => part.sourceKey === sourceKey).map(part => part.text).join('') })));
   }
-  const moonPassages = calendarMoonPassages(rows, moonSign);
+  const weekly = period === "weekly-sky";
+  const moonPassages = weekly ? calendarMoonPassages(rows, moonSign) : [];
   const moon = moonPassages.find(row => row.content_key === moonKey) ?? moonPassages[0];
   if (!calculation) {
     put("moonWriteup", moon?.body ?? undefined, "copy", moon?.content_key);
@@ -347,12 +351,12 @@ export function calendarPreviewValues({ sunSign, moonSign, calculation, rows, mo
       const facts = cycleFacts.get(day.dateKey);
       const visitId = facts?.moonVisitId ?? `${day.moonSign}:${day.dateKey}`;
       const used = usedAuthoredByVisit.get(visitId) ?? [];
-      const destackWriteup = calendarMoonWriteupForDay(rows, day, facts, seasonSummary, used);
+      const destackWriteup = calendarMoonWriteupForDay(rows, day, facts, seasonSummary, used, weekly);
       writeupsByDate.set(day.dateKey, destackWriteup);
       const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone }).format(new Date(day.date)).toLowerCase();
       // Weekly overview Monday is Luna's leftover passage, even when the Day
       // destack prefers last-full-day or ingress timing on that civil date.
-      const leftover = days.length === 7 && weekday === "monday" && destackWriteup?.kind !== "exact-lunation"
+      const leftover = weekly && days.length === 7 && weekday === "monday" && destackWriteup?.kind !== "exact-lunation"
         ? calendarMoonPassageForDay(rows, day.moonSign, used)
         : null;
       const writeup = leftover?.body
@@ -376,7 +380,7 @@ export function calendarPreviewValues({ sunSign, moonSign, calculation, rows, mo
       put("moonFocus", calendarMoonFocus(moon), "copy", moon.content_key);
     } else if (previewDay) {
       const writeup = writeupsByDate.get(previewDay.dateKey)
-        ?? calendarMoonWriteupForDay(rows, previewDay, cycleFacts.get(previewDay.dateKey), seasonSummary);
+        ?? calendarMoonWriteupForDay(rows, previewDay, cycleFacts.get(previewDay.dateKey), seasonSummary, [], weekly);
       putWriteup("moonWriteup", writeup);
       put("moonFocus", calendarMoonFocus(writeup?.row), "copy", writeup?.contentKey);
     } else if (moon) {
