@@ -75,7 +75,13 @@ for (const [index, item] of cases.entries()) test(`complete approved text ${item
   if (event.type !== "ingress") {
     // The calendar shows the approved opening. The article, reload, export
     // and feed below must still carry every complete approved source.
-    const preview = visiblePassage(calendarEventPreview(units.join("\n\n")));
+    const combined = units.map((unit, i) => {
+      if (units.length === 1) return unit;
+      const [, , pole, aspect] = item.sourceKeys[i].split(".");
+      expect(pole).toBe(i === 0 ? "north-node" : "south-node");
+      return (i === 0 ? "North" : "South") + " Node (" + aspect + "): " + unit;
+    }).join("\n\n");
+    const preview = visiblePassage(calendarEventPreview(combined));
     await expect.poll(async () => visiblePassage(await card.locator(".calendar-stoic-card__excerpt").innerText())).toBe(preview);
   }
   await card.click();
