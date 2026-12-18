@@ -1,3 +1,4 @@
+import { calendarPlanetaryDay, planetarySchedule } from "../../api/_lib/calendar-planetary-planning";
 import { expectReadableTheme } from "../helpers/theme-contrast";
 import { readerSession } from "../helpers/reader-session";
 import { bundledPublications } from "../helpers/bundled-publications";
@@ -95,6 +96,14 @@ function fixtureSky(signOffset: number) {
 
 async function seedClientState(page: Page, theme: "light" | "dark" = "light") {
   await bundledPublications(page);
+  // The local static preview has no calendar-reading endpoint. Supply the
+  // deterministic solar cycle for this fixture instead of capturing an outage.
+  const date = fixedNow.slice(0, 10);
+  const { cycles } = await calendarPlanetaryDay(date, fixtureLocation.timeZone, fixtureLocation, true);
+  const schedule = await planetarySchedule(date, fixtureLocation.timeZone, cycles, []);
+  await page.route("**/api/calendar-reading?id=daily-" + date + "&*", route => route.fulfill({
+    json: { reading: { id: "daily-" + date, body: "Daily planning", planetarySchedule: schedule } }
+  }));
   const friendNatalChart = fixtureSky(0);
   await freezeTime(page);
   await page.route("https://tldrastro-api-27165565299.us-central1.run.app/**", async (route) => {
@@ -280,6 +289,7 @@ test.describe("visual regression baseline", () => {
       });
     });
     await expect(page.locator('.calendar-sky-card__body')).toContainText('The Moon stays in Leo for most of today and enters Virgo at 8:07 PM EDT.', { timeout: routeReadyTimeoutMs });
+    await expect(page.locator(".planetary-summary__preview")).toBeVisible();
     await expect.soft(page).toHaveScreenshot("client-calendar-desktop-light.png", screenshotOptions);
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -322,6 +332,7 @@ test.describe("visual regression baseline", () => {
     });
     await expectReadableTheme(page, ".segmented-control__item--active, .calendar-sky-card__today, .lunar-week-day__date.is-new-disc", 4.5);
     await expect(page.locator('.calendar-sky-card__body')).toContainText('The Moon stays in Leo for most of today and enters Virgo at 8:07 PM EDT.', { timeout: routeReadyTimeoutMs });
+    await expect(page.locator(".planetary-summary__preview")).toBeVisible();
     await expect.soft(page).toHaveScreenshot("client-calendar-desktop-dark.png", screenshotOptions);
     assertNoBrowserErrors();
   });
