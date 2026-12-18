@@ -78,9 +78,10 @@ export default function CalendarPassageEditor({ period: studioPeriod, loadRows, 
   const values = useMemo(() => calculation ? calendarPeriodPassageValues(period, calculation, requested.date,
     new Map([[requested.date, calculation.sky]]), content, calendarStudioMoonSources(content)) : {}, [period, calculation, requested.date, content]);
   const sourceValues = useMemo(() => calculation && scope === 'shared' && !sharedMoon ? calendarPreviewValues({
+    period: studioPeriod,
     sunSign: calculation.sky.positions.find(position => position.planet === 'Sun')?.sign ?? '',
     moonSign: values.moonSign?.text ?? '', calculation, rows: sources
-  }) : {}, [calculation, sources, values, scope, sharedMoon]);
+  }) : {}, [calculation, sources, values, scope, sharedMoon, studioPeriod]);
   const errors = sharedMoon && /[{}]/u.test(body) ? ['Shared Moon transition sources use complete wording. Insert variables in a date-only passage or the daily template.'] : calendarPassageErrors(body);
   const rendered = ready && !errors.length ? sharedMoon ? body.trim() : renderCalendarPassage(body, values) : null;
   const previewIssues = errors.length ? errors : !rendered && ready ? ['The edited passage has no complete reader wording for this date. Check required values and conditions.'] : [];

@@ -4,35 +4,47 @@ import type { HourRuler } from "../../src/shared/features/calendar/calendarPlane
 // identify a passage. Never substitute names, signs or a different angle.
 export const planetaryHourReadings = {
   introduction: "You can work with any of the seven planets every day of the week. Choose a planetary hour based on what you’d like to accomplish or manifest. To work with a planet on both its day and hour, schedule your ritual during the first or eighth planetary hour, counting from sunrise.",
-  scheduleTitle: "What to schedule",
+  scheduleTitle: "Suggested Activities",
   ritualTitle: "Ritual & Manifestation",
   timingTitle: "Timing Guidance",
   rulers: {
     "Sun": {
+      "preview": "Schedule activities that increase your visibility, build your self-confidence or restore your vitality.",
       "schedule": "Schedule a meeting to ask for a promotion or to gain the support of someone in a position of authority. The Sun rules leadership, recognition and your vitality. You can also use his hour to spend time in nature, meditate and reconnect with Source.",
       "ritual": "Work with the Sun to build your self-confidence, strengthen your self-esteem and bring attention to your talents and accomplishments. If you’d love to be recognized for what you do, this is a wonderful hour to work with Sol.\n\nLight a yellow or white candle and place sunflowers or honey on your altar. Ask for recognition, an increase in vitality or the rejuvenation of your spirit."
     },
     "Moon": {
+      "daytime": {
+        "preview": "Set your intentions for the day, week or month ahead.",
+        "schedule": "Set your intentions for the day, week or month ahead. The Moon rules your intuition, emotions and subconscious mind.",
+        "ritual": "Place the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water."
+      },
+      "preview": "Set your intentions, tend to your home or ask for guidance through your dreams.",
       "schedule": "Set your intentions for the day, week or month ahead. The Moon rules your intuition, emotions and subconscious mind. Set aside time for meditation, dream work or tending to your home.\n\nOn Monday morning, use the Moon’s hour to set your intentions for the week, taking into consideration the zodiac sign she’s in.",
       "ritual": "Work with Luna to develop your intuition and psychic abilities, experience lucid or prophetic dreams and strengthen your connection to your higher self. Her hour is also associated with protection and glamour magick, influencing how you’re perceived by others.\n\nPlace the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water. Ask Luna for guidance through your dreams."
     },
     "Mars": {
+      "preview": "Schedule a workout, get a project moving again or advocate for a cause you’re passionate about.",
       "schedule": "Schedule a workout, participate in a sport or enter a competition. Mars rules courage, desire and determination. Use his hour to take action on an intention you’ve set or get a project moving again that’s come to a standstill.\n\nThis is also a good hour to advocate for a cause you’re passionate about.",
       "ritual": "Work with Mars for courage, protection, physical strength and the determination to see something through to completion. His hour is also associated with sexual energy, passion and banishing magick.\n\nLight a red candle and make an offering of fresh water or red wine. Ask for the courage to pursue what you desire and the strength to overcome obstacles.\n\nFor a ritual to increase passion, choose a Mars hour on Friday, the day ruled by Venus."
     },
     "Mercury": {
+      "preview": "Set aside time to write, have an important conversation or negotiate a sale.",
       "schedule": "Make an important phone call, send an email, schedule a meeting or give a presentation. Mercury rules communication, writing, learning and commerce. Use his hour to negotiate a sale, make travel arrangements, network or work on your marketing and advertising.\n\nIf you’re looking for work, schedule time for your job search during Mercury’s hour.",
       "ritual": "Work with Mercury to open the lines of communication, improve your concentration and develop your writing and public speaking abilities. You can also ask for assistance in finding employment, making a sale or attracting quick cash.\n\nPlace the Magician tarot card on your altar and offer Mercury a cup of sweetened coffee. Ask for the clarity and eloquence to express yourself and find just the right words to get your point across."
     },
     "Jupiter": {
+      "preview": "Explore a business opportunity, further your education or deepen your spiritual practice.",
       "schedule": "Schedule a meeting to discuss a business opportunity, pursue a profitable venture or seek advice about a legal matter. Jupiter rules higher education, philosophy and spiritual growth. Use his hour to further your education, explore a subject you’re curious about or deepen your spiritual practice.",
       "ritual": "Jupiter is the Greater Benefic, associated with abundance, prosperity, good fortune and expansion. If you’ve already been working with an intention, you can use Jupiter’s hour to expand upon what you’ve been manifesting.\n\nPlace the Wheel of Fortune tarot card on your altar and make an offering of fresh fruit, an apple or a pomegranate. Ask for an increase in income, advancement in your career, material or spiritual blessings, or a fair outcome in a legal or contractual matter."
     },
     "Venus": {
+      "preview": "Make time for romance, enjoy the arts or set an intention for what you’d love to attract into your life.",
       "schedule": "Plan a date, spend time with friends, book a beauty appointment or enjoy the arts. Venus rules love, beauty, attraction, money and our capacity for enjoyment. If you’re an artist, writer or musician, set aside time during her hour to create.",
       "ritual": "Work with Venus to attract what you desire. This can include love, friendship, financial abundance, creative inspiration and the material things you’d love to have. You can also work with her to strengthen an existing relationship or encourage reconciliation.\n\nMake an offering of roses, chocolates or honey. Venus’s hour is also a lovely time for a sweetening bath. Prepare your bath on Friday and take it during an hour of Venus, focusing on what you’d like to attract into your life."
     },
     "Saturn": {
+      "preview": "Set aside uninterrupted time to study, organize your finances or finish something you’ve started.",
       "schedule": "Set aside uninterrupted time to study, meditate, organize your finances or finish something you’ve started. Saturn rules time, discipline, structure and responsibility. Use his hour for long-term financial planning, professional development, career planning and setting goals.\n\nHis hour is particularly suited to work that requires patience, concentration and sustained effort.",
       "ritual": "Work with Saturn for stability, discipline, perseverance and protection. Saturn rules binding magick, which can include binding yourself to a commitment or a promise you’ve made. You can also work with him to put an end to gossip or to assist you in working through grief and endings.\n\nPlace the World tarot card on your altar and offer Saturn a cup of unsweetened coffee. Ask for the patience and discipline to honor your commitments and bring your work to completion."
     }
@@ -42,7 +54,7 @@ export const planetaryHourReadings = {
   scheduleTitle: string;
   ritualTitle: string;
   timingTitle: string;
-  rulers: Record<HourRuler, { schedule: string; ritual: string }>;
+  rulers: Record<HourRuler, { preview: string; schedule: string; ritual: string; daytime?: { preview: string; schedule: string; ritual: string } }>;
 };
 
 export type HourContactReading = {

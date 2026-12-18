@@ -28,6 +28,7 @@ export function eventGlyphText(event: LunarCalendarEvent) {
 }
 
 export function monthChipGlyph(event: LunarCalendarEvent) {
+  if (event.type === "aspect" && event.aspect) return aspectGlyph(event.aspect);
   if (calendarKindFromEvent(event) === "key") return "⭐";
   if (event.type === "lunation") {
     return SIGN_GLYPHS[normalizeGlyphKey(event.sign ?? event.toSign ?? "")] || eventGlyphText(event);

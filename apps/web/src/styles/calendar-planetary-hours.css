@@ -1,37 +1,20 @@
-/* The Calendar summary and the sunrise-to-sunrise schedule share the same tags. */
+/* Calendar entry and the planetary hour reader. */
 .calendar-planning,
-.planetary-summary,
 .planetary-summary__copy {
   min-width: 0;
 }
 
 .planetary-summary button {
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
   display: flex;
   align-items: center;
-  gap: var(--space-5);
   width: 100%;
-  padding: var(--space-6);
   border: 0;
-  border-radius: var(--card-radius);
-  background: var(--calendar-card);
-  box-shadow: var(--shadow-card);
-  color: var(--calendar-ink);
   text-align: start;
-}
-
-.planetary-summary__glyph,
-.planetary-row__disc {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--calendar-checkin-illustration);
-  height: var(--calendar-checkin-illustration);
-  border-radius: var(--radius-circle);
-  background: var(--calendar-chip);
-  font-family: var(--font-glyph);
-  font-size: var(--type-identity-title-size);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-label);
 }
 
 .planetary-summary__copy {
@@ -40,31 +23,40 @@
   gap: var(--space-1);
 }
 
-.planetary-summary__title,
+.planetary-summary button:has(> .planetary-summary__detail) {
+  display: grid;
+  grid-template-columns: var(--day-icon-size, var(--size-6)) minmax(0, 1fr) auto;
+  row-gap: var(--space-2);
+}
+
+.planetary-summary__detail {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--space-2);
+}
+
+.planetary-summary__preview,
+.calendar-phase-preview,
+.calendar-season-preview {
+  grid-column: 1 / -1;
+  text-wrap: wrap;
+  color: var(--calendar-copy);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+
 .planetary-header h2 {
   color: var(--calendar-ink);
   font-family: var(--font-brand);
-  font-size: var(--type-sheet-title-size);
   font-weight: var(--weight-regular);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-tight);
   text-align: start;
 }
-
-.planetary-summary .planetary-tags { margin-top: var(--space-3); }
-.planetary-summary svg { flex: none; }
-.calendar-planning__reading { padding: var(--space-3) var(--space-4); overflow-wrap: anywhere; }
-.calendar-planning__reading[open] { background: var(--calendar-card); border-radius: var(--radius-sm); margin-top: var(--space-2); }
-.calendar-planning__reading summary,
-.planetary-cycle {
-  cursor: pointer;
-  color: var(--calendar-secondary);
-  font-family: var(--font-ui);
-  font-size: var(--text-meta-size);
-  font-weight: var(--weight-medium);
-}
-
-.calendar-planning__reading[open] summary { margin-bottom: var(--space-4); }
 
 .planetary-overlay .modal-overlay {
   background: var(--calendar-scrim);
@@ -75,7 +67,7 @@
 .modal-panel.planetary-hours {
   width: min(100%, var(--calendar-checkin-width));
   max-height: none;
-  padding: var(--space-7) var(--space-7) var(--space-8);
+  padding: var(--space-8) var(--space-7);
   border: 0;
   border-radius: var(--card-radius) 0 0 var(--card-radius);
   background: var(--calendar-checkin-canvas);
@@ -87,255 +79,63 @@
   overscroll-behavior: contain;
 }
 
+:is(.theme-dark, [data-theme="dark"]) .planetary-hours {
+  --calendar-checkin-canvas: var(--calendar-canvas);
+  --surface-sheet: var(--calendar-canvas);
+}
+:is(.theme-dark, [data-theme="dark"]) :is(.planetary-intro, .planetary-writeup p) {
+  color: var(--calendar-copy);
+}
+:is(.theme-dark, [data-theme="dark"]) :is(
+  .calendar-slideout .planetary-day, .planetary-intro, .planetary-writeup, .planetary-list,
+  .planetary-footer, .planetary-hours > .lunar-month-overview
+) {
+  box-shadow: var(--nav-rest-shadow);
+}
+
+.planetary-summary > button > svg { flex: none; color: var(--calendar-secondary); }
 .planetary-header {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--lunar-space-6) var(--space-2);
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-
-.planetary-eyebrow {
-  font-family: var(--font-display);
-  font-size: var(--type-small-display-size);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-normal);
-}
-
+.planetary-header > div:not(.planetary-handle) { flex: 1; min-width: 0; }
+.planetary-header h2 { font-size: var(--type-sheet-title-size); margin: 0; }
 .planetary-header h2:focus { outline: none; }
-.planetary-subtitle { color: var(--calendar-secondary); }
-.planetary-header .modal-close {
-  position: static;
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
+.planetary-index {
+  display: grid;
+  grid-template-columns: var(--control-navigation-size) minmax(0, 1fr) var(--control-navigation-size);
+  gap: 0;
+  text-align: center;
+}
+.planetary-index > div:not(.planetary-handle) { grid-column: 2; }
+.planetary-index h2 { text-align: center; font-size: var(--type-large-title-size); }
+.planetary-index strong { font-weight: var(--weight-medium); }
+.planetary-subtitle {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-row-value);
+  color: var(--calendar-copy);
+}
+.planetary-circle {
+  display: grid;
+  place-items: center;
+  flex: none;
   width: var(--control-navigation-size);
   height: var(--control-navigation-size);
   border: 0;
-  background: var(--surface-raised);
+  border-radius: var(--radius-circle);
   color: var(--calendar-ink);
-  box-shadow: var(--shadow-overlay);
+  background: var(--surface-raised);
 }
-
 .planetary-handle { display: none; }
-.planetary-cycle { background: none; padding: 0; border: 0; margin-top: var(--space-3); text-decoration: underline; }
 
-.planetary-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--lunar-space-6);
-}
+/* The two luminaries have shorter glyphs. Match the ink height without shifting the row. */
+.planetary-luminary { transform: scale(1.25); }
 
-.planetary-row[aria-current="time"] {
-  background: var(--pill-bg);
-  color: var(--pill-fg);
-}
-
-.planetary-group { margin-top: var(--calendar-legend-control); }
-.planetary-group + .planetary-group { margin-top: var(--space-5); }
-
-.planetary-group__heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: 0 0 0 var(--lunar-space-6);
-  background: transparent;
-  border: 0;
-  text-align: start;
-  color: var(--calendar-ink);
-}
-
-.planetary-group__label {
-  font-family: var(--font-display);
-  font-size: var(--text-card-title);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-title);
-}
-
-.planetary-group__time {
-  color: var(--calendar-secondary);
-  font-size: var(--text-row-value);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-meta);
-}
-
-.planetary-group__heading > svg {
-  flex: none;
-  width: var(--lunar-space-20);
-  height: var(--lunar-space-20);
-  fill: currentColor;
-  color: var(--aspect-bright-conjunction);
-}
-
-.planetary-group__heading .lucide-moon { color: var(--retrograde-accent); stroke: none; }
-.planetary-group__toggle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  margin-left: auto;
-  width: var(--control-navigation-size);
-  height: var(--control-navigation-size);
-  border-radius: var(--radius-circle);
-  background: var(--surface-raised);
-}
-
-.planetary-group__heading[aria-expanded="true"] .planetary-group__toggle svg { transform: rotate(180deg); }
-.planetary-group__rows:not([hidden]) {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--lunar-space-14);
-}
-
-.planetary-earlier {
-  display: flex;
-  align-items: center;
-  gap: var(--lunar-space-10);
-  min-height: var(--control-navigation-size);
-  padding: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  font-size: var(--text-row-value);
-  font-weight: var(--weight-semibold);
-  text-align: start;
-}
-
-.planetary-earlier__glyphs { display: flex; }
-.planetary-earlier__glyphs > span {
-  display: grid;
-  place-items: center;
-  width: var(--calendar-tag-height);
-  height: var(--calendar-tag-height);
-  border-radius: var(--radius-circle);
-  background: var(--calendar-chip);
-  outline: var(--border-width-medium) solid var(--surface-raised);
-  font-family: var(--font-glyph);
-  font-size: var(--type-compact-row-size);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-label);
-}
-
-.planetary-earlier__glyphs > span + span { margin-left: var(--glyph-badge-offset); }
-
-.planetary-row {
-  display: grid;
-  grid-template-columns: var(--size-4) minmax(0, 1fr) var(--size-2);
-  align-items: center;
-  gap: var(--lunar-space-10) var(--space-3);
-  width: 100%;
-  min-width: 0;
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  border: 0;
-  background: var(--surface-raised);
-  color: var(--calendar-ink);
-  font-size: var(--type-compact-row-size);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-row-title);
-  text-align: start;
-}
-
-.planetary-row__disc {
-  width: var(--size-4);
-  height: var(--size-4);
-  font-size: var(--type-glyph-size);
-}
-
-.planetary-row > svg {
-  width: var(--size-2);
-  height: var(--size-2);
-  color: inherit;
-}
-
-.planetary-row[aria-expanded="true"] > svg { transform: rotate(180deg); }
-.planetary-row__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.planetary-row__time {
-  color: var(--calendar-copy);
-  font-family: var(--font-label);
-  font-size: var(--text-compact-meta);
-  font-weight: var(--weight-regular);
-  letter-spacing: var(--tracking-label);
-  text-align: end;
-  max-width: var(--container-menu);
-}
-
-.planetary-row .planetary-tags,
-.planetary-row__aspect,
-.planetary-row__reading,
-.planetary-row__detail {
-  grid-column: 2 / -1;
-  min-width: 0;
-}
-
-.planetary-tags,
-.planetary-row__aspect {
-  font-family: var(--font-ui);
-  font-size: var(--type-degree-size);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-meta);
-  letter-spacing: var(--tracking-normal);
-}
-
-.planetary-tags > span {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--calendar-tag-height);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--calendar-chip);
-  color: var(--calendar-copy);
-  font-weight: var(--weight-medium);
-}
-
-.planetary-row__aspect { display: flex; gap: var(--space-2); align-items: center; color: var(--calendar-copy); }
-.planetary-row__aspect .aspect-badge {
-  width: var(--calendar-phase-emoji);
-  height: var(--calendar-phase-emoji);
-  font-size: var(--type-compact-row-size);
-}
-
-.planetary-entry { min-width: 0; }
-.planetary-entry:has(.planetary-writeup) {
-  background: var(--surface-raised);
-  border-radius: var(--radius-sm);
-}
-
-.planetary-writeup {
-  padding: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--line-strong);
-  color: var(--calendar-ink);
-}
-
-.planetary-writeup h4 {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-section-heading-size);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-title);
-}
-
-.planetary-writeup h4:not(:first-child) { margin-top: var(--space-5); }
-.planetary-writeup h5 {
-  margin: var(--space-3) 0 var(--space-2);
-  font-family: var(--font-ui);
-  font-size: var(--text-row-value);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-meta);
-}
-
-.planetary-intro { margin: 0; padding-top: var(--space-4); }
-.planetary-writeup p { margin: 0; }
 .planetary-intro,
-.planetary-writeup p,
-.planetary-row__reading {
+.planetary-writeup p {
   font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: var(--weight-regular);
@@ -344,54 +144,163 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: pretty;
+  margin: 0;
 }
-
-.planetary-row__detail {
+.planetary-next button,
+.planetary-schedule,
+.planetary-planning,
+.planetary-cycle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: 0;
+  min-height: var(--control-navigation-size);
+  padding: 0;
+  background: transparent;
+  color: var(--calendar-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-meta-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-meta);
+}
+.planetary-schedule {
+  display: flex;
+  width: 100%;
+  min-height: var(--button-height);
+  margin-top: var(--space-4);
+  padding-inline: var(--button-padding-x);
+  border-radius: var(--button-radius);
+  background: var(--surface-raised);
+  font-size: var(--text-row-value);
+  font-weight: var(--weight-medium);
+}
+.planetary-planning,
+.planetary-cycle {
+  color: var(--calendar-copy);
+  font-weight: var(--weight-medium);
+}
+.planetary-period {
+  margin: var(--space-5) var(--space-1) var(--space-2);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--calendar-secondary);
+}
+.planetary-row {
   display: grid;
-  gap: var(--lunar-space-6);
+  grid-template-columns: var(--size-4) minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  gap: var(--space-1) var(--space-3);
+  text-align: start;
+  border: 0;
+  border-radius: var(--calendar-card-radius);
+  background: var(--calendar-card);
+  color: var(--calendar-ink);
+  font: inherit;
+}
+.planetary-row__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+}
+.planetary-row strong { font-weight: var(--weight-medium); font-size: var(--type-row-title-size); }
+.planetary-row__disc {
+  display: grid;
+  place-items: center;
+  font: var(--size-4)/1 var(--font-glyph);
+}
+.planetary-index ~ .planetary-list .planetary-row__line { display: grid; justify-content: start; }
+.planetary-row__time { font-variant-numeric: tabular-nums; color: var(--calendar-secondary); }
+.planetary-row svg { color: var(--calendar-secondary); }
+.planetary-footer {
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-radius: var(--calendar-card-radius);
+  background: var(--calendar-card);
+}
+.planetary-footer .planetary-planning { flex: 1; justify-content: flex-start; }
+.planetary-footer .planetary-circle { margin-inline-start: auto; background: transparent; }
+.planetary-intro,
+.planetary-writeup,
+.planetary-hours > .lunar-month-overview {
+  margin-top: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--calendar-card-radius);
+  background: var(--calendar-card);
+  color: var(--calendar-ink);
+}
+.planetary-writeup { display: grid; gap: var(--space-6); }
+.planetary-writeup h3 {
+  font-family: var(--font-ui);
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-row-title);
+  text-wrap: balance;
+}
+.planetary-timing h4 {
+  margin: 0 0 var(--space-3);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  color: var(--calendar-ink);
+}
+.planetary-contacts + p { margin-top: var(--space-3); }
+.planetary-reading summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-navigation-size);
+  margin-block: calc(-1 * var(--space-2));
+}
+.planetary-reading summary::-webkit-details-marker { display: none; }
+.planetary-reading summary h3 { margin: 0; }
+.planetary-reading summary svg { flex: none; color: var(--calendar-secondary); }
+.planetary-reading[open] svg { transform: rotate(90deg); }
+.planetary-reading[open] summary { margin-bottom: var(--space-3); }
+.planetary-timing .planetary-aspect { font-size: var(--text-meta-size); color: var(--calendar-secondary); }
+
+.planetary-hours .aspect-badge {
+  align-self: center;
+  width: var(--size-4);
+  height: var(--size-4);
+  font-size: var(--type-title-size);
+  background: transparent;
+  color: var(--calendar-ink);
+}
+.planetary-row__detail, .planetary-next {
+  display: grid;
+  gap: var(--space-1);
   overflow-wrap: anywhere;
-  padding-block: var(--lunar-space-6) var(--space-1);
   color: var(--calendar-secondary);
   font-size: var(--text-meta-size);
   font-weight: var(--weight-regular);
   line-height: var(--leading-meta);
 }
-
-.planetary-row__next { margin-top: var(--lunar-space-10); }
-
-.planetary-row[aria-current] :is(.planetary-row__disc, .planetary-tags > span) {
-  color: inherit;
-  background: color-mix(in srgb, var(--pill-fg) 14%, transparent);
-}
-
-.planetary-row[aria-current] .planetary-tags .planetary-tags__now { background: var(--pill-fg); color: var(--pill-bg); }
-.planetary-row[aria-current] :is(.planetary-row__time, .planetary-row__detail, .planetary-row__aspect) {
-  color: color-mix(in srgb, var(--pill-fg) 76%, transparent);
-}
-
-:is(.theme-dark, [data-theme="dark"]) .planetary-earlier__glyphs > span,
-:is(.theme-dark, [data-theme="dark"]) .planetary-row:not([aria-current]) :is(.planetary-row__disc, .planetary-tags > span) {
-  background: color-mix(in srgb, var(--surface-raised) 90%, var(--ink));
-}
+.planetary-next { padding-inline: var(--space-5); }
+.planetary-row + .planetary-next { padding-inline-start: calc(var(--space-5) + var(--size-4) + var(--space-3)); }
+.planetary-next:empty { display: none; }
+.planetary-next > span { padding-block: var(--space-3); }
 
 @media (max-width: 720px) {
-  .planetary-summary button { gap: var(--space-3); padding: var(--space-4); }
-  .planetary-summary__glyph { width: var(--size-7); height: var(--size-7); font-size: var(--type-modal-title-size); }
-  .planetary-summary__title { font-size: var(--type-title-size); }
   .planetary-overlay .modal-positioner { place-items: stretch; }
+  .planetary-summary__preview, .calendar-phase-preview, .calendar-season-preview { grid-column: 1 / -1; }
   .modal-panel.planetary-hours {
     width: 100%;
-    padding: var(--space-8) var(--space-4) var(--sheet-content-bottom);
+    padding: var(--space-8) var(--space-6) var(--sheet-content-bottom);
     border-radius: 0;
     background-color: var(--calendar-canvas);
     background-image: var(--bg-grad);
     background-attachment: local;
   }
-
-  .planetary-group__label { font-size: var(--text-section-heading-size); }
-  .planetary-row__heading { flex-direction: column; align-items: flex-start; gap: var(--lunar-space-2); }
-  .planetary-row__time { text-align: start; max-width: none; }
-
   .planetary-overlay.is-app .modal-positioner { place-items: end stretch; }
   .planetary-overlay.is-app .modal-overlay { background: var(--color-black); }
   :is(.theme-dark, [data-theme="dark"]) .planetary-overlay.is-app .modal-overlay { background: var(--calendar-canvas); }
@@ -422,9 +331,71 @@
   }
 }
 
+.planetary-day {
+  border-radius: var(--calendar-card-radius);
+  background: var(--calendar-card);
+  color: var(--calendar-ink);
+}
+.planetary-day .planetary-summary { min-width: 0; margin: 0; border-radius: inherit; }
+.planetary-summary__glyph {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--day-icon-size, var(--size-6));
+  --calendar-glyph-chip: var(--size-4);
+}
+.planetary-eyebrow, .planetary-day__time, .planetary-notice {
+  color: var(--calendar-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-meta-size);
+  line-height: var(--leading-meta);
+  letter-spacing: var(--tracking-normal);
+  font-weight: var(--weight-regular);
+}
+.planetary-day__time {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  overflow: hidden;
+}
+.planetary-day__time span { position: relative; }
+/* The separator sits in the gap, outside the text when the countdown wraps. */
+.planetary-day__time span::before {
+  content: "·";
+  position: absolute;
+  inset-inline-end: 100%;
+  width: var(--space-4);
+  text-align: center;
+}
+.planetary-notice {
+  grid-column: 1 / -1;
+  color: var(--calendar-copy);
+}
+.planetary-notice span + span { color: var(--calendar-secondary); }
+.planetary-ruler { font: var(--weight-medium) var(--type-ui-copy-size) / var(--leading-label) var(--font-ui); }
+.planetary-contacts { display: grid; gap: var(--space-1); }
+.planetary-contacts .planetary-aspect { margin: 0; }
+.planetary-next button {
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+  font-weight: var(--weight-medium);
+}
+.planetary-list {
+  display: grid;
+  background: var(--calendar-card);
+  border-radius: var(--calendar-card-radius);
+  padding-block: var(--space-1);
+}
+.planetary-row[aria-current] .planetary-row__time { color: var(--calendar-ink); font-weight: var(--weight-semibold); }
+.planetary-row__note { grid-column: 2 / -1; color: var(--calendar-copy); }
+.planetary-next button { color: var(--calendar-copy); }
+.planetary-next svg { flex: none; }
 @media (max-width: 370px) {
-  .planetary-header h2 { font-size: var(--type-section-emphasis-size); }
-  .planetary-row { column-gap: var(--space-2); padding-inline: var(--space-3); }
-  .planetary-group__heading { gap: var(--space-2); }
-  .planetary-tags > span { padding-inline: var(--space-2); }
+  .planetary-header h2 { font-size: var(--type-large-title-size); }
+  .modal-panel.planetary-hours { padding-inline: var(--space-4); }
+  .planetary-writeup { padding: var(--space-6) var(--space-5); }
+  .planetary-row { padding-inline: var(--space-4); }
+  .planetary-row + .planetary-next { padding-inline-start: calc(var(--space-4) + var(--size-4) + var(--space-3)); }
+  .planetary-row__line { display: grid; }
+  .planetary-summary button { gap: var(--space-2); }
 }

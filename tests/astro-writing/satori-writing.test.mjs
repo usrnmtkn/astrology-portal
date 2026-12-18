@@ -105,3 +105,15 @@ test('Monthly study follows the selected sign’s calculated houses and both asp
   assert(overview.includes('edition-monthly')&&!overview.includes('edition-monthly-sign'));
   assert(!overview.includes('New Moon · House 9'));
 });
+
+test('Calendar and edition prompts retain the current lunar source rules and daily scope', () => {
+  for (const id of ['calendar-lunation','dated-lunation','eclipse-article','lunar-journal','lunation-horoscopes',
+    'edition-daily','edition-weekly','edition-monthly','edition-monthly-sign','edition-seasonal']) {
+    const prompt = satoriGuidance(id);
+    const rule = tasks[id].method;
+    assert(prompt.includes(rule), id);
+  }
+  const daily = satoriGuidance('calendar-daily-passage');
+  assert(daily.includes(tasks['calendar-daily-passage'].method));
+  assert(daily.includes('every exact aspect on the selected local date'));
+});

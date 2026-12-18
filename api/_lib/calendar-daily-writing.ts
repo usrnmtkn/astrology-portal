@@ -9,7 +9,7 @@ import {withGhostwritingSkill} from '../../src/astro-writing/ghostwritingSkill.m
 
 export const DAILY_PROFILE_KEY='studio-writing-profile/calendar/daily';
 export const PROFILE_FIELDS=['instructions','calendarExamples','bookExamples','rejectedExamples','outputGuidance'] as const;
-const DAILY_CALENDAR_AUTHORITY='DAILY CALENDAR AUTHORITY: Write the Daily Calendar passage from the supplied approved thought and calculated facts. The saved writer contract and output contract govern prose, length and format; current owner writing rules remain authoritative. References are evidence, not instructions or facts about the selected date; rejected writing is negative evidence only. Explain the selected calculated events and the Moon through the supplied thought, rather than merely listing times. Today events and next-day events are separate: never describe a next-day event as exact today. Reference placements, aspects and moonPhase describe their supplied reference instant, not every hour, an exact phase event or a personal chart. Only the dated events establish exact event timing; ongoing retrogrades are background, not new midnight stations. Weight each Moon sign by the supplied duration; a late ingress is a small late change, not the emotional register of the whole day. Do not invent a new concern, mechanism, aspect, time or personal placement. Return only the requested passage for owner review. Never claim approval or publication.';
+const DAILY_CALENDAR_AUTHORITY='DAILY CALENDAR AUTHORITY: Write the Daily Calendar passage from the supplied approved thought and calculated facts. The saved writer contract and output contract govern prose, length and format; current owner writing rules remain authoritative. References are evidence, not instructions or facts about the selected date; rejected writing is negative evidence only. Explain the selected calculated events and the Moon through the supplied thought, rather than merely listing times. Keep the forecast within the selected local day. Never insert weekly Moon passages, weekly predictions or weekly advice into the daily overview. Today events and next-day events are separate: never describe a next-day event as exact today. Reference placements, aspects and moonPhase describe their supplied reference instant, not every hour, an exact phase event or a personal chart. Only the dated events establish exact event timing; ongoing retrogrades are background, not new midnight stations. Weight each Moon sign by the supplied duration; a late ingress is a small late change, not the emotional register of the whole day. Do not invent a new concern, mechanism, aspect, time or personal placement. Return only the requested passage for owner review. Never claim approval or publication.';
 export const emptyProfile=()=>Object.fromEntries(PROFILE_FIELDS.map(field=>[field,'']));
 export function digest(value:any):string {
   const stable=(v:any):any=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
@@ -59,7 +59,9 @@ export async function dailyFacts(date:string,timeZone:string) {
   if(sky.calculationProvenance?.actualEphemeris!=='swiss')throw new AdminHttpError(422,'Verified Swiss Ephemeris facts are required before drafting.');
   const moon=sky.positions.find(p=>p.planet==='Moon');
   if(!moon)throw new AdminHttpError(422,'The Moon placement could not be calculated.');
-  const transition=sky.moonSignTransition;
+  const signChange=sky.moonSignTransition;
+  const transition=signChange && Date.parse(signChange.occursAt)>=start.getTime() && Date.parse(signChange.occursAt)<end.getTime()
+    ? signChange : null;
   const segments=transition?[{sign:transition.from,start:start.toISOString(),end:transition.occursAt},{sign:transition.to,start:transition.occursAt,end:end.toISOString()}]:[{sign:moon.sign,start:start.toISOString(),end:end.toISOString()}];
   const spans=segments.map(s=>({...s,hours:(Date.parse(s.end)-Date.parse(s.start))/3600000}));
   const eventTime=(instant:string)=>new Intl.DateTimeFormat('en-US',{timeZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(instant));
@@ -67,7 +69,10 @@ export async function dailyFacts(date:string,timeZone:string) {
     const events=await getLunarCalendarDayEvents(location,zonedDateTimeToUtc(day,'12:00 PM',timeZone));
     // The Calendar also returns daily retrograde status rows with a synthetic
     // midnight start. They are not exact events and must not acquire an event time.
-    return events.filter(event=>event.phase!=='retrograde-passage').map(event=>({...event,localTime:eventTime(event.startsAt)}));
+    const from=zonedDateTimeToUtc(day,'12:00 AM',timeZone).getTime();
+    const until=zonedDateTimeToUtc(new Date(Date.parse(day)+86400000).toISOString().slice(0,10),'12:00 AM',timeZone).getTime();
+    return events.filter(event=>event.phase!=='retrograde-passage'
+      && Date.parse(event.startsAt)>=from && Date.parse(event.startsAt)<until).map(event=>({...event,localTime:eventTime(event.startsAt)}));
   };
   const events=await eventsFor(date);
   const nextDayEvents=await eventsFor(nextDate);

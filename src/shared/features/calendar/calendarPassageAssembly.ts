@@ -18,15 +18,19 @@ export function calendarPassageDate(period: CalendarPassagePeriod, selected: str
   date.setUTCDate(date.getUTCDate() - date.getUTCDay());
   return date.toISOString().slice(0, 10);
 }
-export function calendarDailyPassageValues(context: CalendarPassageContext, date: string, sky: SkySnapshot | undefined | null, content: Map<string, LiveGeneratedContent>, moonSources: CalendarMoonSources, editorialPreview = false) {
+export function calendarDailyPassageValues(context: CalendarPassageContext, date: string, sky: SkySnapshot | undefined | null, content: Map<string, LiveGeneratedContent>, moonSources: CalendarMoonSources, editorialPreview = false, period: CalendarPassagePeriod = "daily") {
   const { days, events, cycleEvents, timeZone } = context;
   const { calendarMoonResolvedByDate, moonWritingForDay, packagedWeeklyMoon } = moonSources;
   const day = days.find(day => day.dateKey === date);
   if (!day) return {};
   const factsByDate = calendarMoonCycleFactsForDays(days, [...(cycleEvents ?? []), ...events], timeZone);
   const facts = factsByDate.get(date);
-  const resolved = calendarMoonResolvedByDate(days, factsByDate, content);
-  const moon = moonWritingForDay(day, content, packagedWeeklyMoon(day, facts, content, resolved), timeZone);
+  // Choose the period before assembly. Sign-change copy can embed the weekly
+  // paragraph under a generic transition key, losing its original source.
+  const passage = period === "weekly"
+    ? packagedWeeklyMoon(day, facts, content, calendarMoonResolvedByDate(days, factsByDate, content))
+    : moonSources.calendarMoonCycleFallbackPiece(day, facts, content);
+  const moon = moonWritingForDay(day, content, passage, timeZone);
   const paragraphs = moon.flatMap(piece => calendarMoonWritingParagraphs([piece], piece.role === 'lunation' ? 1 : undefined));
   const lunation = day.events.find(event => event.type === 'lunation' && (event.primary || event.eclipseType));
   const lunarLink = lunation && moon.some(piece => piece.role === 'lunation')
@@ -59,7 +63,7 @@ export function calendarPeriodPassageValues(period: CalendarPassagePeriod, conte
   }
   for (const day of days) {
     const name = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: context.timeZone }).format(new Date(day.date)).toLowerCase();
-    const dayValues = calendarDailyPassageValues(context, day.dateKey, skies.get(day.dateKey), content, moonSources, editorialPreview);
+    const dayValues = calendarDailyPassageValues(context, day.dateKey, skies.get(day.dateKey), content, moonSources, editorialPreview, period);
     if (dayValues.date) values[`${name}Date`] = dayValues.date;
     if (dayValues.moonWriteup) values[`${name}Writeup`] = dayValues.moonWriteup;
   }

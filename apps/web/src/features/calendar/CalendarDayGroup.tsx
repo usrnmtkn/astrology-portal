@@ -1,7 +1,9 @@
 import { CalendarPassageProse } from './CalendarPassageProse';
 import { FormattedProse } from "../../components/FormattedProse";
 import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { useSeasonArticle } from "../../components/SeasonArticleLink";
+import { calendarReadingPreview } from "../../content/skySunSummaryExcerpt";
 import type { LunarCalendarEvent } from "../../services/ephemeris";
 import { AstroGlyph } from "./AstroGlyph";
 import { CalendarKindTag } from "./CalendarKindTag";
@@ -105,27 +107,43 @@ export function CalendarSeasonPill({
   sign,
   glyph,
   daysLeft,
+  inHeader = false,
+  ingress,
   onClick
 }: {
   sign: string;
   glyph: string;
   daysLeft?: number | null;
+  inHeader?: boolean;
+  ingress?: { startsAt: string; timeZone: string };
   onClick: () => void;
 }) {
+  const article = useSeasonArticle(sign, ingress?.startsAt, ingress?.timeZone);
+  // A dated ingress lead duplicates the calendar. Use the first prose
+  // sentence after an introductory timing and rulership paragraph.
+  const body = article?.body.trim() ?? "";
+  const excerpt = body.match(/^The Sun enters \w+ on [^.!?]+[.!?]\s+\w+ is an? [^.!?]+ruled by [^.!?]+[.!?]\s+([^.!?]+[.!?])/u);
+  const preview = calendarReadingPreview(excerpt?.[1] || body);
+  const previewId = useId();
+  const remaining = daysLeft != null && daysLeft > 0
+    ? String(daysLeft) + (daysLeft === 1 ? " day left" : " days left")
+    : null;
+  const label = <>
+    <AstroGlyph text={glyph} />
+    <strong>{sign} season</strong>
+    {remaining && <span>{remaining}</span>}
+    <ChevronRight size={16} aria-hidden="true" />
+  </>;
+  if (article && preview) return (
+    <a className="calendar-season-pill" href={article.href}
+      aria-label={[sign + " season", remaining].filter(Boolean).join(" · ")} aria-describedby={previewId}>
+      {label}
+      <span className="calendar-season-preview" id={previewId}>{preview}</span>
+    </a>
+  );
   return (
-    <button className="calendar-season-pill" onClick={onClick} type="button">
-      <span>
-        <span className="calendar-season-pill__glyph">
-          <AstroGlyph text={glyph} />
-        </span>
-        <strong>{sign} season</strong>
-        {daysLeft != null && daysLeft > 0 ? (
-          <span className="calendar-season-pill__left">
-            · {daysLeft}D left
-          </span>
-        ) : null}
-      </span>
-      <ChevronRight size={12} aria-hidden="true" />
+    <button className={inHeader ? "calendar-header-season" : "calendar-season-pill"} onClick={onClick} type="button">
+      {label}
     </button>
   );
 }

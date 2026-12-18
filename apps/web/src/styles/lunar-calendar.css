@@ -16,6 +16,10 @@ body:has(.app-shell.mode-calendar),
   width: min(var(--container-calendar-content), 100%);
 }
 
+.mode-calendar .portal-grid.full-page-layout.calendar-layout:has(.lunar-calendar-view.is-week) {
+  width: min(var(--container-wide), 100%);
+}
+
 .mode-calendar .portal-grid.full-page-layout.calendar-layout:has(.lunar-calendar-body.is-month) {
   width: min(var(--container-calendar), 100%);
 }
@@ -23,6 +27,13 @@ body:has(.app-shell.mode-calendar),
 .mode-calendar .detail-panel.calendar-content-column {
   gap: 0;
   overflow-x: clip;
+}
+
+.lunar-calendar-view,
+.calendar-slideout,
+.calendar-planning,
+.planetary-hours {
+  --calendar-card-radius: var(--lunar-control-radius);
 }
 
 .lunar-calendar-view {
@@ -101,23 +112,17 @@ body:has(.app-shell.mode-calendar),
 .lunar-calendar-legend,
 .lunar-calendar-weekdays span,
 .lunar-calendar-day__phase,
-.lunar-calendar-event-pill,
 .lunar-calendar-event-more,
-.lunar-calendar-detail__date,
-.lunar-calendar-upcoming__label,
-.lunar-calendar-event-card__meta,
-.lunar-week-day__weekday,
-.lunar-week-day__date,
-.lunar-week-day__marker {
+.lunar-calendar-upcoming__label {
   font-family: var(--font-label);
 }
 
 .lunar-calendar-header h1 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--lunar-calendar-title-size);
-  font-weight: var(--weight-regular);
+  font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-display);
   line-height: var(--calendar-title-leading);
   white-space: nowrap;
@@ -133,7 +138,6 @@ body:has(.app-shell.mode-calendar),
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: var(--lunar-space-6);
   min-height: var(--calendar-control-size);
   color: var(--ink);
 }
@@ -149,8 +153,20 @@ body:has(.app-shell.mode-calendar),
   color: var(--calendar-ink);
 }
 
+/* Keep the raised discs smaller than the tappable navigation controls. */
+.lunar-calendar-controls button:not(.lunar-calendar-controls__today) {
+  box-sizing: border-box;
+  width: var(--control-navigation-size);
+  height: var(--control-navigation-size);
+  padding: var(--lunar-space-6);
+  background-color: var(--surface-raised);
+  background-clip: content-box;
+}
+
+.is-week .lunar-calendar-controls .lunar-calendar-controls__today:not(:hover) { background: transparent; }
+
 .lunar-calendar-controls button:hover {
-  background: var(--accent-bg);
+  background-color: var(--accent-bg);
 }
 
 .lunar-calendar-segmented.segmented-control {
@@ -201,12 +217,11 @@ body:has(.app-shell.mode-calendar),
   align-items: start;
 }
 
-.lunar-calendar-grid-panel,
-.lunar-calendar-detail {
+.lunar-calendar-grid-panel {
   max-width: 100%;
   min-width: 0;
   border: var(--border-width-thin) solid var(--card-border);
-  border-radius: var(--lunar-card-radius);
+  border-radius: var(--calendar-card-radius);
   background: var(--card-bg);
   box-shadow: var(--shadow-card);
 }
@@ -513,8 +528,7 @@ body:has(.app-shell.mode-calendar),
   font-weight: var(--weight-semibold);
 }
 
-.lunar-calendar-day__number.is-selected-ring:not(.is-quarter-disc):not(.is-new-disc):not(.is-full-disc),
-.lunar-week-day__date.is-selected-ring:not(.is-quarter-disc):not(.is-new-disc):not(.is-full-disc) {
+.lunar-calendar-day__number.is-selected-ring:not(.is-quarter-disc):not(.is-new-disc):not(.is-full-disc) {
   border: var(--border-width-fine) solid var(--calendar-ink);
   font-weight: var(--weight-semibold);
 }
@@ -589,7 +603,6 @@ body:has(.app-shell.mode-calendar),
   overflow: visible;
 }
 
-.lunar-calendar-event-pill,
 .lunar-calendar-event-more {
   position: relative;
   display: inline-flex;
@@ -608,10 +621,6 @@ body:has(.app-shell.mode-calendar),
   line-height: var(--leading-label);
   text-overflow: clip;
   white-space: nowrap;
-}
-
-.lunar-calendar-event-pill {
-  overflow: visible;
 }
 
 .lunar-calendar-event-more {
@@ -663,58 +672,6 @@ body:has(.app-shell.mode-calendar),
   border-top: var(--border-width-thin) solid color-mix(in srgb, var(--bg) 18%, transparent);
 }
 
-.lunar-calendar-event-pill.event-aspect,
-.lunar-calendar-event-pill.event-ingress,
-.lunar-calendar-event-pill.event-station,
-.lunar-calendar-event-pill.event-lunation {
-  justify-content: center;
-  width: auto;
-  min-width: 26px;
-  max-width: 42px;
-  padding: 0 var(--lunar-space-7);
-  color: color-mix(in srgb, var(--ink) 82%, var(--event-accent, var(--ink)));
-  font-family: var(--font-glyph);
-  font-size: var(--lunar-type-meta);
-  letter-spacing: var(--tracking-normal);
-  overflow: visible;
-}
-
-.lunar-calendar-event-pill.event-lunation {
-  min-width: 28px;
-  max-width: 42px;
-  padding: 0 var(--lunar-space-7);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-label);
-  font-size: var(--lunar-type-label);
-}
-
-.lunar-calendar-event-pill.event-void {
-  justify-content: center;
-  gap: var(--lunar-space-5);
-  min-width: 0;
-  max-width: min(116px, 100%);
-  padding: 0 var(--lunar-space-8);
-  border: var(--border-width-thin) dashed color-mix(in srgb, var(--muted) 58%, transparent);
-  background: color-mix(in srgb, var(--card-bg) 72%, transparent);
-  color: var(--muted);
-  font-family: var(--font-label);
-  font-size: var(--lunar-type-label-plus);
-  font-style: italic;
-  letter-spacing: var(--tracking-normal);
-}
-
-.lunar-calendar-event-pill.event-void span:first-child {
-  font-family: var(--font-glyph);
-  font-size: var(--lunar-type-caption);
-  font-style: normal;
-  line-height: var(--leading-label);
-}
-
-.lunar-calendar-event-pill.event-void span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .lunar-calendar-event-more {
   background: color-mix(in srgb, var(--surface-2) 82%, var(--ink) 8%);
   color: color-mix(in srgb, var(--ink) 82%, var(--accent));
@@ -744,7 +701,8 @@ body:has(.app-shell.mode-calendar),
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--lunar-space-5);
+  font: var(--text-meta-size)/1 var(--font-glyph);
+  gap: var(--space-1);
 }
 
 .lunar-calendar-aspect-dot {
@@ -755,119 +713,19 @@ body:has(.app-shell.mode-calendar),
 }
 
 .lunar-calendar-week-view .calendar-day-panel {
-  gap: var(--calendar-stack-gap);
+  grid-template-columns: minmax(0, 1fr);
+  --calendar-stack-gap: var(--space-6);
+  --calendar-section-gap: var(--space-6);
+  gap: var(--space-3);
 }
 
-.lunar-calendar-detail {
-  display: grid;
-  gap: var(--lunar-space-12);
-  padding: var(--lunar-space-14);
-}
-
-.lunar-calendar-detail__head {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: start;
-  gap: var(--lunar-space-10);
-  padding: calc(var(--space-1) + var(--space-1) / 2) 0 var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line);
-}
-
-.lunar-calendar-detail__disc {
-  width: 36px;
-  height: 36px;
-  margin-top: calc(var(--space-1) * 0.75);
-}
-
-.lunar-calendar-detail__date,
-.lunar-calendar-upcoming__label,
-.lunar-calendar-event-card__meta {
+.lunar-calendar-upcoming__label {
   color: var(--muted);
   font-size: var(--lunar-type-eyebrow);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-label);
   line-height: var(--leading-label);
   text-transform: uppercase;
-}
-
-.lunar-calendar-detail h2 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--lunar-type-display-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-h2);
-}
-
-.lunar-calendar-detail h2 span {
-  font-family: var(--font-glyph);
-}
-
-.lunar-calendar-detail p {
-  margin: 0;
-  color: var(--calendar-copy);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.lunar-calendar-events-list {
-  display: grid;
-  gap: var(--lunar-space-7);
-}
-
-.lunar-calendar-transit-stack {
-  display: grid;
-  gap: var(--lunar-space-7);
-  padding-top: calc(var(--space-2) + var(--space-1) / 2);
-  border-top: var(--border-width-thin) solid var(--line);
-}
-
-.lunar-calendar-event-card {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: var(--lunar-space-8);
-  padding: var(--lunar-space-9);
-  border: var(--border-width-thin) solid var(--line);
-  border-left: var(--border-width-thick) solid var(--event-accent, var(--line-strong));
-  border-radius: var(--lunar-card-radius);
-  background: color-mix(in srgb, var(--card-bg) 92%, var(--surface-2));
-}
-
-.lunar-calendar-event-card--transit {
-  border-radius: var(--lunar-card-radius);
-  background: color-mix(in srgb, var(--card-bg) 96%, var(--surface-2));
-}
-
-.lunar-calendar-event-card__icon {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--button-radius);
-  background: var(--accent-bg);
-  color: var(--ink);
-}
-
-.lunar-calendar-event-card__body {
-  display: grid;
-  gap: var(--lunar-space-4);
-  min-width: 0;
-}
-
-.lunar-calendar-event-card strong {
-  color: var(--ink);
-  font-size: var(--lunar-type-meta);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-body);
-}
-
-.lunar-calendar-event-card__body > span:last-child {
-  color: var(--calendar-copy);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  text-align: start;
 }
 
 .lunar-week-transits,
@@ -1058,22 +916,22 @@ a.tx-card.has-article:hover .tx-more {
 }
 
 .lunar-calendar-week-view {
+  --day-icon-size: var(--size-4);
+  --day-icon-gap: var(--space-2);
+  --text-section-heading-size: var(--type-small-display-size);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--lunar-space-14);
+  gap: var(--space-6);
   width: 100%;
-  max-width: var(--container-calendar-content);
+  max-width: var(--container-wide);
   margin-inline: auto;
 }
 
 .lunar-week-strip {
   position: relative;
   display: flex;
-  gap: var(--lunar-space-6);
-  padding: var(--lunar-space-12);
   border: 0;
   border-radius: var(--calendar-card-radius);
-  background: var(--calendar-card);
   box-shadow: none;
 }
 
@@ -1082,13 +940,10 @@ a.tx-card.has-article:hover .tx-more {
   display: grid;
   justify-items: center;
   align-items: center;
-  gap: var(--lunar-space-6);
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  padding: var(--space-2) 0 calc(var(--space-2) + var(--space-1) / 2);
   border: 0;
-  border-radius: var(--calendar-month-cell-radius);
   background: transparent;
   color: var(--ink);
   text-align: center;
@@ -1099,36 +954,16 @@ a.tx-card.has-article:hover .tx-more {
   background: var(--calendar-chip);
 }
 
-.lunar-week-day.is-selected {
-  background: var(--calendar-chip);
-}
-
-.lunar-week-day__weekday,
-.lunar-week-day__marker,
-.lunar-week-day__illumination {
+.lunar-week-day__weekday {
   color: var(--muted);
   font-size: var(--lunar-type-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  line-height: var(--leading-label);
-  text-transform: uppercase;
-}
-
-.lunar-week-day__date {
-  color: var(--ink-2);
-  font-size: var(--lunar-type-action);
-  font-weight: var(--weight-semibold);
   line-height: var(--leading-label);
 }
 
-.lunar-week-day.is-selected .lunar-week-day__date {
-  background: transparent;
-  color: inherit;
-}
-
-.lunar-week-day__weekday {
-  font-size: var(--calendar-week-dow-size);
-  letter-spacing: var(--calendar-week-dow-tracking);
+.lunar-week-day__date.is-selected-ring:not(.is-quarter-disc):not(.is-new-disc):not(.is-full-disc) {
+  background: var(--calendar-ink);
+  color: var(--calendar-card);
 }
 
 .lunar-week-day__sign {
@@ -1154,18 +989,6 @@ a.tx-card.has-article:hover .tx-more {
   color: var(--lunar-element-fire);
 }
 
-.lunar-week-day__illumination {
-  font-size: var(--lunar-type-tiny);
-  letter-spacing: var(--tracking-normal);
-  text-transform: none;
-}
-
-.lunar-week-day__marker {
-  max-width: 100%;
-  min-height: 12px;
-  overflow-wrap: anywhere;
-}
-
 .lunar-week-day__events {
   display: flex;
   flex-wrap: wrap;
@@ -1176,47 +999,6 @@ a.tx-card.has-article:hover .tx-more {
   min-width: 0;
   min-height: var(--calendar-dot-size);
   overflow: hidden;
-}
-
-.lunar-week-day__events .lunar-calendar-event-pill {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  height: 18px;
-  padding: 0 var(--lunar-space-6);
-  font-size: var(--lunar-type-eyebrow);
-  overflow: hidden;
-  text-overflow: clip;
-}
-
-.lunar-week-day__events .lunar-calendar-event-pill::after {
-  content: none;
-}
-
-.lunar-week-day__events .lunar-calendar-event-pill > span {
-  display: inline-block;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lunar-week-day__events .lunar-calendar-event-pill.event-void {
-  gap: var(--lunar-space-3);
-  padding: 0 var(--lunar-space-5);
-  font-size: var(--lunar-type-tiny);
-}
-
-.lunar-week-day__events .lunar-calendar-event-pill.event-void span:first-child {
-  font-size: var(--lunar-type-label);
-}
-
-.lunar-week-day__events .lunar-calendar-event-pill.event-void span:last-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .lunar-moon-disc {
@@ -2238,10 +2020,6 @@ a.tx-card.has-article:hover .tx-more {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lunar-calendar-detail {
-    position: static;
-  }
-
   .lunar-week-strip {
     overflow: hidden;
   }
@@ -2400,7 +2178,6 @@ a.tx-card.has-article:hover .tx-more {
     font-size: var(--lunar-type-large);
   }
 
-  .lunar-calendar-event-pill,
   .lunar-calendar-event-more {
     height: 18px;
     padding: 0 var(--lunar-space-6);
@@ -2416,10 +2193,6 @@ a.tx-card.has-article:hover .tx-more {
   .lunar-calendar-segmented.segmented-control {
     display: grid;
     width: 100%;
-  }
-
-  .lunar-week-strip {
-    padding: var(--lunar-space-12);
   }
 
   .lunar-weekly-day {
@@ -2553,21 +2326,6 @@ a.tx-card.has-article:hover .tx-more {
     overflow: hidden;
   }
 
-  .lunar-week-strip {
-    gap: var(--lunar-space-5);
-    padding: calc(var(--space-2) + var(--space-1) / 2) var(--space-2) var(--space-3);
-  }
-
-  .lunar-week-day {
-    padding: var(--space-2) calc(var(--space-1) / 2) calc(var(--space-2) + var(--space-1) / 2);
-  }
-
-  .lunar-week-day__marker {
-    overflow: hidden;
-    text-overflow: clip;
-    white-space: nowrap;
-  }
-
   .lunar-selected-card {
     overflow: hidden;
     --lunar-selected-title-size: var(--ds-lunar-calendar-lunar-selected-title-size);
@@ -2636,18 +2394,6 @@ a.tx-card.has-article:hover .tx-more {
     width: 100%;
   }
 
-  .lunar-week-strip {
-    gap: var(--lunar-space-3);
-    padding: calc(var(--space-2) + var(--space-1) / 2) calc(var(--space-2) - var(--space-1) / 4) var(--space-3);
-  }
-
-  .lunar-week-day {
-    gap: var(--lunar-space-3);
-    min-height: 0;
-    padding: var(--space-2) calc(var(--space-1) / 4) var(--space-2);
-    border-radius: var(--lunar-card-radius);
-  }
-
   .lunar-week-day .lunar-moon-disc {
     width: var(--calendar-month-disc-compact);
     height: var(--calendar-month-disc-compact);
@@ -2657,42 +2403,15 @@ a.tx-card.has-article:hover .tx-more {
     font-size: var(--lunar-type-label-plus);
   }
 
-  .lunar-week-day__date {
-    font-size: var(--lunar-type-body);
-  }
-
   .lunar-week-day__sign {
     font-size: var(--lunar-type-large);
-  }
-
-  .lunar-week-day__marker {
-    max-width: 100%;
-    font-size: var(--lunar-type-tiny);
-  }
-
-  .lunar-week-day__illumination {
-    font-size: var(--lunar-type-micro);
   }
 
   .lunar-week-day__events {
     gap: var(--lunar-space-2);
   }
 
-  .lunar-week-day__events .lunar-calendar-event-pill {
-    max-width: 34px;
-    height: 16px;
-    padding: 0 var(--lunar-space-4);
-    font-size: var(--lunar-type-label);
-  }
-
-  .lunar-week-day__events .lunar-calendar-event-pill.event-void {
-    max-width: 42px;
-    padding: 0 calc(var(--space-1) * 0.75);
-    font-size: var(--lunar-type-micro);
-  }
-
   .lunar-calendar-day,
-  .lunar-calendar-event-pill,
   .lunar-calendar-event-more {
     min-width: 0;
     overflow: hidden;
@@ -2760,7 +2479,7 @@ a.tx-card.has-article:hover .tx-more {
   min-width: 0;
   padding: var(--space-6);
   border: var(--border-width-thin) solid var(--card-border);
-  border-radius: var(--radius-card-compact);
+  border-radius: var(--calendar-card-radius);
   background: var(--card-bg);
   box-shadow: var(--shadow-card);
   overflow-wrap: anywhere;
@@ -3218,17 +2937,25 @@ a.tx-card.has-article:hover .tx-more {
 .calendar-sky-card__title {
   margin: 0;
   color: var(--calendar-ink);
+  text-wrap: balance;
+}
+
+.calendar-reading__title {
   font-family: var(--font-display);
   font-size: var(--calendar-slideout-title);
   font-weight: var(--weight-regular);
   letter-spacing: var(--tracking-tight);
   line-height: var(--calendar-slideout-leading);
-  text-wrap: balance;
 }
 
-.calendar-sky-card__title {
-  font-size: var(--calendar-day-title);
+.calendar-sky-card__title,
+.planetary-summary__title,
+.lunar-calendar-week-view .calendar-season-pill strong {
+  font-family: var(--font-ui);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-section-heading-size);
   line-height: var(--leading-title);
+  letter-spacing: var(--tracking-tight);
 }
 
 .calendar-checkin h2,
@@ -3257,12 +2984,18 @@ a.tx-card.has-article:hover .tx-more {
   font-weight: var(--weight-medium);
 }
 
-.calendar-reading__meta,
-.calendar-sky-card__meta,
-.calendar-sky-card__date {
+.calendar-reading__meta {
   margin: 0;
   color: var(--calendar-tertiary);
   font-family: var(--font-body);
+  font-size: var(--text-meta-size);
+}
+
+.calendar-sky-card__meta,
+.calendar-sky-card__date {
+  margin: 0;
+  color: var(--calendar-secondary);
+  font-family: var(--font-ui);
   font-size: var(--text-meta-size);
 }
 
@@ -3321,8 +3054,8 @@ button.calendar-reading__card,
   border-radius: var(--radius-pill);
   background: var(--calendar-chip);
   color: var(--calendar-ink);
-  font-family: var(--font-body);
-  font-size: var(--text-label);
+  font-family: var(--font-ui);
+  font-size: var(--text-meta-size);
   font-weight: var(--weight-semibold);
 }
 
@@ -3388,7 +3121,7 @@ button.calendar-reading__card {
 .calendar-checkin-card,
 .calendar-stoic-card {
   padding: var(--lunar-space-18) var(--lunar-space-20);
-  border-radius: var(--calendar-reading-card-radius);
+  border-radius: var(--calendar-card-radius);
   background: var(--calendar-card);
 }
 
@@ -3418,7 +3151,6 @@ button.calendar-reading__card {
   justify-items: center;
   min-height: var(--calendar-stoic-min-height);
   padding: var(--space-7);
-  border-radius: var(--calendar-card-radius);
   text-align: center;
 }
 
@@ -3484,11 +3216,6 @@ button.calendar-reading__card {
   font-weight: var(--weight-regular);
 }
 
-.calendar-season-transits li {
-  padding: 0;
-  background: var(--calendar-card);
-}
-
 .calendar-season-transits button,
 .calendar-season-transits__row {
   display: grid;
@@ -3512,32 +3239,19 @@ button.calendar-reading__card {
 
 .calendar-season-transits__title {
   min-width: 0;
-  overflow: hidden;
   color: var(--calendar-ink);
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   font-size: var(--calendar-row-title);
   font-weight: var(--weight-medium);
   line-height: var(--leading-meta);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.calendar-season-transits li:first-child {
-  border-radius: var(--calendar-card-radius) var(--calendar-card-radius) var(--lunar-space-4) var(--lunar-space-4);
-}
-
-.calendar-season-transits li:last-child {
-  border-radius: var(--lunar-space-4) var(--lunar-space-4) var(--calendar-card-radius) var(--calendar-card-radius);
-}
-
-.calendar-season-transits li:only-child {
-  border-radius: var(--calendar-card-radius);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .calendar-season-transits small {
   flex: none;
-  color: var(--calendar-tertiary);
-  font-family: var(--font-body);
+  color: var(--calendar-secondary);
+  font-family: var(--font-ui);
   font-size: var(--calendar-row-meta);
   font-weight: var(--weight-regular);
   white-space: nowrap;
@@ -3546,21 +3260,20 @@ button.calendar-reading__card {
 .calendar-section-label {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--lunar-space-10);
-  padding: var(--lunar-space-10) var(--lunar-space-18) 0;
-  color: var(--calendar-secondary);
-  font-family: var(--label-eyebrow-font-family);
-  font-size: var(--label-eyebrow-font-size);
-  font-weight: var(--label-eyebrow-font-weight);
-  letter-spacing: var(--label-eyebrow-tracking);
-  line-height: var(--label-eyebrow-line-height);
-  text-transform: uppercase;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-1) 0;
+  color: var(--calendar-ink);
+  font-family: var(--font-ui);
+  font-size: var(--type-row-title-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-row-title);
+  letter-spacing: var(--tracking-tight);
 }
 
 .calendar-section-label small {
-  color: var(--calendar-tertiary);
-  font-family: var(--font-body);
+  color: var(--calendar-secondary);
   font-size: var(--text-meta-size);
   font-weight: var(--weight-regular);
   letter-spacing: var(--tracking-body);
@@ -3599,7 +3312,7 @@ button.calendar-reading__card {
   box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
   border: var(--border-width-thin) solid transparent;
-  border-radius: var(--calendar-reading-card-radius);
+  border-radius: var(--calendar-card-radius);
   background: var(--calendar-card);
   color: var(--calendar-ink);
 }
@@ -3725,8 +3438,7 @@ button.calendar-reading__card {
 
 .calendar-sky-card__body {
   display: grid;
-  gap: var(--lunar-space-20);
-  padding-top: var(--lunar-space-10);
+  gap: var(--space-5);
 }
 
 .calendar-sky-card__body > section,
@@ -3757,34 +3469,7 @@ button.calendar-reading__card {
   gap: var(--lunar-space-8);
 }
 
-.calendar-sky-card__element {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--lunar-space-6);
-  background: var(--calendar-chip);
-  color: var(--calendar-copy);
-  font-size: var(--text-meta-size);
-  font-weight: var(--weight-medium);
-}
-
-.calendar-sky-card__element.is-fire {
-  background: var(--calendar-element-fire-bg);
-  color: var(--calendar-element-fire-fg);
-}
-
-.calendar-sky-card__element.is-earth {
-  background: var(--calendar-element-earth-bg);
-  color: var(--calendar-element-earth-fg);
-}
-
-.calendar-sky-card__element.is-air {
-  background: var(--calendar-element-air-bg);
-  color: var(--calendar-element-air-fg);
-}
-
-.calendar-sky-card__element.is-water {
-  background: var(--calendar-element-water-bg);
-  color: var(--calendar-element-water-fg);
-}
+.calendar-sky-card__element:has(+ span:not(.sr-only))::after { content: " ·"; }
 
 .calendar-sky-card__prompt {
   color: var(--calendar-ink);
@@ -3881,6 +3566,8 @@ button.calendar-reading__card {
 }
 
 .lunar-week-day__date {
+  color: var(--ink-2);
+  line-height: var(--leading-label);
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -4366,18 +4053,21 @@ button.calendar-reading__card {
 
 .calendar-season-transits ul {
   display: grid;
-  gap: var(--calendar-transit-row-gap);
   margin: 0;
-  padding: 0;
+  padding: var(--space-1);
+  background: var(--calendar-card);
+  border-radius: var(--calendar-card-radius);
   list-style: none;
 }
 
-.calendar-season-transits .is-rx .calendar-kind {
-  background: var(--calendar-kind-station-bg);
-  color: var(--calendar-kind-station-list);
+.calendar-day-group__row .calendar-kind,
+.calendar-month-chip.calendar-kind--aspect,
+.calendar-season-transits .calendar-kind {
+  background: transparent;
+  color: var(--calendar-ink);
+  --calendar-glyph-chip: var(--type-row-title-size);
 }
 
-.calendar-header-season,
 .lunar-calendar-subscribe {
   display: inline-flex;
   align-items: center;
@@ -4390,18 +4080,6 @@ button.calendar-reading__card {
   color: var(--calendar-ink);
   font-family: var(--font-body);
   font-size: var(--text-meta-size);
-}
-
-.calendar-header-season {
-  flex: none;
-  max-width: min(100%, 22rem);
-  min-width: 0;
-}
-
-.calendar-header-season__left,
-.calendar-header-season span:last-child {
-  color: var(--calendar-tertiary);
-  white-space: nowrap;
 }
 
 .lunar-calendar-subscribe {
@@ -4450,7 +4128,7 @@ button.calendar-reading__card {
   display: grid;
   gap: var(--lunar-space-10);
   padding: var(--lunar-space-12) var(--space-4) var(--lunar-space-12) var(--lunar-space-12);
-  border-radius: var(--calendar-reading-card-radius);
+  border-radius: var(--calendar-card-radius);
   background: var(--calendar-card);
   box-shadow: inset 0 0 0 var(--border-width-fine) transparent;
   scroll-margin-top: calc(var(--top-control-top) + var(--top-control-height) + 88px);
@@ -4461,7 +4139,6 @@ button.calendar-reading__card {
 }
 
 .calendar-day-group__header,
-.calendar-season-pill,
 .calendar-day-group__row {
   width: 100%;
   padding: 0;
@@ -4473,12 +4150,6 @@ button.calendar-reading__card {
 
 .calendar-day-group__header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--lunar-space-10);
-}
-
-.calendar-season-pill {
   align-items: center;
   justify-content: space-between;
   gap: var(--lunar-space-10);
@@ -4513,7 +4184,6 @@ button.calendar-reading__card {
 }
 
 .calendar-day-group__header svg,
-.calendar-season-pill svg,
 .calendar-day-group__row small {
   flex: none;
   color: var(--calendar-tertiary);
@@ -4545,6 +4215,8 @@ button.calendar-reading__card {
   text-overflow: ellipsis;
 }
 
+.calendar-day-group__row .aspect-badge { font-size: var(--type-title-size); }
+
 .calendar-day-group__row small {
   font-size: var(--calendar-row-meta);
   font-weight: var(--weight-regular);
@@ -4572,49 +4244,53 @@ button.calendar-reading__card {
   padding-top: var(--lunar-space-6);
 }
 
+.calendar-header-season,
 .calendar-season-pill {
-  padding: var(--lunar-space-8) var(--space-4) var(--lunar-space-8) var(--lunar-space-8);
-  border-radius: var(--radius-pill);
+  --calendar-glyph-chip: var(--type-large-title-size);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-7);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--calendar-card-radius);
   background: var(--calendar-card);
-}
-
-.calendar-season-pill > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--lunar-space-10);
-  min-width: 0;
-}
-
-.calendar-season-pill__glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--calendar-season-pill-disc);
-  height: var(--calendar-season-pill-disc);
-  border-radius: var(--radius-pill);
-  background: var(--calendar-chip);
-}
-
-.calendar-season-pill strong {
-  font-family: var(--font-body);
+  color: var(--calendar-ink);
+  font-family: var(--font-ui);
   font-size: var(--text-meta-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-meta);
+  text-align: start;
+}
+.calendar-header-season {
+  display: inline-flex;
+  min-height: var(--control-navigation-size);
+  padding-block: var(--space-2);
+}
+:is(.calendar-header-season, .calendar-season-pill) strong {
+  margin-inline-end: auto;
+  font-size: var(--type-row-title-size);
   font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-row-title);
+}
+:is(.calendar-header-season, .calendar-season-pill) > :is(span:not(.astro-glyph), svg) {
+  color: var(--calendar-secondary);
   white-space: nowrap;
 }
 
-.calendar-season-pill__left {
-  color: var(--calendar-tertiary);
-  white-space: nowrap;
-}
-
-.calendar-season-pill {
-  display: none;
+.calendar-sky-card__visual {
+  width: var(--calendar-sky-emoji);
+  height: var(--calendar-sky-emoji);
+  flex: none;
+  place-items: center;
+  font-size: var(--calendar-sky-emoji);
+  line-height: var(--calendar-glyph-line);
 }
 
 .calendar-sky-card__lockup,
 .calendar-sky-card__copy {
   display: grid;
-  gap: var(--calendar-stack-gap);
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -4650,7 +4326,6 @@ button.calendar-reading__card {
   }
 
   .calendar-slideout__close,
-  .lunar-calendar-controls button,
   .lunar-calendar-controls .lunar-calendar-controls__today {
     width: var(--size-6);
     height: var(--size-6);
@@ -4691,11 +4366,16 @@ button.calendar-reading__card {
 
   .lunar-calendar-view.is-week,
   .lunar-calendar-view.is-weekly {
-    --lunar-calendar-title-size: var(--calendar-title-size-day);
+    --lunar-calendar-title-size: var(--type-page-title-mobile-size);
   }
 
   .lunar-calendar-title-row {
     justify-content: space-between;
+  }
+
+  .lunar-calendar-view:is(.is-week, .is-weekly) .lunar-calendar-title-row:has(.lunar-calendar-controls__today) {
+    --lunar-calendar-title-size: var(--type-sheet-title-size);
+    gap: var(--space-1);
   }
 
   .calendar-header-season,
@@ -4708,8 +4388,7 @@ button.calendar-reading__card {
 
   .lunar-calendar-subscribe--inline,
   .calendar-season-pill,
-  .lunar-month-agenda,
-  .calendar-sky-card__visual {
+  .lunar-month-agenda {
     display: flex;
   }
 
@@ -4736,54 +4415,25 @@ button.calendar-reading__card {
   .lunar-week-strip {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--lunar-space-2);
-    padding: var(--lunar-space-12) var(--lunar-space-8);
-    border: 0;
-    border-radius: var(--calendar-card-radius);
-    box-shadow: none;
-  }
-
-  .lunar-week-day {
-    min-height: 0;
-    padding: var(--lunar-space-8) 0 var(--lunar-space-10);
-    border-radius: var(--radius-sm);
   }
 
   .lunar-week-day__date {
     width: var(--calendar-month-disc-compact);
     height: var(--calendar-month-disc-compact);
-    font-size: var(--text-body);
   }
 
   .lunar-week-day.is-season-start {
     background: var(--calendar-kind-season-bg);
   }
 
-  .lunar-week-day.is-selected {
-    background: var(--calendar-chip);
-  }
-
+  .calendar-sky-card__visual { display: grid; }
   .calendar-sky-card__lockup {
     display: flex;
     align-items: flex-start;
     gap: var(--lunar-space-12);
   }
 
-  .calendar-sky-card__visual {
-    width: var(--calendar-sky-emoji);
-    height: var(--calendar-sky-emoji);
-    flex: none;
-    display: grid;
-    place-items: center;
-    font-size: var(--calendar-sky-emoji);
-    line-height: var(--calendar-glyph-line);
-  }
-
   .calendar-checkin-card__hint.is-web {
-    display: none;
-  }
-
-  .calendar-day-panel.is-embedded .calendar-sky-card__date {
     display: none;
   }
 
@@ -4869,7 +4519,6 @@ button.calendar-reading__card {
   background: var(--calendar-disabled);
 }
 
-.calendar-header-season__left.is-compact,
 .calendar-checkin-card__hint.is-mobile {
   display: none;
 }
@@ -4998,14 +4647,6 @@ button.calendar-reading__card {
     height: var(--calendar-phase-emoji-compact);
     font-size: var(--calendar-phase-emoji-compact);
   }
-
-  .calendar-header-season__left.is-wide {
-    display: none;
-  }
-
-  .calendar-header-season__left.is-compact {
-    display: inline;
-  }
 }
 
 /* Loading keeps the same calendar dates and grid tracks. */
@@ -5013,7 +4654,7 @@ button.calendar-reading__card {
 .calendar-loading .lunar-calendar-day { display: grid; align-content: start; gap: var(--space-3); }
 .calendar-loading .lunar-calendar-day .card-skeleton-bar { background: var(--line-2); }
 .calendar-loading-week { display: grid; gap: var(--space-4); }
-.calendar-loading .calendar-day-group { padding: var(--space-6); border-radius: var(--card-radius-sm); background: var(--surface); }
+.calendar-loading .calendar-day-group { padding: var(--space-6); background: var(--surface); }
 .calendar-loading .calendar-day-group__header { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4); font-family: var(--font-ui); font-size: var(--type-ui-copy-size); color: var(--ink); }
 .loading-calendar-event { display: grid; grid-template-columns: var(--size-7) minmax(0, 1fr) var(--size-5); align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
 .calendar-loading .calendar-sky-card { display: grid; gap: var(--space-6); }
@@ -5028,3 +4669,219 @@ button.calendar-reading__card {
 .calendar-loading .calendar-sky-card .loading-card__heading .card-skeleton-bar--short { width: 40%; }
 
 .calendar-loading .lunar-calendar-day > span[aria-hidden] { display: block; width: 100%; }
+
+/* Day and Week keep the lunar facts beside the date. */
+.app-shell.mode-calendar:has(.lunar-calendar-view.is-week) { padding-top: var(--page-compact-top); }
+.lunar-calendar-view :is(.is-week, .is-weekly) .lunar-week-strip {
+  background: transparent;
+  padding: 0;
+  gap: var(--space-1);
+}
+.lunar-week-strip .lunar-week-day {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--space-3) 0;
+  border-radius: var(--radius-sm);
+}
+.lunar-week-day > :is(.lunar-week-day__weekday, .lunar-week-day__date, .lunar-week-day__events, .lunar-week-day__season) {
+  grid-column: 1 / -1;
+}
+.lunar-week-strip .lunar-week-day.is-selected { background: var(--calendar-card); }
+.lunar-week-day > .lunar-moon-emoji { justify-self: end; }
+.lunar-week-day > .lunar-week-day__sign { justify-self: start; }
+.lunar-week-day > .lunar-week-day__events { margin-top: var(--space-1); }
+.lunar-week-day > :is(.lunar-week-day__weekday, .lunar-week-day__date) { font-family: var(--font-ui); }
+/* Day keeps the phase and sign inside each date's selected area. */
+.lunar-calendar-view.is-week { gap: var(--space-6); padding-top: var(--space-1); }
+.is-week .lunar-calendar-header { row-gap: var(--space-4); margin-bottom: 0; }
+.is-week .lunar-calendar-header h1 { font-size: var(--type-title-size); font-weight: var(--weight-medium); }
+.lunar-calendar-week-view .lunar-week-strip { gap: var(--space-1); }
+.lunar-calendar-week-view .lunar-week-strip .lunar-week-day {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  background: transparent;
+  isolation: isolate;
+}
+.lunar-calendar-week-view .lunar-week-day::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin-inline: auto;
+  max-width: calc(2 * var(--size-5));
+  border-radius: var(--radius-sm);
+}
+.lunar-calendar-week-view .lunar-week-day:hover::before { background: var(--calendar-chip); }
+.lunar-calendar-week-view .lunar-week-day.is-selected::before { background: var(--calendar-ink); }
+.lunar-calendar-week-view .lunar-week-day.is-selected,
+.lunar-calendar-week-view .lunar-week-day.is-selected > span { color: var(--calendar-card); }
+.lunar-calendar-week-view .lunar-week-day > :is(.lunar-moon-emoji, .lunar-week-day__sign) { justify-self: center; }
+.lunar-calendar-week-view .lunar-week-day:not(.is-selected) .lunar-week-day__sign:not(.is-enter) { color: var(--calendar-secondary); }
+.lunar-calendar-week-view .lunar-week-day__sign .astro-glyph { color: inherit; opacity: 1; }
+:is(.theme-dark, [data-theme="dark"]) .lunar-calendar-week-view :is(
+  .calendar-sky-card__body, .calendar-sky-card__lockup, .calendar-season-pill,
+  .planetary-day, .calendar-stoic-card, .calendar-season-transits ul
+) { box-shadow: var(--nav-rest-shadow); }
+.lunar-calendar-week-view .lunar-week-day > :is(.lunar-week-day__season, .lunar-week-day__events) { display: none; }
+.lunar-calendar-week-view .lunar-week-strip .lunar-week-day .lunar-week-day__date {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  border: 0;
+  width: auto;
+  height: auto;
+  font-size: var(--type-compact-section-size);
+}
+.is-embedded .calendar-sky-card { display: contents; }
+.calendar-day-overview {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  align-content: start;
+}
+.is-embedded .calendar-sky-card__body {
+  background: var(--calendar-card);
+  border-radius: var(--calendar-card-radius);
+  padding: var(--calendar-sky-card-padding);
+  min-width: 0;
+  gap: var(--space-2);
+}
+.is-embedded .calendar-sky-card__body:empty { display: none; }
+.calendar-daily-overview__lead,
+.calendar-daily-overview__lead > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.calendar-daily-overview__lead p { max-width: none; width: 100%; text-wrap: wrap; }
+.calendar-daily-overview__lead > section:first-child > p:first-child {
+  font-size: var(--type-compact-section-size);
+  color: var(--calendar-ink);
+}
+.calendar-daily-overview .expand-day {
+  display: grid;
+  place-items: center end;
+  justify-self: end;
+  width: var(--control-navigation-size);
+  min-height: var(--size-4);
+  margin-bottom: calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--calendar-secondary);
+}
+.expand-day[aria-expanded="true"] svg { transform: rotate(90deg); }
+.calendar-entry-button {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--calendar-ink);
+  color: var(--calendar-card);
+  min-height: var(--size-6);
+  font: var(--weight-medium) var(--type-ui-copy-size) / var(--leading-label) var(--font-ui);
+}
+
+/* One icon column for the season, hour and Moon. */
+.lunar-calendar-week-view .calendar-season-pill {
+  --calendar-glyph-chip: var(--size-4);
+  display: grid;
+  grid-template-columns: var(--day-icon-size) minmax(0, 1fr) auto;
+  row-gap: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+}
+.lunar-calendar-week-view .calendar-season-pill > :is(.astro-glyph, svg) { grid-row: 1 / 3; }
+.lunar-calendar-week-view .calendar-season-pill > svg { grid-column: 3; }
+.lunar-calendar-week-view a.calendar-season-pill { text-decoration: none; }
+.lunar-calendar-week-view .calendar-season-pill > .calendar-season-preview {
+  grid-row: 3;
+  white-space: normal;
+  color: var(--calendar-copy);
+  margin-block-start: var(--space-1);
+}
+.lunar-calendar-week-view .calendar-sky-card__visual {
+  color: var(--calendar-ink);
+  display: grid;
+  justify-self: center;
+  --calendar-sky-emoji: var(--type-large-title-size);
+}
+.calendar-day-overview .calendar-sky-card__lockup {
+  display: grid;
+  grid-template-columns: var(--day-icon-size) minmax(0, 1fr);
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+}
+.calendar-day-overview .calendar-sky-card__copy { grid-column: 2; gap: var(--space-1); }
+.calendar-day-overview .calendar-sky-card__lockup:has(.calendar-phase-open) {
+  position: relative;
+  grid-template-columns: var(--day-icon-size) minmax(0, 1fr) auto;
+  row-gap: var(--space-2);
+}
+.calendar-phase-open {
+  display: grid;
+  grid-area: 1 / 3;
+  padding: 0;
+  border: 0;
+  color: var(--calendar-secondary);
+  background: transparent;
+}
+.calendar-phase-open::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+.calendar-phase-open:focus-visible::after { outline: 2px solid currentColor; outline-offset: -3px; }
+.calendar-phase-preview { margin: 0; }
+
+.lunar-calendar-week-view :is(.calendar-season-pill, .calendar-sky-card__lockup, .planetary-summary button) {
+  background: var(--calendar-card);
+  border-radius: var(--calendar-card-radius);
+  padding: var(--space-5);
+  column-gap: var(--day-icon-gap);
+  align-items: start;
+}
+.lunar-calendar-week-view :is(.planetary-summary__title, .calendar-sky-card__title, .calendar-season-pill strong) {
+  color: var(--calendar-ink);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-semibold);
+  font-size: var(--type-row-title-size);
+  line-height: var(--leading-row-title);
+  letter-spacing: var(--tracking-tight);
+}
+.lunar-calendar-week-view .calendar-season-pill > .calendar-season-preview,
+.lunar-calendar-week-view .calendar-phase-preview { grid-column: 1 / -1; text-wrap: wrap; }
+.lunar-calendar-week-view :is(.calendar-season-pill > svg, .calendar-phase-open, .planetary-summary button > svg) {
+  margin-top: var(--space-1);
+}
+.is-embedded :is(.calendar-day-events, .calendar-day-events__grid) { gap: var(--space-3); }
+.is-embedded .calendar-stoic-card { min-height: 0; padding: var(--space-6); }
+.is-embedded .calendar-stoic-card__cta { grid-row: 4; }
+.is-embedded .calendar-stoic-card__excerpt { text-wrap: wrap; }
+.is-embedded .calendar-day-events > .calendar-section-label {
+  padding: var(--space-2) 0 0;
+  color: var(--calendar-ink);
+  font: var(--weight-semibold) var(--type-row-title-size) / var(--leading-label) var(--font-ui);
+  text-transform: none;
+  letter-spacing: var(--tracking-tight);
+}
+@media (min-width: 1000px) {
+  .lunar-calendar-week-view .calendar-day-panel.is-embedded {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-4) var(--space-5);
+  }
+  .calendar-day-overview { grid-column: 1; grid-row: 1 / 4; }
+  .is-embedded :is(.calendar-sky-card__body, .calendar-day-events, .calendar-season-transits) { grid-column: 2 / -1; }
+  .is-embedded .calendar-day-events__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .lunar-calendar-view.is-week { padding-inline: var(--space-2); }
+  .lunar-calendar-week-view .lunar-week-day::before { max-width: none; border-radius: var(--calendar-card-radius); }
+  .lunar-calendar-week-view .lunar-week-strip .lunar-week-day { padding-block: var(--space-2); gap: var(--space-1); }
+  .lunar-calendar-week-view .lunar-week-strip .lunar-week-day .lunar-week-day__date { font-size: var(--type-row-title-size); }
+  .calendar-day-panel.is-embedded .calendar-day-events__grid { grid-template-columns: minmax(0, 1fr); }
+  .lunar-calendar-week-view { gap: var(--space-5); }
+  .is-embedded .calendar-sky-card__body { padding: var(--space-5); }
+}
+@media (max-width: 370px) {
+  .lunar-calendar-view.is-week { padding-inline: 0; }
+  .lunar-calendar-view:is(.is-week, .is-weekly) .lunar-calendar-header h1 { font-size: var(--type-large-title-size); }
+  .lunar-calendar-view.is-week .lunar-calendar-title-row { gap: var(--space-1); }
+  .lunar-calendar-week-view :is(.calendar-season-pill, .calendar-sky-card__lockup, .planetary-summary button) { padding: var(--space-4); }
+}

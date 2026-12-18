@@ -8,6 +8,7 @@ const glyphArrow = (
 
 type GlyphPart =
   | { type: "glyph"; file: string; key: string }
+  | { type: "symbol"; text: string; key: string }
   | { type: "rx"; text: string; key: string }
   | { type: "emoji"; text: string; key: string }
   | { type: "arrow"; key: string }
@@ -31,6 +32,19 @@ function parseGlyphText(text: string): GlyphPart[] {
     if (slice2 === "Rx") {
       parts.push({ type: "rx", text: "Rx", key: `rx-${index}` });
       index += 2;
+      continue;
+    }
+    // Aries through Pisces are consecutive in Unicode. Keep them in text
+    // presentation, including inside composite labels such as Sun → Virgo.
+    if (char >= "♈" && char <= "♓") {
+      parts.push({ type: "symbol", text: char + "\uFE0E", key: `sign-${index}` });
+      index += 1;
+      continue;
+    }
+    // Month chips and compact combinations use the same characters as event rows.
+    if ("☌⚹□△☍⚻✱✶".includes(char)) {
+      parts.push({ type: "symbol", text: char === "✱" || char === "✶" ? "⚹" : char, key: `aspect-${index}` });
+      index += 1;
       continue;
     }
     const file = astroGlyphFile(char);
@@ -77,6 +91,9 @@ export function AstroGlyph({
       className="astro-glyph"
     >
       {parts.map((part) => {
+        if (part.type === "symbol") {
+          return <span key={part.key}>{part.text}</span>;
+        }
         if (part.type === "glyph") {
           return (
             <span

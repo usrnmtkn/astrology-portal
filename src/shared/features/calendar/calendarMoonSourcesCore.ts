@@ -3,7 +3,7 @@ import type { LiveGeneratedContent } from '../../../../apps/web/src/services/gen
 import { slugContentPart } from '../../../../apps/web/src/services/generatedContentKeys';
 import { calendarDayMoonWriting, type CalendarMoonWritingPiece } from './calendarDayMoonReading';
 import type { CalendarMoonCycleFacts } from './calendarMoonCycle';
-import { resolveCalendarMoonFallback } from './calendarMoonFallback';
+import { calendarContinuationSign, resolveCalendarMoonFallback } from './calendarMoonFallback';
 import { calendarMoonPhaseCopy } from './calendarMoonPhaseCopy';
 import { moonContinuationSummaryKey } from './moonContinuationSummaries';
 import { moonSignTransitionKey } from './moonSignTransitions';
@@ -75,7 +75,7 @@ function calendarMoonFallbackOptions(
   const seasonBody = seasonKey
     ? calendarLiveBody(generatedContent, seasonKey, readers.hookBody(seasonKey))
     : "";
-  const summaryKey = moonContinuationSummaryKey(facts.moonSign);
+  const summaryKey = moonContinuationSummaryKey(calendarContinuationSign(facts));
   const transitionKey = facts.nextMoonSign ? moonSignTransitionKey(facts.moonSign, facts.nextMoonSign) : "";
   const authoredPhase = calendarMoonPhaseCopy(facts, (contentKey) => (
     calendarLiveBody(generatedContent, contentKey, readers.hookBody(contentKey))

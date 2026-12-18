@@ -85,7 +85,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
       await page.goto('/?date=2026-10-05#calendar?view=day&date=2026-10-05');
       const card = page.locator('.calendar-day-events .calendar-stoic-card').filter({ hasText: /Moon trines Saturn/ });
       await expect(card).toContainText('Synthetic retrograde opening.', { timeout: 60000 });
-      await expect(card).toContainText('Synthetic retrograde final sentence.');
+      await expect(card).toContainText('Synthetic retrograde opening...');
       await expect(card).not.toContainText('Synthetic default opening.');
       await card.click();
       const detail = page.locator('.sky-detail-article');
@@ -95,7 +95,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
       await expect(detail).toContainText('Synthetic retrograde opening.', { timeout: 60000 });
       await expect(detail).toContainText('Synthetic retrograde final sentence.');
       await page.getByRole('button', { name: 'Close detail', exact: true }).click();
-      await expect(card).toContainText('Synthetic retrograde final sentence.', { timeout: 60000 });
+      await expect(card).toContainText('Synthetic retrograde opening...', { timeout: 60000 });
       expect(errors).toEqual([]);
     } finally { store.close(); }
   });

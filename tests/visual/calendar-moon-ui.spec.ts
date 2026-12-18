@@ -137,13 +137,28 @@ for (const theme of ["light", "dark"] as const) for (const width of [320, 390, 4
         return [style.backgroundColor, style.color, style.fontWeight];
       })).toEqual(theme === 'dark' ? ['rgb(236, 238, 242)', 'rgb(18, 20, 24)', '600']
         : width > 760 ? ['rgb(255, 255, 255)', 'rgb(28, 31, 38)', '600']
-        : ['rgb(0, 75, 69)', 'rgb(255, 255, 255)', '600']);
+        : ['rgb(28, 31, 38)', 'rgb(255, 255, 255)', '600']);
       await expect.poll(()=>tabs.evaluate(element=>{
         const box=element.getBoundingClientRect();
         return Array.from(element.querySelectorAll('[role="tab"]')).map(tab=>{
           const item=tab.getBoundingClientRect();return {height:item.height,top:item.y-box.y,bottom:box.bottom-item.bottom};
         });
       })).toEqual(Array.from({length:3},()=>({height:width>760?36:34,top:4,bottom:4})));
+      // Date arrows use the same raised surface as the Planetary Hours back control.
+      await page.mouse.move(0, 0);
+      const arrows = page.locator(".lunar-calendar-controls button:not(.lunar-calendar-controls__today)");
+      await expect(arrows).toHaveCount(2);
+      for (const arrow of await arrows.all()) {
+        await expect(arrow).toHaveCSS("background-color", theme === "dark" ? "rgb(39, 43, 52)" : "rgb(255, 255, 255)");
+        await expect(arrow).toHaveCSS("background-clip", "content-box");
+        await expect(arrow).toHaveCSS("border-radius", "50%");
+        const sizes = await arrow.evaluate(el => {
+          const style = getComputedStyle(el);
+          return [el.clientWidth, el.clientHeight, el.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd),
+            el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)];
+        });
+        expect(sizes).toEqual([44, 44, 32, 32]);
+      }
       for (const button of await page.locator(".lunar-calendar-controls button").all()) {
         const bounds = (await button.boundingBox())!;
         if (width < 720) expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
@@ -202,7 +217,7 @@ for (const theme of ["light", "dark"] as const) for (const width of [320, 390, 4
     await day.getByRole("button", { name: "Close", exact: true }).click();
     await page.getByRole("tab", { name: "Day", exact: true }).click();
     await page.locator('.lunar-week-day[data-calendar-date="2026-09-21"]').click();
-    await page.locator(width < 720 ? ".calendar-season-pill" : ".calendar-header-season").click();
+    await page.locator(".calendar-season-pill").click();
     const reading = page.locator('.sky-detail-article');
     await expect(reading.locator('#sky-detail-title')).toHaveText('Sun in Virgo');
     await expect(page.getByRole('dialog', { name: 'Event detail', exact: true })).toHaveCount(0);
@@ -262,10 +277,24 @@ for (const theme of ["light", "dark"] as const) {
             });
           });
           expect(defects, `${date} ${view} ${width}px ${theme}`).toEqual([]);
+          if (view === "Day") {
+            const header = (await page.locator(".lunar-calendar-header").boundingBox())!;
+            const strip = (await page.locator(".lunar-week-strip").boundingBox())!;
+            const overview = (await page.locator(".calendar-day-panel.is-embedded").boundingBox())!;
+            expect(strip.y - header.y - header.height).toBeCloseTo(24, 0);
+            expect(overview.y - strip.y - strip.height).toBeCloseTo(width <= 720 ? 20 : 24, 0);
+            await expect(page.locator(".lunar-week-day .lunar-moon-emoji:visible")).toHaveCount(7);
+            await expect(page.locator(".lunar-week-day__sign:visible")).toHaveCount(7);
+            if (width <= 720) {
+              const dateRow = (await page.locator(".lunar-calendar-title-row").boundingBox())!;
+              const controls = (await page.locator(".lunar-calendar-header-actions").boundingBox())!;
+              expect(controls.y - dateRow.y - dateRow.height).toBeCloseTo(16, 0);
+            }
+          }
           if (width === 1440) {
             const column = await page.locator(".calendar-layout").boundingBox();
             const strip = await page.locator(".lunar-week-strip").boundingBox();
-            expect(column!.width).toBe(1080);
+            expect(column!.width).toBe(view === "Day" ? 1240 : 1080);
             expect(Math.abs(strip!.x - column!.x)).toBeLessThan(1);
             expect(Math.abs(strip!.width - column!.width)).toBeLessThan(1);
           }

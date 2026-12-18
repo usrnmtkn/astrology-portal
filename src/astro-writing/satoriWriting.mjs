@@ -16,7 +16,7 @@ const focus = {
   'planetary-visit': ['houses','houseforecast','Show what this planet does differently in this sign and where that change becomes recognizable for each requested audience.'],
   'article-horoscopes': ['houses','houseforecast','Stay with the parent event. Develop only the requested sign passage through the assigned house.'],
   'lunation-horoscopes': ['practice','lunarsigns','Keep this Moon’s date, phase, sign and supplied house together. Use an opposing concern only when the Full Moon geometry supports it.'],
-  'calendar-daily-passage': ['moon','moons','Develop the approved thought from this local day’s events. Keep the next day separate.'],
+  'calendar-daily-passage': ['moon','moons'],
   'calendar-lunation': ['practice','quarters','Keep a reusable phase and sign reading free of dated aspects, personal houses and assumed eclipses.'],
   'dated-lunation': ['practice','cycle','Make the opening work on its own in Calendar. Use the event-time ruler and close contacts only where they clarify this Moon.'],
   'eclipse-article': ['practice','cycle','Keep the verified eclipse tied to its solar or lunar phase and the actual collective event. Avoid predicting individual upheaval.'],
@@ -137,17 +137,24 @@ export function satoriGuidance(id, facts = {}) {
   }
   if (!keys.every(key => groups[task.skill].includes(key))) throw new Error('Mismatched specialist sources for ' + id);
   const cues = questions(id, facts ?? {});
+  // The reviewed Calendar and edition methods include primary-source and period
+  // rules. Short audience cues supplement them and cannot displace them.
+  const useMethod = id.startsWith("edition-") ||
+    ["calendar-lunation", "dated-lunation", "eclipse-article", "lunation-horoscopes"].includes(id);
+  const method = useMethod && selected?.[2]
+    ? task.method + "\nApply only to the requested passage. " + selected[2]
+    : selected?.[2] ?? task.method;
   return [
     'SATORI STUDY · ' + task.skill + ' / ' + id,
     'Private editorial context only. The current task, facts, approved meanings, owner examples and scoped corrections govern. Keep study wording and labels out of the answer.',
-    satoriVoice, selected?.[2] ?? task.method, ...keys.map(key => study[key].note),
+    satoriVoice, method, ...keys.map(key => study[key].note),
     ...chartFunctions(id, facts ?? {}).filter(Boolean),
     ...(cues.length ? ['Questions to consider only where supported by the supplied meaning', ...cues] : [])
   ].join('\n');
 }
 
 // Bind versioned notes as well as the active routing/voice policy to new plans.
-export const satoriPolicy = { version: 1, studyVersion, voice: satoriVoice, focus };
+export const satoriPolicy = { version: 2, studyVersion, voice: satoriVoice, focus };
 
 const events = {
   'natal-twelfth-ruler-reading':'natal-undoing', 'sky-article-edition':'sky-visit-article',

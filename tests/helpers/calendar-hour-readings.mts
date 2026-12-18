@@ -8,6 +8,9 @@ export async function verifyHourReadings() {
   // The complete 16 December edition including paragraph boundaries, headings,
   // typographic punctuation and order. No second editable copy in the test.
   const symbols = { Sun: "☉", Moon: "☽", Mars: "♂", Mercury: "☿", Jupiter: "♃", Venus: "♀", Saturn: "♄" };
+  // Owner-selected December 17 Calendar sentences, including punctuation and curly apostrophes.
+  const previews = (Object.keys(symbols) as HourRuler[]).map(ruler => copy.rulers[ruler].preview);
+  assert.equal(createHash("sha256").update(previews.join("\n")).digest("hex"), "3789bb4ba3518ed76b645e0dcab29b8dce36b89edbdf709fb5147b5845629fa0");
   const blocks = ["# Planetary Hours", copy.introduction];
   for (const ruler of Object.keys(symbols) as HourRuler[]) {
     const base = copy.rulers[ruler];
@@ -42,6 +45,6 @@ export async function verifyHourReadings() {
     }
   }
   const source = blocks.join("\n\n");
-  assert.equal(source.split(/\s+/u).length, 2540);
-  assert.equal(createHash("sha256").update(source).digest("hex"), "852e22628c2475a6afc4f7e5fb50c818893a3279cd808a1d35a069cd54e27c8f");
+  assert.equal(source.split(/\s+/u).length, 2533);
+  assert.equal(createHash("sha256").update(source).digest("hex"), "6c558969e9d46dbf40400f9b718730d2b8c5e14cb9652ca5c78690a8db4b5615");
 }

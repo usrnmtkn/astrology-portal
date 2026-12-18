@@ -38,9 +38,13 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
     await page.goto('/?date=2026-10-09#calendar?view=day&date=2026-10-09');
     const day = page.getByLabel('Selected lunar day', { exact: true });
     const dayCopy = day.locator('[data-guidance-key]');
-    await expect(dayCopy.locator('p')).toHaveText(guidanceParagraphs, { timeout: 60_000 });
+    await expect(dayCopy).toContainText("Synthetic Moon-sign introduction for Libra at 4:10 AM EDT.", { timeout: 60_000 });
+    const expand = day.getByRole("button", { name: "Read full daily overview" });
+    if (await expand.isVisible()) await expand.click();
+    await expect(dayCopy).toContainText(body, { useInnerText: true });
+    await expect(dayCopy).not.toContainText(moonSignBody);
     const event = day.getByRole('button', { name: 'Moon enters Libra', exact: true });
-    await expect(event).toContainText('4:10a');
+    await expect(event.locator('time')).toHaveText('4:10a');
     await page.getByRole('tab', { name: 'Week', exact: true }).click();
     const friday = page.locator('#calendar-day-group-2026-10-09');
     const copy = friday.locator('.calendar-day-group__blurb');

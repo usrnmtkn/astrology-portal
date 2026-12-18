@@ -184,14 +184,14 @@ for (const scenario of scenarios) {
       await expect(sun).toContainText("remembering that true harmony requires everyone’s needs to carry the same weight.");
       await expect(sun.getByRole("link")).toHaveAttribute("href", /#sky\/placement\/sun\/libra$/);
     }
-    const more = moon.getByRole("button", { name: "Read more", exact: true });
+    const more = card.getByRole("button", { name: "Read full daily overview", exact: true });
     if (scenario.remainder.length) {
       await expect(more).toHaveAttribute("aria-expanded", "false");
       await more.click();
       await expect(moon.locator("p")).toHaveText([scenario.opening, ...scenario.remainder]);
-      const less = moon.getByRole("button", { name: "Read less", exact: true });
+      const less = card.getByRole("button", { name: "Collapse daily overview", exact: true });
       await expect(less).toHaveAttribute("aria-expanded", "true");
-      expect(await less.getAttribute("aria-controls")).toBe(await moon.locator(".calendar-sky-card__moon-passage").getAttribute("id"));
+      expect(await less.getAttribute("aria-controls")).toBe(await card.locator(".calendar-daily-overview__lead").getAttribute("id"));
       await expect(sun).toHaveText(sunBefore);
       await less.click();
       await expect(moon.locator("p")).toHaveText([scenario.opening]);
@@ -199,15 +199,18 @@ for (const scenario of scenarios) {
       // Moving between days resets the disclosure and leaves ordinary Moon writing whole.
       await page.getByRole("button", { name: "Next day", exact: true }).click();
       await expect(card).not.toHaveAttribute("data-calendar-date", scenario.date);
-      await expect(card.getByRole("button", { name: "Read less", exact: true })).toHaveCount(0);
+      await expect(card.getByRole("button", { name: "Collapse daily overview", exact: true })).toHaveCount(0);
       await page.getByRole("button", { name: "Previous day", exact: true }).click();
       await expect(moon.locator("p")).toHaveText([scenario.opening], { timeout: 30_000 });
     } else {
-      await expect(more).toHaveCount(0);
+      if (await more.count()) {
+        await more.click();
+        await expect(card.getByRole("button", {name: /^(New|Full) Moon in .+ journal$/})).toBeVisible();
+      } else await expect(more).toHaveCount(0);
     }
     await expect(sun).toHaveText(sunBefore);
     expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await card.locator(".calendar-sky-card").screenshot({ path: `test-results/lunation-preview-${scenario.kind}-${scenario.theme}-${scenario.width}-${scenario.remainder.length}.png` });
+    await card.locator(".calendar-daily-overview").screenshot({ path: `test-results/lunation-preview-${scenario.kind}-${scenario.theme}-${scenario.width}-${scenario.remainder.length}.png` });
     if ('timingTemplate' in scenario) {
       const title = `${scenario.kind === 'full-moon' ? 'Full Moon' : 'New Moon'} in ${scenario.sign.charAt(0).toUpperCase()}${scenario.sign.slice(1)}`;
       const eventCard = page.getByRole('button', {name: title, exact: true});
