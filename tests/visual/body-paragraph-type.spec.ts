@@ -106,7 +106,7 @@ test.describe("body paragraph type", () => {
         }).toBeGreaterThan(0);
         const found = await collectBodyParagraphs(page);
         for (const item of found) {
-          expect(item.size, `${route.name}: ${item.selector}`).toBe(item.role === 'article' ? '26px' : item.role === 'preview' ? '20px' : '19px');
+          expect(item.size, `${route.name}: ${item.selector}`).toBe(item.role === 'article' ? '26px' : item.role === 'preview' ? '20px' : item.role === 'day-lead' ? '21px' : '19px');
         }
         samples.push(...found.map((item) => `${item.family} | ${item.size} | ${route.name} | ${item.selector} | ${item.text}`));
       }
@@ -285,7 +285,8 @@ async function collectBodyParagraphs(page: Page) {
         family: style.fontFamily,
         size: style.fontSize,
         // The owner requested the moon cards use the shared body pattern on 2026-11-28.
-        role: node.closest('.horoscope-prose') ? 'article' : node.closest('.article-related-aspects') ? 'preview'
+        role: node.matches('.calendar-daily-overview__lead > section:first-child > p:first-child') ? 'day-lead'
+          : node.closest('.horoscope-prose') ? 'article' : node.closest('.article-related-aspects') ? 'preview'
           : node.closest('.article-page:not(.saved-generated-report) .article-body-inner') ? 'article' : 'body',
         selector: node.className || node.tagName,
         text: text.slice(0, 80)

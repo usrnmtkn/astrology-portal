@@ -204,15 +204,18 @@ const weeklyMoonRow = {
   status: "LIVE", lane: "serving", source_snapshot: { content_role: "full_copy", review_status: "approved_reuse", focus: "Necessary endings, emotional honesty, powerful truth" }
 };
 const weeklyPreview = calendarPreviewValues({
+  period: "weekly-sky",
   sunSign: "Capricorn", moonSign: "Scorpio", rows: [weeklyMoonRow],
   calculation: { sky: { generatedAt: "2027-01-12T17:00:00.000Z", positions: [], moonPhase: "Waxing" }, days: weeklyDays, events: [], seasonIngresses: [], timeZone: "UTC" }
 });
 assert.equal(weeklyPreview.mondayMoonSign?.text, "Scorpio");
 assert.equal(weeklyPreview.mondayWriteup?.text, weeklyMoonRow.body);
 assert.equal(weeklyPreview.mondayMoonFocus?.text, "Necessary endings, emotional honesty, powerful truth");
-const signsPreview = calendarPreviewValues({ sunSign: "Capricorn", moonSign: "Scorpio", rows: [weeklyMoonRow] });
+const signsPreview = calendarPreviewValues({ period: "weekly-sky", sunSign: "Capricorn", moonSign: "Scorpio", rows: [weeklyMoonRow] });
 assert.equal(signsPreview.mondayMoonSign?.text, "Scorpio", "Choose-signs mode uses the selected Moon as Monday's stand-in.");
 assert.equal(signsPreview.mondayWriteup?.text, weeklyMoonRow.body);
+const dailySigns = calendarPreviewValues({period: "daily-sky", sunSign: "Capricorn", moonSign: "Scorpio", rows: [weeklyMoonRow]});
+assert.notEqual(dailySigns.moonWriteup?.text, weeklyMoonRow.body, "A daily preview must not borrow the weekly sign copy.");
 const renderedWeeklyStarter = calendarTemplateSegments(weeklyStarter, {
   mondayMoonSign: { text: "Scorpio", kind: "fact" },
   mondayWriteup: { text: weeklyMoonRow.body, kind: "copy" }
@@ -231,6 +234,7 @@ const weeklyMoonVariant = {
   body: "Scorpio Moon second weekly passage."
 };
 const adjacentPreview = calendarPreviewValues({
+  period: "weekly-sky",
   sunSign: "Capricorn", moonSign: "Scorpio", rows: [weeklyMoonRow, weeklyMoonVariant],
   calculation: { sky: { generatedAt: "2027-01-12T17:00:00.000Z", positions: [], moonPhase: "Waxing" }, days: adjacentScorpioDays, events: [], seasonIngresses: [], timeZone: "UTC" }
 });
@@ -240,7 +244,7 @@ assert.equal(
   "The Moon spends another day in Scorpio. If the same issue keeps returning, there may be something underneath it that has not been said plainly yet.",
   "After a write-up is surfaced, the next day uses the today template instead of another full passage."
 );
-assert.equal(adjacentPreview.moonWriteup?.text, adjacentPreview.tuesdayWriteup?.text, "Daily Sky uses the same visit-aware write-up as that weekday.");
+assert.equal(adjacentPreview.moonWriteup?.text, adjacentPreview.tuesdayWriteup?.text, "Weekly Sky uses the same visit-aware write-up as that weekday.");
 assert.equal(
   adjacentPreview.wednesdayWriteup?.text,
   "The Moon remains in Scorpio today. If the same issue keeps returning, there may be something underneath it that has not been said plainly yet."
@@ -248,6 +252,7 @@ assert.equal(
 assert.equal(adjacentPreview.wednesdayWriteup?.sourceKey, "generated/calendar-moon-fallback/moonContinuation/2027-01-13");
 assert.notEqual(adjacentPreview.mondayWriteup?.text, adjacentPreview.tuesdayWriteup?.text);
 const repeatedPreview = calendarPreviewValues({
+  period: "weekly-sky",
   sunSign: "Capricorn", moonSign: "Scorpio", rows: [weeklyMoonRow],
   calculation: { sky: { generatedAt: "2027-01-12T17:00:00.000Z", positions: [], moonPhase: "Waxing" }, days: adjacentScorpioDays, events: [], seasonIngresses: [], timeZone: "UTC" }
 });
@@ -274,6 +279,7 @@ const lunationMondayDays = adjacentScorpioDays.map((day, index) => index === 0 ?
   events: [{ id: "nm-scorpio-2027-01-11", type: "lunation", title: "New Moon in Scorpio", sign: "Scorpio", dateKey: day.dateKey, startsAt: day.date }]
 } : day);
 const mondayLunationPreview = calendarPreviewValues({
+  period: "weekly-sky",
   sunSign: "Capricorn", moonSign: "Scorpio",
   rows: [weeklyMoonRow, weeklyMoonVariant, lunationMacroRow],
   calculation: {
