@@ -2420,6 +2420,9 @@ export function LunarCalendar({
     main: calendarMoonWritingParagraphs(selectedMoonWriting),
     prompt: null
   };
+  const readingVoidPeriod = readingEvent?.type === "void" && selectedDay
+    ? calendarVoidPeriods(selectedDay).find(period => period.startsAt === readingEvent.startsAt)
+    : undefined;
   const readingJournal = readingEvent
     && (readingAsJournal || !(readingEvent.type === "lunation" && resolveLunationReaderSource(readingEvent, generatedContent)))
     ? resolveLunarJournal(readingEvent, generatedContent) : null;
@@ -3123,7 +3126,8 @@ export function LunarCalendar({
               timeZone: zone, sourceKey: source.key }) : null;
           })() : undefined}
           backLabel={selectedDay ? formatCheckInDate(selectedDay, zone) : undefined}
-          dateLine={`${formatEventDate(readingEvent.startsAt, zone)} · ${formatEventTime(readingEvent.startsAt, zone)}`}
+          dateLine={readingVoidPeriod ? formatVoidCourseDetailWindow(readingVoidPeriod, zone)
+            : `${formatEventDate(readingEvent.startsAt, zone)} · ${formatEventTime(readingEvent.startsAt, zone)}`}
           element={signElements[readingEvent.sign ?? readingEvent.toSign ?? ""]}
           event={readingEvent}
           journalBlocks={readingAsJournal ? readingJournal?.blocks.filter(block => (
@@ -3153,7 +3157,7 @@ export function LunarCalendar({
             readingJournal
               ? []
               : calendarKindFromEvent(readingEvent) === "void" && selectedDay
-                ? [voidCourseDescription(selectedDay)].filter(Boolean)
+                ? [voidCourseDescription(selectedDay, readingVoidPeriod)].filter(Boolean)
                 : (readingEditorial?.eventCopy ?? "").split("\n").filter(Boolean)
           }
           title={readingJournal?.headline ?? readingEditorial?.headline ?? readingEvent.title}
