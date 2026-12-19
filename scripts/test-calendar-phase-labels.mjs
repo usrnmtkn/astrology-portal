@@ -88,3 +88,26 @@ assert.equal(
 );
 
 console.log("Calendar phase labels passed: exact quarters, principal lunations, month boundary, and timezone boundary.");
+
+const { lunarPhaseAt, lunarSnapshot } = await import("../src/shared/lunarPhase.ts");
+const { matchLunarJournalIndex, lunarJournalContentKeyForEvent } = await import("../src/shared/features/calendar/lunarJournalKeys.ts");
+const { calendarMoonPhaseCopy } = await import("../src/shared/features/calendar/calendarMoonPhaseCopy.ts");
+const { moonPhaseFromSeparation } = (await import("../packages/astro-knowledge/engine/timing/moon.js")).default;
+const names = ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous",
+  "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"];
+for (const [i, name] of names.entries()) {
+  const start = i * 45;
+  assert.equal(lunarPhaseAt(314, (314 + start) % 360).name, name);
+  assert.equal(lunarPhaseAt(0, start + 44.99999).name, name);
+  assert.equal(moonPhaseFromSeparation(start + 44.99999), moonPhaseFromSeparation(start));
+  assert.equal(lunarPhaseAt(0, start - 0.00001).name, names[(i + 7) % 8]);
+}
+assert.equal(lunarSnapshot({ positions: [] }), null);
+assert.equal(calendarPhaseLabelForDay({ ...day("2026-12-18", 65), moonPhase: "First Quarter" }, []), "First Quarter");
+assert.equal(calendarMoonPhaseCopy({ moonPhase: "First Quarter", moonSign: "Aries", exactFirstQuarter: false }, () => null), null);
+const quarter = { type: "lunation", title: "First Quarter Moon in Pisces", sign: "Pisces", startsAt: "2026-12-17T05:42:40Z" };
+assert.equal(matchLunarJournalIndex(quarter), null);
+assert.equal(lunarJournalContentKeyForEvent(quarter), "authored/lunar-journal/firstq/pisces/20261217t054240z");
+assert.equal(matchLunarJournalIndex({ ...quarter, startsAt: "2025-11-28T06:59:00Z" })?.sign, "Pisces");
+assert.equal(matchLunarJournalIndex({ ...quarter, startsAt: "2025-11-28T06:59:00Z", sign: "Aries" }), null);
+assert.equal(matchLunarJournalIndex({ ...quarter, startsAt: "invalid" }), null);

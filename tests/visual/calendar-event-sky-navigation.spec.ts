@@ -66,6 +66,48 @@ async function openEvent(page: Page, event: LunarCalendarEvent, view = 'day') {
 }
 
 test.afterEach(async ({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+test('Calendar opens the complete void-of-course reading for a period that began the previous night', async ({ page }) => {
+  await page.addInitScript(value => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(value)), location);
+  await actualCalendarApi(page);
+  const date = '2027-01-18';
+  await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
+  const card = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
+  const opening = 'The Moon is void of course in Taurus until it enters Gemini';
+  await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(opening + '...');
+  const interval = await card.locator('time').innerText();
+  await card.click();
+  const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
+  await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
+  await expect(detail.locator('.calendar-reading__body')).toContainText(opening + '. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new.');
+  await page.keyboard.press('Escape');
+  await expect(detail).toHaveCount(0);
+  await expect(page).toHaveURL(/#calendar.*2027-01-18/);
+  await page.reload();
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(detail.locator('.calendar-reading__body')).toContainText('before beginning something new.');
+});
+
+test('Calendar keeps both void periods on one day distinct', async ({ page }) => {
+  await page.addInitScript(value => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(value)), location);
+  await actualCalendarApi(page);
+  await page.goto('/?date=2026-08-13#calendar?view=day&date=2026-08-13');
+  const cards = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
+  await expect(cards).toHaveCount(2);
+  for (const [index, signs] of ['Leo until it enters Virgo', 'Virgo until it enters Libra'].entries()) {
+    const card = cards.nth(index);
+    await expect(card).toContainText(signs);
+    const interval = await card.locator('time').innerText();
+    await card.click();
+    const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
+    await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
+    await expect(detail.locator('.calendar-reading__body')).toContainText(signs);
+    await expect(detail.locator('.calendar-reading__body')).toContainText('before beginning something new.');
+    await page.keyboard.press('Escape');
+    await expect(detail).toHaveCount(0);
+  }
+});
+
 test('Calendar loads transit meanings when a newly selected day needs them', async ({ page }) => {
   const ingress = cases.find(sample => sample.key === 'ingress/Venus/Pisces')!.event;
   const matrixRows = '/knowledge-matrix-v9-owner-approved-rows.json';

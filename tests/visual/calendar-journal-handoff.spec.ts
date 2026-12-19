@@ -133,7 +133,7 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await expect(page.locator(opening)).toBeVisible();
     await expectBody(page, opening, 21);
     await expectBody(page, '.calendar-daily-overview__lead p:not(' + opening + ')');
-    await page.getByRole('button', { name: 'Write Daily Entry' }).click();
+    await page.getByRole('button', { name: 'Check in' }).click();
     const dialog = page.getByRole('dialog', { name: 'Check-in', exact: true });
     await expect(dialog.getByRole('heading', { name: 'How are you feeling?' })).toBeVisible();
     expect(await dialog.getByRole('heading').evaluate(node => {

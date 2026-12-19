@@ -213,6 +213,12 @@ function isEclipseLunation(event: LunarCalendarEvent | null) {
   return Boolean(event?.eclipseType) || Boolean(event?.title.toLowerCase().includes("eclipse"));
 }
 
+function phaseTypeForDay(day: LunarCalendarDay) {
+  // Noon can precede the exact phase. Only the event owns its dated reading.
+  const exact = day.events.find(item => item.type === "lunation");
+  return phaseTypeForMoonPhase(exact?.title ?? day.moonPhase);
+}
+
 function phaseTypeForMoonPhase(moonPhase: string) {
   const normalizedPhase = moonPhase.trim().toLowerCase();
 
@@ -621,7 +627,7 @@ function lunarDayTemplateSlots(
     moonSign: day.moonSign,
     moonPhase: day.moonPhase,
     oppositeSign: oppositeSign(day.moonSign),
-    phaseType: phaseTypeForMoonPhase(day.moonPhase),
+    phaseType: phaseTypeForDay(day),
     season: `${seasonSign} season`,
     seasonSign,
     seasonTheme: "",
@@ -657,7 +663,7 @@ function editorialFor(
 ): LunarDay["editorial"] {
   const phasePart = slugContentPart(day.moonPhase);
   const lunationSignPart = slugContentPart(lunation?.sign ?? day.moonSign);
-  const initialPhaseType = phaseTypeForMoonPhase(day.moonPhase);
+  const initialPhaseType = phaseTypeForDay(day);
   const exactLunation = exactLunationForDay(day, initialPhaseType);
   const quarterLunation = initialPhaseType === "first-quarter" || initialPhaseType === "last-quarter" ? exactLunation : null;
   const exactQuarterSunSign = quarterLunation?.sunSign ?? null;
@@ -920,7 +926,7 @@ export function lunarDayGeneratedContentKeys(
   const transits = dayModifiers(day, events, selectedTime);
   const phasePart = slugContentPart(day.moonPhase);
   const lunationSignPart = slugContentPart(currentLunation?.sign ?? day.moonSign);
-  const initialPhaseType = phaseTypeForMoonPhase(day.moonPhase);
+  const initialPhaseType = phaseTypeForDay(day);
   const exactLunation = exactLunationForDay(day, initialPhaseType);
   const calendarSunSign = exactLunation?.sunSign ?? season?.sign ?? "";
   const calendarMoonSign = exactLunation?.sign || day.moonSign;

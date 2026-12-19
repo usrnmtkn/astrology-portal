@@ -133,6 +133,8 @@ export type SkySnapshot = {
     houseSystem: "whole_sign";
   }>;
   moonPhase: string;
+  /** Directed geocentric Moon minus Sun longitude before rounding for display. */
+  lunarPhaseAngle?: number;
   moonStatus?: {
     kind: "sign" | "void";
     label: string;

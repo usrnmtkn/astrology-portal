@@ -95,6 +95,8 @@ export function calendarMoonPhaseCopy(
 ) {
   const slug = calendarMoonPhaseSlug(facts.moonPhase, facts);
   if (!slug) return null;
+  // The First Quarter phase lasts several days. Its arrival copy is dated.
+  if (slug === "first-quarter" && !facts.exactFirstQuarter) return null;
   const exactKey = `${PHASE_HOOK_PREFIX}/${slug}/${facts.moonSign.toLowerCase().trim()}`;
   const genericKey = `${PHASE_HOOK_PREFIX}/${slug}`;
   const exactBody = filledPhaseBody(lookup(exactKey) || "", facts.moonSign);

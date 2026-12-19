@@ -106,6 +106,7 @@ import {
   resolveCalendarV9Transit,
   type CalendarV9TransitResolver
 } from "./calendarV9Transit";
+import { lunarSnapshot } from "../../../../../src/shared/lunarPhase.js";
 import { calendarPhaseLabelForDay } from "./calendarPhaseLabel";
 import { lunarDayGeneratedContentKeys } from "./lunarDayResolver";
 import type { LunarDay, LunarDayArcPoint } from "./lunarDayTypes";
@@ -200,7 +201,7 @@ const viewModeOptions: Array<{ value: LunarCalendarViewMode; label: string }> = 
 
 // v18 refreshes Swiss Ephemeris 2 timestamps and event IDs after the v3 migration.
 // Earlier cached calendars can omit events or retain older source identities.
-const calendarStorageVersion = "v18";
+const calendarStorageVersion = "v19";
 const calendarStorageTtlMs = 12 * 60 * 60_000;
 const enableLunarArcContent = String(import.meta.env.VITE_ENABLE_LUNAR_ARC_CONTENT ?? "true").toLowerCase() !== "false";
 const enableCalendarApi = import.meta.env.PROD
@@ -625,10 +626,13 @@ function calendarDayTooltipLines(
   calendarDays: LunarCalendarDay[]
 ) {
   const voidWindow = formatVoidCourseTooltip(day, timeZone);
+  const phase = calendarPhaseLabelForDay(day, calendarDays);
+  const ongoing = /^(New Moon|Full Moon|First Quarter|Last Quarter)$/.test(phase)
+    && !day.events.some(event => event.type === "lunation");
 
   return [
     formatSelectedDay(day, timeZone),
-    calendarPhaseLabelForDay(day, calendarDays),
+    ongoing ? phase + " phase" : phase,
     `Moon in ${day.moonSign}`,
     ...events.map(calendarMotionTitle),
     ...(voidWindow ? [`Void of course · ${voidWindow}`] : [])
@@ -1400,31 +1404,24 @@ function elementClassForSign(sign: string) {
   return `is-${(signElements[sign] ?? "").toLowerCase() || "unknown"}`;
 }
 
-function monthNumberDiscClass(
-  phase: string,
-  isToday: boolean,
-  isSeasonStart = false,
-  isQuarter = false
-) {
+function monthNumberDiscClass(day: LunarCalendarDay, isToday: boolean, isSeasonStart: boolean) {
   if (isToday) return "is-today-disc";
-  const normalized = phase.toLowerCase();
-  if (normalized.includes("new moon")) return "is-new-disc";
-  if (normalized.includes("full moon")) return "is-full-disc";
-  if (isQuarter || normalized.includes("quarter")) return "is-quarter-disc";
+  const event = primaryLunationForDay(day);
+  if (event) return event.title.startsWith("New Moon") ? "is-new-disc" : "is-full-disc";
+  if (isExactQuarterMoonDay(day)) return "is-quarter-disc";
   if (isSeasonStart) return "is-season-disc";
   return "";
 }
 
 function monthDiscClassName(
-  phase: string,
+  day: LunarCalendarDay,
   isToday: boolean,
   isSeasonStart = false,
-  isQuarter = false,
   isSelected = false,
   isEclipse = false
 ) {
   return [
-    monthNumberDiscClass(phase, isToday, isSeasonStart, isQuarter),
+    monthNumberDiscClass(day, isToday, isSeasonStart),
     isSelected ? "is-selected-ring" : "",
     isEclipse ? "is-eclipse-ring" : ""
   ].filter(Boolean).join(" ");
@@ -1552,9 +1549,8 @@ function buildCalendarDayGroupRows({
 
   for (const event of events) {
     const journalType = journalTypeForEvent(event);
-    const quarterJournal = journalType === "firstq" || journalType === "lastq"
-      ? resolveLunarJournal(event, generatedContent)
-      : null;
+    const quarter = event.type === "lunation" && (journalType === "firstq" || journalType === "lastq");
+    const quarterJournal = quarter ? resolveLunarJournal(event, generatedContent) : null;
     rows.push({
       id: event.id,
       kind: calendarKindFromEvent(event),
@@ -1562,7 +1558,8 @@ function buildCalendarDayGroupRows({
       title: calendarMotionTitle(event).replace(/ retrograde$/i, " Rx"),
       meta: formatCompactEventTime(event.startsAt, zone),
       // Keep the event's complete write-up alongside the day's Moon passage.
-      paragraphs: quarterJournal ? lunarJournalSkyParagraphs(quarterJournal.blocks) : undefined,
+      paragraphs: quarterJournal ? lunarJournalSkyParagraphs(quarterJournal.blocks)
+        : quarter && event.sign && event.sunSign ? [lunationAspectLabel(event)] : undefined,
       event
     });
   }
@@ -1737,6 +1734,42 @@ function titleForDay(day: LunarCalendarDay) {
   return lunation?.title ?? `Moon in ${day.moonSign}`;
 }
 
+function lunationAspectLabel(event: LunarCalendarEvent) {
+  const aspect = event.title.startsWith("New Moon") ? "conjunct"
+    : event.title.startsWith("Full Moon") ? "opposite" : "square";
+  return `Moon in ${event.sign} ${aspect} Sun in ${event.sunSign}`;
+}
+
+function lunarReadingFacts(
+  lunar: NonNullable<ReturnType<typeof lunarSnapshot>>, at: string, events: LunarCalendarEvent[],
+  timeZone: string, event?: LunarCalendarEvent
+) {
+  const dateTime = new Intl.DateTimeFormat("en-US", {
+    timeZone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+  });
+  const anchor = Date.parse(event?.startsAt ?? at);
+  const phases = events.filter(item => item.type === "lunation" && Number.isFinite(Date.parse(item.startsAt)))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const previous = phases.filter(item => Date.parse(item.startsAt) <= anchor).at(-1);
+  const next = phases.find(item => Date.parse(item.startsAt) > anchor);
+  const stamp = (item: LunarCalendarEvent) => `${item.title} · ${dateTime.format(new Date(item.startsAt))}`;
+  const monthDay = new Intl.DateTimeFormat("en-US", { timeZone, month: "long", day: "numeric" });
+  const movement = lunar.angle < 180 ? "waxing" : "waning";
+  const preview = event?.sunSign && event.sign
+    ? `${lunationAspectLabel(event)} · ${formatEventTime(event.startsAt, timeZone)}`
+    : next
+      ? `The Moon in ${lunar.moonSign} is ${movement} toward the ${next.title} on ${monthDay.format(new Date(next.startsAt))}.`
+      : `${movement === "waxing" ? "Waxing" : "Waning"} Moon in ${lunar.moonSign} · Sun in ${lunar.sunSign}`;
+  const body = [
+    event && stamp(event),
+    preview,
+    `${dateTime.format(new Date(at))} · Sun in ${lunar.sunSign} · Moon in ${lunar.moonSign} · ${lunar.angle.toFixed(1)}° into the lunar cycle`,
+    !event && previous && `Previous · ${stamp(previous)}`,
+    next && `Next · ${stamp(next)}`
+  ].filter(Boolean).join("\n\n");
+  return { preview, body };
+}
+
 function calculatedPhaseTitle(phase: string, sign: string) {
   const phaseLabel = /\bmoon$/iu.test(phase) ? phase : `${phase} Moon`;
   return `${phaseLabel} in ${sign}`;
@@ -1756,7 +1789,7 @@ function calendarPhaseContentKey(phase: string) {
   if (normalized.includes("first quarter")) return "first-quarter";
   if (normalized.includes("waxing gibbous")) return "waxing-gibbous";
   if (normalized.includes("full")) return "full-moon";
-  if (normalized.includes("disseminating")) return "disseminating";
+  if (normalized.includes("disseminating") || normalized.includes("waning gibbous")) return "disseminating";
   if (normalized.includes("last quarter") || normalized.includes("third quarter")) return "last-quarter";
   if (normalized.includes("balsamic") || normalized.includes("waning crescent")) return "balsamic";
 
@@ -2186,26 +2219,30 @@ export function LunarCalendar({
       ...["new-moon", "waxing-crescent", "first-quarter", "waxing-gibbous", "full-moon", "disseminating", "last-quarter", "balsamic"]
         .map((phase) => `fallback-hook/moon-phase/${phase}`),
       ...visibleDays.flatMap((day) => {
+        const snapshot = day.dateKey === selectedDateKey && selectedSky ? lunarSnapshot(selectedSky) : null;
+        const exact = day.events.find(item => item.type === "lunation");
+        const phaseKey = calendarPhaseContentKey(exact ? lunationDisplayLabel(exact)
+          : snapshot?.name ?? calendarPhaseLabelForDay(day, calendar.days));
+        const phaseSign = exact?.sign ?? snapshot?.moonSign ?? day.moonSign;
         const seasonSignForDay = sunIngressSeasonSign(day.dateKey, calendar.events);
         return [
           ...cmsSurfaceKeys.calendarDay("moon", day.moonSign),
-          ...cmsSurfaceKeys.calendarDay("phase", calendarPhaseContentKey(calendarPhaseLabelForDay(day, calendar.days))),
-          'education/astro-101/phase/' + calendarPhaseContentKey(calendarPhaseLabelForDay(day, calendar.days)),
+          ...cmsSurfaceKeys.calendarDay("phase", phaseKey),
           ...cmsSurfaceKeys.calendarDay("continuation", day.moonSign),
           moonContinuationSummaryKey(day.moonSign),
           moonSignTransitionKey(day.moonSign, nextZodiacSignName(day.moonSign)),
           ...(seasonSignForDay
             ? calendarSeasonTransitionKeys(seasonSignForDay, nextZodiacSignName(seasonSignForDay))
             : []),
-          `fallback-hook/moon-phase/${calendarPhaseContentKey(calendarPhaseLabelForDay(day, calendar.days))}`,
-          `fallback-hook/moon-phase/${calendarPhaseContentKey(calendarPhaseLabelForDay(day, calendar.days))}/${slugContentPart(day.moonSign)}`,
+          `fallback-hook/moon-phase/${phaseKey}`,
+          `fallback-hook/moon-phase/${phaseKey}/${slugContentPart(phaseSign)}`,
           ...(viewMode === "weekly" ? [
             `authored/calendar-weekly-moon/${slugContentPart(day.moonSign)}`,
             ...[2, 3, 4].map((variant) => `authored/calendar-weekly-moon/${slugContentPart(day.moonSign)}/variant-${variant}`)
           ] : []),
           ...(seasonSignForDay ? [`fallback-hook/zodiac-season/${slugContentPart(seasonSignForDay)}`] : []),
           ...day.events.flatMap((event) => {
-            if (event.type !== "lunation" || !event.sign) return [];
+            if (event.type !== "lunation" || !event.sign || !/^(New|Full) Moon\b/i.test(event.title)) return [];
             const phase = event.eclipseType === "lunar" || /full moon/i.test(event.title) ? "full-moon" : "new-moon";
             return [`authored/sky-lunation-macro/${phase}/${slugContentPart(event.sign)}`];
           })
@@ -2224,7 +2261,7 @@ export function LunarCalendar({
       cacheKey: `${locationKey}:${viewMode}:${firstDate}:${lastDate}`,
       contentKeys: Array.from(new Set(contentKeys.filter(Boolean))).sort()
     };
-  }, [calendar, location.latitude, location.longitude, selectedCalendar, selectedDateKey, selectedDay, selectedWeekDays, viewMode]);
+  }, [calendar, location.latitude, location.longitude, selectedCalendar, selectedDateKey, selectedDay, selectedSky, selectedWeekDays, viewMode]);
   const generatedContentRequestSignature = generatedContentRequest
     ? `${generatedContentRequest.cacheKey}:${generatedContentRequest.contentKeys.join("|")}`
     : "";
@@ -2281,6 +2318,13 @@ export function LunarCalendar({
 
     return [...eventsById.values()];
   }, [calendar, seasonEvents, selectedCalendar]);
+  const lunar = selectedSky && lunarSnapshot(selectedSky);
+  // The date strip, accessible labels and card must describe one snapshot.
+  // An ingress later in the day is an event, not the current position.
+  const atSelectedTime = (day: LunarCalendarDay) => day.dateKey === selectedDateKey && lunar
+    ? { ...day, moonSign: lunar.moonSign, moonSignGlyph: signGlyphs[lunar.moonSign] ?? day.moonSignGlyph,
+        moonPhase: lunar.name, illumination: lunar.illumination }
+    : day;
   const selectedMoon = selectedSky?.positions.find(position => position.planet === "Moon");
   const readingDay = selectedDay && selectedMoon ? { ...selectedDay, moonSign: selectedMoon.sign } : selectedDay;
   const sunSummary = calendarSunSummary(selectedSky, generatedContent, selectedDay?.events);
@@ -2410,7 +2454,7 @@ export function LunarCalendar({
   const phaseEvent = selectedPrimaryLunation ?? selectedDay?.events.find(event => event.type === "lunation");
   const phaseJournal = phaseEvent ? resolveLunarJournal(phaseEvent, generatedContent) : null;
   const selectedDayPhase = phaseEvent ? lunationDisplayLabel(phaseEvent)
-    : selectedDay && calendar ? calendarPhaseLabelForDay(selectedDay, calendar.days) : null;
+    : lunar?.name ?? (selectedDay && calendar ? calendarPhaseLabelForDay(selectedDay, calendar.days) : null);
   const selectedDayPhaseSign = phaseEvent?.sign ?? readingDay?.moonSign ?? "";
   const selectedMoonWriting = readingDay && calendarDetailState === "ready" && moonContentReady
     ? moonWritingForDay(readingDay, generatedContent,
@@ -2420,9 +2464,12 @@ export function LunarCalendar({
     main: calendarMoonWritingParagraphs(selectedMoonWriting),
     prompt: null
   };
+  const readingVoidPeriod = readingEvent?.type === "void" && selectedDay
+    ? calendarVoidPeriods(selectedDay).find(period => period.startsAt === readingEvent.startsAt)
+    : undefined;
   const readingJournal = readingEvent
     && (readingAsJournal || !(readingEvent.type === "lunation" && resolveLunationReaderSource(readingEvent, generatedContent)))
-    ? resolveLunarJournal(readingEvent, generatedContent) : null;
+    ? resolveLunarJournal(readingEvent, generatedContent, readingAsJournal) : null;
   const readingEditorial = readingEvent
     ? calendarEventEditorialContent(
       readingEvent,
@@ -2539,7 +2586,8 @@ export function LunarCalendar({
   const seasonDaysLeft = seasonDaysAway == null ? null : Math.max(0, seasonDaysAway);
   const openEventReading = (event: LunarCalendarEvent) => {
     setReadingAsJournal(false);
-    if (onOpenTransit && (event.type === "aspect" || calendarSkyEventRoute(event))) {
+    // A void period belongs to the selected Calendar day, even when it began the night before.
+    if (onOpenTransit && event.type !== "void" && (event.type === "aspect" || calendarSkyEventRoute(event))) {
       setReadingEvent(null);
       setDaySlideoutOpen(false);
       onOpenTransit(event);
@@ -2559,7 +2607,7 @@ export function LunarCalendar({
     if (activeSeasonEvent) openEventReading(activeSeasonEvent);
   };
   const journalAction = (event: LunarCalendarEvent | null | undefined, dateKey: string) => {
-    if (!event || !resolveLunarJournal(event, generatedContent)?.blocks.some(block => (
+    if (!event || !resolveLunarJournal(event, generatedContent, true)?.blocks.some(block => (
       block.type === "prompt" || block.type === "tarot" || block.type === "cycle"
     ))) return null;
     return <button className="calendar-reading__toggle" type="button" onClick={() => {
@@ -2582,13 +2630,13 @@ export function LunarCalendar({
   ]) : null;
   const phaseBody = phaseSource ? phaseSource.body : phaseJournal
     ? lunarJournalSkyBlurbs(phaseJournal.blocks, 2).join(" ")
-    : phaseEntry ? phaseEntry.body : selectedPackagePhase?.body || (phaseKey
-      ? resolveCmsSurfaceOverride(generatedContent, ["education/astro-101/phase/" + phaseKey])?.body
-      : undefined);
-  const selectedDaySkyTitle = selectedPrimaryLunation?.title
-    ?? phaseJournal?.headline
-    ?? phaseEvent?.title
-    ?? selectedPackagePhase?.headline
+    : [phaseEntry?.body, selectedPackagePhase?.body].find(body => body?.trim()
+      && (phaseEvent || !/\b(?:arrives|occurs|is exact|takes place) today\b/i.test(body)));
+  const phaseFacts = selectedSky && lunar && calendar
+    ? lunarReadingFacts(lunar, selectedSky.generatedAt, calendar.cycleEvents ?? calendar.events, zone, phaseEvent)
+    : null;
+  const selectedDaySkyTitle = phaseEvent?.title
+    ?? (selectedPackagePhase?.body ? selectedPackagePhase?.headline : undefined)
     ?? (selectedDayPhase
       ? calculatedPhaseTitle(selectedDayPhase, selectedDayPhaseSign)
       : selectedDay
@@ -2616,8 +2664,9 @@ export function LunarCalendar({
     elementClass: elementClassForSign(selectedMoonSign),
     elementTag: signElements[selectedMoonSign],
     events: selectedDayEventCards,
-    phaseReading: phaseBody?.trim() ? {
-      body: phaseBody.trim(),
+    phaseReading: phaseBody?.trim() || phaseFacts ? {
+      body: phaseBody?.trim() || phaseFacts!.body,
+      preview: phaseBody?.trim() ? undefined : phaseFacts?.preview,
       onOpen: phaseEvent && (phaseSource || phaseJournal) ? () => {
         // The Calendar journal has its own text and prompts. The Sky event
         // route may instead open a general quarter-Moon article.
@@ -2629,9 +2678,11 @@ export function LunarCalendar({
     isToday: selectedDay.dateKey === currentDateKey,
     seasonLabel: seasonSign ? `${seasonGlyph ? `${seasonGlyph}\uFE0E ` : ""}${seasonSign} season` : undefined,
     metaLine: [
-      selectedDay.illumination ? `${selectedDay.illumination}% lit` : null,
+      `${lunar?.illumination ?? selectedDay.illumination}% lit`,
       selectedLunarDayNumber ? `Lunar day ${selectedLunarDayNumber}` : null,
-      selectedPrimaryLunation ? `Exact at ${formatEventTime(selectedPrimaryLunation.startsAt, zone)}` : null
+      phaseEvent ? `Exact at ${formatEventTime(phaseEvent.startsAt, zone)}` : null,
+      phaseEvent && lunar && (phaseEvent.sign !== lunar.moonSign || calendarPhaseContentKey(lunar.name) !== phaseKey)
+        ? `${calculatedPhaseTitle(lunar.name, lunar.moonSign)} at ${formatEventTime(selectedSky!.generatedAt, zone)}` : null
     ].filter(Boolean).join(" · "),
     onCheckIn: () => setCheckInOpen(true),
     onOpenEvent: openEventReading,
@@ -2737,7 +2788,7 @@ export function LunarCalendar({
           <CalendarWeekStrip
             calendarDays={calendar.days}
             currentDateKey={currentDateKey}
-            days={selectedWeekDays}
+            days={selectedWeekDays.map(atSelectedTime)}
             onKeyDown={handleDayKeyDown}
             onSelect={handleSelectDate}
             selectedDateKey={selectedDateKey}
@@ -2762,7 +2813,7 @@ export function LunarCalendar({
           <CalendarWeekStrip
             calendarDays={calendar.days}
             currentDateKey={currentDateKey}
-            days={selectedWeekDays}
+            days={selectedWeekDays.map(atSelectedTime)}
             onKeyDown={handleDayKeyDown}
             onSelect={handleSelectDate}
             selectedDateKey={selectedDateKey}
@@ -2804,7 +2855,7 @@ export function LunarCalendar({
                   isToday={day.dateKey === currentDateKey}
                   key={day.dateKey}
                   number={formatDayNumber(day, zone)}
-                  numberClass={monthDiscClassName(phase, day.dateKey === currentDateKey, false, isExactQuarterMoonDay(day), day.dateKey === selectedDateKey, isEclipseDay(day))}
+                  numberClass={monthDiscClassName(day, day.dateKey === currentDateKey, false, day.dateKey === selectedDateKey, isEclipseDay(day))}
                   onOpenEvent={(event) => openDayGroupEvent(event, day.dateKey)}
                   onSelectDay={() => handleSelectDate(day.dateKey)}
                   journalAction={journalAction(journalEvent, day.dateKey)}
@@ -2847,10 +2898,11 @@ export function LunarCalendar({
 
                 const isSelected = selectedDateKey === day.dateKey;
                 const isToday = day.dateKey === currentDateKey;
-                const dayPhase = calendarPhaseLabelForDay(day, calendar.days);
+                const cellDay = atSelectedTime(day);
+                const dayPhase = calendarPhaseLabelForDay(cellDay, calendar.days);
                 const previousDay = index > 0 ? calendar.days[index - 1] : null;
                 const tooltipEvents = calendarDayTooltipEvents(day, previousDay);
-                const tooltipLines = calendarDayTooltipLines(day, tooltipEvents, zone, calendar.days);
+                const tooltipLines = calendarDayTooltipLines(cellDay, tooltipEvents, zone, calendar.days);
                 const mood = calendarMoodOf(checkInData.summaries[day.dateKey]);
                 const moodIndex = checkInData.summaries[day.dateKey]?.mood;
                 const dayLabel = [
@@ -2883,12 +2935,12 @@ export function LunarCalendar({
                     aria-label={dayLabel}
                   >
                     <span className="lunar-calendar-day__top">
-                      <span className={`lunar-calendar-day__number ${monthDiscClassName(dayPhase, isToday, Boolean(seasonStart), isExactQuarterMoonDay(day), isSelected, eclipse)}`}>
+                      <span className={`lunar-calendar-day__number ${monthDiscClassName(day, isToday, Boolean(seasonStart), isSelected, eclipse)}`}>
                         {formatDayNumber(day, zone)}
                       </span>
                       <span className="lunar-calendar-day__lunar">
                         <span className={`lunar-calendar-day__moon lunar-moon-sign-glyph${moonEnter ? " is-enter" : ""}`}>
-                          <AstroGlyph text={moonEnter?.toSign ? signGlyphs[moonEnter.toSign] : day.moonSignGlyph} />
+                          <AstroGlyph text={cellDay.moonSignGlyph} />
                         </span>
                         <span className={`lunar-moon-emoji${eclipse ? " is-eclipse" : ""}`} aria-hidden="true">{moonPhaseEmoji(dayPhase)}</span>
                       </span>
@@ -3043,13 +3095,12 @@ export function LunarCalendar({
               {(() => {
                 const agendaDays = calendar.days
                   .map((day, index) => ({ day, index, phase: calendarPhaseLabelForDay(day, calendar.days) }))
-                  .filter(({ day, phase }) => isMonthAgendaDay(day, phase));
+                  .filter(({ day }) => isMonthAgendaDay(day));
                 return calendarMoonWritingSequenceWithoutRepeat(agendaDays, ({ day }) => (
                   moonWritingForDay(day, generatedContent, calendarMoonCycleFallbackPiece(day, moonCycleFacts.get(day.dateKey), generatedContent), zone)
                 ), ({ day }) => calendarMoonCycleFallbackPiece(day, moonCycleFacts.get(day.dateKey), generatedContent)).flatMap((moonPieces, agendaIndex) => {
                 const { day, index, phase } = agendaDays[agendaIndex];
                 const previousDay = index > 0 ? calendar.days[index - 1] : null;
-                const hasLunation = day.events.some((event) => event.type === "lunation" && event.dateKey === day.dateKey);
                 const journalEvent = day.events.find((event) => journalTypeForEvent(event)) ?? null;
                 const journal = journalEvent ? resolveLunarJournal(journalEvent, generatedContent) : null;
                 const seasonJournal = (() => {
@@ -3066,7 +3117,7 @@ export function LunarCalendar({
                     isToday={day.dateKey === currentDateKey}
                     key={day.dateKey}
                     number={formatDayNumber(day, zone)}
-                    numberClass={monthDiscClassName(phase, day.dateKey === currentDateKey, false, isExactQuarterMoonDay(day), day.dateKey === selectedDateKey, isEclipseDay(day))}
+                    numberClass={monthDiscClassName(day, day.dateKey === currentDateKey, false, day.dateKey === selectedDateKey, isEclipseDay(day))}
                     onOpenEvent={(event) => openDayGroupEvent(event, day.dateKey)}
                     onSelectDay={() => handleSelectDate(day.dateKey)}
                     paragraphs={assembledPassages.daily.get(day.dateKey)?.paragraphs ?? copy.paragraphs}
@@ -3077,7 +3128,7 @@ export function LunarCalendar({
                     phase,
                     zone,
                     includeSurfaceEvents: false,
-                    showMoonRow: isQuarterMoonLabel(phase) && !hasLunation,
+                    showMoonRow: false,
                     natalMoonSign,
                     seasonExcerpt: copy.seasonExcerpt,
                     generatedContent
@@ -3123,7 +3174,8 @@ export function LunarCalendar({
               timeZone: zone, sourceKey: source.key }) : null;
           })() : undefined}
           backLabel={selectedDay ? formatCheckInDate(selectedDay, zone) : undefined}
-          dateLine={`${formatEventDate(readingEvent.startsAt, zone)} · ${formatEventTime(readingEvent.startsAt, zone)}`}
+          dateLine={readingVoidPeriod ? formatVoidCourseDetailWindow(readingVoidPeriod, zone)
+            : `${formatEventDate(readingEvent.startsAt, zone)} · ${formatEventTime(readingEvent.startsAt, zone)}`}
           element={signElements[readingEvent.sign ?? readingEvent.toSign ?? ""]}
           event={readingEvent}
           journalBlocks={readingAsJournal ? readingJournal?.blocks.filter(block => (
@@ -3153,7 +3205,7 @@ export function LunarCalendar({
             readingJournal
               ? []
               : calendarKindFromEvent(readingEvent) === "void" && selectedDay
-                ? [voidCourseDescription(selectedDay)].filter(Boolean)
+                ? [voidCourseDescription(selectedDay, readingVoidPeriod)].filter(Boolean)
                 : (readingEditorial?.eventCopy ?? "").split("\n").filter(Boolean)
           }
           title={readingJournal?.headline ?? readingEditorial?.headline ?? readingEvent.title}
@@ -3279,10 +3331,10 @@ function CalendarWeekStrip({
             aria-current={isToday ? "date" : undefined}
           >
             <span className="lunar-week-day__weekday">{formatWeekday(day, zone)}</span>
-            <span className={`lunar-week-day__date ${monthDiscClassName(dayPhase, isToday, Boolean(seasonStart), isExactQuarterMoonDay(day), isSelected, isEclipseDay(day))}`}>{formatDayNumber(day, zone)}</span>
+            <span className={`lunar-week-day__date ${monthDiscClassName(day, isToday, Boolean(seasonStart), isSelected, isEclipseDay(day))}`}>{formatDayNumber(day, zone)}</span>
             <span className={`lunar-moon-emoji${isEclipseDay(day) ? " is-eclipse" : ""}`} aria-hidden="true">{moonPhaseEmoji(dayPhase)}</span>
             <span className={`lunar-week-day__sign lunar-moon-sign-glyph${moonEnter ? " is-enter" : ""}`}>
-              <AstroGlyph text={moonEnter?.toSign ? signGlyphs[moonEnter.toSign] : day.moonSignGlyph} />
+              <AstroGlyph text={day.moonSignGlyph} />
             </span>
             {seasonStart && (
               <span className="lunar-week-day__season" aria-hidden="true">

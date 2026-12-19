@@ -126,21 +126,26 @@ function DailyOverview({ paragraphs, sun, moonKey, lunation, hasActions, childre
 
 function CheckInCard({
   entry,
-  onCheckIn
+  onCheckIn,
+  compact = false
 }: {
   entry?: CalendarCheckInEntry;
   onCheckIn: () => void;
+  compact?: boolean;
 }) {
+  const hintId = useId();
   const mood = calendarMoodOf(entry);
 
-  if (!entry) {
+  // The main Calendar keeps saved notes and ratings inside the editor.
+  if (!entry || compact) {
+    const label = entry ? "Edit Daily Entry" : "Check in";
     return (
-      <button className="calendar-checkin-card is-empty" onClick={onCheckIn} type="button">
+      <button className={`calendar-checkin-card is-empty${compact ? " calendar-entry-button" : ""}`}
+        aria-label={label} aria-describedby={hintId} onClick={onCheckIn} type="button">
         <CalendarMoodStar className="calendar-checkin-card__star" filled={false} mood={2} />
         <span className="calendar-checkin-card__copy">
-          <strong>Check in</strong>
-          <small className="calendar-checkin-card__hint is-web">Record your mood and sleep for this day</small>
-          <small className="calendar-checkin-card__hint is-mobile">Mood, rest, and a few words about today</small>
+          <strong>{label}</strong>
+          <small id={hintId} className="calendar-checkin-card__hint">Record your mood and sleep for this day</small>
         </span>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
@@ -232,7 +237,7 @@ export function CalendarDayPanel({
   elementTag?: string;
   elementClass?: string;
   phaseEmoji?: string;
-  phaseReading?: { body: string; onOpen?: () => void };
+  phaseReading?: { body: string; preview?: string; onOpen?: () => void };
   sunSummary?: SummaryPart[];
   sky?: SkySnapshot | null;
   paragraphs: string[];
@@ -269,9 +274,7 @@ export function CalendarDayPanel({
     ? <CalendarActivityGuidance date={dateKey} timeZone={planningTimeZone} location={planningLocation} surface={embedded ? "day" : "detail"} /> : null;
   const compactDay = embedded && !loading && contentState === "ready" && (paragraphs.length > 0 || sunSummary.length > 0);
   const entryButton = showCheckIn && !loading && (
-    <button type="button" className="calendar-entry-button" onClick={onCheckIn}>
-      {checkInEntry ? "Edit Daily Entry" : "Write Daily Entry"}
-    </button>
+    <CheckInCard compact entry={checkInEntry} onCheckIn={onCheckIn} />
   );
   const eventCount = orderedEvents.length + (orderedEvents.length === 1 ? " event" : " events");
   const [openPhaseDate, setOpenPhaseDate] = useState<string | null>(null);
@@ -292,12 +295,18 @@ export function CalendarDayPanel({
           </> : null}
         </p>
       </div>
+      {embedded && loading && phaseReading && <>
+        <span className="calendar-phase-open" aria-hidden="true"><ChevronRight size={16} /></span>
+        <p className="calendar-phase-preview" aria-hidden="true">
+          <SkeletonText>{phaseReading.preview ?? calendarReadingPreview(phaseReading.body)}</SkeletonText>
+        </p>
+      </>}
       {phase && <>
         <button className="calendar-phase-open" type="button" aria-label={"Read " + title}
           aria-describedby={phaseId} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
           <ChevronRight size={16} aria-hidden="true" />
         </button>
-        <p id={phaseId} className="calendar-phase-preview">{calendarReadingPreview(phase.body)}</p>
+        <p id={phaseId} className="calendar-phase-preview">{phase.preview ?? calendarReadingPreview(phase.body)}</p>
         {!phase.onOpen && openPhaseDate === dateKey && (
           <CalendarSlideout label={title} onClose={() => setOpenPhaseDate(null)}>
             <h2 className="calendar-reading__title">{title}</h2>

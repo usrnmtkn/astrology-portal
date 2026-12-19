@@ -104,7 +104,30 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark'] as const)
       expect(readingBox.width).toBeCloseTo(topBox.width, 0);
       expect(topBox.y - readingBox.y - readingBox.height).toBeCloseTo(12, 0);
     }
-    await expect(overview.locator(".calendar-entry-button")).toHaveText("Write Daily Entry");
+    // December 18 owner reference: dashed Check in card under the season on Day.
+    const checkIn = overview.locator(".calendar-entry-button");
+    await expect(checkIn).toHaveAccessibleName("Check in");
+    await expect(checkIn).toHaveAccessibleDescription("Record your mood and sleep for this day");
+    await expect(checkIn.locator("strong")).toHaveText("Check in");
+    await expect(checkIn.locator("small")).toHaveText("Record your mood and sleep for this day");
+    await expect(checkIn).toHaveCSS("border-top-style", "dashed");
+    await expect(checkIn).toHaveCSS("background-color", await reading.evaluate(el => getComputedStyle(el).backgroundColor));
+    const bounds = await checkIn.evaluate(el => {
+      const [star, copy, arrow] = Array.from(el.children, child => child.getBoundingClientRect());
+      const card = el.getBoundingClientRect();
+      const hint = el.querySelector("small")!;
+      return {
+        last: el === el.parentElement!.lastElementChild,
+        aligned: card.left < star.left && star.right < copy.left && copy.right < arrow.left && arrow.right < card.right,
+        fits: hint.scrollWidth <= hint.clientWidth + 1 && hint.scrollHeight <= hint.clientHeight + 1,
+        width: card.width, left: card.left
+      };
+    });
+    expect(bounds).toMatchObject({ last: true, aligned: true, fits: true });
+    expect(bounds.width).toBeCloseTo(topBox.width, 0);
+    expect(bounds.left).toBeCloseTo(topBox.x, 0);
+    await expect(checkIn.locator("svg.calendar-checkin-card__star.is-empty")).toBeVisible();
+    await expect(checkIn.locator("svg:last-child")).toBeVisible();
     const sunEnd = await sun.locator('p').last().boundingBox();
     const moonStart = await moon.locator('p').first().boundingBox();
     expect(moonStart!.y).toBeGreaterThan(sunEnd!.y);
@@ -193,7 +216,11 @@ for (const scenario of [
       clipped: el.scrollHeight > el.clientHeight + 1, clamp: getComputedStyle(el).webkitLineClamp
     }))).toEqual({ clipped: false, clamp: 'none' });
     const strip = page.getByRole('region', { name: 'Selected week', exact: true });
-    await expect(strip.locator(`[data-calendar-date="${scenario.date}"] .is-enter .astro-glyph`)).toHaveText("♒\uFE0E");
+    // At 16:00 UTC the Moon is still in Capricorn in both locations.
+    const selected = strip.locator(`[data-calendar-date="${scenario.date}"]`);
+    await expect(selected.locator('.is-enter .astro-glyph')).toHaveText("♑\uFE0E");
+    await expect(selected).toHaveAccessibleName(/Moon in Capricorn.*Moon enters Aquarius/);
+    await expect(page.locator('h2.calendar-sky-card__title')).toContainText('Moon in Capricorn');
     await card.screenshot({ path: `test-results/calendar-moon-ingress-${scenario.width}-${scenario.zone.replace('/', '-')}.png` });
     await card.click();
     const detail = page.locator('.sky-detail-article');
@@ -216,9 +243,15 @@ for (const scenario of [
     await page.getByRole('button', { name: 'Close detail', exact: true }).click();
     await page.getByRole('tab', { name: 'Month', exact: true }).click();
     const monthDay = page.locator(`.lunar-calendar-day[data-calendar-date="${scenario.date}"]`);
-    await expect(monthDay.locator('.is-enter .astro-glyph')).toHaveText("♒\uFE0E", { timeout: 60_000 });
+    // Returning to the selected date at the same instant keeps the pre-ingress sign.
+    await expect(monthDay.locator('.is-enter .astro-glyph')).toHaveText("♑\uFE0E", { timeout: 60_000 });
     await monthDay.click();
     await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(expected);
+    await page.clock.setFixedTime(new Date('2026-09-21T18:00:00Z'));
+    await page.goto(`/?date=${scenario.date}#calendar?view=day&date=${scenario.date}`);
+    await page.reload();
+    await expect(selected.locator('.is-enter .astro-glyph')).toHaveText("♒\uFE0E", { timeout: 60_000 });
+    await expect(page.locator('h2.calendar-sky-card__title')).toContainText('Moon in Aquarius');
     await card.click();
     await expect(detail.locator('#sky-detail-title')).toHaveText('Moon enters Aquarius');
     await expect(detail.locator('.sky-detail-body')).toContainText(expected);
@@ -270,7 +303,7 @@ for (const scenario of [
       if (await expand.isVisible()) await expand.click();
       await expect(guidance).toContainText(transitionBody);
       await expect(guidance).not.toContainText(record.body);
-      await expect(page.getByRole('heading', { name: `Waning Gibbous Moon in ${scenario.sign}`, exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: `${scenario.date === "2026-10-27" ? "Full" : "Waning Gibbous"} Moon in ${scenario.sign}`, exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       if (load === 0) await page.reload();
     }

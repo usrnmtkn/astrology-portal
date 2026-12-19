@@ -281,3 +281,13 @@ for (const width of [390, 1440]) {
     await summary.screenshot({ path: `test-results/sky-summary-no-duplicate-moon-${width}.png` });
   });
 }
+
+test("Sky shows the phase, sign and illumination for the selected instant after the Pisces quarter", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-18T23:14:00Z"));
+  await page.addInitScript(() => localStorage.setItem("tldrastro:selectedLocation", JSON.stringify({
+    label: "New York, NY", latitude: 40.7128, longitude: -74.006, timeZone: "America/New_York"
+  })));
+  await page.goto("/?date=2026-12-18#sky");
+  await expect(page.locator(".sky-lunar-phase")).toHaveText("First Quarter Moon in Aries · 68% lit", { timeout: 60_000 });
+  await expect(page.locator(".sky-lunar-phase")).toBeVisible();
+});

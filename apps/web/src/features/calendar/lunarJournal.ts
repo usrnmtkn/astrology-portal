@@ -1,7 +1,7 @@
 import type { LunarCalendarEvent } from "../../services/ephemeris";
 import type { LiveGeneratedContent } from "../../services/generatedContent";
 import lunarJournalPack from "./data/lunar-journal.entries.json" with { type: "json" };
-import { matchLunarJournalIndex, type LunarJournalType } from "./lunarJournalKeys";
+import { journalTypeForEvent, lunarJournalContentKeyForEvent, matchLunarJournalIndex, type LunarJournalType } from "./lunarJournalKeys";
 
 export {
   isLunarJournalContentKey,
@@ -129,8 +129,8 @@ export function flattenLunarJournalBody(blocks: LunarJournalBlock[]) {
   return parts.join("\n\n").trim();
 }
 
-export function matchLunarJournalEntry(event: LunarCalendarEvent) {
-  const hit = matchLunarJournalIndex(event);
+export function matchLunarJournalEntry(event: LunarCalendarEvent, promptsOnly = false) {
+  const hit = matchLunarJournalIndex(event, promptsOnly);
   if (!hit?.contentKey) return null;
   return LUNAR_JOURNAL_ENTRIES.find((entry) => entry.contentKey === hit.contentKey) ?? null;
 }
@@ -184,26 +184,37 @@ export type ResolvedLunarJournal = {
 
 export function resolveLunarJournal(
   event: LunarCalendarEvent,
-  generatedContent?: Map<string, LiveGeneratedContent> | null
+  generatedContent?: Map<string, LiveGeneratedContent> | null,
+  promptsOnly = false
 ): ResolvedLunarJournal | null {
-  const entry = matchLunarJournalEntry(event);
-  if (!entry) return null;
-  const live = generatedContent?.get(entry.contentKey);
+  const packaged = matchLunarJournalEntry(event, promptsOnly);
+  const key = packaged?.contentKey ?? lunarJournalContentKeyForEvent(event);
+  const live = key ? generatedContent?.get(key) : undefined;
+  const resolveBlocks = (blocks: LunarJournalBlock[]) => reorderLunarJournalBlocks(
+    promptsOnly ? blocks.filter(block => ["prompt", "tarot", "cycle"].includes(block.type)) : blocks
+  );
   const liveBlocks = live ? liveJournalBlocks(live) : null;
   if (live && liveBlocks?.length) {
+    const type = journalTypeForEvent(event);
+    if (!type) return null;
+    const entry = packaged ?? {
+      contentKey: live.contentKey, type, title: event.title, sign: event.sign ?? "",
+      start: event.startsAt, end: event.endsAt ?? event.startsAt, blocks: liveBlocks
+    };
     return {
       entry,
       contentKey: live.contentKey,
       headline: live.headline?.trim() || entry.title,
-      blocks: reorderLunarJournalBlocks(liveBlocks),
+      blocks: resolveBlocks(liveBlocks),
       source: "live"
     };
   }
+  if (!packaged) return null;
   return {
-    entry,
-    contentKey: entry.contentKey,
-    headline: entry.title,
-    blocks: reorderLunarJournalBlocks(entry.blocks),
+    entry: packaged,
+    contentKey: packaged.contentKey,
+    headline: packaged.title,
+    blocks: resolveBlocks(packaged.blocks),
     source: "package"
   };
 }

@@ -19,7 +19,7 @@ function moonSunSeparation(moonDegrees, sunDegrees) {
 
 function moonPhaseFromSeparation(separationDegrees) {
   const separation = normalizeDegrees(separationDegrees);
-  return PHASES.find((phase) => separation >= phase.min && separation <= phase.max).id;
+  return PHASES[Math.floor(separation / 45) % PHASES.length].id;
 }
 
 function moonPhase(moonDegrees, sunDegrees) {
