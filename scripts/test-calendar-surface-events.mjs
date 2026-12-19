@@ -210,14 +210,15 @@ assert.equal(transits.find((row) => row.planet === "Saturn")?.title, "Saturn Rx 
 assert.equal(transits.find((row) => row.planet === "Saturn")?.retrograde, true);
 assert.equal(transits.find((row) => row.planet === "Saturn")?.glyph, "♄♈");
 
-assert.equal(isMonthAgendaDay(busy, "New Moon"), true);
-assert.equal(isMonthAgendaDay(selected, "Waning Crescent"), false);
-assert.equal(isMonthAgendaDay(seasonDay, "Waning Crescent"), true);
+assert.equal(isMonthAgendaDay(busy), true);
+assert.equal(isMonthAgendaDay(selected), false);
+assert.equal(isMonthAgendaDay(seasonDay), true);
 assert.equal(isMonthAgendaDay(day({
   dateKey: "2026-09-14",
   moonSign: "Sagittarius",
+  moonPhase: "Last Quarter",
   events: []
-}), "Last Quarter"), true);
+})), false, "An ongoing quarter phase is not a second exact event.");
 assert.equal(isExactQuarterMoonDay(day({
   dateKey: "2026-09-04",
   moonSign: "Gemini",

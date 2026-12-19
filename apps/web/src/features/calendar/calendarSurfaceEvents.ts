@@ -224,10 +224,9 @@ export function isExactQuarterMoonDay(day: LunarCalendarDay) {
   ));
 }
 
-export function isMonthAgendaDay(day: LunarCalendarDay, phaseLabel: string) {
+export function isMonthAgendaDay(day: LunarCalendarDay) {
   if (!day.inMonth) return false;
   if (daySeasonStart(day)) return true;
-  if (isQuarterMoonLabel(phaseLabel)) return true;
   return day.events.some((event) => isMonthAgendaEvent(event) && event.dateKey === day.dateKey);
 }
 
