@@ -1,7 +1,7 @@
 {
   "schemaVersion": "content-inventory-v1",
   "generatedOn": "2026-08-10",
-  "sourceCommit": "7e2f184e062886dddadf01d3e6c936624655a059",
+  "sourceCommit": "26c544030643bef810aa720c2f03db22d368e237",
   "authorityRule": "Only owner-approved and owner-locked records may serve or export.",
   "contentFingerprint": "52144b658c27810db4ce5a374c783d16cf32f4a30e4274d492618e8d0c4fda26",
   "recordCount": 10955,

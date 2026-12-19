@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { LocationInput } from "../../apps/web/src/types";
+import { monthlyTimeZoneFixture } from "../helpers/monthly-timezone-fixture.mts";
+import { readerResponse } from "../helpers/reader-response";
 import { bundledPublications } from "../helpers/bundled-publications";
 import { getAstrodienstSky } from "../../apps/web/src/services/ephemeris";
 
@@ -44,7 +46,7 @@ async function setup(page: Page, options: { guest?: boolean; legacy?: boolean; c
     localStorage.setItem("qa-location-seeded", "true");
     localStorage.setItem("tldrastro:pageAnimations", "off");
     localStorage.setItem("tldrastro:selectedLocation", JSON.stringify(albany));
-    localStorage.setItem("tldrastro:horoscopeLocation", JSON.stringify(albany));
+    localStorage.setItem("tldrastro:horoscopeLocation", JSON.stringify({ label: "Selected time zone", latitude: 0, longitude: 0, timeZone: "Asia/Tokyo" }));
     if (!options.guest) {
       if (options.current) {
         profile.currentLocation = options.current.label;
@@ -85,7 +87,9 @@ for (const width of [390, 1440]) test(`saved profile city replaces stale Sky and
   await page.goto("/#settings");
   await expect(page.getByRole("button", { name: /Current location/ })).toContainText("Concord, NH");
   await page.goto("/#horoscopes");
-  await expect(page.locator(".horoscope-location summary")).toContainText("Concord, NH");
+  await expect(page.locator(".horoscope-empty")).toContainText("haven’t been published yet.");
+  await expectSavedCity(page, concord);
+  await expect(page.locator(".horoscope-location")).toHaveCount(0);
   await page.goto("/#calendar");
   await expect.poll(() => calendarRequests.length).toBeGreaterThan(0);
   expect(calendarRequests.at(-1)!.searchParams.get("lat")).toBe(String(concord.latitude));
@@ -185,15 +189,25 @@ test("a guest keeps the chosen city through reload", async ({ page }) => {
   await expectSavedCity(page, albany, false);
 });
 
-test("a city selected in Horoscopes becomes the shared current city", async ({ page }) => {
+test("Horoscopes follows the city saved in Settings across reloads", async ({ page }) => {
   await setup(page);
-  await page.goto("/#horoscopes");
-  await page.locator(".horoscope-location summary").click();
-  await page.locator(".horoscope-location input").fill("Austin");
-  await page.getByRole("button", { name: "Austin, TX", exact: true }).click();
-  await expectSavedCity(page, austin);
+  const daily = monthlyTimeZoneFixture(1, "daily", "America/New_York", "2026-11-04T05:00:00.000Z", "2026-11-05T05:00:00.000Z", "Worldwide daily");
+  await page.route("**/api/content-reader", route => {
+    const query = route.request().postDataJSON().horoscope;
+    return query?.period === "daily" ? route.fulfill({ json: readerResponse([daily]) }) : route.fallback();
+  });
   await page.goto("/#settings");
-  await expect(page.getByRole("button", { name: /Current location/ })).toContainText("Austin, TX");
+  await page.getByRole("button", { name: /Current location/ }).click();
+  await page.getByLabel("Current location", { exact: true }).fill("Austin");
+  await page.getByRole("option", { name: /Austin, TX/ }).click();
+  await page.getByRole("button", { name: "Save location" }).click();
+  await expectSavedCity(page, austin);
+  await page.goto("/#horoscopes");
+  await expect(page.locator(".horoscope-timing-note")).toContainText("America/Chicago");
+  await expect(page.locator(".horoscope-location")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".horoscope-timing-note")).toContainText("America/Chicago");
+  await expectSavedCity(page, austin);
 });
 
 test("account hydration repairs conflicting remote preferences and saves one current city", async ({ page }) => {

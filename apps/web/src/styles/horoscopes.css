@@ -47,7 +47,7 @@
 .horoscope-edition-nav .horoscope-edition-current { grid-column: 1 / -1; justify-self: center; color: var(--accent); text-decoration: underline; }
 .horoscope-explore { display: grid; gap: var(--space-4); text-align: center; margin-top: var(--space-8); }
 .horoscope-explore > h2, .horoscope-planet-view > h2 { margin: 0; font-family: var(--font-display); font-size: var(--type-section-emphasis-size); font-weight: var(--weight-regular); line-height: var(--leading-title); }
-.horoscope-explore > p { margin: 0; color: var(--muted); font-family: var(--font-ui); font-size: var(--text-button-size); line-height: var(--leading-meta); }
+.horoscope-explore > p { margin: 0; color: var(--muted); font-family: var(--font-ui); font-size: var(--text-button-size); line-height: var(--leading-meta); text-align: center; }
 .horoscope-signs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
 .horoscope-sign-link { display: grid; justify-items: center; justify-content: center; min-width: 0; gap: var(--space-3); padding: var(--space-4) var(--space-1); border: 0; border-radius: var(--radius-sm); background: transparent; font-family: var(--font-ui); font-size: var(--type-meta-size); }
 .horoscope-sign-link img { width: var(--size-4); height: var(--size-4); object-fit: contain; filter: var(--filter-glyph-current); }
@@ -81,12 +81,3 @@
 .horoscope-empty-art__moon { fill: var(--surface); stroke: var(--ink); stroke-width: var(--border-width-medium); stroke-linejoin: round; }
 .horoscope-empty-art__star { fill: var(--accent); }
 .horoscope-empty-art__dot { fill: var(--muted); }
-.horoscope-page .horoscope-location summary { font-family: var(--font-ui); font-size: var(--text-meta-size); line-height: var(--leading-meta); }
-
-/* Date/location controls belong to the reader UI, including expanded states. */
-.horoscope-page .horoscope-location-fields { display: grid; gap: var(--space-4); padding-top: var(--space-4); }
-.horoscope-page .horoscope-location-fields label { display: grid; gap: var(--space-2); min-width: 0; font-family: var(--font-ui); font-size: var(--type-ui-copy-size); font-weight: var(--weight-medium); line-height: var(--leading-placement-ui); }
-.horoscope-page .horoscope-location-fields :is(input, select) { width: 100%; min-width: 0; min-height: var(--button-height); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font-family: var(--font-ui); font-size: var(--type-ui-copy-size); color-scheme: var(--native-control-color-scheme); }
-.horoscope-page .horoscope-location-fields ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.horoscope-page .horoscope-location-fields li button { width: 100%; justify-content: flex-start; text-align: left; }
-.horoscope-page .horoscope-location-fields > button { justify-self: start; }

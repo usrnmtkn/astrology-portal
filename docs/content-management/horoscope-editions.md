@@ -18,14 +18,10 @@ unaffected.
 
 Published-edition links preserve their period, sign and edition ID when a saved
 account finishes reconnecting. They remain readable after the edition ends.
-The reader's empty period view offers current published editions with their exact
-date ranges and reference time zones, preferring the selected zone. A reader
-explicitly chooses another edition; a weekly reading never silently substitutes
-for Today, and another zone's prose is never relabelled as local timing. Available
-edition links preserve the selected sign and exact edition ID. Missing or failed
-discovery also leaves links to Sky and Calendar; failed discovery can be retried. Reader regression coverage includes delayed account
-restoration, reload, archive links, sign switching and empty-period discovery in
-`tests/visual/horoscope-published-navigation.spec.ts`.
+The public page shows the same active edition worldwide, including to signed-out
+visitors. When the period has no published reading, the reader can navigate
+to a prior period. Selecting a different sign stays within the same edition.
+See `tests/visual/horoscope-published-navigation.spec.ts`.
 
 Open **Write → Horoscopes** (`/admin/content#horoscopes`).
 
@@ -191,8 +187,8 @@ The existing generated-content function explicitly packages the Swiss WASM asset
 a specific date performs an exact lookup beyond that list. Generic saves retain the
 existing owner authentication, optimistic version checks and publication ledger.
 
-The public `content-reader` query `{horoscope:{period,at,timeZone}}` filters period, local zone and window
-in storage. A row must be LIVE, serving, without a review hold, complete, and admitted
+The public `content-reader` query `{horoscope:{period,at}}` filters by period and active
+window. Callers such as Calendar can still request an explicit time zone. A row must be LIVE, serving, without a review hold, complete, and admitted
 by the exact publication ledger. The allowlisted public projection includes only
 the edition window and passages. Calculated briefs, signatures, instructions,
 outlines and import originals stay private. Existing same-tab/cross-tab updates and
@@ -318,32 +314,28 @@ generated edition can publish; editorial voice advice remains advisory.
 
 New edition identities include the IANA time zone. Legacy identities remain
 readable and editable. Daily boundaries are local midnight; weeks begin on local
-Monday, and calculated Sun ingress boundaries define seasons. City search resolves
-the time zone, with a manual zone selector when city search is unavailable.
+Monday, and calculated Sun ingress boundaries define seasons. In Content Studio, city search
+resolves the time zone. Editors can also select a time zone manually.
 These are geocentric rising-sign forecasts, so coordinates do not substitute for
 a natal chart or change the whole-sign house count.
 
-The reader initially uses the app’s saved location, or the device time zone when
-there is no saved location. Horoscope location changes persist independently and
-refresh the reading without replacing Sky coordinates with a time-zone-only
-selection. The primary lookup requests published editions for that zone. When uncovered,
-optional discovery queries current editions across zones through the existing
-public reader contract. Only complete, publication-eligible editions appear;
-conflicting editions for the same period and zone are omitted. Choices show the
-original dates and zone and open only when selected. The reader's location stays
-visible, with a timing note when the edition uses another zone. No prose or event
-weekday is automatically converted. Publish a local edition for local timing.
+Horoscopes uses the same selection for visitors in every location. If more than
+one zone has an active edition, New York takes priority, followed by the latest
+start time and then the canonical zone name for tied starts. Conflicting editions
+in the selected zone still require editorial resolution. An exact edition link
+opens the published edition it identifies.
 
-**Change → Reset to device time zone** clears the horoscope override and saves an
-explicit device preference, so reloading does not restore the app's saved city.
-Sky's selected coordinates remain unchanged. Selecting a manual time zone clears
-the old city label in the shared location control. The twelve-sign navigation uses
-the existing SVG zodiac assets, with visible names, keyboard access and pressed
+The timing note compares the published zone with the app’s saved current location,
+or the device time zone when no usable location is saved. Changing the city in
+Settings updates the note. Older horoscope-only preferences are ignored.
+Published dates, event weekdays and text stay intact.
+
+The twelve-sign navigation uses the existing SVG zodiac assets, with visible names, keyboard access and pressed
 states, alongside the personal rising/Sun sign shortcuts. These paths are covered
 at mobile/desktop widths in both themes by `horoscope-reader-ux.spec.ts`.
 Equivalent IANA aliases are normalized during calculation and lookup. Studio's
 published-edition link identifies the exact saved edition and sign, including
-past editions; choosing another period returns to current local readings.
+past editions. Choosing another period returns to current readings.
 
 Verification: `scripts/test-horoscope-generation.mts` exercises the actual API
 handlers with isolated storage and a synthetic provider, including billing
@@ -417,9 +409,9 @@ when rising is unavailable. Your rising sign and Your Sun sign buttons select
 passages from the same published edition; the all-sign selector remains available.
 Explicit sign/period URLs take precedence and survive reload and browser history.
 The reader never derives a natal chart or changes published prose when switching.
-Local-day selection follows the chosen city/time zone, including DST and fractional
-offsets. It rechecks at the next local date boundary even without a published
-edition, and at an earlier seasonal edition boundary. Exact archive links keep
+Published windows determine when readings change. The reader checks again at
+the edition boundary and at New York and local midnight, even if no edition
+is available yet. Exact archive links keep
 their published date. The existing focus/online/periodic refresh remains active.
 
 Verification: `test-horoscope-generation.mts` checks complete daily and weekly

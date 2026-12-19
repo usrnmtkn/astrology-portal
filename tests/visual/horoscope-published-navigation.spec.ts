@@ -16,7 +16,7 @@ async function seed(page:Page,theme='light',authenticated=true){
   localStorage.setItem('tldrastro:userProfile',JSON.stringify(profile));
   localStorage.setItem('tldrastro:portalMode','profile');
   localStorage.setItem('tldrastro:theme',theme);
-  if(!localStorage.getItem('tldrastro:horoscopeLocation'))localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));
+  if(!localStorage.getItem('tldrastro:selectedLocation'))localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));
   if(authenticated)localStorage.setItem(authKey,JSON.stringify({user,access_token:'synthetic-token',refresh_token:'synthetic-refresh',token_type:'bearer',expires_at:4102444800}));
  },{profile,user,authKey,theme,authenticated});
  await page.route('**/rest/v1/**',route=>route.fulfill({json:[]}));
@@ -56,7 +56,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
  });
 }
 
-test('Empty reading stays in its period and zone, recovers from errors and navigates to a published prior day',async({page})=>{
+test('Empty reading stays in its period, recovers from errors and navigates to a published prior day',async({page})=>{
  await seed(page,'light',false);
  const daily=emptyHoroscopeEdition({period:'daily',audience:'rising',timeZone:'America/New_York',startsAt:'2026-09-26T04:00:00.000Z',endsAt:'2026-09-27T04:00:00.000Z'});
  daily.passages=daily.passages.map(p=>({...p,headline:`${p.sign} daily fixture`,body:`Prior ${p.sign} opening.\n\nPrior ${p.sign} ending.`}));
@@ -66,7 +66,7 @@ test('Empty reading stays in its period and zone, recovers from errors and navig
   const q=route.request().postDataJSON();if(q.horoscope)queries.push(q.horoscope);
   if(fail&&q.horoscope)return route.fulfill({status:503,json:{error:'Fixture unavailable'}});
   const h=q.horoscope;
-  const matches=h?.period==='daily'&&h.timeZone==='America/New_York'&&Date.parse(h.at)>=Date.parse(daily.window.startsAt)&&Date.parse(h.at)<Date.parse(daily.window.endsAt);
+  const matches=h?.period==='daily'&&!h.timeZone&&Date.parse(h.at)>=Date.parse(daily.window.startsAt)&&Date.parse(h.at)<Date.parse(daily.window.endsAt);
   return route.fulfill({json:{schema:READER_ROW_SCHEMA,rows:matches?[dailyRow]:[],publications:[],nextCursor:null}});
  });
  await page.goto('/#horoscopes');
@@ -75,15 +75,16 @@ test('Empty reading stays in its period and zone, recovers from errors and navig
  await expect(page.getByRole('button',{name:'Daily',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(empty.locator('p')).toHaveCount(1);await expect(empty.getByRole('link')).toHaveCount(0);
  await expect(page.getByRole('button',{name:/Read.*horoscope/})).toHaveCount(0);
- expect(queries.every(q=>['daily','seasonal'].includes(q.period)&&q.timeZone==='America/New_York')).toBe(true);
+ expect(queries.every(q=>['daily','seasonal'].includes(q.period)&&!('timeZone' in q))).toBe(true);
  await page.getByRole('button',{name:/^Previous(?: |$)/}).click();
  await expect(page.getByRole('article')).toContainText('Prior gemini opening.');await expect(page.getByRole('article')).toContainText('Prior gemini ending.');
  await page.reload();await expect(page.getByRole('article')).toContainText('Prior gemini ending.');
  await page.getByRole('button',{name:/^Next(?: |$)/}).click();await expect(empty).toBeVisible();
- await page.locator('.horoscope-location summary').click();
- await page.getByLabel('Horoscope time zone',{exact:true}).selectOption('Australia/Sydney');
- await expect(empty).toContainText('Australia/Sydney');await expect(page.getByRole('article')).toHaveCount(0);
- await page.reload();await expect(empty).toContainText('Australia/Sydney');
+ await page.evaluate(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'Sydney',latitude:-33.87,longitude:151.21,timeZone:'Australia/Sydney'})));
+ await page.reload();
+ await expect(empty).toContainText('daily horoscopes haven’t been published yet.');
+ await expect(empty).not.toContainText('Australia/Sydney');
+ await expect(page.getByRole('article')).toHaveCount(0);
  fail=true;await page.reload();await expect(page.getByRole('alert')).toContainText('could not load');
  fail=false;await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(empty).toContainText('haven’t been published');
 });

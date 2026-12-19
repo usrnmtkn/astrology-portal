@@ -18,7 +18,7 @@ for(const [width,theme] of [[390,'dark'],[1440,'light']] as const)test(`AI sign 
  const initial={id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',content_key:draft.contentKey,status:'DRAFT',surface:'sky',mode:'article',lane:'reference',review_state:'owner-review-required',event_type:draft.eventType,block_type:'sky_article',headline:draft.headline,summary:draft.summary,body:draft.body,sections:draft.sections,source_snapshot:draft.sourceSnapshot,updated_at:'2026-10-30T12:00:00Z'};
  const store=await studioApiStore([initial]);let calls=0,previews=0;
  await page.setViewportSize({width,height:1000});await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme)},theme);
- await routeStudioInventoryApi(page,{call:store.call,actualDocumentRoute:true});
+ const drainInventory=await routeStudioInventoryApi(page,{call:store.call,actualDocumentRoute:true});
  const generated='Synthetic generated opening.\n\nSynthetic generated complete final sentence.';
  await page.route('**/api/admin/sky-article-template-slots',async route=>{
   const body=route.request().postDataJSON();expect(body.writeupHoroscope.sign).toBe('gemini');expect(body.writeupHoroscope.currentText).toBe(readings[2].body);
@@ -49,7 +49,11 @@ for(const [width,theme] of [[390,'dark'],[1440,'light']] as const)test(`AI sign 
   let saved=(await store.call({method:'rows'})).find((r:any)=>r.id===initial.id);expect(saved.status).toBe('DRAFT');expect(saved.body).toBe(initial.body);expect(saved.sections.skyArticleEdition.writeupHoroscopes).toEqual(readings.map(p=>p.sign==='gemini'?{...p,body:generated}:p));
   await panel.getByRole('button',{name:'Approve & publish',exact:true}).click();await expect(panel.getByText('Article published with the selected publication date.',{exact:true})).toBeVisible();
   saved=(await store.call({method:'rows'})).find((r:any)=>r.id===initial.id);expect(saved.status).toBe('LIVE');expect(calls).toBe(2);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- }finally{store.close();}
+ }finally{
+  // Publishing starts an inventory refresh. Finish its requests before
+  // shutting down the isolated API server.
+  try{await page.close();await drainInventory();}finally{store.close();}
+ }
 });
 
 for (const width of [1440, 390]) for (const theme of ['light', 'dark']) {
