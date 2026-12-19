@@ -38,7 +38,8 @@ for(const [zone,width,theme] of [
     await expect(article).toContainText(`The complete ${month} New York fixture ends here.`);
     expect(await article.locator('.horoscope-prose').textContent()).toBe(monthlyTimeZoneFixtures().find(row=>row.headline===`${month} New York`)!.sections.horoscopeEdition.passages[0].body);
     await expect(page.locator('.horoscope-timing-note')).toContainText('Dates and timing in this reading use America/New York.');
-    await expect(page.locator('.horoscope-location summary')).toContainText(deviceZone.replaceAll('_',' '));
+    await expect(page.locator('.horoscope-timing-note')).toContainText(deviceZone.replaceAll('_',' '));
+    await expect(page.locator('.horoscope-location')).toHaveCount(0);
    };
    await assertReading('October');
    await expect(page.locator('.horoscope-edition-next')).toBeDisabled();
@@ -51,11 +52,11 @@ for(const [zone,width,theme] of [
    await page.locator('.horoscope-edition-next').click();await assertReading('October');
    await page.reload();await assertReading('October');
    await page.getByRole('button',{name:'Current reading',exact:true}).click();await assertReading('October');
-   await page.locator('.horoscope-location summary').click();
-   await page.getByLabel('Horoscope time zone',{exact:true}).selectOption('America/New_York');
+   await page.evaluate(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'})));
+   await page.reload();
    await expect(article).toContainText('The complete October New York fixture ends here.');
    await expect(page.locator('.horoscope-timing-note')).toHaveCount(0);
-   await page.getByRole('button',{name:'Reset to device time zone',exact:true}).click();await assertReading('October');
+   await page.evaluate(()=>localStorage.removeItem('tldrastro:selectedLocation'));
    await page.reload();await assertReading('October');
    failed=true;await page.reload();await expect(page.getByRole('alert')).toContainText('could not load');
    failed=false;await page.getByRole('button',{name:'Try again',exact:true}).click();await assertReading('October');

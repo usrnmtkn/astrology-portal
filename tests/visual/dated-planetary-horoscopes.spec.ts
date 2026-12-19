@@ -21,7 +21,7 @@ for(const width of [390,1440])for(const theme of ['light','dark'])test(`Dated pl
       const result=await api.call({method:'POST',url:'/api/content-reader',body:route.request().postDataJSON()});await route.fulfill({status:result.status,json:result.payload});
     });
     await page.route('**/api/sky?**',async route=>{const response={statusCode:200,setHeader(){},end(text:string){void route.fulfill({status:this.statusCode,contentType:'application/json',body:text});}};await skyHandler({method:'GET',url:route.request().url()} as IncomingMessage,response as unknown as ServerResponse);});
-    await page.addInitScript(theme=>{localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:pageAnimations','off');localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},theme);
+    await page.addInitScript(theme=>{localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:pageAnimations','off');localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},theme);
     const url='/?date=2026-11-05#horoscopes?period=monthly&sign=aries&view=planets&planet=mercury&placement=scorpio';
     await page.goto(url);
     const article=page.getByRole('article',{name:'Mercury in Scorpio horoscope',exact:true});

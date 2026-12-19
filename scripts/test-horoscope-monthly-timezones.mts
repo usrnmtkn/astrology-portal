@@ -14,7 +14,7 @@ rows.push(
 );
 for(const row of rows)store.rows.set(row.id,structuredClone(row));
 const before=structuredClone([...store.rows.values()]);
-const read=async(timeZone:string,at='2026-10-29T16:00:00.000Z',period:HoroscopePeriod='monthly')=>{
+const read=async(timeZone:string|undefined,at='2026-10-29T16:00:00.000Z',period:HoroscopePeriod='monthly')=>{
  const response=await readerRouteResponse('/api/content-reader',{method:'POST',body:JSON.stringify({horoscope:{period,timeZone,at}})});
  assert.equal(response.status,200);return response.json();
 };
@@ -47,6 +47,9 @@ store.rows.set(local.id,local);
 let result=await read('America/Los_Angeles');
 assert.equal(result.rows.length,2,'The real API returns the eligible local and New York candidates');
 assert.deepEqual(horoscopeEditionAt(result.rows,'monthly','2026-10-29T16:00:00.000Z','US/Pacific'),local.sections.horoscopeEdition,'Local publication retains priority');
+const at='2026-10-29T16:00:00.000Z';
+const worldwide=await read(undefined);
+assert.deepEqual(worldwide.rows.map((row:{id:string})=>row.id).sort(),[rows[1].id,local.id].sort(),'The public lookup returns both eligible zones');
 const duplicate=monthlyTimeZoneFixture(9,'monthly','America/Los_Angeles','2026-10-01T08:00:00.000Z','2026-11-01T08:00:00.000Z','Overlapping local');
 store.rows.set(duplicate.id,duplicate);
 result=await read('America/Los_Angeles');
@@ -62,6 +65,7 @@ const overlappingNewYork=monthlyTimeZoneFixture(11,'monthly','America/New_York',
 store.rows.set(overlappingNewYork.id,overlappingNewYork);
 result=await read('Asia/Tokyo');
 assert.throws(()=>horoscopeEditionAt(result.rows,'monthly','2026-10-29T16:00:00.000Z','Asia/Tokyo'),/More than one/);
+assert.throws(()=>horoscopeEditionAt(result.rows,'monthly',at),/More than one/);
 store.rows.delete(overlappingNewYork.id);
 for(const status of ['DRAFT','ARCHIVED']){
  store.rows.set(rows[1].id,{...rows[1],status});
@@ -75,7 +79,10 @@ for(const [period,start,end] of [
 ] as const){
  const row=monthlyTimeZoneFixture(10,period,'America/New_York',start,end,period);
  store.rows.set(row.id,row);
- assert.equal((await read('Asia/Tokyo',undefined,period)).rows.length,0,`${period} keeps its local-only selection`);
+ const global=await read(undefined,at,period);
+ assert.deepEqual(horoscopeEditionAt(global.rows,period,at),row.sections.horoscopeEdition,`${period} is available without a location or account`);
+ assert.equal((await read(undefined,end,period)).rows.length,0,'The public reader never extends an expired edition');
+ assert.equal((await read('Asia/Tokyo',undefined,period)).rows.length,0,`${period} explicit zone filters still apply`);
  const exact=await read('America/New_York',undefined,period);
  assert.deepEqual(horoscopeEditionAt(exact.rows,period,'2026-10-29T16:00:00.000Z','America/New_York'),row.sections.horoscopeEdition);
  assert.equal(horoscopeEditionAt(exact.rows,period,'2026-10-29T16:00:00.000Z','Asia/Tokyo'),null);
@@ -85,6 +92,7 @@ store.rows.clear();
 const tokyo=monthlyTimeZoneFixture(12,'monthly','Asia/Tokyo','2026-09-30T15:00:00.000Z','2026-10-31T15:00:00.000Z','Tokyo');
 store.rows.set(tokyo.id,tokyo);
 assert.equal((await read('Europe/London')).rows.length,0,'No arbitrary third-zone fallback when New York is unavailable');
+assert.deepEqual(horoscopeEditionAt((await read(undefined)).rows,'monthly',at),tokyo.sections.horoscopeEdition);
 const invalid=await readerRouteResponse('/api/content-reader',{method:'POST',body:JSON.stringify({horoscope:{period:'monthly',timeZone:'invalid/timezone',at:'2026-10-29T16:00:00.000Z'}})});
 assert.equal(invalid.status,400);
-console.log(`PASS monthly global reading: ${zones.length} time zones, actual reader API, exact saved copy, local priority, publication/privacy gates, overlap refusal, DST/leap/year boundaries and other-period isolation`);
+console.log(`PASS worldwide horoscope editions and scoped monthly lookup: ${zones.length} time zones, actual reader API, exact saved copy, local priority, publication/privacy gates, overlap refusal, DST/leap/year boundaries and explicit zone isolation`);
