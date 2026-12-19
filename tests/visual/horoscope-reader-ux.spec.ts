@@ -90,5 +90,11 @@ test('Worldwide selection is independent of visitor, row order and overlapping z
  const overlap=monthlyTimeZoneFixture(5,'daily','America/New_York','2026-10-29T05:00:00.000Z','2026-10-30T05:00:00.000Z','Overlapping');
  rows=[la,ny,overlap];
  await page.reload();
- await expect(page.getByRole('alert')).toContainText('More than one horoscope edition');
+ // The resolver rejects conflicting editions. The public error boundary keeps
+ // the internal reason private and offers a retry once the conflict is gone.
+ await expect(page.getByRole('alert')).toContainText("Today's horoscope could not load.");
+ await expect(page.getByRole('article')).toHaveCount(0);
+ rows=[ny];
+ await page.getByRole('button',{name:'Try again',exact:true}).click();
+ await expect(page.getByRole('article')).toContainText('The complete New York fixture ends here.');
 });
