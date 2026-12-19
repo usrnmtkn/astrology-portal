@@ -21,7 +21,7 @@ async function monthlyFixture(page:Page,width:number,theme:string,advanceTimers=
    const time=new Date('2026-10-10T12:00:00Z');
    if(advanceTimers)await page.clock.install({time});
    else await page.clock.setFixedTime(time);
-   await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme);localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));if(!localStorage.getItem('tldrastro:horoscopeLocation'))localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},theme);
+   await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme);localStorage.setItem('tldrastro:theme',theme);if(!localStorage.getItem('tldrastro:selectedLocation'))localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},theme);
    const reader={mode:'normal',release:()=>{},hold:false};
    await routeStudioInventoryApi(page,{call,answer:async(route,url)=>{
     if(url.pathname==='/api/calendar'){await route.fulfill({json:{ok:true,calendar}});return true;}
@@ -245,7 +245,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    // reader's current month and preferred time zone differ.
    await page.goto('/?date=2026-10-10#calendar?view=month&date=2026-10-10');
    await expect(readMore).toHaveAttribute('href',`/#horoscopes?period=monthly&edition=${saved.id}`);
-   await page.evaluate(()=>localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'Selected time zone',latitude:0,longitude:0,timeZone:'Asia/Tokyo'})));
+   await page.evaluate(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'Tokyo',latitude:35.68,longitude:139.76,timeZone:'Asia/Tokyo'})));
    await page.reload();
    await readMore.click();
    await expect(overview).toContainText('You can read the exact monthly fixture opening.');

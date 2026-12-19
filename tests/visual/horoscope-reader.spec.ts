@@ -5,7 +5,8 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {routeStudioInventoryApi} from '../helpers/studio-inventory-route';
 import {HOROSCOPE_SIGNS,emptyHoroscopeEdition,horoscopeEditionKey,horoscopeEditionBody} from '../../apps/web/src/content/horoscopeEditions.mjs';
-import {READER_ROW_SCHEMA} from '../../apps/web/src/content/readerRowSchema.mjs';
+import {monthlyTimeZoneFixture} from '../helpers/monthly-timezone-fixture.mts';
+import {readerResponse} from '../helpers/reader-response';
 
 // The complete edition journey repeatedly returns the actual saved writing
 // evidence. Playwright duplicates those large routed bodies into its action
@@ -13,21 +14,26 @@ import {READER_ROW_SCHEMA} from '../../apps/web/src/content/readerRowSchema.mjs'
 // Retain the stage/failure screenshots and every handler and browser assertion.
 test.use({trace:'off'});
 
-test('New reader uses device time zone and saves a manual override',async({browser,baseURL})=>{
+test('Reader without a saved city uses the device time zone and ignores old overrides',async({browser,baseURL})=>{
  const context=await browser.newContext({baseURL,timezoneId:'Asia/Kathmandu'});
  try {
-  const page=await context.newPage();const zones:string[]=[];
-  await page.route('**/api/content-reader',route=>{const zone=route.request().postDataJSON()?.horoscope?.timeZone;if(zone)zones.push(zone);return route.fulfill({json:{schema:READER_ROW_SCHEMA,rows:[],publications:[],nextCursor:null}});});
+  const page=await context.newPage();
+  await page.clock.setFixedTime(new Date('2026-10-29T16:00:00Z'));
+  const daily=monthlyTimeZoneFixture(1,'daily','America/New_York','2026-10-29T04:00:00.000Z','2026-10-30T04:00:00.000Z','Worldwide daily');
+  await page.route('**/api/content-reader',route=>{
+   const query=route.request().postDataJSON().horoscope;
+   const matches=query?.period==='daily'&&!query.timeZone;
+   return route.fulfill({json:readerResponse(matches?[daily]:[])});
+  });
   await page.goto('/#horoscopes?period=daily');
-  await expect(page.locator('.horoscope-location summary')).toContainText('Device time zone');
   const detected=await page.evaluate(()=>Intl.DateTimeFormat().resolvedOptions().timeZone);
-  await expect(page.getByRole('status')).toContainText(detected.replaceAll('_',' '));
-  expect(zones).toContain(detected);
-  await page.locator('.horoscope-location summary').click();
-  await page.getByLabel('Horoscope time zone',{exact:true}).selectOption('Pacific/Honolulu');
-  await expect(page.getByRole('status')).toContainText('Pacific/Honolulu');
+  await expect(page.locator('.horoscope-timing-note')).toContainText(detected.replaceAll('_',' '));
+  await expect(page.getByRole('article')).toContainText('The complete Worldwide daily fixture opens here.');
+  await expect(page.locator('.horoscope-location')).toHaveCount(0);
+  await page.evaluate(()=>localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'Selected time zone',latitude:0,longitude:0,timeZone:'Pacific/Honolulu'})));
   await page.reload();
-  await expect(page.locator('.horoscope-location summary')).toContainText('Pacific/Honolulu');
+  await expect(page.locator('.horoscope-timing-note')).toContainText(detected.replaceAll('_',' '));
+  await expect(page.getByRole('article')).toContainText('The complete Worldwide daily fixture ends here.');
   expect(await page.evaluate(()=>localStorage.getItem('tldrastro:selectedLocation'))).toBeNull();
  }finally{await context.close();}
 });
@@ -49,7 +55,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
    // Keep the selected historical date while time advances normally: a frozen
    // Date.now prevents the editor's elapsed-time progress refresh from running.
    await page.clock.install({time:new Date('2026-09-24T16:00:00Z')});
-   await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme);localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'Tokyo',latitude:35.68,longitude:139.76,timeZone:'Asia/Tokyo'}));},theme);
+   await page.addInitScript(theme=>{localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture');localStorage.setItem('tldrastro:studio-theme',theme);localStorage.setItem('tldrastro:theme',theme);if(!localStorage.getItem('tldrastro:selectedLocation'))localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'Tokyo',latitude:35.68,longitude:139.76,timeZone:'Asia/Tokyo'}));},theme);
    let injectConflict=width===390&&theme==='light', failPrepare=injectConflict, failNextSave=false;
    const newerOutline='A newer writing outline from another editor. Stay with the calculated temporary emphasis and its house.';
    await routeStudioInventoryApi(page,{call:async message=>{if(failNextSave&&message.method==='PATCH'&&(message.body as any)?.sections){failNextSave=false;return {status:503,payload:{ok:false,error:'Fixture save unavailable.'}};}return call(message);},answer:async(route,url)=>{if(url.pathname==='/api/admin/horoscope-writing'){
@@ -272,11 +278,13 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
     await expect(page.getByRole('article')).toContainText(`Fixture ${period} opening.`);
     await expect(page.getByRole('article')).toContainText(`Fixture ${period} complete ending.`);
    }
-   await page.locator('.horoscope-location summary').click();
-   await page.getByLabel('Horoscope time zone',{exact:true}).selectOption('Pacific/Honolulu');
-   await expect(page.locator('.horoscope-page').getByRole('status')).toContainText('Pacific/Honolulu');
-   await page.reload();await expect(page.locator('.horoscope-location summary')).toContainText('Pacific/Honolulu');
-   await page.locator('.horoscope-location summary').click();await page.getByLabel('Horoscope time zone',{exact:true}).selectOption('Asia/Tokyo');
+   await expect(page.locator('.horoscope-location')).toHaveCount(0);
+   await page.evaluate(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'Honolulu',latitude:21.31,longitude:-157.86,timeZone:'Pacific/Honolulu'})));
+   await page.reload();
+   await expect(page.getByRole('article')).toContainText('Fixture seasonal complete ending.');
+   await expect(page.locator('.horoscope-timing-note')).toContainText('Pacific/Honolulu');
+   await page.evaluate(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'Tokyo',latitude:35.68,longitude:139.76,timeZone:'Asia/Tokyo'})));
+   await page.reload();
    await expect(page.getByRole('article')).toContainText('Fixture seasonal complete ending.');
    await page.route('**/api/content-reader',route=>route.fulfill({status:503,json:{error:'fixture outage'}}));
    await page.reload();await expect(page.getByRole('alert')).toContainText('could not load');

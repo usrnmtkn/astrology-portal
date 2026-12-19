@@ -15,7 +15,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
  test(`Rising default and Sun shortcut preserve complete daily and weekly readings ${width} ${theme}`,async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.setViewportSize({width,height:1000});await page.clock.setFixedTime(new Date('2026-09-27T16:00:00Z'));
-  await page.addInitScript(({profile,theme})=>{localStorage.setItem('tldrastro:userProfile',JSON.stringify(profile));localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},{profile:fixtureProfile,theme});
+  await page.addInitScript(({profile,theme})=>{localStorage.setItem('tldrastro:userProfile',JSON.stringify(profile));localStorage.setItem('tldrastro:theme',theme);localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'}));},{profile:fixtureProfile,theme});
   let empty=false;const requests:any[]=[];
   await page.route('**/api/content-reader',route=>{const query=route.request().postDataJSON();if(query.horoscope)requests.push(query.horoscope);return route.fulfill({json:{schema:READER_ROW_SCHEMA,rows:empty?[]:query.horoscope?.period==='daily'?[daily]:query.horoscope?.period==='weekly'?[weekly]:[],publications:[],nextCursor:null}});});
   await page.goto('/#horoscopes');
@@ -61,20 +61,20 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
 }
 
 for(const initiallyEmpty of [false,true])test(`Local midnight refresh with ${initiallyEmpty?'missing':'published'} edition`,async({browser,baseURL})=>{
- // Browser and selected city deliberately disagree about which day it is.
+ // Neither the device nor the saved city is in the publisher's time zone.
  const context=await browser.newContext({baseURL,timezoneId:'Asia/Tokyo'});
  try {
   const page=await context.newPage();await page.clock.install({time:new Date('2026-09-28T03:59:00.000Z')});
-  await page.addInitScript(()=>localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'})));
+  await page.addInitScript(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'London',latitude:51.51,longitude:-0.13,timeZone:'Europe/London'})));
   const next=row('daily','2026-09-28T04:00:00.000Z','2026-09-29T04:00:00.000Z');const queries:any[]=[];
   await page.route('**/api/content-reader',route=>{const query=route.request().postDataJSON();if(query.horoscope)queries.push(query.horoscope);const rows=query.horoscope?(query.horoscope.at>='2026-09-28T04:00:00.000Z'?[next]:initiallyEmpty?[]:[daily]):query.ids?[daily]:[];return route.fulfill({json:{schema:READER_ROW_SCHEMA,rows,publications:[],nextCursor:null}});});
   await page.goto('/#horoscopes?period=daily&sign=gemini');
   if(initiallyEmpty)await expect(page.getByRole('status')).toContainText('haven’t been published');else await expect(page.locator('.horoscope-reading-date')).toHaveText('September 27');
   await page.clock.fastForward(61_000);
   await expect(page.locator('.horoscope-reading-date')).toHaveText('September 28');
-  expect(queries.at(-1).timeZone).toBe('America/New_York');
+  expect(queries.every(query=>!('timeZone' in query))).toBe(true);
   expect(queries.at(-1).at>='2026-09-28T04:00:00.000Z').toBe(true);
-  expect(queries.filter(query=>query.timeZone).length).toBeLessThan(5);
+  expect(queries.filter(query=>query.period==='daily').length).toBeLessThan(5);
   // An archive link keeps its exact date across midnight.
   await page.goto(`/#horoscopes?period=daily&sign=gemini&edition=${daily.id}`);
   await expect(page.locator('.horoscope-reading-date')).toHaveText('September 27');
@@ -86,7 +86,7 @@ for(const initiallyEmpty of [false,true])test(`Local midnight refresh with ${ini
 test('Missing rising sign falls back to the saved Sun; an explicit URL still wins',async({page})=>{
  await page.addInitScript(profile=>localStorage.setItem('tldrastro:userProfile',JSON.stringify({...profile,rising:''})),fixtureProfile);
  await page.clock.setFixedTime(new Date('2026-09-27T16:00:00Z'));
- await page.addInitScript(()=>localStorage.setItem('tldrastro:horoscopeLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'})));
+ await page.addInitScript(()=>localStorage.setItem('tldrastro:selectedLocation',JSON.stringify({label:'New York',latitude:40.7,longitude:-74,timeZone:'America/New_York'})));
  await page.route('**/api/content-reader',route=>route.fulfill({json:{schema:READER_ROW_SCHEMA,rows:route.request().postDataJSON().horoscope?.period==='weekly'?[weekly]:[daily],publications:[],nextCursor:null}}));
  await page.goto('/#horoscopes');
  await expect(page.getByRole('button',{name:'Aquarius & Aquarius Rising',exact:true})).toHaveAttribute('aria-pressed','true');

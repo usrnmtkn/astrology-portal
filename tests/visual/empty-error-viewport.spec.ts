@@ -98,17 +98,7 @@ for (const width of [360, 768, 1440]) for (const theme of ['light', 'dark']) for
     if (scenario.action === 'details') await state.getByText('Error details', { exact: true }).click();
     await assertContained(page, state);
     await auditReaderScreen(page,info,'initial-state');
-    if(scenario.name==='Horoscopes empty') {
-      await page.locator('.horoscope-location > summary').click();
-      for(const control of await page.locator('.horoscope-location-fields input, .horoscope-location-fields select').all()) {
-        await expect(control).toHaveCSS('font-family',/system-ui/);await expect(control).toHaveCSS('font-size','15px');
-        await expect(control).toHaveCSS('border-top-style','none');
-        expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      }
-      await auditReaderScreen(page,info,'expanded-horoscope-location');
-      await page.getByRole('button',{name:'Reset to device time zone',exact:true}).click();
-      await page.locator('.horoscope-location > summary').click();
-    }
+    if(scenario.name==='Horoscopes empty') await expect(page.locator('.horoscope-location')).toHaveCount(0);
     if(scenario.failure==='signed-out') {
       for(const action of ['Log in','Create an account']) {
         const button=state.getByRole('button',{name:action,exact:true});
