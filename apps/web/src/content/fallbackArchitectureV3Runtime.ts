@@ -254,6 +254,12 @@ const snapshotBundle: FallbackArchitectureV3Bundle = {
 };
 
 function isReaderEligible(row: { contentKey: string; review_status?: ReviewStatus | null; [key: string]: unknown }) {
+  // An older dashboard copy can arrive after the Calendar bundle. It must
+  // not restore the outgoing sign or replace a timed reading with an untimed one.
+  if (row.contentKey === "fallback-hook/moon-void") {
+    const body = String(row.body_you ?? "");
+    if (body.includes("{{signTitle}}") || !body.includes("{{nextSignTitle}}") || !body.includes("{{nextMoonSignEntryTime}}")) return false;
+  }
   return isGovernedReaderEligible(row);
 }
 

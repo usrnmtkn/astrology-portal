@@ -141,7 +141,7 @@ const signs = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "
 const calendarCases = signs.flatMap(sign => [
   ...["new-moon", "waxing-crescent", "first-quarter", "waxing-gibbous", "full-moon", "disseminating", "last-quarter", "balsamic"].map(phase => ["renderCalendarPhase", { phase, sign }]),
   ...[1, 2, 3, 4].map(variant => ["renderWeeklyMoon", { sign, variant }]),
-  ...signs.map(nextSign => ["renderVoidOfCourse", { sign, nextSign }]),
+  ...signs.map(nextSign => ["renderVoidOfCourse", { sign, nextSign, nextMoonSignEntryTime: "3:29 PM" }]),
   ...["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "chiron", "north-node", "south-node"].map(planet => ["renderSkyPlacement", { ...skyPlacementFacts, planet, sign, surface: "calendar" }]),
   ...["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "chiron"].map(planet => ["renderTransitRetro", { planet, sign, format: "card", window: "fixture window" }]),
   ...["new-moon", "full-moon"].map(kind => ["renderLunationMacro", { kind, sign, dateLine: "fixture date" }])
@@ -152,6 +152,18 @@ function calendarResults() {
     catch (error) { assert.match(error.message, /SOURCE_GAP/); return { sourceGap: error.message }; }
   });
 }
+const voidFacts = { sign: "aries", nextSign: "taurus", nextMoonSignEntryTime: "3:29 PM" };
+const voidReading = () => runtime.transitSynastryFallbackRendererV3.renderVoidOfCourse(voidFacts).body;
+const installVoidTemplate = body_you => runtime.installFallbackArchitectureV3Bundle({
+  transitLib: { authoredCards: [] }, templatesFile: { templates: [] },
+  rowsFile: { vocabularyRows: [], hookRows: [{ contentKey: "fallback-hook/moon-void", review_status: "approved", body_you }] }
+});
+assert.equal(voidReading(), "Moon in VOC until it enters Taurus at 3:29 PM.");
+installVoidTemplate("Legacy {{signTitle}} to {{nextSignTitle}}.");
+assert.equal(voidReading(), "Moon in VOC until it enters Taurus at 3:29 PM.");
+installVoidTemplate("Fixture {{nextSignTitle}} at {{nextMoonSignEntryTime}}.");
+assert.equal(voidReading(), "Fixture Taurus at 3:29 PM.");
+runtime.installFallbackArchitectureV3Bundle(null);
 const calendarBefore = calendarResults();
 assert.ok(calendarBefore.filter(result => result.body).length > 300, "Exercise complete rendered prose, not only source gaps");
 

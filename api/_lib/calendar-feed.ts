@@ -116,6 +116,7 @@ export function subscriptionIdentity(id: string) {
   });
 }
 
+const voidCopyModified = "2026-12-19T16:50:00Z";
 const factsModified = "2026-12-16T18:00:00Z";
 export async function buildCalendarFeedEntries(options: CalendarSubscriptionOptions, origin: string, now = new Date(), onlyId?: string): Promise<FeedEntry[]> {
   const dailyDate = onlyId?.startsWith("daily-") ? onlyId.slice(6) : null;
@@ -172,7 +173,7 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
     return { readingId: onlyId ?? event.id, uid: `astro-${createHash("sha256").update(stableId).digest("hex")}@tldrastro`, title: event.title,
       description: text?.body ?? reader.eventBody(event, options.timeZone, allFacts), start: event.startsAt, end: event.endsAt && event.endsAt > event.startsAt ? event.endsAt : new Date(Date.parse(event.startsAt) + 60000).toISOString(),
       allDay: false, category: eventFeedCategory(event), url: calendarReadingUrl(origin, event.dateKey, event.id, options.timeZone),
-      ...version(text?.updatedAt) };
+      ...version(event.type === "void" ? voidCopyModified : text?.updatedAt) };
   });
   if (planningLocation) {
     const from = dailyDate ?? firstDate;
@@ -194,7 +195,8 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
           event => reader.eventBody(event, options.timeZone, allFacts), allFacts) : undefined,
         description: calendarActivityBody(readings, options.timeZone, hours),
         start: date, end: shiftCalendarDate(date, 1), allDay: true, category: "daily-guidance",
-        url: calendarReadingUrl(origin, date, id, options.timeZone, planningLocation), ...version()
+        url: calendarReadingUrl(origin, date, id, options.timeZone, planningLocation),
+        ...version(readings.some(reading => reading.event.id.startsWith("void-")) ? voidCopyModified : undefined)
       });
     }
   }

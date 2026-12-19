@@ -230,11 +230,15 @@ try {
     && !(Date.parse(period.startsAt!) <= Date.parse(`${day.dateKey}T16:00:00Z`) && Date.parse(period.until!) > Date.parse(`${day.dateKey}T16:00:00Z`))
   )), "Windows that do not include local noon remain visible");
   const voidEntries = allEntries.filter(entry => entry.includes("CATEGORIES:void-moons"));
+  for (const entry of voidEntries) {
+    assert.match(entry, /DESCRIPTION:Moon in VOC until it enters [A-Z][a-z]+ at \d{1,2}:\d{2} [AP]M\./u);
+  }
   const voidUids = voidEntries.map(entry => entry.match(/\r\nUID:([^\r]+)/u)?.[1]);
   assert(voidUids.length > 200 && voidUids.every(Boolean));
   assert.equal(new Set(voidUids).size, voidUids.length, "A physical window has one UID even at a year boundary");
   const toIcsTime = (iso: string) => iso.replace(/[-:]/gu, "").replace(/\.\d{3}Z$/u, "Z");
-  for (const period of periods) {
+  const voidReadings = ["Moon in VOC until it enters Virgo at 6:18 AM.", "Moon in VOC until it enters Libra at 10:19 AM."];
+  for (const [index, period] of periods.entries()) {
     assert(period.eventId && period.startsAt && period.until);
     const entry = voidEntries.find(value => value.includes(`event=${encodeURIComponent(period.eventId!)}`));
     assert(entry?.includes(`DTSTART:${toIcsTime(period.startsAt)}\r\n`));
@@ -244,7 +248,8 @@ try {
     const reading = linked.json().reading;
     assert.equal(reading.start, period.startsAt);
     assert.equal(reading.end, period.until);
-    assert(reading.body.length > 0 && entry.includes(escapeCalendarText(reading.body)));
+    assert.equal(reading.body, voidReadings[index]);
+    assert(entry.includes(escapeCalendarText(reading.body)));
     assert(!linked.body.includes(allSub.token));
   }
   for (const event of events2027) {

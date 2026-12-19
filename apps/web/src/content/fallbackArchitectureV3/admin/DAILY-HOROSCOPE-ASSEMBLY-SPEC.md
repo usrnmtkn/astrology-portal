@@ -79,7 +79,7 @@ Headliner gate (baseline section 9): any Saturn-through-Pluto transit at orb <= 
 ## 7. Calendar strip
 
 - Every day: `renderCalendarPhase({ phase, sign })`.
-- Void-of-course Moon periods overlapping waking hours (local 07:00-23:00): append `renderVoidOfCourse({ sign, nextSign })`. Skip voids that live entirely overnight.
+- Void-of-course Moon periods overlapping waking hours (local 07:00-23:00): append `renderVoidOfCourse({ sign, nextSign, nextMoonSignEntryTime })`. Skip voids that live entirely overnight.
 - Monday (or the user's first open of the week, whichever comes first): `renderWeeklyMoon({ sign, variant })` once, at the top of the strip. `variant = (isoWeek % variantCount) + 1`.
 
 ## 8. Behind this forecast
