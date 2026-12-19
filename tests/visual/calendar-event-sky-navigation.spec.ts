@@ -177,7 +177,7 @@ test('Calculated lunar eclipse identity wins over an incompatible reusable headl
   ) }));
   await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
   const day = page.getByLabel('Selected lunar day', { exact: true });
-  await expect(day.getByRole('heading', { level: 2 })).toHaveText(event.title, { timeout: 60000 });
+  await expect(day.getByRole('heading', { level: 2 })).toHaveText(['Full Moon Lunar Eclipse', 'Aries'], { timeout: 60000 });
   await day.getByRole('button', { name: event.title, exact: true }).click();
   await expect(page.locator('#sky-detail-title')).toHaveText(event.title, { timeout: 60000 });
   const glyphs = page.locator('.article-eyebrow__glyphs');
