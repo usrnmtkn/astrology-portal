@@ -1,6 +1,6 @@
 {
   "schema": "tldrastro-approved-serving-projection/v1",
-  "packageVersion": "v3-2026-12-04-synastry-paragraphs",
+  "packageVersion": "v3-2026-12-19-calendar-voc",
   "policy": {
     "eligibleReviewStatuses": [
       "approved",
@@ -18,13 +18,13 @@
     "runtimeFilter": "defense-in-depth"
   },
   "manifest": {
-    "contentHash": "c81964c700d48c7b8b634ed582017957",
+    "contentHash": "9a5ae2240505980841e2d1f62de5d634",
     "keyManifestHash": "9db18966aa21a24241ad8de4133ba6f6",
     "keyCount": 9285
   },
   "lineage": {
     "file": "approved-serving-lineage-v1.json",
-    "sha256": "c664d6236d28b471f93c2152097e0b88ae1721ba7cfbfda3c0c24d950bb41c2c",
+    "sha256": "987e5020d5b12cc21b5d4db1789955701f03b07c227d4472b3303a0cad01ba1d",
     "count": 9826,
     "emissionCount": 9902,
     "exactSourceMatchCount": 7663

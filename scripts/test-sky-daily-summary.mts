@@ -191,12 +191,26 @@ assert.ok(text({...currentMoonFacts, moon: {sign:"Gemini",degree:29}}).includes(
 assert.ok(text({...currentMoonFacts, moon: undefined, event: {name:"New Moon",sign:"Cancer",countdown:"in 3 days"}}).includes("Moon enters Cancer today."));
 const ingressFirst = new Map([["cms/sky-daily-summary/assembly/layout", {contentKey:"cms/sky-daily-summary/assembly/layout",status:"LIVE",body:"{ingressesSentence}\n\n{openingSentence}"}]]) as Parameters<typeof skyDailySummaryParts>[1];
 assert.ok(skyDailySummaryParts(currentMoonFacts,ingressFirst).map(part=>part.text).join("").includes("Moon enters Cancer today."));
-const { renderVoidOfCourse } = await import("../apps/web/src/content/fallbackArchitectureV3/resolver/renderTransitSynastry.mjs");
-assert.equal(
-  renderVoidOfCourse({ sign: "aquarius", nextSign: "pisces" }).body,
-  "The Moon is void of course in Aquarius until it enters Pisces. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new."
-);
-
+// The Calendar hook serves the same complete sentence in all three builds.
+{
+  const reference = await import("../apps/web/src/content/fallbackArchitectureV3/resolver/renderTransitSynastry.mjs");
+  const browser = await import("../apps/web/src/content/fallbackArchitectureV3/resolver/renderTransitSynastry.browser.ts");
+  const shipped = await import("../apps/web/src/content/fallbackArchitectureV3/dist/tldr-content.js");
+  const rows = JSON.parse(readFileSync("apps/web/src/content/fallbackArchitectureV3/bundled-calendar-rows-v3.json", "utf8"));
+  const renderers = [reference, ...[browser, shipped].map(module =>
+    module.createTransitSynastryRenderer({ authoredCards: [] }, { templates: [] }, { hookRows: rows.hookRows, vocabularyRows: [] }))];
+  for (const renderer of renderers) {
+    for (const [index, sign] of signs.entries()) {
+      const next = signs[(index + 1) % signs.length];
+      const facts = { sign: sign.toLowerCase(), nextSign: next.toLowerCase(), nextMoonSignEntryTime: "3:29 PM" };
+      const result = renderer.renderVoidOfCourse(facts);
+      assert.equal(result.body, `Moon in VOC until it enters ${next} at 3:29 PM.`);
+      assert.deepEqual(result.parts, [result.body]);
+      assert.throws(() => renderer.renderVoidOfCourse({ ...facts, nextMoonSignEntryTime: "" }), /SOURCE_GAP/);
+      assert.throws(() => renderer.renderVoidOfCourse({ ...facts, nextSign: "" }), /SOURCE_GAP/);
+    }
+  }
+}
 
 for (const [name, eclipseType, label] of [["New Moon", "solar", "Solar Eclipse"], ["Full Moon", "lunar", "Lunar Eclipse"]] as const) {
   const result = skyDailySummaryParts({ ...facts, event: { name, eclipseType, sign: "Virgo", countdown: "in 3 days" } });

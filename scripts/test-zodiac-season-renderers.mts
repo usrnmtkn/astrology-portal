@@ -58,7 +58,7 @@ for (const sign of ZODIAC_SIGNS) {
  for (const renderer of renderers) {
   assert.equal(renderer.natal.renderNatalAngle({angle: 'ascendant', sign, voice: 'you'}).body, expected(sign));
   assert.equal(renderer.transit.renderCompat({planet: 'sun', signA: sign, signB: next, otherName: 'Fixture'}).body, expected(sign));
-  assert.equal(renderer.transit.renderVoidOfCourse({sign, nextSign: next}).body, expected(sign));
+  assert.equal(renderer.transit.renderVoidOfCourse({sign, nextSign: next, nextMoonSignEntryTime: "3:29 PM"}).body, expected(sign));
   assert.equal(renderer.sky(updated, {route: 'placement', planet: 'sun', sign, zodiacSeasonSources: shared}).mainBody, expected(sign));
   const lunar = renderer.sky(updated, {route: 'new-moon', sign, zodiacSeasonSources: shared});
   assert(lunar.readerParts.includes(expected(sign)));

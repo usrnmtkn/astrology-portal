@@ -292,7 +292,7 @@ console.log(`Rendered ${lun} lunation articles (incl. eclipse kinds).`);
 const PHASES = ["new-moon","waxing-crescent","first-quarter","waxing-gibbous","full-moon","disseminating","last-quarter","balsamic"];
 let cal = 0;
 for (const ph of PHASES) { const r = renderCalendarPhase({ phase: ph, sign: "cancer" }); if (!r.headline || /\{\{/.test(r.body)) fail(`phase ${ph}`); cal++; }
-for (let i = 0; i < SIGNS.length; i++) { const r = renderVoidOfCourse({ sign: SIGNS[i], nextSign: SIGNS[(i+1)%12] }); if (/\{\{/.test(r.body)) fail(`voc ${SIGNS[i]}`); cal++; }
+for (let i = 0; i < SIGNS.length; i++) { const r = renderVoidOfCourse({ sign: SIGNS[i], nextSign: SIGNS[(i+1)%12], nextMoonSignEntryTime: "3:29 PM" }); if (/\{\{/.test(r.body)) fail(`voc ${SIGNS[i]}`); cal++; }
 for (const w of ["march-equinox","june-solstice","september-equinox","december-solstice"]) { const r = renderSeasonMarker({ which: w }); if (!r.body || !r.headline) fail(`marker ${w}`); cal++; }
 for (const sg of SIGNS) for (const v of [1,2]) {
   try { const r = renderWeeklyMoon({ sign: sg, variant: v }); if (!r.body || /[\u2014\u2013]/.test(r.body)) fail(`weekly ${sg}/${v}`); cal++; }

@@ -3715,10 +3715,11 @@ ${passHook}`;
       phaseSignSpecificity: exactRow || compactLunationRow ? "exact-reviewed" : "sign-derived"
     };
   }
-  function renderVoidOfCourse({ sign, nextSign }) {
+  function renderVoidOfCourse({ sign, nextSign, nextMoonSignEntryTime }) {
     const r = hooks.get("fallback-hook/moon-void");
     if (!r) throw new SourceGapError("SOURCE_GAP: no void-of-course row");
-    const body = fill(r.body_you, { signTitle: title7(sign), nextSignTitle: title7(nextSign) });
+    if (!nextSign?.trim() || !nextMoonSignEntryTime?.trim()) throw new SourceGapError("SOURCE_GAP: void-of-course facts missing");
+    const body = fill(r.body_you, { signTitle: title7(sign), nextSignTitle: title7(nextSign), nextMoonSignEntryTime });
     if (/\{\{/.test(body)) throw new SourceGapError("SOURCE_GAP: void-of-course facts missing");
     return { headline: "Moon void of course", body, parts: [body], templateKey: "fallback-template/calendar.void", contentKey: r.contentKey };
   }
@@ -6686,7 +6687,7 @@ function skyV4FieldValue(source, path) {
 }
 
 // resolver/index.browser.ts
-var PACKAGE_VERSION = "v3-2026-12-04-synastry-paragraphs";
+var PACKAGE_VERSION = "v3-2026-12-19-calendar-voc";
 function stablePackageValue(value) {
   if (Array.isArray(value)) {
     return value.map(stablePackageValue);

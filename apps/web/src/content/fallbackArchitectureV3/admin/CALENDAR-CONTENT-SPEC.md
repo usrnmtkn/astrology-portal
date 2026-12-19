@@ -13,7 +13,7 @@ Replaces ALL legacy lunar copy on the Calendar page with package-rendered conten
 ## Package renderers (built, parity-verified)
 
 - `renderCalendarPhase({ phase, sign })` — 8 phases (`new-moon, waxing-crescent, first-quarter, waxing-gibbous, full-moon, disseminating, last-quarter, balsamic`); `sign` = the sign of the CYCLE'S NEW MOON so the whole two-week arc stays themed to its seed (matches the current design's intent). Returns `{ headline, body }`, e.g. New Moon: "The Seed" / "The cycle opens in Cancer. Plant one intention, small and true; new things grow in the dark first."
-- `renderVoidOfCourse({ sign, nextSign })` — copy only; the app renders the times chip it already computes.
+- `renderVoidOfCourse({ sign, nextSign, nextMoonSignEntryTime })` — display only the destination sign and the local time of the calculated ingress. Keep the complete interval in the time chip.
 - `renderSeasonMarker({ which })` — `march-equinox | june-solstice | september-equinox | december-solstice`, hemisphere-aware, condensed from the owner's Solstices-Equinoxes file.
 - `renderWeeklyMoon({ sign, variant })` — the owner's authored weekly Moon-sign tone (36 cards ingested from the 2025 Weekly Emotional Moon ics, 2-4 variants per sign) with `focus` and `strategy` fields for chips. Suggested slot: Monday / week-view header. Rotation: `variant = (isoWeek % variantCount) + 1`, stable within a week.
 - Already available for calendar days: `renderSkyPlacement` (moon-in-sign day tone; the Moon row states its 2.5-day pace), `renderSkyLunation` (New/Full/eclipse day pages), `renderTransitRetro` (retro rows like "Mercury retrograde in Cancer - until Jul 23"), `renderTransitLabel` (ingress/aspect one-liners), `renderSkySeason` (season header).

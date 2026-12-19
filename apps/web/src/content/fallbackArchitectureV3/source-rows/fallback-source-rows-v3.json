@@ -25777,11 +25777,11 @@
    "contentKey": "fallback-hook/moon-void",
    "content_role": "fallback_hook",
    "grammar_frame": "complete_sentence",
-   "body_you": "The Moon is void of course in {{signTitle}} until it enters {{nextSignTitle}}. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new.",
-   "body_they": "The Moon is void of course in {{signTitle}} until it enters {{nextSignTitle}}. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new.",
+   "body_you": "Moon in VOC until it enters {{nextSignTitle}} at {{nextMoonSignEntryTime}}.",
+   "body_they": "Moon in VOC until it enters {{nextSignTitle}} at {{nextMoonSignEntryTime}}.",
    "review_status": "approved",
-   "notes": "Calendar: void-of-course card copy (replaces legacy VoC text). Slots {{signTitle}}, {{nextSignTitle}}; the app shows the times.",
-   "approved_via": "owner sign-off, chat 2026-07-22"
+   "notes": "Calendar VOC card, detail and subscription. Use only the next sign and its local entry time.",
+   "approved_via": "Owner-directed Calendar VOC format, 2026-12-19, thread:01a28f37-823a-7553-b469-b89db8d1141b"
   },
   {
    "contentKey": "fallback-hook/season-marker/march-equinox",

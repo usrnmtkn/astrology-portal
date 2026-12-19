@@ -11,6 +11,14 @@ function principalLunationLabel(event: LunarCalendarEvent) {
   return event.title.replace(/ in .+$/, "");
 }
 
+export function formatEventTime(value: string, timeZone: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(new Date(value));
+}
+
 export function calendarLocalDateKey(value: string, timeZone: string) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,

@@ -57,9 +57,9 @@ for (const renderer of renderers) {
   assert.equal(renderer.natal.renderNatalAngle({ angle: 'ascendant', sign: 'aries', voice: 'you' }).body, 'Fixture shared value.', 'No context leaks between renders');
   assert.equal(renderer.transit.renderCompat({ planet: 'sun', signA: 'virgo', signB: 'pisces', otherName: 'Fixture' }).body, 'Fixture Sun in Virgo value. Fixture.');
   assert.equal(renderer.transit.renderCompat({ planet: 'sun', signA: 'virgo', signB: 'pisces', otherName: 'Second' }).body, 'Fixture Sun in Virgo value. Second.', 'A frozen variable cache must not retain another chart holder name');
-  assert.equal(renderer.transit.renderVoidOfCourse({ sign: 'virgo', nextSign: 'libra' }).body, 'Fixture Virgo value. Next sign: libra.');
-  assert.equal(renderer.transit.renderVoidOfCourse({ sign: 'virgo', nextSign: 'scorpio' }).body, 'Fixture Virgo value. Next sign: scorpio.', 'Same sign must not reuse another render\'s calculated next sign');
-  assert.equal(renderer.transit.renderVoidOfCourse({ sign: 'virgo', nextSign: 'libra' }).body, 'Fixture Virgo value. Next sign: libra.', 'Returning to an earlier context remains exact');
+  assert.equal(renderer.transit.renderVoidOfCourse({ sign: 'virgo', nextSign: 'libra', nextMoonSignEntryTime: '3:29 PM' }).body, 'Fixture Virgo value. Next sign: libra.');
+  assert.equal(renderer.transit.renderVoidOfCourse({ sign: 'virgo', nextSign: 'scorpio', nextMoonSignEntryTime: '3:29 PM' }).body, 'Fixture Virgo value. Next sign: scorpio.', 'Same sign must not reuse another render\'s calculated next sign');
+  assert.equal(renderer.transit.renderVoidOfCourse({ sign: 'virgo', nextSign: 'libra', nextMoonSignEntryTime: '3:29 PM' }).body, 'Fixture Virgo value. Next sign: libra.', 'Returning to an earlier context remains exact');
   const updated = structuredClone(corpus);
   const article = updated.content.continuous.find((row: any) => row.contentKey === 'sky-placement/article/sun/virgo');
   article.placementArticle = template; article.placementArticleDirect = ''; article.placementArticleRetrograde = ''; article._studioVariables = [binding];

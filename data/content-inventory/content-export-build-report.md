@@ -1,8 +1,8 @@
 # Content inventory/export parity
 
 - Result: **PASS**
-- Source commit: `a1e2ed368145a1c7cc62eac8abc6652520fa1bce`
-- Content fingerprint: `25f19b940f1cfeb87da22323b87e744d90fac0f1c67653d4a5ccd1efa43bde47`
+- Source commit: `7e2f184e062886dddadf01d3e6c936624655a059`
+- Content fingerprint: `52144b658c27810db4ce5a374c783d16cf32f4a30e4274d492618e8d0c4fda26`
 - Approved production records: 10955
 - Exported approved records: 10955
 - Missing from export: 0

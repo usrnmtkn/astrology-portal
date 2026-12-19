@@ -1,9 +1,9 @@
 {
   "schemaVersion": "content-inventory-v1",
   "generatedOn": "2026-08-10",
-  "sourceCommit": "a1e2ed368145a1c7cc62eac8abc6652520fa1bce",
+  "sourceCommit": "7e2f184e062886dddadf01d3e6c936624655a059",
   "authorityRule": "Only owner-approved and owner-locked records may serve or export.",
-  "contentFingerprint": "25f19b940f1cfeb87da22323b87e744d90fac0f1c67653d4a5ccd1efa43bde47",
+  "contentFingerprint": "52144b658c27810db4ce5a374c783d16cf32f4a30e4274d492618e8d0c4fda26",
   "recordCount": 10955,
   "statusCounts": {
     "owner-approved": 10955
@@ -126684,11 +126684,11 @@
       "provenance": "generated",
       "sourceAuthor": "composed",
       "approvalRecord": "apps/web/src/content/fallbackArchitectureV3/dist/README.md",
-      "approvalVersionDate": "owner sign-off, chat 2026-07-22",
-      "contentHash": "f5a47e790f4117b79a56267904c7d269e27796338d2d1c4eb068c27e861ec7f5",
+      "approvalVersionDate": "Owner-directed Calendar VOC format, 2026-12-19, thread:01a28f37-823a-7553-b469-b89db8d1141b",
+      "contentHash": "3508124eaf6ecc180ee4e84747107b6800f954db6801cae2c69688841e9dfab3",
       "wording": {
-        "body_you": "The Moon is void of course in {{signTitle}} until it enters {{nextSignTitle}}. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new.",
-        "body_they": "The Moon is void of course in {{signTitle}} until it enters {{nextSignTitle}}. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new."
+        "body_you": "Moon in VOC until it enters {{nextSignTitle}} at {{nextMoonSignEntryTime}}.",
+        "body_they": "Moon in VOC until it enters {{nextSignTitle}} at {{nextMoonSignEntryTime}}."
       },
       "astrology": {
         "objects": [],
@@ -221466,12 +221466,12 @@
       "sourceAuthor": "composed",
       "approvalRecord": "apps/web/src/content/fallbackArchitectureV3/dist/README.md",
       "approvalVersionDate": "package-owner-approval",
-      "contentHash": "1d128e446feab613ba260aeab52ed63f9d65432e5ee4271b91d9eb5278ef27d9",
+      "contentHash": "a8b25c28eaa865433e76c374ebd5e55755bc3db18d6c0f165c3d8782f1df559c",
       "wording": {
         "headline": "{{possessive}} {{planetATitle}} {{aspectName}} {{planetBTitle}}",
-        "body": "{{possessive}} {{planetATitle}} is {{aspectAdj}} your {{planetBTitle}}, meaning {{planetACore}} and {{planetBCore}} are wired together in you. {{aspectTypeLine}}{{#pairSentences}} {{pairSentences}}{{/pairSentences}}",
-        "body_you": "{{#pairSentences}}{{pairSentences}} That's {{possessiveLow}} {{planetATitle}} {{aspectAdj}} {{planetBTitle}}: {{planetACore}} and {{planetBCore}} {{aspectMotion}}.{{/pairSentences}}{{^pairSentences}}{{possessive}} {{planetATitle}} is {{aspectAdj}} your {{planetBTitle}}: {{planetACore}} meeting {{planetBCore}}. {{aspectTypeLine}}{{/pairSentences}}",
-        "body_they": "{{#pairSentences}}{{pairSentences}} That's {{possessiveLow}} {{planetATitle}} {{aspectAdj}} {{planetBTitle}}: {{planetACore}} and {{planetBCore}} {{aspectMotion}}.{{/pairSentences}}{{^pairSentences}}{{possessive}} {{planetATitle}} is {{aspectAdj}} their {{planetBTitle}}: {{planetACore}} meeting {{planetBCore}}. {{aspectTypeLine}}{{/pairSentences}}"
+        "body": "{{pairSentences}}",
+        "body_you": "{{pairSentences}}",
+        "body_they": "{{pairSentences}}"
       },
       "astrology": {
         "objects": [],
