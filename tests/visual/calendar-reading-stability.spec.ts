@@ -187,6 +187,9 @@ for (const scenario of [
         };
         const loadingTitleStyle = await day.locator('.calendar-sky-card__title').evaluate(typography);
         await expect(day.locator('.calendar-sky-card__title .card-skeleton-text__measure')).toContainText(`Moon in ${scenario.sign}`);
+        // The held prose and Sky facts load independently. Compare the complete
+        // known geometry once the computed phase preview has its placeholder.
+        await expect(day.locator('.calendar-phase-preview .card-skeleton-text__measure')).toHaveText(/\S/);
         const loadingHeader = await day.locator('.calendar-sky-card__lockup').boundingBox();
         release(); gate = null;
         await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 });

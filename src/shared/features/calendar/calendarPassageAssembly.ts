@@ -41,7 +41,9 @@ export function calendarDailyPassageValues(context: CalendarPassageContext, date
   const fact = (name: string, text: string | undefined) => { if (text) values[name] = { text, kind: 'fact' }; };
   fact('date', new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone }).format(new Date(day.date)));
   fact('sunSign', sun?.sign);
-  fact('moonSign', sky?.positions.find(position => position.planet === 'Moon')?.sign || day.moonSign);
+  // Studio's transition pair starts at local midnight, even after the ingress.
+  // The live Moon placement is read from Sky separately.
+  fact('moonSign', facts?.moonSign || day.moonSign);
   fact('moonPhase', sky?.moonPhase || day.moonPhase);
   fact('nextMoonSign', facts?.nextMoonSign); fact('nextMoonSignEntryTime', facts?.nextMoonSignEntryTime); fact('seasonName', facts?.seasonName);
   const position = sunParts.filter(part => part.action === 'sun').map(part => part.text).join('');

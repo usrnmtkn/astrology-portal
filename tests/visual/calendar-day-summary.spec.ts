@@ -216,7 +216,11 @@ for (const scenario of [
       clipped: el.scrollHeight > el.clientHeight + 1, clamp: getComputedStyle(el).webkitLineClamp
     }))).toEqual({ clipped: false, clamp: 'none' });
     const strip = page.getByRole('region', { name: 'Selected week', exact: true });
-    await expect(strip.locator(`[data-calendar-date="${scenario.date}"] .is-enter .astro-glyph`)).toHaveText("♒\uFE0E");
+    // At 16:00 UTC the Moon is still in Capricorn in both locations.
+    const selected = strip.locator(`[data-calendar-date="${scenario.date}"]`);
+    await expect(selected.locator('.is-enter .astro-glyph')).toHaveText("♑\uFE0E");
+    await expect(selected).toHaveAccessibleName(/Moon in Capricorn.*Moon enters Aquarius/);
+    await expect(page.locator('h2.calendar-sky-card__title')).toContainText('Moon in Capricorn');
     await card.screenshot({ path: `test-results/calendar-moon-ingress-${scenario.width}-${scenario.zone.replace('/', '-')}.png` });
     await card.click();
     const detail = page.locator('.sky-detail-article');
@@ -239,9 +243,15 @@ for (const scenario of [
     await page.getByRole('button', { name: 'Close detail', exact: true }).click();
     await page.getByRole('tab', { name: 'Month', exact: true }).click();
     const monthDay = page.locator(`.lunar-calendar-day[data-calendar-date="${scenario.date}"]`);
-    await expect(monthDay.locator('.is-enter .astro-glyph')).toHaveText("♒\uFE0E", { timeout: 60_000 });
+    // Returning to the selected date at the same instant keeps the pre-ingress sign.
+    await expect(monthDay.locator('.is-enter .astro-glyph')).toHaveText("♑\uFE0E", { timeout: 60_000 });
     await monthDay.click();
     await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(expected);
+    await page.clock.setFixedTime(new Date('2026-09-21T18:00:00Z'));
+    await page.goto(`/?date=${scenario.date}#calendar?view=day&date=${scenario.date}`);
+    await page.reload();
+    await expect(selected.locator('.is-enter .astro-glyph')).toHaveText("♒\uFE0E", { timeout: 60_000 });
+    await expect(page.locator('h2.calendar-sky-card__title')).toContainText('Moon in Aquarius');
     await card.click();
     await expect(detail.locator('#sky-detail-title')).toHaveText('Moon enters Aquarius');
     await expect(detail.locator('.sky-detail-body')).toContainText(expected);

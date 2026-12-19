@@ -93,5 +93,14 @@ export function matchLunarJournalIndex(event: LunarCalendarEvent, promptsOnly = 
 }
 
 export function lunarJournalContentKeyForEvent(event: LunarCalendarEvent) {
-  return matchLunarJournalIndex(event)?.contentKey ?? null;
+  const indexed = matchLunarJournalIndex(event)?.contentKey;
+  if (indexed) return indexed;
+  // Keep a publication address for this occurrence even when the bundled
+  // journal stops in a previous year. A key alone never supplies a reading.
+  const type = journalTypeForEvent(event);
+  const sign = event.sign ?? signFromTitle(event.title);
+  const at = Date.parse(event.startsAt);
+  if (event.type !== "lunation" || !type || !SIGNS.some(name => name === sign) || !Number.isFinite(at)) return null;
+  const stamp = new Date(at).toISOString().replace(/[-:]|\.\d{3}/g, "").toLowerCase();
+  return `${LUNAR_JOURNAL_PREFIX}${type}/${sign.toLowerCase()}/${stamp}`;
 }
