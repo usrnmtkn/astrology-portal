@@ -161,6 +161,8 @@ for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
       await expect(details).not.toContainText(/New York|EST|of 12/);
       const copy = ruler === "Moon" ? planetaryHourReadings.rulers.Moon.daytime : planetaryHourReadings.rulers[ruler as keyof typeof planetaryHourReadings.rulers];
       expect(await entry.locator(".planetary-writeup > section:not(.planetary-timing) p").allTextContents()).toEqual([copy.schedule, copy.ritual]);
+      await expect(entry.locator(".planetary-reading[open] h3")).toHaveText("Ritual & Manifestation");
+      await expect(entry.locator(".planetary-reading[open] p")).toBeVisible();
       await checkHourCard(page, entry, test.info().outputPath(ruler + ".png"));
       await entry.getByRole("button", { name: "Back to planetary hours" }).click();
       await expect(row).toBeFocused();
@@ -451,7 +453,9 @@ for (const [day, at, ruler, index, width] of [
     await expect(card.locator(".planetary-writeup h3")).toHaveText(["Timing Guidance", "Suggested Activities", "Ritual & Manifestation"]);
     const cue = card.locator(".planetary-timing h4");
     await expect(cue).toHaveText(timing.heading.replace(/^[🟢🟠]\s*/u, "") + " · " + peak.title.split(" · ").at(-1));
-    await expect(card.locator(".planetary-reading[open],.planetary-related,summary.planetary-aspect")).toHaveCount(0);
+    await expect(card.locator(".planetary-related,summary.planetary-aspect")).toHaveCount(0);
+    await expect(card.locator(".planetary-reading[open] h3")).toHaveText("Ritual & Manifestation");
+    await expect(card.locator(".planetary-reading[open] p")).toBeVisible();
     await expect(card.locator(".planetary-timing p")).toBeVisible();
     await expect(card.locator(".planetary-reading p").first()).toBeHidden();
     await expect(card.locator(".planetary-writeup h3").first()).toBeInViewport();
@@ -488,7 +492,9 @@ test("multiple contacts keep one plain timing warning and a count until each exa
   await expect(detail.locator(".planetary-list .planetary-next")).toContainText("Next Moon hour");
   await expect(detail.locator(".planetary-timing p")).toContainText("I’d postpone");
   await expect(detail.locator(".planetary-related,summary.planetary-aspect")).toHaveCount(0);
-  await expect(detail.locator(".planetary-writeup p:visible")).toHaveCount(1);
+  await expect(detail.locator(".planetary-timing p:visible")).toHaveCount(1);
+  await expect(detail.locator(".planetary-reading[open] p:visible")).toHaveText(planetaryHourReadings.rulers.Moon.ritual);
+  await expect(detail.locator(".planetary-reading:not([open]) h3")).toHaveText("Suggested Activities");
   await page.clock.setFixedTime(new Date("2027-01-19T00:45:00Z"));
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(notice.locator("span")).toHaveText(["Challenging · Moon square Mars"]);
@@ -519,9 +525,9 @@ test("a midnight crossing keeps Mars guidance and leaves unrelated aspects on th
   await expect(card.locator(".planetary-writeup p").first()).toBeInViewport({ ratio: 0.99 });
   await expect(card).not.toContainText("Sun squares Moon");
   await expect(card.locator(".planetary-aspect,.planetary-timing,.planetary-related")).toHaveCount(0);
-  await expect(card.locator(".planetary-reading p")).toBeHidden();
-  await card.locator(".planetary-reading summary").click();
   await expect(card.locator(".planetary-reading p")).toBeVisible();
+  await card.locator(".planetary-reading summary").click();
+  await expect(card.locator(".planetary-reading p")).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();
 });

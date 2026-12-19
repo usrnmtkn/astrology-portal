@@ -1,4 +1,5 @@
 import { calendarReadingPreview, calendarEventPreview, openingSentences } from "../../content/skySunSummaryExcerpt";
+import { AstroGlyph } from "./AstroGlyph";
 import { CalendarPassageProse } from './CalendarPassageProse';
 import { ReaderPassageEditLink } from '../../components/ReaderPassageEditLink';
 import { useId, useState, type ReactNode } from "react";
@@ -205,6 +206,8 @@ export function CalendarDayPanel({
   elementTag,
   elementClass,
   phaseEmoji,
+  phaseLabel,
+  moonSignReading,
   phaseReading,
   sunSummary = [],
   sky = null,
@@ -237,7 +240,9 @@ export function CalendarDayPanel({
   elementTag?: string;
   elementClass?: string;
   phaseEmoji?: string;
-  phaseReading?: { body: string; preview?: string; onOpen?: () => void };
+  phaseLabel?: string;
+  moonSignReading?: { sign: string; glyph?: string; body: string };
+  phaseReading?: { body: string; preview?: string; snapshot?: string; onOpen?: () => void };
   sunSummary?: SummaryPart[];
   sky?: SkySnapshot | null;
   paragraphs: string[];
@@ -280,40 +285,68 @@ export function CalendarDayPanel({
   const [openPhaseDate, setOpenPhaseDate] = useState<string | null>(null);
   const phaseId = useId();
   const phase = embedded && !loading && contentState === "ready" ? phaseReading : undefined;
+  const phaseName = embedded && phaseLabel ? phaseLabel : title;
+  const sign = embedded && contentState !== "error" ? moonSignReading : undefined;
+  const phasePreview = phaseReading?.preview ?? (phaseReading && calendarReadingPreview(phaseReading.body));
   const moonHeading = (
     <div className="calendar-sky-card__lockup">
-      {contentState !== "error" && phaseEmoji ? <span className="calendar-sky-card__visual" aria-hidden="true">{loading ? <SkeletonBar title /> : embedded ? <MoonPhaseGlyph phase={phaseEmoji} /> : phaseEmoji}</span> : null}
-      <div className="calendar-sky-card__copy">
-        {loading ? <div className="calendar-sky-card__title" aria-hidden="true"><SkeletonText>{title}</SkeletonText></div>
-          : contentState !== "error" ? <h2 className="calendar-sky-card__title">{title}</h2> : null}
-        <p className="calendar-sky-card__meta" aria-hidden={loading || undefined}>
-          {contentState !== "error" ? <>{!embedded && elementTag ? (
-            <span className={`calendar-sky-card__element ${elementClass ?? ""}`}>{loading ? <SkeletonText>{elementTag}</SkeletonText> : elementTag}</span>
-          ) : null}
-          {metaLine ? <span>{loading ? <SkeletonText>{metaLine}</SkeletonText> : metaLine}</span> : null}
-          {seasonLabel && <span className={embedded ? "sr-only" : undefined}>{loading ? <SkeletonText>{seasonLabel}</SkeletonText> : seasonLabel}</span>}
-          </> : null}
-        </p>
+      <div className={embedded ? `calendar-moon-section${phase?.onOpen ? " has-article" : ""}` : "calendar-moon-heading"}>
+        {contentState !== "error" && phaseEmoji ? <span className="calendar-sky-card__visual" aria-hidden="true">{loading ? <SkeletonBar title /> : embedded ? <MoonPhaseGlyph phase={phaseEmoji} /> : phaseEmoji}</span> : null}
+        <div className="calendar-sky-card__copy">
+          {embedded && contentState !== "error" && <span className="calendar-kind-label">Moon Phase</span>}
+          {loading ? <div className="calendar-sky-card__title" aria-hidden="true"><SkeletonText>{phaseName}</SkeletonText></div>
+            : contentState !== "error" ? <h2 className="calendar-sky-card__title">{phaseName}</h2> : null}
+          <p className="calendar-sky-card__meta" aria-hidden={loading || undefined}>
+            {contentState !== "error" ? <>{!embedded && elementTag ? (
+              <span className={`calendar-sky-card__element ${elementClass ?? ""}`}>{loading ? <SkeletonText>{elementTag}</SkeletonText> : elementTag}</span>
+            ) : null}
+            {metaLine ? <span>{loading ? <SkeletonText>{metaLine}</SkeletonText> : metaLine}</span> : null}
+            {seasonLabel && <span className={embedded ? "sr-only" : undefined}>{loading ? <SkeletonText>{seasonLabel}</SkeletonText> : seasonLabel}</span>}
+            </> : null}
+          </p>
+        </div>
+        {embedded && loading && phasePreview && <>
+          <span className="calendar-phase-open" aria-hidden="true"><ChevronRight size={16} /></span>
+          <p className="calendar-phase-preview" aria-hidden="true"><SkeletonText>{phasePreview}</SkeletonText></p>
+        </>}
+        {phase && <>
+          <button className="calendar-phase-open" type="button" aria-label={"Read " + title} aria-haspopup="dialog"
+            aria-describedby={phaseId} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+          <p id={phaseId} className="calendar-phase-preview">{phasePreview}</p>
+        </>}
       </div>
-      {embedded && loading && phaseReading && <>
-        <span className="calendar-phase-open" aria-hidden="true"><ChevronRight size={16} /></span>
-        <p className="calendar-phase-preview" aria-hidden="true">
-          <SkeletonText>{phaseReading.preview ?? calendarReadingPreview(phaseReading.body)}</SkeletonText>
-        </p>
-      </>}
-      {phase && <>
-        <button className="calendar-phase-open" type="button" aria-label={"Read " + title}
-          aria-describedby={phaseId} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-        <p id={phaseId} className="calendar-phase-preview">{phase.preview ?? calendarReadingPreview(phase.body)}</p>
-        {!phase.onOpen && openPhaseDate === dateKey && (
-          <CalendarSlideout label={title} onClose={() => setOpenPhaseDate(null)}>
-            <h2 className="calendar-reading__title">{title}</h2>
-            <div className="calendar-reading__body"><CalendarPassageProse text={phase.body} /></div>
-          </CalendarSlideout>
-        )}
-      </>}
+      {sign && <div className="calendar-moon-section calendar-moon-sign">
+        <span className="calendar-sky-card__visual" aria-hidden="true">
+          {loading ? <SkeletonBar title /> : sign.glyph && <AstroGlyph text={sign.glyph + "\uFE0E"} />}
+        </span>
+        <div className="calendar-sky-card__copy">
+          <span className="calendar-kind-label">Moon Sign</span>
+          {loading ? <div className="calendar-moon-sign__title" aria-hidden="true"><SkeletonText>{sign.sign}</SkeletonText></div>
+            : <h2 className="calendar-moon-sign__title">{sign.sign}</h2>}
+        </div>
+        {sign.body && <div className="calendar-moon-sign__body">
+          {loading ? <SkeletonText>{sign.body}</SkeletonText> : <CalendarPassageProse text={sign.body} />}
+        </div>}
+      </div>}
+      {phase && !phase.onOpen && openPhaseDate === dateKey && (
+        <CalendarSlideout label={title} onClose={() => setOpenPhaseDate(null)}>
+          <div className="calendar-moon-reader">
+            <section>
+              <span className="calendar-kind-label">Moon Phase</span>
+              <h2 className="calendar-reading__title">{phaseName}</h2>
+              <div className="calendar-reading__body"><CalendarPassageProse text={phase.body} /></div>
+            </section>
+            {sign && <section>
+              <span className="calendar-kind-label">Moon Sign</span>
+              <h2 className="calendar-reading__title">{sign.sign}</h2>
+              {sign.body && <div className="calendar-reading__body"><CalendarPassageProse text={sign.body} /></div>}
+            </section>}
+            {phase.snapshot && <p className="calendar-sky-card__meta">{phase.snapshot}</p>}
+          </div>
+        </CalendarSlideout>
+      )}
     </div>
   );
   const body = (

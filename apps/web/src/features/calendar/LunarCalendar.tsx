@@ -24,6 +24,8 @@ import {
 } from "../../services/calendarCheckIns";
 import { calendarSunSummary, calendarSkyForDay } from "./calendarDaySummary";
 import { skyDateTimeFromInput } from "../../services/skySelection";
+import { skyDailySummaryParts } from "../../content/skyDailySummary";
+import { calendarPhaseReadings } from "./calendarPhaseReadings";
 import { skyDailySummaryFields } from "../../content/skyDailySummaryCatalog";
 import { calendarSeasonTransitionSummaryKey } from '../../../../../src/shared/features/calendar/calendarSeasonTransitionSummaryKey';
 import type { SkySnapshot } from "../../types";
@@ -75,6 +77,7 @@ import {
   fullDetailReaderFacingCopy,
   isReaderFacingCopy
 } from "../../content/readerSafety";
+import { calendarReadingPreview } from "../../content/skySunSummaryExcerpt";
 import { cmsSurfaceKeys, resolveCmsSurfaceOverride } from "../../content/cmsSurfaceOverrides";
 import { slugContentPart } from "../../services/generatedContentKeys";
 import { isContentRetired } from "../../content/contentPublicationState";
@@ -1741,33 +1744,17 @@ function lunationAspectLabel(event: LunarCalendarEvent) {
 }
 
 function lunarReadingFacts(
-  lunar: NonNullable<ReturnType<typeof lunarSnapshot>>, at: string, events: LunarCalendarEvent[],
-  timeZone: string, event?: LunarCalendarEvent
+  lunar: NonNullable<ReturnType<typeof lunarSnapshot>>, at: string, timeZone: string, event?: LunarCalendarEvent
 ) {
   const dateTime = new Intl.DateTimeFormat("en-US", {
     timeZone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
   });
-  const anchor = Date.parse(event?.startsAt ?? at);
-  const phases = events.filter(item => item.type === "lunation" && Number.isFinite(Date.parse(item.startsAt)))
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  const previous = phases.filter(item => Date.parse(item.startsAt) <= anchor).at(-1);
-  const next = phases.find(item => Date.parse(item.startsAt) > anchor);
-  const stamp = (item: LunarCalendarEvent) => `${item.title} · ${dateTime.format(new Date(item.startsAt))}`;
-  const monthDay = new Intl.DateTimeFormat("en-US", { timeZone, month: "long", day: "numeric" });
-  const movement = lunar.angle < 180 ? "waxing" : "waning";
-  const preview = event?.sunSign && event.sign
-    ? `${lunationAspectLabel(event)} · ${formatEventTime(event.startsAt, timeZone)}`
-    : next
-      ? `The Moon in ${lunar.moonSign} is ${movement} toward the ${next.title} on ${monthDay.format(new Date(next.startsAt))}.`
-      : `${movement === "waxing" ? "Waxing" : "Waning"} Moon in ${lunar.moonSign} · Sun in ${lunar.sunSign}`;
-  const body = [
-    event && stamp(event),
-    preview,
-    `${dateTime.format(new Date(at))} · Sun in ${lunar.sunSign} · Moon in ${lunar.moonSign} · ${lunar.angle.toFixed(1)}° into the lunar cycle`,
-    !event && previous && `Previous · ${stamp(previous)}`,
-    next && `Next · ${stamp(next)}`
-  ].filter(Boolean).join("\n\n");
-  return { preview, body };
+  return {
+    exact: event?.sunSign && event.sign
+      ? `${lunationAspectLabel(event)} · ${formatEventTime(event.startsAt, timeZone)}`
+      : event ? `${event.title} · ${dateTime.format(new Date(event.startsAt))}` : undefined,
+    snapshot: `${dateTime.format(new Date(at))} · Sun in ${lunar.sunSign} · Moon in ${lunar.moonSign} · ${lunar.angle.toFixed(1)}° into the lunar cycle`
+  };
 }
 
 function calculatedPhaseTitle(phase: string, sign: string) {
@@ -2226,7 +2213,7 @@ export function LunarCalendar({
         const phaseSign = exact?.sign ?? snapshot?.moonSign ?? day.moonSign;
         const seasonSignForDay = sunIngressSeasonSign(day.dateKey, calendar.events);
         return [
-          ...cmsSurfaceKeys.calendarDay("moon", day.moonSign),
+          ...cmsSurfaceKeys.calendarDay("moon", snapshot?.moonSign ?? day.moonSign),
           ...cmsSurfaceKeys.calendarDay("phase", phaseKey),
           ...cmsSurfaceKeys.calendarDay("continuation", day.moonSign),
           moonContinuationSummaryKey(day.moonSign),
@@ -2455,7 +2442,7 @@ export function LunarCalendar({
   const phaseJournal = phaseEvent ? resolveLunarJournal(phaseEvent, generatedContent) : null;
   const selectedDayPhase = phaseEvent ? lunationDisplayLabel(phaseEvent)
     : lunar?.name ?? (selectedDay && calendar ? calendarPhaseLabelForDay(selectedDay, calendar.days) : null);
-  const selectedDayPhaseSign = phaseEvent?.sign ?? readingDay?.moonSign ?? "";
+  const selectedDayPhaseSign = phaseEvent?.sign ?? lunar?.moonSign ?? readingDay?.moonSign ?? "";
   const selectedMoonWriting = readingDay && calendarDetailState === "ready" && moonContentReady
     ? moonWritingForDay(readingDay, generatedContent,
         calendarMoonCycleFallbackPiece(readingDay, moonCycleFacts.get(readingDay.dateKey), generatedContent), zone)
@@ -2624,17 +2611,20 @@ export function LunarCalendar({
   const phaseKey = selectedDayPhase && calendarPhaseContentKey(selectedDayPhase);
   // A generic sign passage is not a Moon phase reading. Only use a dedicated
   // phase entry when the date has no corresponding journal or lunation article.
-  const phaseEntry = phaseKey && !phaseSource && !phaseJournal ? resolveCmsSurfaceOverride(generatedContent, [
-    cmsSurfaceKeys.calendarDay("phase", phaseKey)[0],
-    "fallback-hook/moon-phase/" + phaseKey + "/" + slugContentPart(selectedDayPhaseSign)
-  ]) : null;
-  const phaseBody = phaseSource ? phaseSource.body : phaseJournal
+  const phaseEntry = phaseKey && !phaseSource && !phaseJournal
+    ? resolveCmsSurfaceOverride(generatedContent, [cmsSurfaceKeys.calendarDay("phase", phaseKey)[0]]) : null;
+  const phaseSignEntry = phaseKey && !phaseSource && !phaseJournal
+    ? resolveCmsSurfaceOverride(generatedContent, [
+      `fallback-hook/moon-phase/${phaseKey}/${slugContentPart(selectedDayPhaseSign)}`
+    ]) : null;
+  const phaseFacts = selectedSky && lunar
+    ? lunarReadingFacts(lunar, selectedSky.generatedAt, zone, phaseEvent) : null;
+  const phaseText = phaseSource ? phaseSource.body : phaseJournal
     ? lunarJournalSkyBlurbs(phaseJournal.blocks, 2).join(" ")
-    : [phaseEntry?.body, selectedPackagePhase?.body].find(body => body?.trim()
-      && (phaseEvent || !/\b(?:arrives|occurs|is exact|takes place) today\b/i.test(body)));
-  const phaseFacts = selectedSky && lunar && calendar
-    ? lunarReadingFacts(lunar, selectedSky.generatedAt, calendar.cycleEvents ?? calendar.events, zone, phaseEvent)
-    : null;
+    : [phaseEntry?.body, phaseSignEntry?.body, selectedPackagePhase?.body,
+      phaseKey && !phaseEntry?.unavailable && !isEclipseLunation(phaseEvent) ? calendarPhaseReadings[phaseKey] : undefined
+    ].find(body => body?.trim() && (phaseEvent || !/\b(?:arrives|occurs|is exact|takes place) today\b/i.test(body)));
+  const phaseDetail = [phaseText?.trim(), phaseFacts?.exact].filter(Boolean).join("\n\n");
   const selectedDaySkyTitle = phaseEvent?.title
     ?? (selectedPackagePhase?.body ? selectedPackagePhase?.headline : undefined)
     ?? (selectedDayPhase
@@ -2642,7 +2632,15 @@ export function LunarCalendar({
       : selectedDay
         ? titleForDay(selectedDay)
         : "");
-  const selectedMoonSign = readingDay?.moonSign ?? selectedDay?.moonSign ?? "";
+  // An exact phase may have occurred in the previous sign earlier today.
+  // Read the sign at the selected instant, independently of the phase event.
+  const selectedMoonSign = lunar?.moonSign ?? readingDay?.moonSign ?? "";
+  const signEntry = selectedMoonSign
+    ? resolveCmsSurfaceOverride(generatedContent, [cmsSurfaceKeys.calendarDay("moon", selectedMoonSign)[0]]) : null;
+  const signText = signEntry ? signEntry.body.trim() : selectedMoonSign
+    ? skyDailySummaryParts({ moon: { sign: selectedMoonSign }, moonIsVoid: false }, generatedContent, { openingOnly: true })
+        .map(part => part.text).join("").trim()
+    : "";
   const selectedLunarDayNumber = selectedDay && calendar
     ? calendarLunarDayNumber(selectedDay, [...(calendar.cycleEvents ?? []), ...calendar.events])
     : null;
@@ -2664,9 +2662,14 @@ export function LunarCalendar({
     elementClass: elementClassForSign(selectedMoonSign),
     elementTag: signElements[selectedMoonSign],
     events: selectedDayEventCards,
-    phaseReading: phaseBody?.trim() || phaseFacts ? {
-      body: phaseBody?.trim() || phaseFacts!.body,
-      preview: phaseBody?.trim() ? undefined : phaseFacts?.preview,
+    phaseLabel: selectedDayPhase?.replace(/^(?!New Moon$|Full Moon$)(.+) Moon$/i, "$1"),
+    moonSignReading: selectedMoonSign ? {
+      sign: selectedMoonSign, glyph: signGlyphs[selectedMoonSign], body: signText === phaseText?.trim() ? "" : signText
+    } : undefined,
+    phaseReading: phaseDetail ? {
+      body: phaseDetail,
+      preview: phaseText ? calendarReadingPreview(phaseText) : phaseFacts?.exact,
+      snapshot: phaseFacts?.snapshot,
       onOpen: phaseEvent && (phaseSource || phaseJournal) ? () => {
         // The Calendar journal has its own text and prompts. The Sky event
         // route may instead open a general quarter-Moon article.
@@ -2680,8 +2683,8 @@ export function LunarCalendar({
     metaLine: [
       `${lunar?.illumination ?? selectedDay.illumination}% lit`,
       selectedLunarDayNumber ? `Lunar day ${selectedLunarDayNumber}` : null,
-      phaseEvent ? `Exact at ${formatEventTime(phaseEvent.startsAt, zone)}` : null,
-      phaseEvent && lunar && (phaseEvent.sign !== lunar.moonSign || calendarPhaseContentKey(lunar.name) !== phaseKey)
+      phaseEvent ? `Exact${phaseEvent.sign && phaseEvent.sign !== selectedMoonSign ? ` in ${phaseEvent.sign}` : ""} at ${formatEventTime(phaseEvent.startsAt, zone)}` : null,
+      phaseEvent && lunar && calendarPhaseContentKey(lunar.name) !== phaseKey
         ? `${calculatedPhaseTitle(lunar.name, lunar.moonSign)} at ${formatEventTime(selectedSky!.generatedAt, zone)}` : null
     ].filter(Boolean).join(" · "),
     onCheckIn: () => setCheckInOpen(true),

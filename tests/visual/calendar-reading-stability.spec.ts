@@ -186,7 +186,7 @@ for (const scenario of [
           return ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'marginTop', 'marginBottom', 'textTransform', 'textAlign'].map(key => css[key as keyof CSSStyleDeclaration]);
         };
         const loadingTitleStyle = await day.locator('.calendar-sky-card__title').evaluate(typography);
-        await expect(day.locator('.calendar-sky-card__title .card-skeleton-text__measure')).toContainText(`Moon in ${scenario.sign}`);
+        await expect(day.locator('.calendar-moon-sign__title .card-skeleton-text__measure')).toHaveText(scenario.sign);
         // The held prose and Sky facts load independently. Compare the complete
         // known geometry once the computed phase preview has its placeholder.
         await expect(day.locator('.calendar-phase-preview .card-skeleton-text__measure')).toHaveText(/\S/);
@@ -194,7 +194,8 @@ for (const scenario of [
         release(); gate = null;
         await expect(day.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 });
         const heading = day.getByRole('heading', { level: 2 }).first();
-        await expect(heading).toContainText(`Moon in ${scenario.sign}`);
+        await expect(heading).toHaveText(/\S/);
+        await expect(day.locator('h2.calendar-moon-sign__title')).toHaveText(scenario.sign);
         await expect(day.locator('[data-guidance-key]')).toContainText('Synthetic saved Moon opening.');
         await expect(day.locator('[data-guidance-key]')).toContainText('Synthetic saved Moon final sentence.');
         expect(await heading.evaluate(typography)).toEqual(loadingTitleStyle);
@@ -235,7 +236,7 @@ test('Calendar keeps the whole day pending when Sky arrives after calendar facts
     await expect(panel.locator('h2.calendar-sky-card__title')).toHaveCount(0);
     release();
     await expect(panel.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 });
-    await expect(panel.getByRole('heading', { level: 2 }).first()).toContainText('Moon in Aquarius');
+    await expect(panel.locator('h2.calendar-moon-sign__title')).toHaveText('Aquarius');
   } finally { release(); }
 });
 
@@ -245,10 +246,12 @@ test('Calendar still advances the live Moon at its real ingress', async ({ page 
   await page.addInitScript(() => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify({ label: 'New York, NY', latitude: 40.7128, longitude: -74.006, timeZone: 'America/New_York' })));
   await bundledPublications(page);
   await page.goto('/?date=2026-09-21#calendar?view=day&date=2026-09-21');
-  const heading = page.getByLabel('Selected lunar day', { exact: true }).getByRole('heading', { level: 2 }).first();
-  await expect(heading).toContainText('Moon in Capricorn', { timeout: 60_000 });
+  const heading = page.getByLabel('Selected lunar day', { exact: true }).locator('h2.calendar-moon-sign__title');
+  await expect(heading).toHaveText('Capricorn', { timeout: 60_000 });
+  await expect(page.locator('.calendar-moon-sign__body')).toContainText('Moon in Capricorn');
   await page.clock.fastForward(90_000);
-  await expect(heading).toContainText('Moon in Aquarius', { timeout: 60_000 });
+  await expect(heading).toHaveText('Aquarius', { timeout: 60_000 });
+  await expect(page.locator('.calendar-moon-sign__body')).toContainText('Moon in Aquarius');
   await expect(page.locator('.calendar-sky-card__element')).toHaveCount(0);
   await expect(page.locator('.calendar-sky-card__meta')).toContainText('Lunar day');
   await expect(page.locator('.calendar-sky-card__body')).toHaveAttribute('aria-busy', 'false');

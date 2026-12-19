@@ -20,8 +20,10 @@ function timingLabel(heading: string) {
   return heading.replace(/^[🟢🟠]\s*/u, "");
 }
 
-function HourReading({ title, body, fold }: { title: string; body: string; fold: boolean }) {
-  return <section>{fold ? <details className="planetary-reading">
+function HourReading({ title, body, fold, initiallyOpen }: {
+  title: string; body: string; fold: boolean; initiallyOpen?: boolean;
+}) {
+  return <section>{fold ? <details className="planetary-reading" open={initiallyOpen}>
     <summary><h3>{title}</h3><ChevronRight size={16} aria-hidden="true" /></summary>
     <p>{body}</p>
   </details> : <><h3>{title}</h3><p>{body}</p></>}</section>;
@@ -64,13 +66,7 @@ export function CalendarPlanetaryHours({ date, timeZone, schedule, heading: Head
   const readingFor = (hour: Hour) => {
     if (hour.ruler !== "Moon" || !readings) return readings?.rulers[hour.ruler];
     const moon = readings.rulers.Moon;
-    // The second approved paragraph is explicitly for Monday morning.
-    const [general, monday] = moon.schedule.split("\n\n");
-    if (hour.period === "night") return { ...moon, schedule: general };
-    const day = moon.daytime;
-    return day && monday && hour.weekday === "Mon" && hour.time.endsWith("AM")
-      ? { ...day, schedule: day.schedule + "\n\n" + monday }
-      : day;
+    return hour.period === "night" ? moon : moon.daytime;
   };
   const copy = readingFor(selected);
   const within = (hour: Hour, at: string) => Date.parse(hour.start) <= Date.parse(at) && Date.parse(at) < Date.parse(hour.end);
@@ -220,7 +216,7 @@ export function CalendarPlanetaryHours({ date, timeZone, schedule, heading: Head
             </section>}
             {copy && <>
               <HourReading title={readings.scheduleTitle} body={copy.schedule} fold={pending.length > 0} />
-              <HourReading title={readings.ritualTitle} body={copy.ritual} fold />
+              <HourReading title={readings.ritualTitle} body={copy.ritual} fold initiallyOpen />
             </>}
             {(display?.position || (!pending.length && contacts.length > 0)) && <div className="planetary-row__detail">
               {display?.position && <span>{display.position}</span>}

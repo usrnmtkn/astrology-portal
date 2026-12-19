@@ -2513,6 +2513,7 @@ a.tx-card.has-article:hover .tx-more {
 }
 
 .calendar-reading__body p,
+.calendar-moon-sign__body p,
 button.calendar-reading__card,
 .calendar-sky-card__body p {
   margin: 0;
@@ -4297,18 +4298,35 @@ button.calendar-reading__card {
   justify-self: center;
   --calendar-sky-emoji: var(--type-large-title-size);
 }
+.calendar-moon-heading { display: contents; }
 .calendar-day-overview .calendar-sky-card__lockup {
-  display: grid;
-  grid-template-columns: var(--day-icon-size) minmax(0, 1fr);
-  align-items: center;
-  padding: var(--space-3) var(--space-5);
-}
-.calendar-day-overview .calendar-sky-card__copy { grid-column: 2; gap: var(--space-1); }
-.calendar-day-overview .calendar-sky-card__lockup:has(.calendar-phase-open) {
   position: relative;
-  grid-template-columns: var(--day-icon-size) minmax(0, 1fr) auto;
-  row-gap: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-6);
 }
+.calendar-moon-section {
+  display: grid;
+  grid-template-columns: var(--day-icon-size) minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--day-icon-gap);
+  min-width: 0;
+  align-items: start;
+}
+.calendar-moon-section.has-article, .calendar-moon-sign__body a { position: relative; }
+.calendar-moon-section .calendar-sky-card__copy { grid-column: 2; gap: var(--space-1); }
+.calendar-moon-section .calendar-sky-card__visual { --calendar-glyph-chip: var(--size-4); }
+.calendar-moon-sign__title, .calendar-moon-sign__body p { margin: 0; }
+.calendar-moon-sign__body { display: grid; grid-column: 1 / -1; gap: var(--space-3); }
+.calendar-moon-reader {
+  display: grid;
+  gap: var(--space-6);
+  background: var(--calendar-card);
+  padding: var(--space-5);
+  border-radius: var(--calendar-card-radius);
+}
+.calendar-moon-reader section { display: grid; gap: var(--space-2); }
+.calendar-moon-reader .calendar-reading__body { margin: 0; }
+.calendar-moon-reader .calendar-reading__title { font-size: var(--type-large-title-size); }
 .calendar-phase-open {
   display: grid;
   grid-area: 1 / 3;
@@ -4328,7 +4346,7 @@ button.calendar-reading__card {
   column-gap: var(--day-icon-gap);
   align-items: start;
 }
-.lunar-calendar-week-view :is(.planetary-summary__title, .calendar-sky-card__title, .calendar-season-pill strong) {
+.lunar-calendar-week-view :is(.planetary-summary__title, .calendar-sky-card__title, .calendar-moon-sign__title, .calendar-season-pill strong) {
   color: var(--calendar-ink);
   font-family: var(--font-ui);
   font-weight: var(--weight-semibold);
