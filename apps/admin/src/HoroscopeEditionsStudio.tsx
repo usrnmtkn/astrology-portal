@@ -14,12 +14,12 @@ import {FormattedProse} from '../../../src/shared/components/FormattedProse';
 import {announceContentUpdate} from '../../web/src/services/contentUpdateSignal';
 import {HOROSCOPE_PERIODS,validateHoroscopeEdition,isHoroscopeEditionKey,horoscopeWindowLabel,horoscopeSignLabel,horoscopeCanonicalJson,type HoroscopeEdition,type HoroscopePeriod} from '../../web/src/content/horoscopeEditions.mjs';
 
-import {HoroscopeLocation} from '../../../src/shared/features/horoscopes/HoroscopeLocation';
 import {browserTimeZone} from '../../web/src/services/timezones';
 import type {LocationInput} from '../../../src/shared/types';
 import {horoscopeVocabularyFindings} from '../../../src/astro-writing/horoscopeEditorialConstraints.mjs';
 import {horoscopePendingReadings,canRecoverHoroscopeReview} from '../../../src/astro-writing/horoscopeRecovery.mjs';
 import {HOROSCOPE_WRITERS} from '../../../src/astro-writing/horoscopeWriterCatalog.mjs';
+const HoroscopeLocation=lazy(()=>import('../../../src/shared/features/horoscopes/HoroscopeLocation').then(module=>({default:module.HoroscopeLocation})));
 const HoroscopeGenerationDetails=lazy(()=>import('./HoroscopeGenerationDetails'));
 const WeeklyBatchEditorial=lazy(()=>import('./HoroscopeGenerationDetails').then(module=>({default:module.WeeklyBatchEditorial})));
 const HoroscopeSaveRecovery=lazy(()=>import('./HoroscopeSaveRecovery'));
@@ -621,7 +621,7 @@ export default function HoroscopeEditionsStudio({secret,requestedEditionId,onEdi
       <label className="admin-review-copy-editor"><span>{period==='daily'?'Date':period==='weekly'?'Choose a date in the week':period==='monthly'?'Choose a date in the calendar month':'Choose a date in the zodiac season'}</span><StudioInput aria-label="Reference date" type="date" value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></label>
       <p className="admin-field-hint">{period==='daily'?'The reading covers this local calendar day.':period==='weekly'?'The week runs Monday through Sunday.':period==='monthly'?'One shared overview covers the first through the last day of this calendar month, for all zodiac signs.':"We’ll calculate the Sun’s zodiac season for this date. A shared introduction comes before the twelve sign readings."}</p>
       {period==='monthly'&&<label><input type="checkbox" checked={monthlySigns} disabled={busy} onChange={e=>setMonthlySigns(e.target.checked)}/> Include all twelve rising-sign readings with the overview</label>}
-      <HoroscopeLocation value={{...place,timeZone:zone}} disabled={busy} onChange={next=>{setPlace(next);setZone(next.timeZone!);}}/>
+      <Suspense fallback={<p role="status">Loading location…</p>}><HoroscopeLocation value={{...place,timeZone:zone}} disabled={busy} onChange={next=>{setPlace(next);setZone(next.timeZone!);}}/></Suspense>
       <footer className="admin-writing-savebar admin-horoscope-actions"><p>Next: review the writing plan before generating.</p><StudioButton className="admin-primary-button" disabled={busy||!date} onClick={()=>void prepare()}>{busy?'Preparing your edition…':'Continue to writing plan'}</StudioButton></footer>
       <Suspense fallback={<p role="status">Loading saved editions…</p>}><HoroscopeSavedEditions rows={rows} loading={loading} busy={busy} blockedId={dirty||locked?saved?.id:undefined}
         view={editionView} onViewChange={setEditionView} onRefresh={()=>void load()} onOpen={row=>void open(row)} onDelete={row=>void removeEdition(row)}/></Suspense>
