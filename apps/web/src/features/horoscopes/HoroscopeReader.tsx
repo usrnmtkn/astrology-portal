@@ -9,11 +9,10 @@ import {PageLoading,PageLoadState} from '../../components/PageLoading';
 import {ReaderUnavailable} from '../../components/ReaderUnavailable';
 import {loadReaderRows} from '../../services/readerContentClient';
 import {subscribeToContentUpdates,subscribeToContentRevalidation} from '../../services/contentUpdateSignal';
-import {horoscopeReaderRoute as route,validHoroscopeSign as validSign,HOROSCOPE_PERIODS,horoscopeSignLabel,horoscopeEditionAt,horoscopeReadingEdition,horoscopeWindowLabel,horoscopeOverviewHeadline,validHoroscopeTimeZone,canonicalHoroscopeTimeZone,horoscopeReaderTimeZones,type HoroscopeEdition,type HoroscopeWindow} from '../../content/horoscopeEditions.mjs';
+import {horoscopeReaderRoute as route,validHoroscopeSign as validSign,HOROSCOPE_PERIODS,horoscopeSignLabel,horoscopeEditionFromRow,horoscopeReadingEdition,horoscopeWindowLabel,horoscopeOverviewHeadline,validHoroscopeTimeZone,canonicalHoroscopeTimeZone,type HoroscopeEdition,type HoroscopeWindow} from '../../content/horoscopeEditions.mjs';
 import '../../styles/horoscopes.css';
 import {nextHoroscopeRefresh,adjacentHoroscopeReference,horoscopeNavigationLabel} from './horoscopeRefresh';
 import {articleHeadingComparisonKey} from '../../utils/articleHeadings';
-import {HoroscopeLocation} from './HoroscopeLocation';
 import type {LocationInput} from '../../types';
 import {browserTimeZone,timeZoneForLocation} from '../../services/timezones';
 import {zodiacAssetHref,zodiacSignIconFiles} from '../../components/charts/chartAssets';
@@ -25,24 +24,28 @@ const PlanetaryHoroscopeCards=lazy(()=>import('./PlanetaryHoroscopeCards'));
 const HoroscopeSigns=lazy(()=>import('./HoroscopeSigns'));
 
 const periodNames={daily:'Daily',weekly:'Weekly',monthly:'Monthly',seasonal:'Seasonal'};
-type LocationPreference=LocationInput|'device'|null;
-const locationKey='tldrastro:horoscopeLocation';
-function savedLocation():LocationPreference {
-  try {const value=JSON.parse(localStorage.getItem(locationKey)??'null');return value?.mode==='device'?'device':value&&typeof value.label==='string'&&Number.isFinite(value.latitude)&&Number.isFinite(value.longitude)&&validHoroscopeTimeZone(value.timeZone)?value:null;}catch{return null;}
+const HOROSCOPE_REFERENCE_ZONE='America/New_York';
+
+// Only the public Horoscopes page combines publication zones. Let the shared
+// resolver check conflicts within the chosen zone and preserve exact links.
+function worldwideReading<T extends {id:string}>(rows:T[],period:HoroscopeWindow['period'],at:string,editionId:string|null=null) {
+  if (editionId) return horoscopeReadingEdition(rows,period,at,HOROSCOPE_REFERENCE_ZONE,editionId);
+  const instant=Date.parse(at);
+  const windows=rows.flatMap(row=>{
+    const window=horoscopeEditionFromRow(row)?.window;
+    if (!window || window.period!==period || !(Date.parse(window.startsAt)<=instant && instant<Date.parse(window.endsAt))) return [];
+    return [{zone:canonicalHoroscopeTimeZone(window.timeZone),startsAt:window.startsAt}];
+  });
+  if (!windows.length) return null;
+  const preferred=windows.find(window=>window.zone===HOROSCOPE_REFERENCE_ZONE)
+    ?? windows.sort((a,b)=>b.startsAt.localeCompare(a.startsAt) || a.zone.localeCompare(b.zone,'en'))[0];
+  return horoscopeReadingEdition(rows,period,at,preferred.zone,null);
 }
-export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLocationChange}:{defaultSign?:string;sunSign?:string;location?:LocationInput;sky?:SkySnapshot|null;onLocationChange?:(value:LocationInput)=>void}) {
+
+export default function HoroscopeReader({defaultSign,sunSign,location,sky}:{defaultSign?:string;sunSign?:string;location?:LocationInput;sky?:SkySnapshot|null;onLocationChange?:(value:LocationInput)=>void}) {
   const rising=validSign(defaultSign), sun=validSign(sunSign), preferredSign=rising??sun??'aries';
-  const [localLocation,setLocalLocation]=useState<LocationPreference>(savedLocation);
-  const deviceLocation={label:'Device time zone',latitude:0,longitude:0,timeZone:browserTimeZone()};
-  const selectedLocation=localLocation==='device'?deviceLocation:localLocation?.label==='Selected time zone'?localLocation:location??localLocation??deviceLocation;
-  const timeZone=canonicalHoroscopeTimeZone(timeZoneForLocation(selectedLocation));
-  function changeLocation(next:LocationInput){
-    const isCity=next.label!=='Selected time zone'&&Boolean(onLocationChange);
-    if(isCity)onLocationChange!(next);
-    setLocalLocation(isCity?null:next);select({...selection,editionId:null});
-    try{if(isCity)localStorage.removeItem(locationKey);else localStorage.setItem(locationKey,JSON.stringify(next));}catch{/* Keep the selection for this visit if storage is unavailable. */}
-  }
-  function resetLocation(){setLocalLocation('device');select({...selection,editionId:null});try{localStorage.setItem(locationKey,JSON.stringify({mode:'device'}));}catch{/* Keep device mode for this visit. */}}
+  const savedTimeZone=location && timeZoneForLocation(location);
+  const timeZone=canonicalHoroscopeTimeZone(savedTimeZone && validHoroscopeTimeZone(savedTimeZone) ? savedTimeZone : browserTimeZone());
   const [selection,setSelection]=useState(()=>route(preferredSign));
   const [edition,setEdition]=useState<HoroscopeEdition|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[version,setVersion]=useState(0);
   const [loadedEditionId,setLoadedEditionId]=useState<string|null>(null);
@@ -58,13 +61,13 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
     const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]);
     // Name the destination even when a different period is open. This optional
     // lookup must not hold up the selected reading or invent a season by date.
-    if(selection.period!=='seasonal')void loadReaderRows({horoscope:{period:'seasonal',at,timeZone}},signal).then(result=>{
-      if(!controller.signal.aborted)setSeasonWindow(horoscopeEditionAt(result.data??[],'seasonal',at,timeZone)?.window??null);
+    if(selection.period!=='seasonal')void loadReaderRows({horoscope:{period:'seasonal',at}},signal).then(result=>{
+      if(!controller.signal.aborted)setSeasonWindow(worldwideReading(result.data??[],'seasonal',at)?.edition.window??null);
     }).catch(()=>{if(!controller.signal.aborted)setSeasonWindow(null);});
-    void loadReaderRows(selection.editionId?{ids:[selection.editionId]}:{horoscope:{period:selection.period,at,timeZone}},signal).then(async result=>{
+    void loadReaderRows(selection.editionId?{ids:[selection.editionId]}:{horoscope:{period:selection.period,at}},signal).then(async result=>{
       if(controller.signal.aborted)return;
       if(result.error)throw new Error('Your horoscope could not load. Please try again.');
-      const reading = horoscopeReadingEdition(result.data ?? [], selection.period, at, timeZone, selection.editionId);
+      const reading = worldwideReading(result.data ?? [], selection.period, at, selection.editionId);
       const nextEdition = reading?.edition ?? null;
       setEdition(nextEdition);
       setContext((reading?.row?.facts?.horoscopeContext as HoroscopeContextFacts) ?? null);
@@ -72,12 +75,12 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
       setLoadedEditionId(selection.editionId);
     }).catch(reason=>{if(!controller.signal.aborted)setError((reason as Error).message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[selection.period,selection.editionId,selection.at,version,timeZone]);
+  },[selection.period,selection.editionId,selection.at,version]);
   useEffect(()=>{
     if(selection.editionId||selection.at)return;
     const now=Date.now();
-    const end=edition?.window.period===selection.period&&horoscopeReaderTimeZones(selection.period,timeZone).includes(canonicalHoroscopeTimeZone(edition.window.timeZone))?edition.window.endsAt:undefined;
-    const nextRefresh=Math.min(nextHoroscopeRefresh(timeZone,end,now),nextHoroscopeRefresh(timeZone,seasonWindow?.endsAt,now));
+    const end=edition?.window.period===selection.period?edition.window.endsAt:undefined;
+    const nextRefresh=Math.min(nextHoroscopeRefresh(timeZone,end,now),nextHoroscopeRefresh(HOROSCOPE_REFERENCE_ZONE,seasonWindow?.endsAt,now));
     const timeout=setTimeout(refresh,Math.max(1,nextRefresh-now));
     return()=>clearTimeout(timeout);
   },[edition,selection.editionId,selection.at,selection.period,timeZone,version,seasonWindow]);
@@ -91,14 +94,14 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
   const reference = selection.at ?? new Date().toISOString();
   const referenceTime = Date.parse(reference);
   const exactEdition=Boolean(selection.editionId&&loadedEditionId===selection.editionId);
-  const currentEdition=edition?.window.period===selection.period && (exactEdition || (!selection.editionId&&!loadedEditionId&&horoscopeReaderTimeZones(selection.period,timeZone).includes(canonicalHoroscopeTimeZone(edition.window.timeZone))&&Date.parse(edition.window.startsAt)<=referenceTime&&referenceTime<Date.parse(edition.window.endsAt))) ? edition : null;
+  const currentEdition=edition?.window.period===selection.period && (exactEdition || (!selection.editionId&&!loadedEditionId&&Date.parse(edition.window.startsAt)<=referenceTime&&referenceTime<Date.parse(edition.window.endsAt))) ? edition : null;
   const holdingReading=useMinimumLoading(loading&&!currentEdition);
-  const namedSeason=currentEdition?.window.period==='seasonal'?currentEdition.window:seasonWindow&&canonicalHoroscopeTimeZone(seasonWindow.timeZone)===timeZone&&Date.parse(seasonWindow.startsAt)<=Date.now()&&Date.now()<Date.parse(seasonWindow.endsAt)?seasonWindow:null;
+  const namedSeason=currentEdition?.window.period==='seasonal'?currentEdition.window:seasonWindow&&Date.parse(seasonWindow.startsAt)<=Date.now()&&Date.now()<Date.parse(seasonWindow.endsAt)?seasonWindow:null;
   const overview=currentEdition?.passages.find(p=>p.sign==='overview');
   const monthlySign=selection.period==='monthly'?currentEdition?.passages.find(p=>p.sign===selection.sign):undefined;
   const passage=selection.period==='monthly'?overview:currentEdition?.passages.find(p=>p.sign===selection.sign);
   const date = new Date(currentEdition?.window.startsAt ?? selection.at ?? Date.now());
-  const readingZone = currentEdition?.window.timeZone ?? timeZone;
+  const readingZone = currentEdition?.window.timeZone ?? HOROSCOPE_REFERENCE_ZONE;
   const dateFormat = new Intl.DateTimeFormat('en-US',{month:selection.period==='seasonal'?'short':'long',day:selection.period==='monthly'?undefined:'numeric',timeZone:readingZone});
   const dateTitle = currentEdition && ['weekly','seasonal'].includes(selection.period)
     ? dateFormat.formatRange(date,new Date(Date.parse(currentEdition.window.endsAt)-1)) : dateFormat.format(date);
@@ -111,8 +114,8 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
   const signs=<Suspense fallback={null}><HoroscopeSigns sign={selection.sign} rising={rising} sun={sun} onSelect={readSign} monthlySign={monthlySign} monthLabel={`${dateTitle} ${year}`}/></Suspense>;
   const duplicateHeadline=passage&&[dateTitle,signName,`${signName} & ${signName} Rising`,...(selection.period==='monthly'&&currentEdition?[horoscopeOverviewHeadline(currentEdition.window)]:[])].some(title=>articleHeadingComparisonKey(title)===articleHeadingComparisonKey(passage.headline));
   const previousAt = currentEdition ? new Date(Date.parse(currentEdition.window.startsAt) - 1).toISOString()
-    : selection.period === 'seasonal' && namedSeason ? new Date(Date.parse(namedSeason.startsAt) - 1).toISOString() : adjacentHoroscopeReference(selection.period, reference, timeZone, -1);
-  const nextAt = currentEdition?.window.endsAt ?? adjacentHoroscopeReference(selection.period, reference, timeZone, 1);
+    : selection.period === 'seasonal' && namedSeason ? new Date(Date.parse(namedSeason.startsAt) - 1).toISOString() : adjacentHoroscopeReference(selection.period, reference, readingZone, -1);
+  const nextAt = currentEdition?.window.endsAt ?? adjacentHoroscopeReference(selection.period, reference, readingZone, 1);
   return <div className="learn-page horoscope-page">
     <h1 className="sr-only">Horoscopes</h1>
     <div className="horoscope-periods" role="group" aria-label="Horoscope period">
@@ -142,7 +145,7 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
     </>:<section className="learn-sheet horoscope-reading horoscope-empty">
       <svg className="horoscope-empty-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="80" cy="80" r="64" className="horoscope-empty-art__disc"/><circle cx="80" cy="80" r="64" className="horoscope-empty-art__orbit"/><path d="M98 56a30 30 0 1 0 6 42 24 24 0 0 1-6-42z" className="horoscope-empty-art__moon"/><path d="M112 40l2.5 6.5L121 49l-6.5 2.5L112 58l-2.5-6.5L103 49l6.5-2.5z" className="horoscope-empty-art__star"/><circle cx="46" cy="52" r="2.5" className="horoscope-empty-art__dot"/><circle cx="120" cy="104" r="2" className="horoscope-empty-art__dot"/><circle cx="52" cy="112" r="1.5" className="horoscope-empty-art__dot"/></svg>
       <h2>{selection.editionId?'Find another reading':`No ${selection.period} reading yet`}</h2>
-      <p role="status">{selection.editionId?'This published edition is no longer available.':`The ${selection.period} horoscopes haven’t been published for ${timeZone.replaceAll('_',' ')} yet.`}</p>
+      <p role="status">{selection.editionId?'This published edition is no longer available.':`The ${selection.period} horoscopes haven’t been published yet.`}</p>
 
     </section>}
     {!error&&currentEdition&&passage&&context&&<Suspense fallback={null}><HoroscopeContext facts={context} body={monthlySign?.body??passage.body} sign={passage.sign==='overview'&&!monthlySign?'':selection.sign} timeZone={readingZone}/></Suspense>}
@@ -151,7 +154,6 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky,onLoca
       {(selection.at||selection.editionId)&&<button className="horoscope-edition-current" type="button" onClick={()=>select({...selection,editionId:null,at:null})}>Current reading</button>}
     </nav>
     {currentEdition&&selection.period!=='monthly'&&signs}
-    <HoroscopeLocation value={{...selectedLocation,timeZone}} onChange={changeLocation} onReset={resetLocation} description="Each published reading keeps its own dates and time zone."/>
     </PageLoadState></>}
   </div>;
 }

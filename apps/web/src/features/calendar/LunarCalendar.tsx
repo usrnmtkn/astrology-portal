@@ -110,7 +110,7 @@ import {
   type CalendarV9TransitResolver
 } from "./calendarV9Transit";
 import { lunarSnapshot } from "../../../../../src/shared/lunarPhase.js";
-import { calendarPhaseLabelForDay } from "./calendarPhaseLabel";
+import { calendarPhaseLabelForDay, formatEventTime } from "./calendarPhaseLabel";
 import { lunarDayGeneratedContentKeys } from "./lunarDayResolver";
 import type { LunarDay, LunarDayArcPoint } from "./lunarDayTypes";
 import { sunIngressSeasonSign, sunIngressSeasonWindow } from "./seasonWindow";
@@ -494,14 +494,6 @@ function formatEventDate(value: string, timeZone: string) {
   }).format(new Date(value)).replace(",", " ·");
 }
 
-function formatEventTime(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(new Date(value));
-}
-
 function formatCompactEventTime(value: string, timeZone: string) {
   return formatEventTime(value, timeZone)
     .replace(/\s?AM$/, "a")
@@ -713,15 +705,14 @@ function formatVoidCourseTooltip(day: LunarCalendarDay, timeZone: string) {
   ).join("; ");
 }
 
-function voidCourseDescription(day: LunarCalendarDay, period = day.voidOfCourse) {
-  const nextSign = period?.nextSign;
-
-  if (!nextSign) return "";
+function voidCourseDescription(day: LunarCalendarDay, period: CalendarVoidPeriod | undefined, timeZone: string) {
+  if (!period?.nextSign || !period.until) return "";
 
   try {
     const rendered = calendarFallbackRendererV3.renderVoidOfCourse({
-      sign: slugContentPart(period?.sign ?? day.moonSign),
-      nextSign: slugContentPart(nextSign)
+      sign: slugContentPart(period.sign ?? day.moonSign),
+      nextSign: slugContentPart(period.nextSign),
+      nextMoonSignEntryTime: formatEventTime(period.until, timeZone)
     });
 
     return firstReaderFacingCopy(rendered.parts);
@@ -2405,7 +2396,7 @@ export function LunarCalendar({
       kind: "void" as const,
       isKey: false,
       title: "Moon void of course",
-      excerpt: voidCourseDescription(selectedDay, period),
+      excerpt: voidCourseDescription(selectedDay, period, zone),
       meta: formatVoidCourseDetailWindow(period, zone) || "All day"
     });
   }
@@ -3208,7 +3199,7 @@ export function LunarCalendar({
             readingJournal
               ? []
               : calendarKindFromEvent(readingEvent) === "void" && selectedDay
-                ? [voidCourseDescription(selectedDay, readingVoidPeriod)].filter(Boolean)
+                ? [voidCourseDescription(selectedDay, readingVoidPeriod, zone)].filter(Boolean)
                 : (readingEditorial?.eventCopy ?? "").split("\n").filter(Boolean)
           }
           title={readingJournal?.headline ?? readingEditorial?.headline ?? readingEvent.title}

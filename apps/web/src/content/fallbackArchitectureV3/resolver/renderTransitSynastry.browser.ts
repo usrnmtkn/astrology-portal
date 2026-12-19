@@ -2477,10 +2477,11 @@ export function createTransitSynastryRenderer(
     } as TransitRenderResult & { tagline: string };
   }
 
-  function renderVoidOfCourse({ sign, nextSign }: { sign: string; nextSign: string }): TransitRenderResult {
+  function renderVoidOfCourse({ sign, nextSign, nextMoonSignEntryTime }: { sign: string; nextSign: string; nextMoonSignEntryTime: string }): TransitRenderResult {
     const r = hooks.get("fallback-hook/moon-void");
     if (!r) throw new SourceGapError("SOURCE_GAP: no void-of-course row");
-    const body = fill(r.body_you, { signTitle: title(sign), nextSignTitle: title(nextSign) });
+    if (!nextSign?.trim() || !nextMoonSignEntryTime?.trim()) throw new SourceGapError("SOURCE_GAP: void-of-course facts missing");
+    const body = fill(r.body_you, { signTitle: title(sign), nextSignTitle: title(nextSign), nextMoonSignEntryTime });
     if (/\{\{/.test(body)) throw new SourceGapError("SOURCE_GAP: void-of-course facts missing");
     return { headline: "Moon void of course", body, parts: [body], templateKey: "fallback-template/calendar.void", contentKey: r.contentKey };
   }

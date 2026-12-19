@@ -1335,7 +1335,8 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
       await expect(button).toHaveAttribute('aria-pressed', 'true');
       await expect(page.getByRole('heading', { name: `No ${period.toLowerCase()} reading yet`, exact: true })).toBeVisible();
       await expect(page.locator('.horoscope-empty > p')).toHaveCount(1);
-      await expect(page.locator('.horoscope-empty')).toContainText('America/New York');
+      await expect(page.locator('.horoscope-empty > p')).toHaveText(`The ${period.toLowerCase()} horoscopes haven’t been published yet.`);
+      await expect(page.locator('.horoscope-location')).toHaveCount(0);
       await expect(page.locator('.horoscope-empty a, .horoscope-explore')).toHaveCount(0);
       await expect(page.getByRole('navigation', { name: 'Horoscope editions' })).toBeVisible();
     }

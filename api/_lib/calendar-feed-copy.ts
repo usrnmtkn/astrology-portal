@@ -1,3 +1,4 @@
+import { formatEventTime } from "../../src/shared/features/calendar/calendarPhaseLabel.js";
 import initial from "../../apps/web/src/content/fallbackArchitectureV3/bundled-initial-reader-rows-v3.json" with { type: "json" };
 import core from "../../apps/web/src/content/fallbackArchitectureV3/bundled-sky-core-rows-v3.json" with { type: "json" };
 import deferred from "../../apps/web/src/content/fallbackArchitectureV3/bundled-deferred-core-rows-v3.json" with { type: "json" };
@@ -114,8 +115,12 @@ export function calendarFeedCopyReader(publications: ReadonlyMap<string, Content
         });
         return safe([selected?.body, selected?.details].filter(Boolean).join("\n\n"));
       }
-      if (event.type === "void" && event.fromSign && event.toSign) {
-        return safe(renderer.renderVoidOfCourse({ sign: slug(event.fromSign), nextSign: slug(event.toSign) }).parts.join("\n\n"));
+      if (event.type === "void" && event.fromSign && event.toSign && event.endsAt) {
+        return safe(renderer.renderVoidOfCourse({
+          sign: slug(event.fromSign),
+          nextSign: slug(event.toSign),
+          nextMoonSignEntryTime: formatEventTime(event.endsAt, timeZone)
+        }).parts.join("\n\n"));
       }
       if (event.type === "lunation" && event.sign && !event.eclipseType) {
         return safe(renderer.renderCalendarPhase({ phase: /new moon/iu.test(event.title) ? "new-moon" : "full-moon", sign: slug(event.sign) }).parts.join("\n\n"));

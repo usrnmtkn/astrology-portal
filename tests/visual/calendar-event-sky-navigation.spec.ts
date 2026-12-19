@@ -66,26 +66,43 @@ async function openEvent(page: Page, event: LunarCalendarEvent, view = 'day') {
 }
 
 test.afterEach(async ({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
-test('Calendar opens the complete void-of-course reading for a period that began the previous night', async ({ page }) => {
-  await page.addInitScript(value => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(value)), location);
+for (const sample of [
+  { date: '2026-12-19', reading: 'Moon in VOC until it enters Taurus at 3:29 PM.', overnight: false },
+  { date: '2027-01-18', reading: 'Moon in VOC until it enters Gemini at 3:32 AM.', overnight: true }
+]) {
+  test(`Calendar opens the complete void-of-course reading ${sample.overnight ? 'for a period that began the previous night' : 'on the day of ingress'}`, async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(value)), location);
+    await actualCalendarApi(page);
+    await page.goto(`/?date=${sample.date}#calendar?view=day&date=${sample.date}`);
+    const card = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(sample.reading);
+    const interval = await card.locator('time').innerText();
+    if (!sample.overnight) expect(interval).toBe('11:39 AM - 3:29 PM');
+    await card.click();
+    const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
+    await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
+    await expect(detail.locator('.calendar-reading__body')).toHaveText(sample.reading);
+    await page.keyboard.press('Escape');
+    await expect(detail).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`#calendar.*${sample.date}`));
+    await page.reload();
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(sample.reading);
+    await card.click();
+    await expect(detail.locator('.calendar-reading__body')).toHaveText(sample.reading);
+  });
+}
+
+test('Calendar uses the selected time zone for the void-of-course reading in the month slideout', async ({ page }) => {
+  await page.addInitScript(value => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify(value)),
+    { label: 'Los Angeles', latitude: 34.0522, longitude: -118.2437, timeZone: 'America/Los_Angeles' });
   await actualCalendarApi(page);
-  const date = '2027-01-18';
-  await page.goto(`/?date=${date}#calendar?view=day&date=${date}`);
-  const card = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
-  const opening = 'The Moon is void of course in Taurus until it enters Gemini';
-  await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(opening + '...');
-  const interval = await card.locator('time').innerText();
+  await page.goto('/?date=2026-12-19#calendar?view=month&date=2026-12-19');
+  await page.locator('.lunar-calendar-day[data-calendar-date="2026-12-19"]').click();
+  const card = page.getByRole('dialog', { name: 'Day slideout', exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
+  const reading = 'Moon in VOC until it enters Taurus at 12:29 PM.';
+  await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(reading);
   await card.click();
-  const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
-  await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
-  await expect(detail.locator('.calendar-reading__body')).toContainText(opening + '. Use this time to finish what is already underway, return to something you set aside, or take a break before beginning something new.');
-  await page.keyboard.press('Escape');
-  await expect(detail).toHaveCount(0);
-  await expect(page).toHaveURL(/#calendar.*2027-01-18/);
-  await page.reload();
-  await expect(card).toBeVisible();
-  await card.click();
-  await expect(detail.locator('.calendar-reading__body')).toContainText('before beginning something new.');
+  await expect(page.getByRole('dialog', { name: 'Event detail', exact: true }).locator('.calendar-reading__body')).toHaveText(reading);
 });
 
 test('Calendar keeps both void periods on one day distinct', async ({ page }) => {
@@ -94,15 +111,14 @@ test('Calendar keeps both void periods on one day distinct', async ({ page }) =>
   await page.goto('/?date=2026-08-13#calendar?view=day&date=2026-08-13');
   const cards = page.getByLabel('Selected lunar day', { exact: true }).getByRole('button', { name: 'Moon void of course', exact: true });
   await expect(cards).toHaveCount(2);
-  for (const [index, signs] of ['Leo until it enters Virgo', 'Virgo until it enters Libra'].entries()) {
+  for (const [index, reading] of ['Moon in VOC until it enters Virgo at 6:18 AM.', 'Moon in VOC until it enters Libra at 10:19 AM.'].entries()) {
     const card = cards.nth(index);
-    await expect(card).toContainText(signs);
+    await expect(card.locator('.calendar-stoic-card__excerpt')).toHaveText(reading);
     const interval = await card.locator('time').innerText();
     await card.click();
     const detail = page.getByRole('dialog', { name: 'Event detail', exact: true });
     await expect(detail.locator('.calendar-reading__meta')).toHaveText(interval);
-    await expect(detail.locator('.calendar-reading__body')).toContainText(signs);
-    await expect(detail.locator('.calendar-reading__body')).toContainText('before beginning something new.');
+    await expect(detail.locator('.calendar-reading__body')).toHaveText(reading);
     await page.keyboard.press('Escape');
     await expect(detail).toHaveCount(0);
   }
