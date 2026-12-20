@@ -253,16 +253,20 @@ try {
 
 console.log("Calendar API timezone, exact Moon ingress dates, DST/year boundaries, direct-ephemeris parity, and wrong-week contracts passed.");
 
-// Independently check the phase against the Swiss positions, including the
-// day after a quarter, the midnight boundary and the change of sign.
-for (const [instant, sign, phase] of [
-  ["2026-12-17T05:41:00Z", "Pisces", "Waxing Crescent"],
-  ["2026-12-17T05:44:00Z", "Pisces", "First Quarter"],
-  ["2026-12-17T14:33:00Z", "Pisces", "First Quarter"],
-  ["2026-12-17T14:36:00Z", "Aries", "First Quarter"],
-  ["2026-12-18T23:14:00Z", "Aries", "First Quarter"],
-  ["2026-12-24T01:26:00Z", "Cancer", "Waxing Gibbous"],
-  ["2026-12-24T01:30:00Z", "Cancer", "Full Moon"]
+// Reference cases across the cycle. The visible label follows the displayed
+// percentage and direction, while the exact event times remain independent.
+for (const [instant, sign, percent, phase] of [
+  ["2026-12-17T05:41:00Z", "Pisces", 50, "Waxing Crescent"],
+  ["2026-12-17T05:44:00Z", "Pisces", 50, "First Quarter"],
+  ["2026-12-17T14:33:00Z", "Pisces", 54, "Waxing Gibbous"],
+  ["2026-12-17T14:36:00Z", "Aries", 54, "Waxing Gibbous"],
+  ["2026-12-18T23:14:00Z", "Aries", 68, "Waxing Gibbous"],
+  ["2026-12-19T17:16:00Z", "Aries", 75, "Waxing Gibbous"],
+  ["2026-12-19T23:21:00Z", "Taurus", 78, "Waxing Gibbous"],
+  ["2026-12-24T01:26:00Z", "Cancer", 100, "Waxing Gibbous"],
+  ["2026-12-24T01:30:00Z", "Cancer", 100, "Full Moon"],
+  ["2026-10-27T13:44:00Z", "Taurus", 97, "Waning Gibbous"],
+  ["2026-08-06T16:00:00Z", "Taurus", 44, "Waning Crescent"]
 ]) {
   const sky = await getAstrodienstSky({ latitude: 40.7128, longitude: -74.006, label: "New York, NY", timeZone: "America/New_York" },
     new Date(instant), { includeTransitWindows: false, includeDailyEvents: false });
@@ -271,5 +275,5 @@ for (const [instant, sign, phase] of [
   const angle = (moon.longitude - sun.longitude + 360) % 360;
   assert.equal(moon.sign, sign, instant);
   assert.equal(sky.moonPhase, phase, instant);
-  assert.equal(["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"][Math.floor(angle / 45)], phase, instant);
+  assert.equal(Math.round(50 * (1 - Math.cos(angle * Math.PI / 180))), percent, instant);
 }

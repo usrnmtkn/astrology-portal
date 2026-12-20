@@ -202,9 +202,8 @@ const viewModeOptions: Array<{ value: LunarCalendarViewMode; label: string }> = 
   { value: "month", label: "Month" }
 ];
 
-// v18 refreshes Swiss Ephemeris 2 timestamps and event IDs after the v3 migration.
-// Earlier cached calendars can omit events or retain older source identities.
-const calendarStorageVersion = "v19";
+// Invalidate calendars that assigned phase labels in 45° sectors.
+const calendarStorageVersion = "v20";
 const calendarStorageTtlMs = 12 * 60 * 60_000;
 const enableLunarArcContent = String(import.meta.env.VITE_ENABLE_LUNAR_ARC_CONTENT ?? "true").toLowerCase() !== "false";
 const enableCalendarApi = import.meta.env.PROD
@@ -2303,8 +2302,7 @@ export function LunarCalendar({
     ? { ...day, moonSign: lunar.moonSign, moonSignGlyph: signGlyphs[lunar.moonSign] ?? day.moonSignGlyph,
         moonPhase: lunar.name, illumination: lunar.illumination }
     : day;
-  const selectedMoon = selectedSky?.positions.find(position => position.planet === "Moon");
-  const readingDay = selectedDay && selectedMoon ? { ...selectedDay, moonSign: selectedMoon.sign } : selectedDay;
+  const readingDay = selectedDay && atSelectedTime(selectedDay);
   const sunSummary = calendarSunSummary(selectedSky, generatedContent, selectedDay?.events);
   const previousSelectedDay = selectedCalendar && selectedDay
     ? selectedCalendar.days[selectedCalendar.days.findIndex((day) => day.dateKey === selectedDay.dateKey) - 1] ?? null

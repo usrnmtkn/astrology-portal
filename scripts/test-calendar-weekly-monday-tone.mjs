@@ -113,7 +113,7 @@ assert.match(
 );
 assert.match(
   phaseLabelSource,
-  /if \(day\.illumination >= 50\)[\s\S]*?Waning Gibbous[\s\S]*?Waning Crescent/u,
+  /if \(day\.illumination > 50\)[^\n]*Waning Gibbous[\s\S]*?Waning Crescent/u,
   "Daily phase labels must distinguish broad waning phases from the exact quarter event."
 );
 assert.match(

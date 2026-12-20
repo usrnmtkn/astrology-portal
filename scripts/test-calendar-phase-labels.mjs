@@ -87,23 +87,44 @@ assert.equal(
   "A continuation must not cross a Moon-sign boundary."
 );
 
-console.log("Calendar phase labels passed: exact quarters, principal lunations, month boundary, and timezone boundary.");
-
 const { lunarPhaseAt, lunarSnapshot } = await import("../src/shared/lunarPhase.ts");
 const { matchLunarJournalIndex, lunarJournalContentKeyForEvent } = await import("../src/shared/features/calendar/lunarJournalKeys.ts");
 const { calendarMoonPhaseCopy } = await import("../src/shared/features/calendar/calendarMoonPhaseCopy.ts");
 const { moonPhaseFromSeparation } = (await import("../packages/astro-knowledge/engine/timing/moon.js")).default;
-const names = ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous",
-  "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"];
-for (const [i, name] of names.entries()) {
-  const start = i * 45;
-  assert.equal(lunarPhaseAt(314, (314 + start) % 360).name, name);
-  assert.equal(lunarPhaseAt(0, start + 44.99999).name, name);
-  assert.equal(moonPhaseFromSeparation(start + 44.99999), moonPhaseFromSeparation(start));
-  assert.equal(lunarPhaseAt(0, start - 0.00001).name, names[(i + 7) % 8]);
+// The display describes the illuminated disk. A separate 45° editorial
+// cycle still controls ritual timing and must not select the display label.
+for (const [angle, illumination, name] of [
+  [359.99, 0, "Waning Crescent"], [89.99, 50, "Waxing Crescent"],
+  [179.99, 100, "Waxing Gibbous"], [269.99, 50, "Waning Gibbous"],
+  [0, 0, "New Moon"], [10, 1, "Waxing Crescent"], [89, 49, "Waxing Crescent"],
+  [90, 50, "First Quarter"], [91, 51, "Waxing Gibbous"], [123.59, 78, "Waxing Gibbous"],
+  [170, 99, "Waxing Gibbous"], [180, 100, "Full Moon"], [190, 99, "Waning Gibbous"],
+  [236.41, 78, "Waning Gibbous"], [269, 51, "Waning Gibbous"], [270, 50, "Last Quarter"],
+  [271, 49, "Waning Crescent"], [350, 1, "Waning Crescent"], [360, 0, "New Moon"]
+]) {
+  const phase = lunarPhaseAt(314, (314 + angle) % 360);
+  assert.equal(phase.name, name, String(angle));
+  assert.equal(phase.illumination, illumination, String(angle));
+  assert.equal(lunarPhaseAt(0, angle - 360).name, name, "Longitude wrap");
 }
+for (let start = 0; start < 360; start += 45) {
+  assert.equal(moonPhaseFromSeparation(start + 44.99999), moonPhaseFromSeparation(start));
+}
+assert.equal(moonPhaseFromSeparation(123.59), "first_quarter");
 assert.equal(lunarSnapshot({ positions: [] }), null);
-assert.equal(calendarPhaseLabelForDay({ ...day("2026-12-18", 65), moonPhase: "First Quarter" }, []), "First Quarter");
+assert.equal(lunarSnapshot({ positions: [
+  { planet: "Sun", sign: "Sagittarius", longitude: 267 },
+  { planet: "Moon", sign: "Taurus", longitude: 30.59 }
+], lunarPhaseAngle: 123.59, moonPhase: "First Quarter" }).name, "Waxing Gibbous");
+for (const [old, percent, label] of [
+  ["First Quarter", 65, "Waxing Gibbous"], ["Last Quarter", 44, "Waning Crescent"],
+  ["New Moon", 6, "Waxing Crescent"], ["Full Moon", 97, "Waning Gibbous"]
+]) {
+  assert.equal(calendarPhaseLabelForDay({ ...day("2026-12-18", percent), moonPhase: old }, []), label);
+}
+assert.equal(calendarPhaseLabelForDay(monthBoundary[2], monthBoundary), "Last Quarter");
+assert.equal(calendarPhaseLabelForDay(day("2026-01-01", 0), []), "New Moon");
+assert.equal(calendarPhaseLabelForDay(day("2026-01-01", 100), []), "Full Moon");
 assert.equal(calendarMoonPhaseCopy({ moonPhase: "First Quarter", moonSign: "Aries", exactFirstQuarter: false }, () => null), null);
 const quarter = { type: "lunation", title: "First Quarter Moon in Pisces", sign: "Pisces", startsAt: "2026-12-17T05:42:40Z" };
 assert.equal(matchLunarJournalIndex(quarter), null);
@@ -111,3 +132,4 @@ assert.equal(lunarJournalContentKeyForEvent(quarter), "authored/lunar-journal/fi
 assert.equal(matchLunarJournalIndex({ ...quarter, startsAt: "2025-11-28T06:59:00Z" })?.sign, "Pisces");
 assert.equal(matchLunarJournalIndex({ ...quarter, startsAt: "2025-11-28T06:59:00Z", sign: "Aries" }), null);
 assert.equal(matchLunarJournalIndex({ ...quarter, startsAt: "invalid" }), null);
+console.log("Calendar phase labels passed for all eight phases, exact events, saved data and time zones.");
