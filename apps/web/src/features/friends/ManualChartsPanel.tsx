@@ -3118,6 +3118,15 @@ export function ManualChartsPanel({
             ? <PageLoadError message="The transit readings could not load. Please try again." onRetry={() => { feedDailyPeaks.retry(); selectedFriendTransitTiming.retry(); onRetryTransitCopy?.(); }} />
             : <FriendTransitsTab
               brief={selectedFriendTransitsBrief}
+              cardContactFor={(id) => {
+                const transit = selectedFriendEligibleTransits.find(item => item.id === id);
+                const timing = selectedFriendTransitTiming.timings?.get(id);
+                if (!transit || !timing || !currentSky) return undefined;
+                const window = transit.reportWindowLabel ?? personalTransitPackageWindow({ ...transit, timing }, currentSky.generatedAt);
+                return { planet: transit.transitPlanet, sign: transit.transitSign || undefined,
+                  aspectWord: transitAspectTechnicalVerb(transit.aspect), natal: transit.natalPoint,
+                  untilDate: window.match(/^Until (.+)$/iu)?.[1] };
+              }}
               lunationAssembly={friendLunationAssembly}
               lunationCard={friendLunationReading ? <LunationTransitCard reading={friendLunationReading} preview={transitCardPreview(friendLunationReading.body)} onOpen={() => openFriendLunation(friendLunationReading)} /> : null}
               isLoading={currentSkyLoading || transitCopyLoading || feedDailyPeaks.loading || selectedFriendTransitTiming.loading}

@@ -156,6 +156,10 @@ export function projectReaderRow(row, options = {}) {
   }
   const rawRecord = row.sections?.packageRecord;
   const publicRecord = result.sections?.packageRecord;
+  if (/^authored\/transit-(?:aspect|return)\//u.test(row.content_key) && row.status === 'LIVE' && row.lane === 'serving'
+    && !row.review_state && publicRecord?.review_status === 'approved' && typeof rawRecord?.headline_they === 'string') {
+    publicRecord.headline_they = rawRecord.headline_they;
+  }
   if (row.content_key.startsWith('fallback-hook/natal-aspect-lived/') && publicRecord && typeof rawRecord?.astroHint === 'string') {
     publicRecord.astroHint = rawRecord.astroHint;
   }

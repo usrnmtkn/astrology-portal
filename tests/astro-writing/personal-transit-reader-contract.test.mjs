@@ -19,6 +19,8 @@ test('every actual Gemini body transports the exact complete effective bundle',(
     const extracted=actual.input.split('CURRENT PERSONAL TRANSIT READER-COPY RULE BUNDLE\n')[1].split('\n\n')[0];
     assert.equal(extracted,READER_RULES_JSON);
     assert.deepEqual(JSON.parse(extracted),RULES);
+    assert.match(extracted, /On You, lead with a blunt, specific thought/u);
+    assert.match(extracted, /Name the feeling or action and its object before giving advice/u);
     assert.equal(sha256(extracted),READER_RULES_SHA256);
     assert.equal(p.readerRuleBundleSha256,READER_RULES_SHA256);
     assert.equal(validatePassage('You read a fixture through {{untilDate}}.',c,c.passages[0]).readerRuleBundleSha256,READER_RULES_SHA256);

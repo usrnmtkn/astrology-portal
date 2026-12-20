@@ -17,6 +17,7 @@ import {persistDailyHoroscope} from '../_lib/daily-horoscope-storage.js';
 import {horoscopeEditorPayload} from '../_lib/horoscope-editor-payload.js';
 import {decodeWeeklyHistoryRow,encodeWeeklyHistory} from '../_lib/horoscope-history-storage.js';
 import { studioScopeStorageFilter } from "../../apps/admin/src/studioContentScope.js";
+import { friendTransitCardHeadline, isPersonalTransitHeadlineKey } from "../../src/shared/personalTransitHeadlines.js";
 import { calendarPassageIdentity, calendarPassageErrors, calendarPassageVariables } from '../../src/calendar-writing/passageContract.js';
 import { handleStudioVariables, StudioVariableError, snapshotStudioVariables, assertStudioVariablePublication } from "../_lib/studio-variables.js";
 import { handleStudioWritingProfiles } from "../_lib/studio-writing-profiles.js";
@@ -472,6 +473,8 @@ function fallbackArchitectureV3CreateState(body: GeneratedContentWriteBody) {
     || Boolean(record.content_role);
 
   if (!isPackageRow) return null;
+  validateTransitHeadlines(body.contentKey ?? "", record, body.headline);
+  if (isRecord(sections.packageDraft)) validateTransitHeadlines(body.contentKey ?? "", sections.packageDraft, body.headline);
 
   const hasPackageDraft = isRecord(sections.packageDraft);
   const reviewStatus = (hasPackageDraft || isDailyManualDraftSave(body, body.contentKey)
@@ -518,17 +521,12 @@ function fallbackArchitectureV3CreateState(body: GeneratedContentWriteBody) {
   };
 }
 
-function isPersonalTransitExactContentKey(contentKey: string) {
-  return contentKey.startsWith("authored/transit-aspect/")
-    || contentKey.startsWith("authored/transit-return/");
-}
-
 function isPersonalTransitSituationContentKey(contentKey: string) {
   return contentKey.startsWith("authored/transit-aspect/") && contentKey.split("/").length === 8;
 }
 
 function isLicensedPersonalTransitPlaceholder(contentKey: string, slot: string) {
-  if (!isPersonalTransitExactContentKey(contentKey) && !contentKey.startsWith("fallback-hook/natal-aspect-lived/")) {
+  if (!isPersonalTransitHeadlineKey(contentKey) && !contentKey.startsWith("fallback-hook/natal-aspect-lived/")) {
     return false;
   }
   const name = slot.replace(/[{}\s]/gu, "");
@@ -620,7 +618,19 @@ function setPackageValueAt(record: Record<string, unknown>, path: string, value:
   return record;
 }
 
+function validateTransitHeadlines(key: string, record: Record<string, unknown>, headline: unknown) {
+  if (!isPersonalTransitHeadlineKey(key)) return;
+  const friend = record.headline_they;
+  if (friend !== undefined && (typeof friend !== "string" || (friend.trim() && !friendTransitCardHeadline(friend, "Alex")))) {
+    throw new GeneratedContentRequestError("Use {{Name}} once in the Friend card headline, or leave it blank.", 400);
+  }
+  if ([record.headline, headline].some(value => typeof value === "string" && /\{+name\}+/iu.test(value))) {
+    throw new GeneratedContentRequestError("Use the friend’s name only in the Friend card headline.", 400);
+  }
+}
+
 function isEditablePackageCopyPath(path: string, packageRecord?: Record<string, unknown>) {
+  if (path === "headline_they") return isPersonalTransitHeadlineKey(String(packageRecord?.contentKey ?? ""));
   if (path === 'astroHint' && String(packageRecord?.contentKey ?? '').startsWith('fallback-hook/natal-aspect-lived/')) return true;
   if (libs().calendarAspectRetrogradeOptions(String(packageRecord?.contentKey ?? "")).some(option => option.field === path)) return true;
   if (libs().isSkyEvergreenSource(packageRecord) && (path === "ingress" || path.startsWith("ingress."))) return true;
@@ -689,6 +699,10 @@ function validateFallbackArchitectureV3Copy(row: ExistingGeneratedContentRow, pa
   editableFields.push(["body_they", sections.body_they, record.body_they]);
   const packageDraft = isRecord(sections.packageDraft) ? sections.packageDraft : null;
   const proposedRecord = packageDraft ?? (isRecord(sections.packageRecord) ? sections.packageRecord : record);
+  validateTransitHeadlines(row.content_key, proposedRecord, patch.headline);
+  if (!packageDraft && isPersonalTransitHeadlineKey(row.content_key)) {
+    editableFields.push(["headline_they", proposedRecord.headline_they, record.headline_they]);
+  }
   validateAspectRetrogradeCopy(row.content_key, proposedRecord);
   for (const field of libs().calendarAspectRetrogradeFields) {
     editableFields.push([field, proposedRecord[field], record[field]]);
@@ -912,7 +926,11 @@ function applyFallbackArchitectureV3ReviewPatch(row: ExistingGeneratedContentRow
   const packageOriginalRecord = isRecord(storedSections.packageOriginalRecord)
     ? { ...storedSections.packageOriginalRecord }
     : isRecord(storedSections.packageRecord) ? { ...storedSections.packageRecord } : { ...record };
-  const storedTransitProposal = isPersonalTransitSituationContentKey(row.content_key) && isRecord(sections.packageDraft);
+  // Only legacy, standalone situation drafts need to fold a proposal into the record.
+  // Private revisions keep their own proposal separate from the published baseline.
+  const storedTransitProposal = row.status === "DRAFT" && row.mode !== "studio-draft"
+    && isPersonalTransitSituationContentKey(row.content_key) && isRecord(sections.packageDraft)
+    && !Object.hasOwn(sections.packageDraft, "headline_they");
   const hasPackageDraft = isRecord(sections.packageDraft) && !storedTransitProposal;
   const reviewStatus = body.sourceLifecycleAction === "archive"
     ? "deprecated"
@@ -1008,6 +1026,7 @@ function applyFallbackArchitectureV3ReviewPatch(row: ExistingGeneratedContentRow
   }
   if (storedTransitProposal && !body.revertToPackageOriginal) {
     applyPersonalTransitPackageDraft(record, sections);
+    validateTransitHeadlines(row.content_key, record, patch.headline);
   }
   if (hasPackageDraft && isRecord(sections.packageDraft)) {
     const normalizedDraftBodyThey = normalizeNatalAspectTheyNameVariable(
@@ -1040,7 +1059,7 @@ function applyFallbackArchitectureV3ReviewPatch(row: ExistingGeneratedContentRow
 
   // Exact transit editors use You as the canonical reader passage. Retain a
   // body alias only when the source already has one, and keep it byte-identical.
-  if (!hasPackageDraft && isPersonalTransitExactContentKey(row.content_key)
+  if (!hasPackageDraft && isPersonalTransitHeadlineKey(row.content_key)
     && typeof record.body_you === "string" && typeof record.body === "string") record.body = record.body_you;
 
   const calendarDraftBody = isCalendarAspectStage

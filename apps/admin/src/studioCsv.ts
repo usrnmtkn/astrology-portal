@@ -15,19 +15,22 @@ export const csvIdentityColumns = ['format', 'content_id', 'content_key', 'saved
 export const csvContextColumns = ['source_role', 'saved_status', 'publication_status', 'publication_detail', 'target_date', 'valid_from', 'valid_to', 'validity_note', 'reference_date', 'reader_url', 'reader_link_detail', 'exported_at'];
 export const csvMaxBytes = 10 * 1024 * 1024;
 export const csvMaxRows = 5000;
-export function csvRetainsTransitAlternate(record: CsvRecord): boolean {
-  const authored = (record.primary_owner_authored ?? '').trim().toLowerCase();
-  if (!['', 'yes', 'no'].includes(authored)) throw new Error('The primary_owner_authored column accepts yes or no.');
-  if (authored === 'yes' && !/^thread:[a-f0-9-]{36}$/u.test(record.owner_source_uri ?? '')) throw new Error('Owner authorship requires its exact source thread.');
-  const value = (record.keep_current_as_alternate ?? '').trim().toLowerCase();
-  if (!['', 'yes', 'no'].includes(value)) throw new Error('The keep_current_as_alternate column accepts yes or no.');
-  if (value === 'yes' && !record.content_key.startsWith('authored/transit-aspect/')) throw new Error('Only personal transit aspect rows support an alternate.');
+function csvFlag(record: CsvRecord, column: string): boolean {
+  const value = (record[column] ?? '').trim().toLowerCase();
+  if (!['', 'yes', 'no'].includes(value)) {
+    const hint = column === 'publish' ? ' Leave it blank to save a draft.' : '';
+    throw new Error(`The ${column} column accepts yes or no.${hint}`);
+  }
   return value === 'yes';
 }
+export function csvRetainsTransitAlternate(record: CsvRecord): boolean {
+  if (csvFlag(record, 'primary_owner_authored') && !/^thread:[a-f0-9-]{36}$/u.test(record.owner_source_uri ?? '')) throw new Error('Owner authorship requires its exact source thread.');
+  const retain = csvFlag(record, 'keep_current_as_alternate');
+  if (retain && !record.content_key.startsWith('authored/transit-aspect/')) throw new Error('Only personal transit aspect rows support an alternate.');
+  return retain;
+}
 export function csvWantsPublication(record: CsvRecord): boolean {
-  const value = (record.publish ?? '').trim().toLowerCase();
-  if (!['', 'yes', 'no'].includes(value)) throw new Error('The publish column accepts yes or no. Leave it blank to save a draft.');
-  return value === 'yes';
+  return csvFlag(record, 'publish');
 }
 const copyFields = ['headline', 'summary', 'body', 'body_you', 'body_they', 'text', 'fact_line', 'opening', 'tension', 'development', 'close'];
 const safePath = (path: string) => path.split('.').every(part => /^[a-zA-Z0-9_-]+$/.test(part) && !['__proto__', 'prototype', 'constructor'].includes(part));
@@ -51,7 +54,7 @@ export function csvUnavailableReason(row: CsvContentRow): string | null {
   return null;
 }
 type Field = { column: string; path: string; value: string; package: boolean; section?: boolean };
-export function csvTextFields(row: CsvContentRow): Field[] {
+export function csvTextFields(row: CsvContentRow, submitted?: CsvRecord): Field[] {
   const sections = object(row.sections);
   const base = object(sections.packageRecord);
   const record = mergeStudioPackagePatch(base, object(sections.packageDraft));
@@ -61,11 +64,25 @@ export function csvTextFields(row: CsvContentRow): Field[] {
     const paths = declared.length ? declared : copyFields.filter(key => typeof record[key] === 'string');
     const audienceFields = row.content_key.startsWith('authored/transit-aspect/') ? ['body_you', 'body_they']
       : row.content_key.startsWith('fallback-hook/natal-aspect-lived/') ? ['body_they'] : [];
-    for (const field of audienceFields) if (!paths.includes(field)) paths.push(field);
-    if (record.render_policy === 'sky-placement-continuous-v2' && !declared.length) {
-      for (const field of ['body', 'body_you']) { const index = paths.indexOf(field); if (index >= 0) paths.splice(index, 1); }
+    // Older CSVs omitted the Friend title and sometimes the You title. Preserve omitted values.
+    if (/^authored\/transit-(aspect|return)\//u.test(row.content_key)) {
+      if (!submitted || 'title' in submitted) audienceFields.push('headline');
+      if (!submitted || 'headline_they' in submitted) audienceFields.push('headline_they');
     }
-    return [...new Set(paths)].filter(path => typeof at(record, path) === 'string' || audienceFields.includes(path)).map(path => ({ column: path === 'headline' ? 'title' : path, path, value: (typeof at(record, path) === 'string' ? at(record, path) : sections[path] ?? (path === 'body_you' ? row.body : '') ?? '') as string, package: true }));
+    const editable = new Set([...paths, ...audienceFields]);
+    if (record.render_policy === 'sky-placement-continuous-v2' && !declared.length) {
+      editable.delete('body');
+      editable.delete('body_you');
+    }
+    const fields: Field[] = [];
+    for (const path of editable) {
+      const text = at(record, path);
+      if (typeof text !== 'string' && !audienceFields.includes(path)) continue;
+      const fallback = path === 'body_you' ? row.body : path === 'headline' ? row.headline : '';
+      const value = typeof text === 'string' ? text : String(sections[path] ?? fallback ?? '');
+      fields.push({ column: path === 'headline' ? 'title' : path, path, value, package: true });
+    }
+    return fields;
   }
   const fields: Field[] = ['headline', 'summary', 'body'].map(path => ({ column: path === 'headline' ? 'title' : path, path, value: String(at(row, path) ?? ''), package: false }));
   const addSection = (path: string, column: string) => {
@@ -152,13 +169,13 @@ export function csvChanges(row: CsvContentRow, imported: CsvRecord) {
   for (const column of csvIdentityColumns) {
     if (current[column] !== imported[column]) throw new Error(column === 'saved_version' ? 'Changed in Studio since export. Export this row again before editing.' : `The ${column} does not match the saved row.`);
   }
-  const fields = csvTextFields(row);
-  if (fields.some(field => !Object.hasOwn(imported, field.column))) throw new Error('An editable column is missing. Keep the exported columns.');
+  const submitted = csvTextFields(row, imported);
+  if (submitted.some(field => !Object.hasOwn(imported, field.column))) throw new Error('An editable column is missing. Keep the exported columns.');
   for (const column of Object.keys(imported)) {
     if (csvContextColumns.includes(column)) continue;
     if (!Object.hasOwn(current, column) && imported[column] !== '') throw new Error(`The field ${column} is not editable for this row.`);
   }
-  return fields.filter(field => field.value !== imported[field.column]).map(field => ({ ...field, before: field.value, after: imported[field.column] }));
+  return submitted.filter(field => field.value !== imported[field.column]).map(field => ({ ...field, before: field.value, after: imported[field.column] }));
 }
 export function csvDraftPatch(row: CsvContentRow, imported: CsvRecord) {
   const changes = csvChanges(row, imported);
@@ -166,7 +183,8 @@ export function csvDraftPatch(row: CsvContentRow, imported: CsvRecord) {
   const patch: Record<string, any> = { status: 'DRAFT', ...(csvRetainsTransitAlternate(imported) ? { preserveCurrentTransitAsAlternate: true } : {}) };
   const sections = structuredClone(row.sections ?? {}) as Record<string, any>;
   if (changes.some(field => field.package)) {
-    const proposal = mergeStudioPackagePatch(object(sections.packageRecord), object(sections.packageDraft));
+    const titlesOnly = 'headline_they' in imported && changes.every(field => field.path === 'headline' || field.path === 'headline_they');
+    const proposal = titlesOnly ? object(sections.packageDraft) : mergeStudioPackagePatch(object(sections.packageRecord), object(sections.packageDraft));
     for (const field of changes) put(proposal, field.path, field.after);
     sections.packageDraft = proposal;
     patch.reviewStatus = 'needs_review';
@@ -195,7 +213,7 @@ export function csvCreateTransitBody(record: CsvRecord) {
   const row = newTransitCsvRow(record);
   const patch = csvDraftPatch(row, record);
   const source = patch.sections.packageDraft;
-  if ((record.primary_owner_authored ?? '').trim().toLowerCase() === 'yes') { source.owner_authored = true; source.body_you_authorship = 'owner_authored'; source.body_they_authorship = 'owner_authored'; }
+  if (csvFlag(record, 'primary_owner_authored')) { source.owner_authored = true; source.body_you_authorship = 'owner_authored'; source.body_they_authorship = 'owner_authored'; }
   return { contentKey: row.content_key, surface: 'you', mode: 'feed', eventType: row.event_type,
     blockType: 'fallback_hook', status: 'DRAFT', provider: 'tldrastro-fallback-architecture-v3',
     headline: source.headline, body: source.body_you, sections: { packageRecord: source },

@@ -47,9 +47,10 @@
 .you-transit-grid .personal-transit-card .updates-aspect-row__title { margin: var(--space-2) 0 0; min-height: 0; font-family: var(--font-display); font-size: var(--type-story-title-size); font-weight: var(--weight-regular); line-height: var(--leading-title); letter-spacing: var(--tracking-title); color: var(--ink); text-wrap: balance; }
 .you-transit-grid .personal-transit-card :is(.updates-aspect-row__meta-line, .updates-aspect-row__orb) { display: inline; width: auto; color: var(--muted); font-family: var(--font-ui); font-size: var(--type-table-value-size); font-weight: var(--weight-regular); line-height: var(--leading-meta); }
 .you-transit-grid .personal-transit-card .updates-aspect-row__orb { white-space: nowrap; }
-.you-transit-grid .personal-transit-card .updates-aspect-row__description { display: -webkit-box; margin-top: var(--space-2); -webkit-line-clamp: 3; color: var(--ink); }
-.you-transit-grid .personal-transit-card .personal-transit-card__aspect-name { margin-top: var(--space-1); color: var(--muted); font-family: var(--font-ui); font-size: var(--type-ui-copy-size); font-weight: var(--weight-regular); line-height: var(--leading-note); }
-.you-transit-grid .personal-transit-card .card-read-more { width: var(--size-7); height: var(--size-7); margin-top: var(--space-3); background: var(--transit-chevron-bg); color: var(--color-black); }
+.you-transit-grid .personal-transit-card .updates-aspect-row__description { margin-top: var(--space-2); color: var(--ink); }
+.you-transit-grid .personal-transit-card .transit-card-preview { -webkit-line-clamp: 3; }
+.you-transit-grid .personal-transit-card :is(.personal-transit-card__aspect-name, .personal-transit-card__until) { margin-top: var(--space-1); color: var(--muted); font-family: var(--font-ui); font-size: var(--type-ui-copy-size); font-weight: var(--weight-regular); line-height: var(--leading-note); }
+.you-transit-grid .personal-transit-card .card-read-more { width: var(--size-7); height: var(--size-7); margin-top: auto; background: var(--transit-chevron-bg); color: var(--color-black); }
 .personal-transit-icon { position: relative; display: grid; place-items: center; flex: none; width: var(--transit-icon-size); height: var(--transit-icon-size); border-radius: var(--radius-circle); background: var(--surface-2); color: var(--accent); }
 .personal-transit-icon[data-aspect="trine"], .personal-transit-icon[data-aspect="sextile"] { background: var(--transit-icon-flow-bg); color: var(--transit-icon-flow-ink); }
 .personal-transit-icon[data-aspect="square"], .personal-transit-icon[data-aspect="opposition"] { background: var(--transit-icon-hard-bg); color: var(--transit-icon-hard-ink); }

@@ -59,6 +59,33 @@ try {
     assert.equal((html.match(/<a\b/gu) ?? []).length, 1);
     assert.doesNotMatch(html, /<button\b/u);
   }
+  const contact = { planet: "Moon", aspectWord: "trine", natal: "Saturn", untilDate: "December 20, 2026" };
+  const render = (input) => renderToStaticMarkup(createElement(PersonalTransitCard, { ...props, contact, ...input }));
+  const dated = "Through December 20, 2026, the Moon trine your Saturn. Synthetic opening. Second sentence. Third sentence.";
+  const saved = render({ headline: "An authored thought.", body: dated });
+  assert.ok(saved.indexOf(aspectName + "</span>") < saved.indexOf("An authored thought."));
+  assert.ok(saved.indexOf("Second sentence.") < saved.indexOf("Exact 2:37 PM EST"));
+  assert.match(saved, /Synthetic opening. Second sentence./u);
+  assert.doesNotMatch(saved, /Through December|Third sentence/u);
+  assert.match(saved, /Until December 20, 2026/u);
+  const technical = render({ headline: "Moon trine your Saturn", body: "With the transiting Moon trine your natal Saturn through December 20, 2026, synthetic opening. Second sentence." });
+  assert.match(technical, /<h3[^>]*>Synthetic opening.<\/h3>/u);
+  assert.match(technical, />Second sentence.<\/span>/u);
+  assert.doesNotMatch(technical, /With the transiting|Moon trine your Saturn/u);
+  assert.match(render({body: dated.replace("Saturn", "Mars")}), /Through December 20, 2026, the Moon trine your Mars/u);
+  assert.match(render({body: dated.replace("20,", "21,")}), /Through December 21,/u);
+  assert.doesNotMatch(render({body: dated, background: true, time: "Dec 14 – Dec 20, 2026"}), /Until December/u);
+  assert.match(render({body: "First observation.\n\nFull detail.", headline: "Custom headline."}), />First observation.<\/span>/u);
+  assert.doesNotMatch(render({body: ""}), /personal-transit-card__opening/u);
+  const templated = render({contact: {...contact, sign: "Capricorn"},
+    body: "Until December 20, 2026, the Moon in Capricorn is trining your natal Saturn. An existing first observation. Its consequence."});
+  assert.match(templated, /<h3[^>]*>An existing first observation.<\/h3>/u);
+  assert.doesNotMatch(templated, /is trining/u);
+  assert.match(render({body: "Until December 20, 2026, the Moon in Leo is trining your natal Saturn. Preserve this."}), /Moon in Leo/u);
+  const longExplanation = "The explanation " + "uses several ordinary words ".repeat(7) + "and ends here.";
+  const complete = render({ headline: "A direct thought.", body: `A complete observation. ${longExplanation} More in the detail.` });
+  assert.ok(complete.includes(longExplanation));
+  assert.doesNotMatch(complete, /More in the detail/u);
   const staticCard = renderToStaticMarkup(createElement(PersonalTransitCard, { ...props, href: undefined }));
   assert.match(staticCard, /^<article\b/u);
   assert.doesNotMatch(staticCard, /<a\b|card-read-more/u);

@@ -8,6 +8,7 @@ import { fixturePublications } from '../helpers/content-reader-route.mjs';
 const key = 'authored/transit-aspect/mercury/venus/trine';
 const record = { contentKey: key, content_role: 'full_copy', review_status: 'approved',
   reader_only: true, render_policy: 'personal-transit-exact-v1', headline: 'Transit version fixture',
+  headline_they: '{{Name}} is tired of doing everything around here.',
   editorial_notes: 'Private engine note — {{notAReaderVariable}}.',
   body_you: 'Through {{untilDate}}, Mercury {{aspectWord}} your Venus. Original You passage.',
   body_they: 'Through {{untilDate}}, Mercury {{aspectWord}} their Venus. Original Friend passage.' };
@@ -60,6 +61,11 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
         return true;
       } });
       await page.setViewportSize({ width, height: 1000 });
+      await page.goto('/admin/content#sky-writeups?view=transits-to-natal&transit=mercury&aspect=trine&natal=venus&audience=friends&window=Until%20October%2020%2C%202026');
+      const friendPreview = page.getByRole('region', { name: 'Effective transit to natal reader preview' });
+      await expect(friendPreview.getByRole('heading', { level: 4 })).toHaveText('Alex is tired of doing everything around here.');
+      await expect(friendPreview).toContainText('Original Friend passage.');
+      await expect(friendPreview).not.toContainText('{{Name}}');
       await page.goto('/admin/content#exact-content');
       const imported = { ...csvRecordForRow(fixture), keep_current_as_alternate: 'yes', publish: 'yes',
         body_you: 'Through {{untilDate}}, Mercury {{aspectWord}} your Venus. Primary You passage.',

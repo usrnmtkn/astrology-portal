@@ -99,6 +99,7 @@
 .friend-chart-page.friend-profile-view .personal-transit-card .updates-aspect-row__title { font-size: var(--type-story-title-size); line-height: var(--leading-title); margin-top: var(--space-2); text-wrap: balance; }
 .friend-chart-page.friend-profile-view .personal-transit-card .updates-aspect-row__meta-line { font-size: var(--type-table-value-size); }
 .friend-chart-page.friend-profile-view .personal-transit-card .updates-aspect-row__description { margin-top: var(--space-2); max-height: none; mask-image: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--card-preview-lines-compact); }
+.friend-chart-page.friend-profile-view .personal-transit-card .personal-transit-card__opening { display: block; overflow: visible; -webkit-line-clamp: unset; }
 .friend-chart-page.friend-profile-view .personal-transit-card .card-read-more { width: var(--size-7); height: var(--size-7); margin-top: var(--space-3); }
 .friend-chart-page.friend-profile-view .natal-placement-sections { margin: 0; gap: var(--space-7) var(--space-6); }
 .friend-chart-page.friend-profile-view .natal-planets { grid-column: 1; grid-row: 1 / span 2; }

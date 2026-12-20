@@ -16180,6 +16180,14 @@ function ProfileView({
       aspect={transit.aspect}
       planet={transit.transitPlanet}
       aspectName={title}
+      contact={group.length === 1 && transit.timing && (savedReading || reading?.tier === "approved-transit-composition-v1"
+        || reading?.sourceKeys.some(key => key.startsWith("authored/transit-aspect/"))) ? {
+        planet: transit.transitPlanet,
+        sign: transit.transitSign || undefined,
+        aspectWord: transitAspectTechnicalVerb(transit.aspect),
+        natal: transit.natalPoint,
+        untilDate: (transit.reportWindowLabel ?? personalTransitPackageWindow(transit, targetDate)).match(/^Until (.+)$/iu)?.[1]
+      } : undefined}
       headline={headline}
       time={cardTime}
       orb={orbLabel}

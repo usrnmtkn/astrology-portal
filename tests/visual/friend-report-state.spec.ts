@@ -6,12 +6,25 @@ test.beforeAll(async () => {
   const output = await build({ stdin: { contents: `
     import React from 'react'; import {createRoot} from 'react-dom/client';
     import {FriendTransitsTab} from './apps/web/src/features/friends/FriendTransitsTab';
+    import {installPersonalTransitFallbackArchitectureV3Bundle} from './apps/web/src/content/fallbackArchitectureV3Runtime';
     import './apps/web/src/styles/theme.css';
     import './apps/web/src/styles/friends.css';
     const h=window.friendReportHarness={row:{status:'DRAFT',body:''},calls:[],load:async()=>h.row};
     const root=createRoot(document.getElementById('root'));
     const brief={friendName:'Fixture friend',primaryThemes:[],relationshipActivations:[],houseContext:[],daily:null,longerCycles:[],activePatterns:[],hasAnyTransit:true};
     h.render=(id='social:fixture',date='2026-09-11',reading=null)=>root.render(<FriendTransitsTab brief={brief} reading={reading} readingStatus={reading?'ready':'idle'} readingAvailable readingSubjectId={id} readingTargetDate={date} patternTimingOverrides={{}} onGenerateReading={()=>{throw Error('must reuse saved report')}} onOpenBondTransit={()=>{}} onOpenHouseTransit={()=>{}} onOpenPersonalTransit={()=>{}}/>);
+    h.showCards=(friendName)=>{
+      const key='authored/transit-aspect/moon/moon/hard/variant-C';
+      const card={contentKey:key,review_status:'approved',content_role:'full_copy',body_you:'You passage.',body_they:'Friend passage.',
+        headline:'I’m tired of doing everything around here.', headline_they:'{{Name}} is tired of doing everything around here.'};
+      installPersonalTransitFallbackArchitectureV3Bundle({transitLib:{authoredCards:[card]},rowsFile:{hookRows:[],vocabularyRows:[]},templatesFile:{templates:[]}});
+      const transit={id:'moon', title:'Moon opposite their natal Moon',summary:card.body_they,timingLabel:'Today',rangeLabel:'This week',
+        orb:'1°',evidence:{transitPlanet:'Moon',aspect:'opposition'},readerSections:[{body:'Through December 20, 2026, the Moon opposite their Moon. Friend passage. Second sentence. Only in detail.',sourceKeys:['package',key]}]};
+      const fallback={...transit,id:'legacy',title:'Transit without a Friend title',readerSections:[]};
+      root.render(<FriendTransitsTab brief={{...brief,friendName,primaryThemes:[transit,fallback],longerCycles:[transit]}}
+        cardContactFor={()=>({planet:'Moon',natal:'Moon',aspectWord:'opposite',untilDate:'December 20, 2026'})}
+        patternTimingOverrides={{}} onOpenPersonalTransit={id=>h.opened=id}/>);
+    };
     h.render();`, resolveDir: process.cwd(), loader: 'tsx' }, bundle: true, write: false, outdir: 'out', format: 'iife', platform: 'browser', define: { 'import.meta.env': '{}' }, loader: { '.svg': 'dataurl' }, jsx: 'automatic', plugins: [{ name: 'report-transport', setup(b) {
       b.onResolve({filter:/services\/userGeneratedContent$/},()=>({path:'transport',namespace:'fixture'}));
       b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export async function loadUserGeneratedInterpretation(input){const h=window.friendReportHarness;h.calls.push(input);return h.load(input);}'}));
@@ -40,6 +53,27 @@ test('profile URL hydrates a queued report, follows its completion and changes d
   await expect(page.locator('[data-beam]')).toHaveCount(0);
   await expect(page.getByText('Completed saved fixture report.',{exact:true})).toBeHidden();
   expect(await page.evaluate(()=>(window as any).friendReportHarness.calls.at(-1).targetDate)).toBe('2026-09-12');
+});
+
+test('personal cards use the selected friend’s name and never borrow the You headline', async ({page}) => {
+  await page.setViewportSize({width:390,height:900});
+  await openProfile(page);
+  for (const name of ['Alex', 'Jo O’Neil']) {
+    await page.evaluate(name => (window as any).friendReportHarness.showCards(name), name);
+    const cards = page.locator('.friend-transit-row');
+    const title = name + ' is tired of doing everything around here.';
+    await expect(cards.locator('h3')).toHaveText([title, 'Transit without a Friend title', title]);
+    await expect(cards.first()).toContainText('Moon opposite their natal Moon');
+    await expect(cards.first()).toContainText('Friend passage. Second sentence.');
+    await expect(cards.first()).not.toContainText('Through December');
+    await expect(cards.first()).not.toContainText('Only in detail');
+    await expect(cards.first()).toContainText('Until December 20, 2026');
+    await expect(cards.first()).toContainText('Today');
+    await expect(page.locator('#root')).not.toContainText('I’m tired');
+    await expect(page.locator('#root')).not.toContainText('{{Name}}');
+    await cards.first().click();
+    expect(await page.evaluate(() => (window as any).friendReportHarness.opened)).toBe('moon');
+  }
 });
 
 const report = {

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { StudioButton, StudioInput } from './StudioControls';
 import { AdminSelect } from './AdminNativeControls';
-import { csvChanges, csvContentType, csvCreateTransitBody, csvMaxBytes, csvMaxRows, csvRecordForRow, csvUnavailableReason, csvWantsPublication, newTransitCsvRow, readStudioCsv, writeStudioCsv, type CsvContentRow, type CsvRecord } from './studioCsv';
+import { csvChanges, csvContentType, csvCreateTransitBody, csvMaxBytes, csvMaxRows, csvRecordForRow, csvTextFields, csvUnavailableReason, csvWantsPublication, newTransitCsvRow, readStudioCsv, writeStudioCsv, type CsvContentRow, type CsvRecord } from './studioCsv';
 import { csvSourceContext } from './studioCsvContext';
 import { downloadCsv } from '../../../src/shared/csvDownload';
 import type { LiveStatus } from './ContentLiveStatus';
@@ -93,7 +93,7 @@ export default function StudioCsvTools({ rows, selectedIds, disabled, loadRow, l
         })));
       }
       setPreview(result);
-      setMessage('Review the complete changed fields below. Empty new values clear that field. Rows removed from the CSV remain unchanged.');
+      setMessage('Review each change. Blank cells clear text. Omitted rows stay unchanged.');
     });
   }
   async function saveImport() {
@@ -106,10 +106,12 @@ export default function StudioCsvTools({ rows, selectedIds, disabled, loadRow, l
         setMessage(`Saving ${item.record.title || item.record.content_key}…`);
         try {
           let row = item.row!;
+          // A legacy import can omit the two transit titles. Confirm those against
+          // the loaded original and every supplied field against the CSV.
+          const expected = { ...csvRecordForRow(row), ...item.record };
           const confirmText = (result: CsvContentRow) => {
-            const actual = csvRecordForRow(result);
-            if (result.content_key !== item.record.content_key || Object.keys(actual).some(column =>
-              !['format', 'content_id', 'saved_version', 'content_type', 'publish', 'keep_current_as_alternate', 'primary_owner_authored', 'owner_source_uri'].includes(column) && actual[column] !== item.record[column]
+            if (result.content_key !== item.record.content_key || csvTextFields(result).some(
+              field => field.value !== expected[field.column]
             )) throw new Error('The saved text could not be confirmed exactly.');
           };
           if (item.changes.length) {
@@ -150,9 +152,9 @@ export default function StudioCsvTools({ rows, selectedIds, disabled, loadRow, l
       }} />
     </div>
     {open && <section className="admin-detail-card studio-csv-panel" aria-label="CSV offline editing" aria-busy={busy}>
-      <p>Export saved text, edit it in Excel or Numbers, then save as UTF-8 CSV and import it here. Keep the identity columns and variable names unchanged. Set publish to yes for rows you want live, or no to save edits as drafts. Nothing changes until you review and save this import.</p>
-      <p>Publication status, source role, dates and reader links are read-only context and are ignored during import. The publish column controls your next import action. Shared fallbacks and pending revisions can differ from the article currently selected in Sky.</p>
-      <p className="admin-field-hint">{selected.length ? `${selected.length} selected ${selected.length === 1 ? 'row' : 'rows'}` : `${rows.length} rows matching these filters`}. Export includes all matching pages. Unsaved sources and archived rows are excluded. Structured editions use their dedicated editor.</p>
+      <p>Edit the UTF-8 CSV in Excel or Numbers. Keep IDs and variable names unchanged. Set publish to yes to go live or no to save a draft. Review before saving.</p>
+      <p>Status, source role, dates and links are read-only. Shared sources and drafts can differ from the live Sky article.</p>
+      <p className="admin-field-hint">{selected.length ? `${selected.length} selected ${selected.length === 1 ? 'row' : 'rows'}` : `${rows.length} rows matching these filters`}. Includes all pages. Excludes unsaved, archived and structured sources.</p>
       {scope.length > saved.length && <p className="admin-field-hint">{saved.length} available for CSV editing · {scope.length - saved.length} excluded. Open structured articles in their dedicated editor.</p>}
       <details className="admin-disclosure" onToggle={event => setSelectionOpen(event.currentTarget.open)}>
         <summary>Choose rows for this export</summary>
@@ -183,7 +185,7 @@ export default function StudioCsvTools({ rows, selectedIds, disabled, loadRow, l
       {preview.length > 0 && <>
         <p>{changed.length} changed · {preview.filter(item => !item.changes.length && !item.error).length} unchanged · {errors.length} conflicts or errors · {preview.filter(item => item.saved).length} saved · {toPublish.length} to publish · {preview.filter(item => item.published).length} published</p>
         {changed.some(item => item.row?.status === 'LIVE' && !item.publish) && <p>These edits include live content. Studio creates a separate revision where supported. Otherwise, saving moves the live row to draft until you publish it again.</p>}
-        {toPublish.length > 0 && <p>Save &amp; publish approves the marked rows for publication after their edits are saved. Studio’s existing publication checks must pass. If publication stops, saved drafts are retained and later rows are not submitted.</p>}
+        {toPublish.length > 0 && <p>Save &amp; publish approves marked rows after saving. If a publication check fails, Studio keeps saved drafts and stops before the next row.</p>}
         {preview.filter(item => item.changes.length || item.error || csvWantsPublication(item.record)).map(item => <details className="admin-disclosure" data-csv-preview key={item.record.content_id}>
           <summary>{item.record.title || item.record.content_key} — {item.error ? 'Needs attention' : item.published ? 'Published' : item.saved ? 'Saved draft' : item.publish ? `Will publish · ${item.changes.length} changed fields` : `${item.changes.length} changed fields · Save draft`}</summary>
           {item.error && <p role="alert">{item.error}</p>}
