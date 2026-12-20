@@ -16,7 +16,7 @@ export const planetaryHourReadings = {
     "Moon": {
       "daytime": {
         "preview": "Use the Moon’s hour for meditation, protection and glamour magick.",
-        "schedule": "Set aside time for meditation or tending to your home. The Moon rules your intuition, emotions and subconscious mind.",
+        "schedule": "Set aside time to meditate or tend to your home. The Moon rules your intuition, emotions and subconscious mind.",
         "ritual": "Work with Luna to develop your intuition and psychic abilities. Her hour is also associated with protection and glamour magick, influencing how you’re perceived by others.\n\nPlace the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water."
       },
       "preview": "Set aside time for meditation, dream work or glamour magick.",
