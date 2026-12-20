@@ -1,41 +1,59 @@
-# Release queue
+# Independent validation and production deployment
 
-One coordinator admits one implementation/release owner at a time. The repository
-variable `RELEASE_ACTIVE_PR` identifies that candidate by its numeric PR number.
-Main checks remain enabled. Missing admission holds PRs before expensive runner
-jobs; the three required aggregate/privacy checks fail closed with `RELEASE_HELD`.
-This is a scheduling hold, not a tested application failure or a passing gate.
+Each change has one implementation and release owner. Start local work, push
+the branch and open the pull request without reserving a slot. Other releases,
+drafts, running tests and production deployments do not delay PR validation.
+Do not set, clear or wait on repository variables to start tests. Use the
+existing authorization for the requested release. Preserve editorial approval,
+private evidence, explicit holds and review requirements.
+
+GitHub runs affected checks for each PR. A new revision can supersede
+unfinished checks for that same PR. Push checks on main use the commit SHA
+and cannot cancel verification of a different merge. Nightly regression,
+privacy and the astrology checks remain required in their existing scopes.
+
 For a verified `hourDetailOnly` plan, follow the [hour text preflight](affected-ci.md#recurring-planetary-hour-text).
 The only affected build is the fresh authenticated reader. The API job owns
 server typechecking and native health. No other plan qualifies for this exception.
 
-Otherwise an admitted browser run first validates the pinned browser environment, native
+Otherwise a browser run first validates the pinned browser environment, native
 server imports, and Web, authenticated reader startup and Studio build budgets.
 Selected browser jobs start only after that preflight succeeds; their existing
 checks remain intact.
 
-When the owner has authorized release coordination, slot assignment, code merge,
-main deployment and automatic production acceptance use that recorded authority.
-Verify its source once. The coordinator assigns slots; agents do not ask the
-human to reconfirm those operational steps. Editorial approval and genuinely
-new scope remain governed by their own existing rules.
+## Production handoff
 
-During a hold, owners report a concrete blocker to the coordinator and remain
-queued. They do not solicit a new priority vote merely because CI is waiting.
-The coordinator preserves the recorded order unless the human independently
-reprioritizes or a concrete release blocker requires advancing another ready PR.
+1. Finish the preflight below and push the frozen branch. Keep the PR in
+   draft until ready. Do not combine unrelated work to obtain permission
+   to run CI. Resolve the results of the selected tests on this head.
+2. The last step of the required browser gate for PRs targeting main verifies
+   the current base on GitHub, the latest Vercel Production deployment for
+   that SHA, its reader recovery and report smoke runs, and public health.
+   It checks main and the deployment again before passing. Only this step
+   waits for the preceding rollout, for up to 15 minutes. No PR receives
+   deployment credentials. A pending or failed check cannot authorize merge.
+3. Before a protected merge, confirm the expected head and latest main,
+   successful exact-head checks and approval scope. Use the expected head SHA
+   with the merge API. GitHub's strict current-base rule serializes competing
+   merges. If main changes, integrate it, regenerate affected artifacts,
+   recompute selection and validate the updated head. Never bypass the rule.
+4. Let Vercel deploy the merge from main. Verify the production alias SHA,
+   health, both deployment checks and the affected customer journeys.
+   Follow this revision's main checks through completion. Preserve failures
+   and investigate regressions even if another PR is already testing.
+   Record the merge, deployment and acceptance results. No slot cleanup
+   or cross-chat handoff is needed.
+
+If the previous deployment is incomplete, let it finish. On a timeout or
+failure, inspect that deployment and the two live verification runs. Recover
+the failed deployment or retry the affected live job on the same revision
+as appropriate, then retry the failed final gate if its inputs still match.
+An earlier deployment, a preview or a dispatch cannot prove acceptance.
+If a live incident requires rollback, follow owner-authorized recovery and
+restore a verified current main before normal releases resume.
 
 ## Release size and turnaround
 
-Owner direction, 2026-11-20, in
-`thread:01a1efe7-84fd-7623-8559-23a770f86ad8`: reduce release delay and make this
-rule durable. The release unit is a tested candidate containing compatible ready
-fixes. A separate PR does not require a separate production release.
-
-- Group compatible ready PRs before expensive validation. Keep source review
-  history and scoped approvals, name the included PRs, and assign one integration
-  owner. Separate a change only for a recorded dependency, source conflict,
-  approval boundary or release risk; a blocked change must not hold ready fixes.
 - Build the candidate on current main, resolve integration and fixture issues,
   run the affected preflight, then freeze once. Run the required exact-head
   gates and one main deployment for that candidate. Preserve explicit holds,
@@ -62,71 +80,6 @@ fixes. A separate PR does not require a separate production release.
   public assets. Retain staged and history guards. Reserve Git-object `--ref`
   scans for historical-tree audits; spawning Git for every unchanged source file
   adds substantial delay without changing the bytes in a verified clean checkout.
-
-This supersedes a routine one-PR/one-release drain. Required checks, execution
-timeouts, branch protection, editorial authority and privacy remain in force.
-
-## Reservation release and external verification
-
-Owner direction, 2026-11-21, in
-`thread:01a1efe7-84fd-7623-8559-23a770f86ad8`: release the CI reservation after
-the merged candidate has terminal acceptable required and all actual main checks,
-and its Git-main deployment verification passes.
-
-An open external verification gap with no queued or running related CI must have
-a named owner, recorded status and dependency, and a concrete next event or
-deadline. Release the reservation for unrelated ready candidates. Dependent
-features retain that unverified acceptance requirement and cannot inherit a PASS.
-For example, the missing genuine GitHub schedule event after #1539 remains with
-the recovery owner under #1508; it does not reserve CI for unrelated application
-changes or become verified because application checks passed.
-
-This releases admission only. Every candidate still requires its own frozen,
-current-base exact-head gates, normal protected merge and affected production
-acceptance. Further code changes for an external gap require a new coordinator
-slot. Use one quiet wait per non-overlapping purpose. Existing approval, privacy
-and numeric-budget rules remain in force.
-
-1. The coordinator records the next compatible candidate and keeps other
-   candidates frozen.
-2. After the preceding candidate's CI reservation is released under the criteria
-   above, set `RELEASE_ACTIVE_PR`
-   with `gh variable set RELEASE_ACTIVE_PR --repo usrnmtkn/astrology-portal
-   --body candidate-number`. Supply the actual PR number explicitly so the command
-   runs noninteractively.
-   The variable is scheduling state, not a secret or content approval.
-   The coordinator assigns every handoff. An implementation owner changes
-   admission only under an explicit coordinator assignment and a fresh server
-   lease read matching the expected owner/state. Read back the assigned value
-   before pushing. Preserve an unexpected value, stop the claim and report it to
-   the coordinator; never overwrite another active owner. A previous PR being
-   merged alone does not authorize a claim while its main checks or deployment
-   acceptance are still running.
-   When an authorized code draft is complete, its draft PR may be created through
-   normal review without an additional bookkeeping issue. If its unchanged SHA
-   was held, the coordinator verifies the fresh lease and reads back admission,
-   then the owner reruns its original PR workflows in full once. Preserve the
-   held attempts and every normal review and release gate. This does not authorize
-   additional public issues or bypass branch protection.
-   Where a release issue is already authorized, reserve its number, set admission,
-   then [convert that same issue into the PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request).
-   This lets its first PR event use the assigned slot instead of producing held
-   runs that need a second submission. Prepare the branch and review body first.
-3. The admitted owner updates once onto current main, regenerates affected
-   artifacts, completes the scoped preflight below, then freezes the final head
-   before pushing. Source owners supply bounded handoffs; the assigned integration
-   owner completes a combined candidate.
-4. Required API, browser and privacy checks must pass on that exact head. Reuse
-   local evidence only for unchanged relevant inputs when repository gates allow
-   it. A new push cancels unfinished checks for the superseded PR revision;
-   completed results and failures remain recorded.
-5. Use one quiet terminal-event wait through completion, concrete failure or
-   required action. Repair a concrete failure before submitting a replacement.
-6. Merge, let the main Git integration deploy, and verify the affected production
-   journeys automatically. Record commit, deployment and acceptance outcomes,
-   including any separately owned external gap, then release the reservation
-   under the criteria above and hand the slot to the next owner.
-   Clear the variable when the queue ends.
 
 ## Mandatory preflight before CI submission
 
@@ -226,10 +179,7 @@ for unchanged inputs. Freeze the corrected candidate once; every required hosted
 gate must still pass on that exact head. Local preflight and the hosted build
 preflight do not replace those gates or deployed production acceptance.
 
-If a frozen, already-pushed head becomes admitted without any source update,
-rerun its original pull-request workflows in full once after setting the actual
-PR number. A failed-jobs-only rerun leaves the previously skipped scope planner
-skipped and cannot validate the candidate. Reserve failed-job reruns for an
+Reserve failed-job reruns for an
 isolated failure after the planner and prerequisites completed, with unchanged
 relevant inputs and repository policy permitting reuse. Preserve the first result.
 Manual dispatch in these PR-validation workflows is limited to main. Candidate
@@ -240,5 +190,5 @@ The legacy Personal Transit source archive is now an explicit manual dispatch
 on its original feature branch, rather than an automatic job on every push.
 
 Run `node scripts/test-ci-release-admission.mjs` and
-`ruby scripts/test-ci-workflow-syntax.rb` after changing admission or workflow
+`ruby scripts/test-ci-workflow-syntax.rb` after changing validation or workflow
 conditions. Neither scheduling nor cancellation waives an exact-head gate.
