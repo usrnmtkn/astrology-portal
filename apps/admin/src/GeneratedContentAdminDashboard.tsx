@@ -1,4 +1,4 @@
-import { isPersonalTransitHeadlineKey, normalizeFriendTransitHeadline } from "../../../src/shared/personalTransitHeadlines";
+import { isPersonalTransitHeadlineKey } from "../../../src/shared/personalTransitHeadlines";
 import { skyPublicationScheduled, skyPublicationIsFuture, type SkyPublicationRow } from './skyArticlePublicationState';
 import { studioPackageRecord as objectRecord } from "../../../src/shared/studioPackagePatch.js";
 import { studioLazy as lazy, StudioPanelLoadError } from "./studioLazy";
@@ -11413,7 +11413,7 @@ export function GeneratedContentAdminDashboard() {
                 }
       : null;
     const lunarIdentity = lunarContentIdentity(currentDraft.contentKey);
-    const headlineFieldLabel = isExactPersonalTransitDraft ? "You card headline" : isWheelTooltipDraft ? "Source label" : isCompleteEffortDraft ? "Card heading" : isSkySummaryDraft ? "Editor name" : lunarIdentity ? "Editor name" : fallbackEditorGuidance?.headlineLabel
+    const headlineFieldLabel = isWheelTooltipDraft ? "Source label" : isCompleteEffortDraft ? "Card heading" : isSkySummaryDraft ? "Editor name" : lunarIdentity ? "Editor name" : fallbackEditorGuidance?.headlineLabel
       ?? (isAstro101Draft
         ? "Card title"
         : isVocabularyDraft
@@ -12434,22 +12434,21 @@ export function GeneratedContentAdminDashboard() {
           {!compiledSkyArticleEdition && !skyFallbackEditor && (
             <section className="studio-surface studio-section admin-editor-copy-section" aria-label="Content name and summary">
               {isStandaloneArticleDraft && <Suspense fallback={<PageLoading compact />}><ArticlePublicationField sections={currentDraft.sections ?? {}} onChange={sections => setDraft({ ...currentDraft, sections })} /></Suspense>}
-              <label className="admin-title-field">
-                <span>{headlineFieldLabel}</span>
-                <StudioInput aria-label={headlineFieldLabel} value={currentDraft.headline} onChange={(event) => updateHeadline(event.target.value)} placeholder={isVocabularyDraft ? "Example: Moon phase / Balsamic / Reflection" : undefined} />
-                {isExactPersonalTransitDraft
-                  ? <small className={fieldHintClassName}>Write the thought in the reader’s own words. Start with “I” when it fits. The card shows the transit and dates separately.</small>
-                  : fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.headlineHint}</small>}
-                {isVocabularyDraft && <small className={fieldHintClassName}>{isPackageDraft ? "This label helps editors find the phrase. The stable source key remains unchanged." : "This is the human name editors see in the table. New rows use it to generate the internal key."}</small>}
-                {isAstro101Draft && <small className={fieldHintClassName}>Title on the Learn hub card and at the top of the article.</small>}
-                {!isExactPersonalTransitDraft && !fallbackEditorGuidance && !isVocabularyDraft && !isAstro101Draft && !isAuthoredPackageCard && <small className={fieldHintClassName}>{!isCompleteEffortDraft && (isWheelTooltipDraft || isSkySummaryDraft || lunarIdentity || isTemplateDraft || isFallbackHookDraft) ? "Editor-facing name used to find this source in Content Studio." : "Title shown to readers."}</small>}
-              </label>
-              {isExactPersonalTransitDraft && (
+              {isExactPersonalTransitDraft ? <Suspense fallback={<PageLoading compact />}>
+                <TransitCardDraftPreview contentKey={currentDraft.contentKey} headline={currentDraft.headline}
+                  friendHeadline={packageFieldString(currentDraft, "headline_they")}
+                  friendBody={packageFieldString(currentDraft, "body_they")}
+                  body={showPackageBodyYou && !isExactTransitReturnDraft ? packageFieldString(currentDraft, "body_you") : currentDraft.body}
+                  selectedAspect={transitNatalAspect} onHeadline={updateHeadline}
+                  onFriendHeadline={value => setDraft(setPackageRecordField(currentDraft, "headline_they", value))} />
+              </Suspense> : (
                 <label className="admin-title-field">
-                  <span>Friend card headline</span>
-                  <StudioInput aria-label="Friend card headline" value={packageFieldString(currentDraft, "headline_they")}
-                    onChange={(event) => setDraft(setPackageRecordField(currentDraft, "headline_they", normalizeFriendTransitHeadline(event.target.value)))} />
-                  <small className={fieldHintClassName}>Say the same thing in third person. Use {"{{Name}}"} once for the friend’s name. Leave blank to show the transit label.</small>
+                  <span>{headlineFieldLabel}</span>
+                  <StudioInput aria-label={headlineFieldLabel} value={currentDraft.headline} onChange={(event) => updateHeadline(event.target.value)} placeholder={isVocabularyDraft ? "Example: Moon phase / Balsamic / Reflection" : undefined} />
+                  {fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.headlineHint}</small>}
+                  {isVocabularyDraft && <small className={fieldHintClassName}>{isPackageDraft ? "This label helps editors find the phrase. The stable source key remains unchanged." : "This is the human name editors see in the table. New rows use it to generate the internal key."}</small>}
+                  {isAstro101Draft && <small className={fieldHintClassName}>Title on the Learn hub card and at the top of the article.</small>}
+                  {!fallbackEditorGuidance && !isVocabularyDraft && !isAstro101Draft && !isAuthoredPackageCard && <small className={fieldHintClassName}>{!isCompleteEffortDraft && (isWheelTooltipDraft || isSkySummaryDraft || lunarIdentity || isTemplateDraft || isFallbackHookDraft) ? "Editor-facing name used to find this source in Content Studio." : "Title shown to readers."}</small>}
                 </label>
               )}
               {isAstro101Draft && (
@@ -12500,13 +12499,6 @@ export function GeneratedContentAdminDashboard() {
               )}
             </section>
           )}
-          {isExactPersonalTransitDraft && <Suspense fallback={null}>
-            <TransitCardDraftPreview contentKey={currentDraft.contentKey} headline={currentDraft.headline}
-              friendHeadline={packageFieldString(currentDraft, "headline_they")}
-              friendBody={packageFieldString(currentDraft, "body_they")}
-              body={showPackageBodyYou && !isExactTransitReturnDraft ? packageFieldString(currentDraft, "body_you") : currentDraft.body}
-              selectedAspect={transitNatalAspect} />
-          </Suspense>}
           {showPackageBodyYou && !skyFallbackEditor && (
             <label className="admin-review-copy-editor studio-surface" data-reader-audience="you">
               <span>{bodyYouLabel}</span>
@@ -12524,7 +12516,7 @@ export function GeneratedContentAdminDashboard() {
                 }}
               />
               {isAuthoredTransitAspectDraft
-                ? <small className={fieldHintClassName}>Start with one blunt, specific observation. Follow it with what the reader might notice or do. Keep the required transit and timing variables in the full reading.</small>
+                ? <small className={fieldHintClassName}>Open with what the reader notices or does. Keep the transit and timing variables.</small>
                 : fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.bodyYouHint}</small>}
               {!isAuthoredTransitAspectDraft && !fallbackEditorGuidance && <small className={fieldHintClassName}>{isExactTransitReturnDraft
                 ? "Used when someone reads this return in You."
@@ -12565,7 +12557,7 @@ export function GeneratedContentAdminDashboard() {
               )}
               {isAuthoredTransitAspectDraft && (
                 <small className={fieldHintClassName} id="transit-aspect-they-name-hint" role="note">
-                  Friends uses this complete third-person passage. The selected person is already established by the page: use they, them, and their. Only use <code>{"{{Name}}"}</code> when pronouns would make the sentence ambiguous. If this field is blank, the reader falls back to the legacy automatic conversion of the You passage.
+                  Friends uses this complete third-person passage. Use they, them and their. Add <code>{"{{Name}}"}</code> only for clarity. If blank, Friends converts the You passage.
                 </small>
               )}
               <StudioTextarea
@@ -12579,7 +12571,7 @@ export function GeneratedContentAdminDashboard() {
               />
               {fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.bodyTheyHint}</small>}
               {!fallbackEditorGuidance && !isAuthoredTransitAspectDraft && <small className={fieldHintClassName}>Used when the app describes this person to a friend or another chart viewer.</small>}
-              {!fallbackEditorGuidance && isAuthoredTransitAspectDraft && <small className={fieldHintClassName}>This is the editable Friends version of the standalone Transit to Natal write-up. Write it as its own complete passage rather than mechanically changing pronouns in the You copy.</small>}
+              {!fallbackEditorGuidance && isAuthoredTransitAspectDraft && <small className={fieldHintClassName}>Write the Friend passage separately.</small>}
             </label>
           )}
           {isAuthoredTransitAspectDraft && <Suspense fallback={null}><RetainedCopy

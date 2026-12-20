@@ -1,7 +1,7 @@
 import { studioLazy as lazy } from "./studioLazy";
 import { AdminSelect, AdminDisclosureSummary } from "./AdminNativeControls";
 import { StudioButton, StudioInput, StudioTextarea } from "./StudioControls";
-import { friendTransitCardHeadline } from "../../../src/shared/personalTransitHeadlines";
+import { friendTransitCardHeadline, normalizeFriendTransitHeadline } from "../../../src/shared/personalTransitHeadlines";
 import { personalTransitCardCopy } from "../../web/src/content/personalTransitCardCopy";
 import { FormattedText } from "../../../src/shared/components/FormattedProse";
 import { aspectTechnicalVerb } from "./bondEffectPageAssembly";
@@ -19,7 +19,8 @@ import { transitNatalExactActionLabel, transitNatalLiveServingSource, transitSou
 const exampleFriendName = "Alex";
 const PersonalTransitAiWriter = lazy(() => import("./PersonalTransitAiWriter"));
 
-export function TransitCardDraftPreview({ contentKey, headline, friendHeadline, body, friendBody, selectedAspect }: {
+export function TransitCardDraftPreview({ contentKey, headline, friendHeadline, body, friendBody, selectedAspect, onHeadline, onFriendHeadline }: {
+  onHeadline: (value: string) => void; onFriendHeadline: (value: string) => void;
   contentKey: string; headline: string; friendHeadline: string; body: string; friendBody: string; selectedAspect: string;
 }) {
   const [, family, moving, target, scope, sign, transitHouse, natalHouse] = contentKey.split("/");
@@ -38,6 +39,16 @@ export function TransitCardDraftPreview({ contentKey, headline, friendHeadline, 
   const friendOpening = !isReturn && namedTitle && personalTransitCardCopy(contact, namedTitle,
     friendBody.replaceAll("{{aspectWord}}", aspectWord).replaceAll("{{Name}}", exampleFriendName), "their").preview;
   return <>
+    <label className="admin-title-field">
+      <span>You card headline</span>
+      <StudioInput aria-label="You card headline" value={headline} onChange={event => onHeadline(event.target.value)} />
+      <small className="admin-field-hint">Write the thought in the reader’s own words. The transit and dates appear separately.</small>
+    </label>
+    <label className="admin-title-field">
+      <span>Friend card headline</span>
+      <StudioInput aria-label="Friend card headline" value={friendHeadline} onChange={event => onFriendHeadline(normalizeFriendTransitHeadline(event.target.value))} />
+      <small className="admin-field-hint">Say the same thing in third person. Use {"{{Name}}"} once. Leave blank to show the transit label.</small>
+    </label>
     <section className="studio-surface studio-section" aria-label="You card draft preview">
       <Text size="meta" tone="secondary">You card preview · Draft</Text>
       {title && <Text size="meta" tone="secondary">{label}</Text>}
