@@ -4,6 +4,7 @@ import {appendFileSync, existsSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
+import {calendarPresentation,phaseSource,hourSource} from './ci-calendar-presentation.mjs';
 import {apiCommandShards} from './run-content-studio-api-shard.mjs';
 import {expandMatrixValues, expandNpmScripts, specsSelectedByConfig} from './test-browser-suite-coverage.mjs';
 import {apiTestCommands,validateTestPlan,preflightInventory} from './ci-test-plan.mjs';
@@ -54,6 +55,19 @@ const calendarBrowserContracts = [
   'tests/studio-auth/studio-owner-login.spec.ts',
   'tests/studio-auth/unsaved-ingress-preview.spec.ts'
 ]);
+// Dynamic Calendar entry points that import neither the component nor its copy.
+// Direct executable, harness, fixture and stylesheet consumers are added below.
+const presentationSpecs = {
+  phase: ['calendar-api-loading','calendar-current-season','calendar-day-summary','calendar-journal-handoff',
+    'calendar-moon-ui','calendar-reading-stability','calendar-lunar-ingresses','calendar-lunation-preview',
+    'calendar-planetary-hours','visual-regression-baseline'],
+  hour: ['calendar-planetary-hours','calendar-subscriptions','visual-regression-baseline']
+};
+const presentationChecks = {
+  phase: ['test-calendar-eclipse-classification','test-calendar-sky-events','test-studio-moon-timing'],
+  hour: ['test-calendar-subscriptions']
+};
+
 const calendarBrowserFamily = /^tests\/visual\/(?:calendar-|dated-lunation-|lunation-)/u;
 // Browser journeys load UI through routes rather than importing its components.
 // Include every source in that surface, including children passed by App.tsx.
@@ -224,7 +238,7 @@ export function createDependencyGraph(root, files) {
     visit(ast);
     return result;
   }
-  function reaches(roots, changed, browser=false, ui=false) {
+  function reaches(roots, changed, browser=false, ui=false, presentation=false) {
     const routeKnown=browser&&roots.some(file=>{browserDependencies(file);return browserRoutes.has(file);});
     const seen = new Set(), pending=[...roots];
     while(pending.length) {
@@ -233,7 +247,7 @@ export function createDependencyGraph(root, files) {
       if(seen.has(file))continue;seen.add(file);
       // Route evidence supplies the rendered children. Importing an App helper
       // does not mean a Sky journey renders every Friends and Calendar view.
-      if(ui&&routeKnown&&file==='apps/web/src/App.tsx')continue;
+      if((presentation||ui&&routeKnown)&&file==='apps/web/src/App.tsx')continue;
       pending.push(...dependencies(file));
       if([...directoryCache.get(file)??[]].some(directory=>[...changed].some(entry=>entry.startsWith(`${directory}/`))))return true;
       if([...referenceCache.get(file)??[]].some(reference=>changed.has(reference)))return true;
@@ -241,7 +255,11 @@ export function createDependencyGraph(root, files) {
     }
     return false;
   }
-  return {reaches, reachesBrowser:(roots,changed,ui=false)=>reaches(roots,changed,true,ui),
+  return {reaches,
+    // Importing an unrelated App export (e.g. a Friends renderer) does not
+    // display these cards. The card journeys are pinned independently.
+    reachesCard:(roots,changed)=>reaches(roots,changed,false,false,true),
+    reachesBrowser:(roots,changed,ui=false)=>reaches(roots,changed,true,ui),
     appImports:file=>dependencies('apps/web/src/App.tsx').has(file)};
 }
 
@@ -254,7 +272,7 @@ export function commandSources(command,scripts,seen=new Set()) {
   return [...result];
 }
 
-export function createAffectedPlan({root=process.cwd(),files,head,base,previousPackage}) {
+export function createAffectedPlan({root=process.cwd(),files,head,base,previousPackage,nightly=false},readBase) {
   assert(Array.isArray(files),'Changed files must be resolved before test selection');
   files=[...new Set(files)].sort();
   const pkg=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
@@ -267,7 +285,9 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   const runnableSpecs=new Set(Object.values(jobs).flat());
   const graph=createDependencyGraph(root,universe);
   const selected=new Set(),api=new Set(),reasons=[];
-  let all=false,build=false,sharedCalendar=false;
+  assert.equal(typeof nightly,'boolean');
+  let all=nightly,build=nightly,sharedCalendar=false;
+  if(nightly)reasons.push('scheduled full regression on main');
   for(const file of files) {
     if(file==='.github/workflows/visual-smoke.yml') {
       runnableSpecs.forEach(spec=>selected.add(spec));
@@ -292,11 +312,36 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       if(JSON.stringify(withoutScripts(pkg))!==JSON.stringify(withoutScripts(previousPackage))){all=true;reasons.push('package metadata or dependencies');continue;}
       const changedNames=new Set([...new Set([...Object.keys(pkg.scripts),...Object.keys(previousPackage.scripts??{})])].filter(name=>pkg.scripts[name]!==previousPackage.scripts?.[name]));
       if([...changedNames].some(name=>!/^(?:test|qa|privacy)(?::|$)/u.test(name))){all=true;reasons.push('build or runtime script');continue;}
-      const prior=new Set((previousPackage.scripts?.['test:content-studio-api']??'').split(' && '));
+      const prior=new Set(apiTestCommands(previousPackage));
       for(const command of commands)if(!prior.has(command)||[...changedNames].some(name=>name!=='test:content-studio-api'&&command.includes(`npm run ${name}`)))api.add(command);
       continue;
     }
     const changed=new Set([file]);
+    const features=calendarPresentation(root,base,file,readBase);
+    if(features) {
+      // A local copy or CSS token cannot execute a different route. Keep actual
+      // imports and complete feature journeys, including desktop/mobile and reload.
+      const specs=features.flatMap(key=>presentationSpecs[key]).map(name=>'tests/visual/'+name+'.spec.ts');
+      const contracts=file.endsWith('.css')?[]:features.flatMap(key=>presentationChecks[key]);
+      const required=contracts.map(name=>commands.find(command=>commandSources(command,pkg.scripts).includes('scripts/'+name+'.mts')));
+      if(!specs.every(spec=>runnableSpecs.has(spec))||required.some(command=>!command)) {
+        all=true;reasons.push('missing Calendar contract: '+file);continue;
+      }
+      for(const command of required)api.add(command);
+      for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
+      for(const spec of specs)selected.add(spec);
+      for(const spec of runnableSpecs)if(graph.reachesCard([spec],changed))selected.add(spec);
+      build=true;
+      reasons.push('verified Calendar '+(file.endsWith('.css')?'style values':'prose')+': '+file);
+      continue;
+    }
+    if(['api/_lib/calendar-hour-timing.ts','api/_lib/calendar-planetary-planning.ts',
+        'src/shared/features/calendar/calendarPlanetaryHours.ts','apps/web/src/services/ephemeris.ts'].includes(file)) {
+      all=true;reasons.push('astrology calculations or timing: '+file);continue;
+    }
+    if(file===phaseSource||file===hourSource) {
+      all=true;reasons.push('unverified Calendar reading structure: '+file);continue;
+    }
     const styling=/^apps\/(?:admin|web)\/.*\.css$/u.test(file);
     let apiKnown=false;
     if(!styling)for(const command of commands)if(graph.reaches(commandSources(command,pkg.scripts),changed)){api.add(command);apiKnown=true;}
@@ -368,8 +413,21 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   return validateTestPlan(plan,{head,commands});
 }
 
+// Match balanceTestFiles: only explicitly independent files can use more
+// workers than there are files. The runner still verifies exact case coverage.
+export function fileShards(selected,jobSpecs,independent,maximum) {
+  const files=jobSpecs.filter(file=>selected.includes(file));
+  const count=files.includes(independent)?maximum:Math.max(1,Math.min(maximum,files.length));
+  return Array.from({length:count},(_,i)=>i+1);
+}
+
 export function revisionRange(env=process.env) {
-  const head=env.HEAD_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  assert(!env.HEAD_SHA||env.HEAD_SHA===head,'Selection requires the checked-out revision');
+  if(env.EVENT_NAME==='schedule'){
+    assert(env.GITHUB_REF==='refs/heads/main','Scheduled regression requires checked-out main');
+    return {base:head,head,files:[],nightly:true};
+  }
   let base=env.PR_BASE_SHA||env.PUSH_BASE_SHA||env.AFFECTED_BASE_SHA;
   if(!base||/^0+$/u.test(base))base=execFileSync('git',['rev-parse',env.EVENT_NAME==='workflow_dispatch'?'HEAD^':'origin/main'],{encoding:'utf8'}).trim();
   assert(/^[a-f0-9]{40}$/iu.test(base)&&/^[a-f0-9]{40}$/iu.test(head),'Invalid revision range');
@@ -379,8 +437,27 @@ export function revisionRange(env=process.env) {
   return {base,head,files,previousPackage};
 }
 
+// Planning only. Never supply a dirty checkout as CI evidence or reuse it for admission.
+export function workingRange() {
+  const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trimEnd();
+  const head=git('rev-parse','HEAD'),base=git('merge-base','origin/main',head);
+  const paths=(...args)=>git(...args).split('\0').filter(Boolean);
+  const files=[...new Set([...paths('diff','--no-renames','--name-only','-z',base,'--'),
+    ...paths('ls-files','--others','--exclude-standard','-z')])];
+  const previousPackage=files.includes('package.json')?JSON.parse(git('show',base+':package.json')):undefined;
+  return {files,head,base,previousPackage};
+}
+
 if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
-  assert(process.argv.length===2||process.argv.length===3&&process.argv[2]==='--json'||process.argv.length===4&&process.argv[2]==='--preflight-report','Usage: node scripts/ci-affected-tests.mjs [--json | --preflight-report receipts.json]');
+  if(process.argv[2]==='--worktree'){
+    assert(process.argv.length===3&&!process.env.GITHUB_OUTPUT,'A working copy can only be used for local planning');
+    const preview=createAffectedPlan(workingRange());
+    console.log(JSON.stringify({mode:'local estimate only',base:preview.base,head:preview.head,files:preview.files,
+      reasons:preview.reasons,apiCount:preview.apiCommands.length,browserCount:preview.browserSpecs.length,
+      browserJobs:preview.browserJobs,postgres:preview.postgres,weeklyPostgres:preview.weeklyPostgres,variables:preview.variables},null,2));
+    process.exit(0);
+  }
+  assert(process.argv.length===2||process.argv.length===3&&process.argv[2]==='--json'||process.argv.length===4&&process.argv[2]==='--preflight-report','Usage: node scripts/ci-affected-tests.mjs [--worktree | --json | --preflight-report receipts.json]');
   const plan=createAffectedPlan(revisionRange());
   if(process.argv[2]==='--preflight-report') {
     const report=preflightInventory(plan,JSON.parse(readFileSync(process.argv[3],'utf8')).receipts);
@@ -389,7 +466,10 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
   } else {
   const outputs={test_plan:JSON.stringify(plan),api_needed:String(plan.apiShards.length>0),api_shards:JSON.stringify(plan.apiShards)};
   const catalogSpecs=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(file=>/^tests\/(?:visual|studio-auth)\/[^/]+\.spec\.ts$/u.test(file)&&existsSync(file));
-  for(const job of Object.keys(browserJobCatalog(process.cwd(),JSON.parse(readFileSync('package.json','utf8')).scripts,catalogSpecs)))outputs[job.replaceAll('-','_')]=String(plan.browserJobs.includes(job));
+  const jobs=browserJobCatalog(process.cwd(),JSON.parse(readFileSync('package.json','utf8')).scripts,catalogSpecs);
+  outputs.studio_admin_shards=JSON.stringify(fileShards(plan.browserSpecs,jobs['studio-admin-flows'],'tests/visual/content-dashboard-admin-user-flows.spec.ts',8));
+  outputs.reader_surface_shards=JSON.stringify(fileShards(plan.browserSpecs,jobs['reader-surface-suites'],'tests/visual/calendar-event-sky-navigation.spec.ts',3));
+  for(const job of Object.keys(jobs))outputs[job.replaceAll('-','_')]=String(plan.browserJobs.includes(job));
   const lines=Object.entries(outputs).map(([key,value])=>`${key}=${value}`).join('\n')+'\n';
   if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,lines);
   console.log(JSON.stringify(process.argv[2]==='--json'?plan:{head:plan.head,changedFiles:plan.files.length,apiCommands:plan.apiCommands.length,apiShards:plan.apiShards,browserSpecs:plan.browserSpecs.length,browserJobs:plan.browserJobs,reasons:plan.reasons}));

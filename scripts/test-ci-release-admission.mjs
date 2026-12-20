@@ -13,6 +13,8 @@ const cases = [
   [{...context, prNumber:43, headRef:'Feature/First'}, false],
   [{...context, eventName:'push', ref:'refs/heads/feature/first'}, false],
   [{...context, eventName:'push', ref:'refs/heads/main', activePr:''}, true],
+  [{...context, eventName:'schedule', ref:'refs/heads/main', activePr:''}, true],
+  [{...context, eventName:'schedule', ref:'refs/heads/other', activePr:''}, false],
   [{...context, eventName:'workflow_dispatch', ref:'refs/heads/main', activePr:''}, true],
   [{...context, eventName:'workflow_dispatch', ref:'refs/heads/feature/first'}, false],
   [{...context, eventName:'workflow_dispatch', ref:'refs/tags/feature/first',refType:'tag'}, false],
@@ -58,6 +60,11 @@ const archive=workflows['.github/workflows/personal-transit-writer-verify.yml'];
 assert(Object.hasOwn(archive.on ?? archive.true,'workflow_dispatch'),'Legacy source snapshots remain available on explicit dispatch');
 assert.equal(archive.jobs['source-snapshot'].if,"${{ github.ref_type == 'branch' && github.ref == 'refs/heads/feat/personal-transit-ai-writer-20260917' }}",'Manual archival must preserve its original branch scope');
 for(const [file,name] of [['.github/workflows/content-studio-api.yml','content-studio-api'],['.github/workflows/visual-smoke.yml','browser-release-gate']]) {
+  const workflow=workflows[file];
+  const events=workflow.on ?? workflow.true;
+  assert.equal(events.schedule?.length,1,'A nightly full regression must be scheduled');
+  assert.equal(workflow.permissions.contents,'read');
+  assert(workflow.jobs.scope.steps.some(step=>step.id==='scope'&&step.env.EVENT_NAME==='${{ github.event_name }}'&&step.run==='node scripts/ci-affected-tests.mjs'));
   assert.equal(workflows[file].jobs[name].if,'${{ !cancelled() }}','required aggregate must inspect skipped or failed dependencies');
 }
 assert(protectedRoots>=18,'expected the complete PR workflow catalog');

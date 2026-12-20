@@ -4,7 +4,8 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,realpathSync} fr
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
+import {classifyCalendarPresentation,phaseSource,hourSource} from './ci-calendar-presentation.mjs';
+import {fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
 import {validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
@@ -24,6 +25,16 @@ assert.deepEqual(configuredBrowserSpecs("export default {testDir:'./tests/visual
 assert.deepEqual(configuredBrowserSpecs("export default {testDir:'./tests/studio-auth',testMatch:['a.spec.ts']};",collision),[collision[1]]);
 assert.deepEqual(configuredBrowserSpecs(readFileSync('playwright.memory.config.ts','utf8'),collision),[],'A separately registered config without testMatch retains the existing explicit-command selection behavior');
 assert.throws(()=>configuredBrowserSpecs("export default {testDir:'./tests/studio-auth',testMatch:['missing.spec.ts']};",collision),/must be tracked/,'Missing sources fail closed instead of disappearing from coverage');
+// A scheduler-only change must not rediscover an unchanged Studio preview API.
+const schedulerBase=structuredClone(pkg);
+schedulerBase.scripts['test:browser-balance']+=' --plan';
+const manifestPlan=previousPackage=>createAffectedPlan({files:['package.json'],head,base:head,previousPackage});
+assert.deepEqual(manifestPlan(schedulerBase).apiCommands,[]);
+const previousAdmin=structuredClone(pkg);
+previousAdmin.scripts['qa:admin-bundle']='';
+const newlyRegistered=apiTestCommands(pkg).filter(command=>!apiTestCommands(previousAdmin).includes(command));
+assert(newlyRegistered.length>0);
+assert.deepEqual(manifestPlan(previousAdmin).apiCommands,newlyRegistered);
 const fullBrowserPlan=planFor(['vercel.json']);
 for(const source of authSources) {
   assert(fullBrowserPlan.browserSpecs.includes(source),'Shared fallback must retain the complete Studio auth consumers');
@@ -33,6 +44,96 @@ const trackedSpecs=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split
 const workflowSources=Object.values(browserJobCatalog(process.cwd(),pkg.scripts,trackedSpecs)).flat();
 for(const source of authSources)assert(workflowSources.includes(source),'The workflow catalog must name the real auth source');
 assert.equal(new Set(fullBrowserPlan.browserSpecs).size,fullBrowserPlan.browserSpecs.length,'Canonical sources may not duplicate a basename alias');
+// Reproduce the scope of the December Moon release with synthetic base prose.
+// Use the real modules and job catalog so missing profiles fail this regression.
+const phaseText=readFileSync(phaseSource,'utf8'), hourText=readFileSync(hourSource,'utf8');
+const phaseBase=phaseText.replace(/("new-moon":\s*\[\s*)"/u,'$1"Fixture. ');
+const hourBase=hourText.replace(/("preview":\s*)"/u,'$1"Fixture. ');
+assert.notEqual(phaseBase,phaseText);assert.notEqual(hourBase,hourText);
+const lunarCss='apps/web/src/styles/lunar-calendar.css',hourCss='apps/web/src/styles/calendar-planetary-hours.css';
+function previousStyle(file,pattern) {
+  const source=readFileSync(file,'utf8');
+  const prior=source.replace(pattern,(_,prefix,value)=>prefix+(value==='var(--space-2)'?'var(--space-4)':'var(--space-2)'));
+  assert.notEqual(prior,source,'Missing card fixture in '+file);
+  return prior;
+}
+const before=new Map([[phaseSource,phaseBase],[hourSource,hourBase],
+  [lunarCss,previousStyle(lunarCss,/(\.calendar-phase-preview\s*\{[^}]*?margin:\s*)([^;}]+)/u)],
+  [hourCss,previousStyle(hourCss,/(\.planetary-summary button\s*\{[^}]*?gap:\s*)([^;}]+)/u)]]);
+const presentationPlan=(files,overrides=before)=>createAffectedPlan({files,head,base:head},(_root,_base,path)=>overrides.get(path));
+const phaseOnly=presentationPlan([phaseSource]), hourOnly=presentationPlan([hourSource]);
+const phaseStyle=presentationPlan([lunarCss]),hourStyle=presentationPlan([hourCss]);
+for(const p of [phaseOnly,hourOnly,phaseStyle,hourStyle]) {
+  assert(p.reasons.every(reason=>reason.startsWith('verified Calendar ')),p.reasons.join(', '));
+  assert(p.browserJobs.includes('visual-smoke'));
+  assert(!p.weeklyPostgres&&!p.postgres);
+  assert(!p.browserSpecs.some(name=>/horoscope-|friends-|content-dashboard-admin-user-flows|studio-variable-crud/.test(name)));
+  assert(!p.apiCommands.some(name=>/friend-publication|composite-writeups-render|weekly-batch-editorial/.test(name)));
+  assert(p.browserSpecs.length>0&&p.browserSpecs.length<=20);
+}
+for(const p of [phaseStyle,hourStyle])assert.equal(p.apiCommands.length,0,'Pure local styles have no API consumers');
+for(const name of ['calendar-api-loading','calendar-moon-ui','calendar-reading-stability','calendar-current-season',
+                   'calendar-planetary-hours','visual-regression-baseline'])
+  for(const p of [phaseOnly,phaseStyle])assert(p.browserSpecs.includes('tests/visual/'+name+'.spec.ts'),name);
+for(const name of ['calendar-planetary-hours','calendar-subscriptions','visual-regression-baseline'])
+  for(const p of [hourOnly,hourStyle])assert(p.browserSpecs.includes('tests/visual/'+name+'.spec.ts'),name);
+assert(hourOnly.apiCommands.some(name=>name.includes('test-calendar-subscriptions')));
+for(const name of ['test-calendar-eclipse-classification','test-calendar-sky-events','test-studio-moon-timing'])
+  assert(phaseOnly.apiCommands.some(cmd=>cmd.includes(name)));
+const originalFiles=[phaseSource,hourSource,lunarCss,'tests/helpers/calendar-hour-readings.mts',
+  ...['CalendarDayPanel','CalendarPlanetaryHours','LunarCalendar'].map(n=>'apps/web/src/features/calendar/'+n+'.tsx'),
+  ...['calendar-api-loading','calendar-current-season','calendar-day-summary','calendar-event-sky-navigation',
+    'calendar-planetary-hours','calendar-reading-stability','calendar-subscriptions','client-facing-user-flows'].map(n=>'tests/visual/'+n+'.spec.ts')];
+const combined=presentationPlan(originalFiles,new Map([[phaseSource,null],[hourSource,hourBase]]));
+assert(combined.browserSpecs.length<fullBrowserPlan.browserSpecs.length/2&&combined.apiCommands.length<fullBrowserPlan.apiCommands.length/2);
+assert(combined.browserSpecs.includes('tests/visual/client-facing-user-flows.spec.ts'));
+assert(!combined.browserSpecs.includes('tests/visual/horoscope-reader.spec.ts'));
+for(const file of ['api/_lib/calendar-hour-timing.ts','apps/web/src/services/ephemeris.ts','src/shared/features/calendar/unknown.ts']) {
+  const broad=presentationPlan([hourSource,file]);
+  assert.deepEqual(broad.apiCommands,fullBrowserPlan.apiCommands);
+  assert.deepEqual(broad.browserSpecs,fullBrowserPlan.browserSpecs);
+}
+for(const changed of [
+  phaseText.replace('"first-quarter"','"other"'),phaseText.replace('.join("\\n\\n")','.join(" ")'),
+  phaseText.replace(/"new-moon":\s*\[/u,'"new-moon": [calculate(),'),phaseText+'\nexport const fn=()=>true;',
+  phaseText.replace(/("new-moon":\s*\[\s*)"[^"]+"/u,'$1""'),phaseText.replace('export const','export let')
+]) {
+  assert.notEqual(changed,phaseText);
+  for (const from of [phaseText,null]) assert.equal(classifyCalendarPresentation(phaseSource,from,changed),undefined);
+}
+for(const changed of [
+  hourText.replace('"other": "Jupiter"','"other": "Sun"'),hourText.replace('"aspect": "trine"','"aspect": "square"'),
+  hourText.replace('"daytime"','"nighttime"'),hourText.replace('"Moon": {','"Unknown": {'),
+  hourText.replace(/"preview": "[^"]+"/u,'"preview": compute()'),hourText+'\nexport const extra=42;'
+]) {
+  assert.notEqual(changed,hourText);
+  assert.equal(classifyCalendarPresentation(hourSource,hourText,changed),undefined);
+}
+const rule='.planetary-summary button { gap: var(--space-2); }';
+assert.deepEqual(classifyCalendarPresentation(hourCss,rule,rule.replace('space-2','space-4')),['hour']);
+for(const unsafe of ['body { gap: 8px; }',rule+' body { display:none }',rule.replace('gap','display'),
+  rule.replace('var(--space-2)','url(x)'),rule.replace('var(--space-2)','8px !important'),rule.replace('button','button, body'),
+  rule+' @import "other.css";',rule.replace('var(--space-2)','8px; opacity:0')])
+  assert.equal(classifyCalendarPresentation(hourCss,rule,unsafe),undefined);
+assert.equal(classifyCalendarPresentation(hourCss,'body { gap: 0; }','body { gap: 2px; }'),undefined);
+const schedule={EVENT_NAME:'schedule',GITHUB_REF:'refs/heads/main',HEAD_SHA:head};
+const nightly=createAffectedPlan(revisionRange(schedule));
+assert.deepEqual(nightly.files,[]);
+assert.deepEqual(nightly.browserSpecs,fullBrowserPlan.browserSpecs);
+assert.deepEqual(nightly.apiCommands,fullBrowserPlan.apiCommands);
+assert(nightly.postgres&&nightly.weeklyPostgres&&nightly.variables&&nightly.browserJobs.includes('visual-smoke'));
+assert.throws(()=>revisionRange({...schedule,GITHUB_REF:'refs/heads/untrusted'}));
+assert.throws(()=>revisionRange({...schedule,HEAD_SHA:'0'.repeat(40)}));
+const jobCatalog=browserJobCatalog(process.cwd(),pkg.scripts,trackedSpecs);
+for(const [name,independent,max] of [['studio-admin-flows','content-dashboard-admin-user-flows',8],['reader-surface-suites','calendar-event-sky-navigation',3]]) {
+  const specs=jobCatalog[name],special='tests/visual/'+independent+'.spec.ts', normal=specs.filter(f=>f!==special);
+  assert(specs.includes(special));assert(normal.length>=2);
+  assert.deepEqual(fileShards(normal.slice(0,1),specs,special,max),[1]);
+  assert.deepEqual(fileShards(normal.slice(0,2),specs,special,max),[1,2]);
+  for(const selection of [[special],nightly.browserSpecs])
+    assert.deepEqual(fileShards(selection,specs,special,max),Array.from({length:max},(_,i)=>i+1));
+}
+console.log('PASS scoped Calendar writing, style and calculation guards, mixed release, complete shard sets and full nightly coverage');
 const documentation=planFor(['docs/qa/example.md']);
 assert.equal(documentation.apiCommands.length,0);assert.equal(documentation.browserJobs.length,0);
 const browser=planFor(['tests/visual/studio-owner-publishing.spec.ts']);
@@ -190,6 +291,13 @@ try {
   const outputs=Object.fromEntries(readFileSync(output,'utf8').trim().split('\n').map(line=>{const index=line.indexOf('=');return [line.slice(0,index),line.slice(index+1)];}));
   assert.equal(outputs.api_needed,'false');assert.equal(outputs.studio_admin_flows,'false');
   assert.equal(JSON.parse(outputs.test_plan).head,head);
+  assert.notEqual(spawnSync(process.execPath,[selector,'--worktree'],{env:cliEnv,stdio:'pipe'}).status,0);
+  assert.throws(()=>revisionRange({HEAD_SHA:'0'.repeat(40)}));
+  const nightlyOut=path.join(directory,'nightly-output');
+  execFileSync(process.execPath,[selector],{env:{...cliEnv,...schedule,GITHUB_OUTPUT:nightlyOut}});
+  const scheduled=readFileSync(nightlyOut,'utf8');
+  assert(scheduled.includes('studio_admin_shards=[1,2,3,4,5,6,7,8]'));
+  assert(scheduled.includes('reader_surface_shards=[1,2,3]'));
   assert.notEqual(spawnSync(process.execPath,[selector,'--unknown'],{env:cliEnv,stdio:'pipe'}).status,0);
   write('src/shared.ts','export const value=1;');
   write('src/reexport.ts',"export {value} from './shared.js';");

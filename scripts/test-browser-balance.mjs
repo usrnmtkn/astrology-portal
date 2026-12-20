@@ -96,7 +96,7 @@ console.log('PASS: actual Playwright execution preserves shard selection through
 // through Playwright itself. Neither timing data nor a config move may lose
 // coverage or accidentally match a test twice.
 for (const [config, shard] of [
-  ['playwright.horoscope-reader.config.ts', '1/3'],
+  ['playwright.horoscope-reader.config.ts', '1/4'],
   ['playwright.sky-placement-reader.config.ts', '1/2'],
   ['playwright.reader-surfaces.config.ts', '1/3'],
   ['playwright.studio-ui.config.ts', '1/2'],

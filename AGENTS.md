@@ -71,7 +71,16 @@ production release.
 Reuse recorded release authorization instead of asking the human to reconfirm
 an operational slot, merge or deployment within that scope.
 
-- Default to targeted checks for the changed behavior and its affected consumers.
+- Before expensive checks, run `node scripts/ci-affected-tests.mjs --worktree`.
+  Report the triggering files, API command count, browser file count and any
+  broad selection reason. Check unexpected scope before spending runner time.
+  The estimate cannot satisfy a gate. Freeze one candidate against current
+  `origin/main` and use the committed `--json` plan for preflight.
+- Run only the selected commands, complete browser files and required gates.
+  Do not add the full API script, unfiltered Playwright, or unrelated Friends,
+  Horoscope or Studio suites to a writing or design edit. If selection is too
+  broad, prove the narrower dependencies with a selector regression. Never
+  hand-filter a required plan or skip astrology, privacy or release checks.
 - Reuse valid passing results when the relevant source, dependencies,
   configuration and test environment are unchanged and the required revision
   and merge gates permit reuse. Record the tested revision and scope. After a
@@ -455,8 +464,8 @@ isolated checkout with its own `npm ci` dependencies. Follow the
 [affected CI runbook](docs/qa/affected-ci.md) for selection, prerequisites and
 revision-bound evidence. Require `content-studio-api`, `browser-release-gate`
 and `project-privacy` on the current candidate. The owner changed routine
-validation to affected tests on 2026-11-12; the complete API command remains a
-manual audit, and shared changes may legitimately affect its complete selection.
+validation to affected tests on 2026-11-12; nightly runs cover the complete catalog,
+and shared changes may legitimately affect its complete selection.
 
 For changes to API/editor/publication behavior, add a regression against the
 actual handler and run the affected browser flow from a fresh build. Preserve

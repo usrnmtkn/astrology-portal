@@ -54,14 +54,19 @@ files.each do |file|
     raise 'Browser gate must depend on every job, including matrices' unless gate.fetch('needs').sort == (jobs.keys - ['browser-release-gate']).sort
     raise 'Browser gate must inspect failures without blocking workflow cancellation' unless gate.fetch('if') == '${{ !cancelled() }}'
     admin = jobs.fetch('studio-admin-flows')
-    raise 'Studio admin coverage must retain all eight shards' unless admin.fetch('strategy').fetch('matrix').fetch('shard') == [1, 2, 3, 4, 5, 6, 7, 8]
-    raise 'Studio admin deadline must remain bounded' unless admin.fetch('timeout-minutes') == 25
-    raise 'Studio admin must run one worker per complete shard' unless admin.fetch('steps').any? { |step| step.fetch('run', '') == 'node scripts/balanced-browser-tests.mjs --config playwright.studio-admin-flows.config.ts ${{ matrix.shard }}/8' }
     reader = jobs.fetch('reader-surface-suites')
     overlays = jobs.fetch('reader-overlays')
-    [reader, overlays].each do |job|
-      raise 'Reader and overlay coverage must retain all three shards' unless job.fetch('strategy').fetch('matrix').fetch('shard') == [1, 2, 3]
+    {admin => ['studio_admin_shards', 'studio-admin-flows'], reader => ['reader_surface_shards', 'reader-surfaces']}.each do |job, (key, config)|
+      raise "Missing planner output #{key}" unless jobs.fetch('scope').fetch('outputs').fetch(key) == '${{ steps.scope.outputs.' + key + ' }}'
+      raise "Incorrect shard matrix #{key}" unless job.fetch('strategy').fetch('matrix').fetch('shard') == '${{ fromJSON(needs.scope.outputs.' + key + ') }}'
+      command = "node scripts/balanced-browser-tests.mjs --config playwright.#{config}.config.ts " + '${{ matrix.shard }}/${{ strategy.job-total }}'
+      raise "Every selected shard must run #{config}" unless job.fetch('steps').any? { |step| step['run'] == command && !step.key?('if') }
     end
+    raise 'Studio admin deadline must remain bounded' unless admin.fetch('timeout-minutes') == 25
+    raise 'Overlay coverage must retain all three shards' unless overlays.fetch('strategy').fetch('matrix').fetch('shard') == [1, 2, 3]
+    horoscope = jobs.fetch('horoscope-reader')
+    raise 'Horoscope suite must keep four complete shards' unless horoscope.fetch('strategy').fetch('matrix').fetch('shard') == [1,2,3,4] &&
+      horoscope.fetch('steps').any? { |step| step['run'] == 'node scripts/balanced-browser-tests.mjs --config playwright.horoscope-reader.config.ts ${{ matrix.shard }}/4' && !step.key?('if') }
     raise 'Reader job must allow the complete suite and cleanup within a bounded deadline' unless reader.fetch('timeout-minutes') == 40
     raise 'Overlay job budget must remain bounded' unless overlays.fetch('timeout-minutes') == 30
     overlay_command = 'tests/visual/overlay-viewport.spec.ts'
