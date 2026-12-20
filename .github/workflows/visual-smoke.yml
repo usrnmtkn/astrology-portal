@@ -6,6 +6,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 7 * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      studio_admin_shards: ${{ steps.scope.outputs.studio_admin_shards }}
+      reader_surface_shards: ${{ steps.scope.outputs.reader_surface_shards }}
       test_plan: ${{ steps.scope.outputs.test_plan }}
       friends_loading_performance: ${{ steps.scope.outputs.friends_loading_performance }}
       visual_smoke: ${{ steps.scope.outputs.visual_smoke }}
@@ -287,7 +291,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: ${{ fromJSON(needs.scope.outputs.studio_admin_shards) }}
     env:
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -305,7 +309,7 @@ jobs:
       - run: npm run build:knowledge
       - run: node scripts/ci-validate-playwright-image.mjs
       - name: Run Content Studio admin user flows
-        run: node scripts/balanced-browser-tests.mjs --config playwright.studio-admin-flows.config.ts ${{ matrix.shard }}/8
+        run: node scripts/balanced-browser-tests.mjs --config playwright.studio-admin-flows.config.ts ${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload Content Studio flow artifacts
         if: always()
         uses: actions/upload-artifact@v6
@@ -658,7 +662,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     env:
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -676,7 +680,7 @@ jobs:
       - run: npm run build:knowledge
       - run: node scripts/ci-validate-playwright-image.mjs
       - name: Run Horoscope editor and reader journeys
-        run: node scripts/balanced-browser-tests.mjs --config playwright.horoscope-reader.config.ts ${{ matrix.shard }}/3
+        run: node scripts/balanced-browser-tests.mjs --config playwright.horoscope-reader.config.ts ${{ matrix.shard }}/4
       - name: Upload Horoscope artifacts
         if: always()
         uses: actions/upload-artifact@v6
@@ -701,7 +705,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.scope.outputs.reader_surface_shards) }}
     env:
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -722,7 +726,7 @@ jobs:
         run: npm run test:transit-pass-engine
       - run: node scripts/ci-validate-playwright-image.mjs
       - name: Run Calendar, learning, and date consistency screens
-        run: node scripts/balanced-browser-tests.mjs --config playwright.reader-surfaces.config.ts ${{ matrix.shard }}/3
+        run: node scripts/balanced-browser-tests.mjs --config playwright.reader-surfaces.config.ts ${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload reader surface artifacts
         if: always()
         uses: actions/upload-artifact@v6

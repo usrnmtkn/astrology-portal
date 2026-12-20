@@ -131,6 +131,16 @@ Owner direction, 2026-11-19, in
 build and runner failures together before submitting another candidate to CI.
 This applies to new and replacement candidates, including test-only changes.
 
+Run `node scripts/ci-affected-tests.mjs --worktree` before expensive QA.
+Record the counts and reasons, especially any shared or unclassified input.
+Review ready changes with the release owner before freezing. Keep one owner
+and obtain permission before contacting another chat. Record time spent in
+local QA, the runner queue, CI and production verification separately.
+After committing, with a clean checkout and current base, save the plan outside
+the checkout using `PR_BASE_SHA="$(git rev-parse origin/main)" node scripts/ci-affected-tests.mjs --json`.
+Recompute it if the candidate or base changes. The worktree estimate includes
+untracked files and cannot issue evidence or write workflow outputs.
+
 After the final base update, use the [affected test plan](affected-ci.md) to
 identify the changed behavior, its consumers and the required runtime/build
 profiles. Run cheap prerequisite and contract checks before builds and browser

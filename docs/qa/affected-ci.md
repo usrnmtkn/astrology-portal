@@ -7,6 +7,27 @@ permissions and bypass settings are unchanged.
 
 ## Selection
 
+Use `node scripts/ci-affected-tests.mjs --worktree` for a local estimate before
+running expensive checks. Use the frozen revision for release evidence.
+
+Calendar has a narrow path for changes to literal phase paragraphs and planetary
+hour previews, activities, rituals and contact guidance. It compares parsed
+TypeScript with the base and requires the same keys and executable structure.
+A new phase table must match the complete eight-phase literal schema. Changed
+timing, aspect matching, phase keys or unverified reading structures select the
+full catalog. Only local card value edits in lunar-calendar.css and
+calendar-planetary-hours.css qualify for the style shortcut. Other CSS follows
+normal surface selection. Each file adds its own consumers to the union.
+Direct imports, fixtures, pinned Calendar journeys, alignment and both visual
+themes remain covered. A missing pinned contract forces full coverage.
+
+Nightly runs on main select every API command and database contract at 06:43 UTC
+and every browser profile at 07:17 UTC. Separate concurrency groups keep those
+runs independent from PR and push checks. The Studio and reader matrices use
+up to eight and three workers respectively, with the full split retained for
+independently shardable files. Horoscope reader journeys use four workers.
+Changes to browser workflow topology exercise the whole browser catalog.
+
 Both API and browser workflows always report their aggregate checks. Each first
 checks out its tested revision, installs its own locked dependencies and verifies
 the selector/runner contracts. The plan records the exact head, base, changed
