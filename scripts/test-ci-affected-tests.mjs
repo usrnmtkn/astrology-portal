@@ -75,9 +75,26 @@ for(const p of [phaseStyle,hourStyle])assert.equal(p.apiCommands.length,0,'Pure 
 for(const name of ['calendar-api-loading','calendar-moon-ui','calendar-reading-stability','calendar-current-season',
                    'calendar-planetary-hours','visual-regression-baseline'])
   for(const p of [phaseOnly,phaseStyle])assert(p.browserSpecs.includes('tests/visual/'+name+'.spec.ts'),name);
-for(const name of ['calendar-planetary-hours','calendar-subscriptions','visual-regression-baseline'])
+for(const name of ['calendar-planetary-hours','calendar-hour-subscriptions','calendar-subscriptions','visual-regression-baseline'])
   for(const p of [hourOnly,hourStyle])assert(p.browserSpecs.includes('tests/visual/'+name+'.spec.ts'),name);
 assert(hourOnly.apiCommands.some(name=>name.includes('test-calendar-subscriptions')));
+assert.equal(hourOnly.hourDetailOnly,false,'Preview changes retain baseline screenshots');
+for(const field of ['ritual','schedule']) {
+  const prior=hourText.replace('"'+field+'": "', '"'+field+'": "Earlier text. ');
+  assert.notEqual(prior,hourText);
+  const details=presentationPlan([hourSource],new Map([[hourSource,prior]]));
+  assert.equal(details.hourDetailOnly,true);
+  assert.deepEqual(details.browserJobs,['build-preflight']);
+  assert.deepEqual(details.browserSpecs,['tests/visual/calendar-hour-subscriptions.spec.ts','tests/visual/calendar-planetary-hours.spec.ts']);
+  assert.deepEqual(details.apiCommands,['node --import tsx scripts/test-calendar-hour-copy.mts']);
+  assert.throws(()=>validateTestPlan({...details,browserSpecs:details.browserSpecs.slice(1)}));
+  assert.throws(()=>validateTestPlan({...details,files:[hourSource,'another.ts']}));
+}
+const prose=hourText.replace('"ritual": "', '"ritual": "Earlier text. ');
+assert(!presentationPlan([hourSource,'README.md'],new Map([[hourSource,prose]])).hourDetailOnly);
+const contact=prose.replace('"body": "', '"body": "Earlier contact. ');
+assert.notEqual(contact,prose);
+assert(!presentationPlan([hourSource],new Map([[hourSource,contact]])).hourDetailOnly);
 for(const name of ['test-calendar-eclipse-classification','test-calendar-sky-events','test-studio-moon-timing'])
   assert(phaseOnly.apiCommands.some(cmd=>cmd.includes(name)));
 const originalFiles=[phaseSource,hourSource,lunarCss,'tests/helpers/calendar-hour-readings.mts',

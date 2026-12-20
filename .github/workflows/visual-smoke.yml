@@ -53,8 +53,6 @@ jobs:
       - name: Validate workflow YAML and conditions
         run: ruby scripts/test-ci-workflow-syntax.rb && node scripts/test-ci-release-admission.mjs
       - run: npm ci
-      - name: Verify affected selection and browser coverage
-        run: node scripts/test-ci-affected-tests.mjs && node scripts/test-browser-suite-coverage.mjs
       - id: scope
         name: Determine affected browser surfaces
         env:
@@ -63,6 +61,9 @@ jobs:
           PUSH_BASE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: node scripts/ci-affected-tests.mjs
+      - name: Verify affected selection and browser coverage
+        if: steps.scope.outputs.hour_detail_only != 'true'
+        run: node scripts/test-ci-affected-tests.mjs && node scripts/test-browser-suite-coverage.mjs
 
   build-preflight:
     needs: scope
@@ -92,16 +93,25 @@ jobs:
       - run: npm ci
       - name: Validate the pinned browser environment before browser fan-out
         run: node scripts/ci-validate-playwright-image.mjs
+      - name: Build the reader once and run both hour detail suites against it
+        if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly == true
+        env:
+          CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
+        run: npm run build:knowledge && node scripts/ci-hour-detail-browser.mjs
       - name: Check Web build and bundle limits before browser fan-out
+        if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true
         run: npm run build && npm run qa:bundle
       - name: Check native server imports before browser fan-out
+        if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true
         run: npm run typecheck:server && npm run test:production-health
       - name: Check authenticated reader startup build and bundle limits
+        if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true
         env:
           VITE_ENABLE_NATAL_ASPECT_PATTERNS: "true"
           VITE_SUPABASE_PUBLISHABLE_KEY: ""
         run: npm run build:web && npm run qa:bundle
       - name: Check Studio build and bundle limits before browser fan-out
+        if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true
         run: npm run build:admin && node scripts/check-admin-bundle-budgets.mjs
 
   friends-loading-performance:

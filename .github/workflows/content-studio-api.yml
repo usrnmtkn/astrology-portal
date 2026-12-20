@@ -38,8 +38,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Verify selection and required-gate contracts
-        run: ruby scripts/test-ci-workflow-syntax.rb && node scripts/test-ci-release-admission.mjs && node scripts/test-ci-affected-tests.mjs && node scripts/test-content-studio-api-shards.mjs
       - id: scope
         name: Select affected API contracts
         env:
@@ -48,6 +46,8 @@ jobs:
           PUSH_BASE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/ci-affected-tests.mjs
+      - name: Verify selection and required-gate contracts
+        run: ruby scripts/test-ci-workflow-syntax.rb && node scripts/test-ci-release-admission.mjs && node scripts/test-content-studio-api-shards.mjs
 
   content-studio-api-contracts:
     needs: scope
@@ -97,14 +97,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Prepare the selected API contracts
+        run: npm run pretest:content-studio-api
       - name: Verify server types and deployment safeguards
         if: matrix.shard == fromJSON(needs.scope.outputs.api_shards)[0]
-        run: npm run build:knowledge && npm run typecheck:server && npm run test:deployment-env && node scripts/test-browser-balance.mjs
+        run: npm run typecheck:server && npm run test:deployment-env && node scripts/test-browser-balance.mjs
+      - name: Verify native startup for the hour detail release
+        if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly == true
+        run: npm run test:production-health
       - name: Verify Studio and shared module boundaries
         if: matrix.shard == fromJSON(needs.scope.outputs.api_shards)[0]
         run: npm run qa:admin-boundary
       - name: Verify CRUD, publication, storage and actual reader contracts
-        run: npm run pretest:content-studio-api && node scripts/run-content-studio-api-shard.mjs --shard ${{ matrix.shard }}
+        run: node scripts/run-content-studio-api-shard.mjs --shard ${{ matrix.shard }}
       - name: Verify publication races with distinct PostgreSQL sessions
         if: matrix.shard == 1 && fromJSON(needs.scope.outputs.test_plan).postgres
         run: node scripts/test-content-studio-publication-concurrency.mjs

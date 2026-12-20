@@ -11,7 +11,7 @@ const phaseKeys = ['new-moon','waxing-crescent','first-quarter','waxing-gibbous'
 const rulers = new Set(['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn']);
 
 // Compare the code surrounding approved prose slots. No module is imported or evaluated.
-function readingShape(file, source) {
+function readingShape(file, source, detailOnly=false) {
   const tree = ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
   if (tree.parseDiagnostics.length) return;
   const slots = [];
@@ -53,7 +53,10 @@ function readingShape(file, source) {
         const reading = table === 'planetaryHourReadings' && group === 'rulers' && rulers.has(ruler) &&
           (keys.length === 4 || (keys.length === 5 && field === 'daytime')) && ['preview','schedule','ritual'].includes(keys.at(-1));
         const contact = table === 'planetaryHourContacts' && rulers.has(group) && Number.isInteger(ruler) && keys.length === 4 && field === 'body';
-        if (reading || contact) return prose(node);
+        if (detailOnly) {
+          // Contact guidance and the Calendar preview must remain byte-identical.
+          if (reading && keys.at(-1) !== 'preview') return prose(node);
+        } else if (reading || contact) return prose(node);
         return ts.isStringLiteral(node);
       }
       return true;
@@ -74,7 +77,7 @@ function readingShape(file, source) {
   }
   code.push(source.slice(cursor));
   // The heading comment above the hour table documents the editorial revision.
-  if (file === hourSource) code[0] = code[0].replace(/^\/\/ (?:Verbatim )?Calendar readings,.*$/mu,'');
+  if (file === hourSource && !detailOnly) code[0] = code[0].replace(/^\/\/ (?:Verbatim )?Calendar readings,.*$/mu,'');
   return {code:JSON.stringify(code),values:slots.map(node=>node.text)};
 }
 
@@ -124,6 +127,13 @@ export function classifyCalendarPresentation(file,before,after) {
   // A reassignment between signs, rulers or paragraphs deserves the broader checks.
   if (current.values.some((v,i)=>prior.values[i]!==v && prior.values.includes(v))) return;
   return [file === phaseSource?'phase':'hour'];
+}
+
+// Called only after the ordinary Calendar classifier has verified every slot,
+// including the prohibition on moving copy between rulers.
+export function unchangedOutsideHourDetail(before,after) {
+  const prior=readingShape(hourSource,before,true);
+  return !!prior && prior.code===readingShape(hourSource,after,true)?.code;
 }
 
 export function baseSource(root,base,file) {

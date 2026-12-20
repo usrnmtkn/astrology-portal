@@ -48,6 +48,16 @@ for(const [file,workflow] of Object.entries(workflows)) {
       assert(job.steps.some(step=>step.run==='node scripts/ci-release-admission.mjs' && step.env?.RELEASE_ACTIVE_PR==='${{ vars.RELEASE_ACTIVE_PR }}'),`${file}: required gate must fail closed for held candidates`);
       continue;
     }
+    if(job.needs==='writing-scope') {
+      assert.equal(workflow.jobs['writing-scope'].uses,'./.github/workflows/calendar-detail-scope.yml');
+      assert(String(workflow.jobs['writing-scope'].if).includes(releaseAdmissionCondition));
+      if (name==='auth-access') {
+        assert(job.steps.some(step=>step.run==='npm run test:auth-access' && !step.if));
+        assert(job.steps.some(step=>step.run==='npm run qa:auth-access' && step.if==="needs.writing-scope.outputs.verified != 'true'"));
+      } else assert.equal(job.if,"needs.writing-scope.outputs.verified != 'true'");
+      protectedRoots++;
+      continue;
+    }
     if(job.needs) continue;
     assert(String(job.if).includes(releaseAdmissionCondition),`${file}/${name}: heavy root job is missing pre-runner admission`);
     protectedRoots++;
