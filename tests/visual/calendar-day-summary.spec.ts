@@ -220,7 +220,7 @@ for (const scenario of [
     const selected = strip.locator(`[data-calendar-date="${scenario.date}"]`);
     await expect(selected.locator('.is-enter .astro-glyph')).toHaveText("♑\uFE0E");
     await expect(selected).toHaveAccessibleName(/Moon in Capricorn.*Moon enters Aquarius/);
-    await expect(page.locator('h2.calendar-sky-card__title')).toContainText('Moon in Capricorn');
+    await expect(page.locator('h2.calendar-moon-sign__title')).toHaveText('Capricorn');
     await card.screenshot({ path: `test-results/calendar-moon-ingress-${scenario.width}-${scenario.zone.replace('/', '-')}.png` });
     await card.click();
     const detail = page.locator('.sky-detail-article');
@@ -251,7 +251,7 @@ for (const scenario of [
     await page.goto(`/?date=${scenario.date}#calendar?view=day&date=${scenario.date}`);
     await page.reload();
     await expect(selected.locator('.is-enter .astro-glyph')).toHaveText("♒\uFE0E", { timeout: 60_000 });
-    await expect(page.locator('h2.calendar-sky-card__title')).toContainText('Moon in Aquarius');
+    await expect(page.locator('h2.calendar-moon-sign__title')).toHaveText('Aquarius');
     await card.click();
     await expect(detail.locator('#sky-detail-title')).toHaveText('Moon enters Aquarius');
     await expect(detail.locator('.sky-detail-body')).toContainText(expected);
@@ -303,7 +303,9 @@ for (const scenario of [
       if (await expand.isVisible()) await expand.click();
       await expect(guidance).toContainText(transitionBody);
       await expect(guidance).not.toContainText(record.body);
-      await expect(page.getByRole('heading', { name: `${scenario.date === "2026-10-27" ? "Full" : "Waning Gibbous"} Moon in ${scenario.sign}`, exact: true })).toBeVisible();
+      await expect(page.locator('.calendar-day-overview .calendar-sky-card__lockup h2')).toHaveText([
+        scenario.date === "2026-10-27" ? "Full Moon" : "Waning Gibbous", scenario.sign
+      ]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       if (load === 0) await page.reload();
     }

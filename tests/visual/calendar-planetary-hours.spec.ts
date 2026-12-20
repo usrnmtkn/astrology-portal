@@ -85,6 +85,12 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     expect(skyBox.width).toBeCloseTo(hourBox.width, 0);
     expect(skyBox.y - hourBox.y - hourBox.height).toBeCloseTo(12, 0);
     expect(hourBox.width).toBeLessThanOrEqual(720);
+    const phaseParagraph = (await sky.locator(".calendar-phase-preview").boundingBox())!;
+    const signParagraph = (await sky.locator(".calendar-moon-sign__body").boundingBox())!;
+    expect(signParagraph.y).toBeGreaterThan(phaseParagraph.y + phaseParagraph.height);
+    expect(signParagraph.x).toBeCloseTo(phaseParagraph.x, 0);
+    expect(signParagraph.width).toBeCloseTo(phaseParagraph.width, 0);
+    expect(phaseParagraph.width).toBeGreaterThan(skyBox.width * 0.8);
     const hourLabel = entry.locator(".planetary-summary__title");
     const hourTitle = (await hourLabel.boundingBox())!;
     const seasonTitle = page.locator(".lunar-calendar-week-view .calendar-season-pill strong");
@@ -111,7 +117,7 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     const titleStyle = await hourLabel.evaluate(type);
     await expect(glyph).toHaveText("☿\uFE0E");
     await expect(glyph).toHaveAttribute("aria-hidden", "true");
-    for (const label of [seasonTitle, sky.locator(".calendar-sky-card__title")]) {
+    for (const label of [seasonTitle, sky.locator(".calendar-sky-card__title"), sky.locator(".calendar-moon-sign__title")]) {
       expect(await label.evaluate(type)).toEqual(titleStyle);
       expect((await label.boundingBox())!.x).toBeCloseTo(hourTitle.x, 0);
     }
@@ -181,6 +187,7 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     await expect(panel.locator(".planetary-handle")).toBeVisible({ visible: app });
     const mercury = schedule.readings.rulers.Mercury;
     expect(await sections.locator("p").allTextContents()).toEqual([mercury.schedule, mercury.ritual]);
+    await expect(panel.locator(".planetary-reading p")).toBeVisible();
     const details = panel.locator(".planetary-list .planetary-next");
     const position = panel.locator(".planetary-writeup .planetary-row__detail");
     await expect(position).toHaveText(/^Mercury in \w+ at 2:38 PM$/);
@@ -229,6 +236,8 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     await expect(expand).toBeInViewport({ ratio: 0.99 });
     await expect(rows).toHaveCount(3);
     await expand.click();
+    // The schedule resets its scroll position and focuses the title on the next frame.
+    await expect(panel.locator(".planetary-header h2")).toBeFocused();
     const infoButton = panel.getByRole("button", { name: "About planetary hours" });
     await expect(panel.locator(".planetary-header button")).toHaveCount(1);
     await expect(panel.locator(".planetary-header h2")).toHaveCSS("text-align", "center");
@@ -258,6 +267,8 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     await expect(panel).not.toContainText("First complete paragraph.");
     await expect(panel).not.toContainText("Moon trines Venus");
     const ritual = panel.locator(".planetary-reading");
+    await expect(ritual.locator("p")).toBeVisible();
+    await ritual.locator("summary").click();
     await expect(ritual.locator("p")).toBeHidden();
     await ritual.locator("summary").click();
     await expect(ritual.locator("p")).toHaveText(schedule.readings.rulers.Saturn.ritual);
@@ -268,9 +279,12 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     await rows.last().click();
     await expect(reading).toHaveCount(0);
     await expect(panel.locator(".planetary-aspect")).toHaveCount(0);
-    await expect(panel.locator(".planetary-reading[open]")).toHaveCount(0);
+    await expect(panel.locator(".planetary-reading[open] h3")).toHaveText("Ritual & Manifestation");
     await expect(panel.locator("summary.planetary-aspect")).toHaveCount(0);
     await back.click();
+    // The return animation frame restores the selected row and scrolls the list.
+    // Wait for it before scrolling to the drag handle.
+    await expect(rows.last()).toBeFocused();
     if (app) {
       const handle = panel.locator(".planetary-handle");
       await handle.scrollIntoViewIfNeeded();
@@ -343,12 +357,16 @@ test("planetary hours refresh after returning to Calendar across sunset", async 
   await expect(opener).toContainText("1 min left");
   const preview = opener.locator(".planetary-summary__preview");
   await expect(preview).toHaveText(schedule.readings.rulers.Moon.daytime.preview);
-  await expect(panel.locator(".planetary-writeup")).not.toContainText(/dream/i);
+  await expect(panel.locator(".planetary-writeup")).not.toContainText(/dream|set (?:your |new )?intentions/i);
+  await expect(preview).toContainText("glamour magick");
+  await expect(panel.locator(".planetary-reading[open] p")).toContainText("glamour magick");
+  await expect(panel.locator(".planetary-reading[open] p")).toContainText("fresh water or Moon water.");
   await panel.getByRole("button", { name: "View all hours" }).click();
   const nightMoon = panel.locator(".planetary-row").filter({ hasText: "Moon hour" }).last();
   await nightMoon.click();
   await expect(panel.locator(".planetary-writeup")).toContainText("Ask Luna for guidance through your dreams.");
-  await expect(panel.locator(".planetary-writeup")).not.toContainText("On Monday morning");
+  await expect(panel.locator(".planetary-writeup")).not.toContainText(/On Monday morning|set (?:your |new )?intentions/i);
+  await expect(panel.locator(".planetary-writeup")).toContainText("protection and glamour magick");
   await expect(preview).not.toContainText(/dream/i);
   await panel.getByRole("button", { name: "Back to planetary hours" }).click();
   await panel.getByRole("button", { name: "Back to current hour" }).click();

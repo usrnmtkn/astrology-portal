@@ -75,9 +75,17 @@ for (const scenario of [
     await expect(panel.locator('.calendar-sky-card__meta')).toContainText('Virgo season');
     // The season changes in its own row. The lunar heading stays with the Moon.
     // The Moon passes 135° between the two reference instants.
-    await expect(title).toHaveText(scenario.zone === 'Asia/Tokyo' ? 'Waxing Gibbous Moon in Aquarius' : 'First Quarter Moon in Aquarius');
+    await expect(title).toHaveText(scenario.zone === 'Asia/Tokyo' ? 'Waxing Gibbous' : 'First Quarter');
     await expect(skyCard.locator('.calendar-phase-open')).toBeVisible();
-    await expect(skyCard.locator('.calendar-phase-preview')).toContainText('Moon in Aquarius');
+    await expect(skyCard.locator('.calendar-phase-preview')).toContainText(scenario.zone === 'Asia/Tokyo' ? 'opposition' : 'waxing square');
+    await expect(skyCard.locator('.calendar-moon-sign__title')).toHaveText('Aquarius');
+    await expect(skyCard.locator('.calendar-moon-sign__body')).toContainText('Moon in Aquarius');
+    await skyCard.locator('.calendar-phase-open').click();
+    const moonPanel = page.getByRole('dialog', { name: /Moon in Aquarius/ });
+    await expect(moonPanel).toContainText('into the lunar cycle');
+    await expect(moonPanel).not.toContainText(/(?:Previous|Next) ·/);
+    await page.keyboard.press('Escape');
+    await expect(moonPanel).toHaveCount(0);
     expect(await page.evaluate(() => (window as typeof window & { observedSeasons: string[] }).observedSeasons.every(value => value.includes('Virgo season')))).toBe(true);
     const beforeTypography = await title.evaluate(typography);
     const beforeHeading = await title.innerText();
@@ -103,13 +111,13 @@ for (const scenario of [
     await expect(season.locator('strong')).toHaveText('Libra season');
     await expect(season.locator('.astro-glyph')).toHaveText('♎\uFE0E');
     await expect(panel.locator('.calendar-sky-card__meta')).toContainText('Libra season');
-    await expect(title).toHaveText('Waxing Gibbous Moon in Aquarius');
+    await expect(title).toHaveText('Waxing Gibbous');
     await expect(page).toHaveURL(new RegExp(`date=${scenario.date}`));
     expect(await title.evaluate(typography)).toEqual(beforeTypography);
     await skyCard.screenshot({ path: `test-results/season-after-${scenario.width}-${scenario.theme}.png` });
     await page.reload();
     await expect(sun).toContainText('Sun is in Libra at 0°', { timeout: 60_000 });
-    await expect(title).toHaveText('Waxing Gibbous Moon in Aquarius');
+    await expect(title).toHaveText('Waxing Gibbous');
     await expect(badge).toContainText('Libra season');
     // Switching views preserves the live season while keeping the event date.
     await page.getByRole('tab', { name: 'Week', exact: true }).click();
@@ -139,7 +147,7 @@ test('Calendar changes Sun season at the ingress while the tab stays open', asyn
   await page.clock.fastForward(30_000);
   await expect(sun).toContainText('Sun is in Libra at 0°', { timeout: 60_000 });
   await expect(page.locator('.calendar-season-pill')).toContainText('Libra season');
-  await expect(page.locator('.calendar-sky-card__title')).toHaveText('Waxing Gibbous Moon in Aquarius');
+  await expect(page.locator('.calendar-sky-card__title')).toHaveText('Waxing Gibbous');
 });
 
 for (const scenario of [

@@ -2920,7 +2920,7 @@ test.describe("client-facing user flow case studies", () => {
 
       const selectedDay = page.getByLabel("Selected lunar day");
       await expect(selectedDay).toBeVisible({ timeout: 15_000 });
-      await expect(selectedDay.getByRole("heading", { level: 2 })).toHaveText("Waxing Gibbous Moon in Aquarius");
+      await expect(selectedDay.getByRole("heading", { level: 2 })).toHaveText(["Waxing Gibbous", "Aquarius"]);
 
       const strip = page.getByLabel("Selected week");
       const continuing = strip.locator('[data-calendar-date="2026-07-30"]');
@@ -2930,7 +2930,7 @@ test.describe("client-facing user flow case studies", () => {
       await expect(exact).toHaveAttribute("data-calendar-date", "2026-07-29");
       await expect(exact.locator(".is-full-disc")).toHaveCount(1);
       await exact.click();
-      await expect(selectedDay.getByRole("heading", { level: 2 })).toHaveText("Full Moon in Aquarius");
+      await expect(selectedDay.getByRole("heading", { level: 2 })).toHaveText(["Full Moon", "Aquarius"]);
       await selectedDay.locator(".calendar-day-events").getByRole("button", { name: /Aquarius.*Full Moon|Full Moon.*Aquarius/u }).click();
       await expect(page.locator('#sky-detail-title')).toHaveText('Full Moon in Aquarius', { timeout: 60_000 });
       await expect(page.locator('.sky-detail-id .article-duration').first()).toContainText('July 29, 2026');

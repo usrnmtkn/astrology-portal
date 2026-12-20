@@ -168,7 +168,10 @@ for (const scenario of [
     await expect(ending).toBeHidden();
     const phase = day.locator('.calendar-day-overview .calendar-sky-card__lockup');
     const preview = phase.locator('.calendar-phase-preview');
-    await expect(preview).toContainText('Moon in Pisces square Sun in Sagittarius');
+    await expect(preview).toContainText('waxing square');
+    await expect(phase.locator('.calendar-sky-card__title')).toHaveText('First Quarter');
+    await expect(phase.locator('.calendar-moon-sign__title')).toHaveText('Pisces');
+    await expect(phase.locator('.calendar-moon-sign__body')).toContainText('Moon in Pisces');
     // At 7 AM local the Moon is still in Pisces, even though it enters
     // Aries later on the selected date.
     await expect(page.locator('.lunar-week-day.is-selected')).toHaveAccessibleName(/Moon in Pisces/);
@@ -182,9 +185,11 @@ for (const scenario of [
     await expect(open.locator('svg')).toBeVisible();
     await open.press('Enter');
     const detail = page.getByRole('dialog', { name: 'First Quarter Moon in Pisces' });
-    await expect(detail.locator('h2').first()).toHaveText('First Quarter Moon in Pisces');
-    await expect(detail).toContainText('Full Moon in Cancer');
-    await expect(detail).toContainText('Dec 23');
+    await expect(detail.locator('h2')).toHaveText(['First Quarter', 'Pisces']);
+    await expect(detail).toContainText('Moon in Pisces square Sun in Sagittarius');
+    await expect(detail).toContainText('Dec 17');
+    await expect(detail).toContainText('into the lunar cycle');
+    await expect(detail).not.toContainText(/(?:Previous|Next) ·|Full Moon in Cancer|Dec 23/);
     await page.keyboard.press('Escape');
     await expect(detail).toHaveCount(0);
     await expect(preview).toBeVisible();
@@ -272,4 +277,44 @@ test('Direct Calendar starts both modules while App is pending and keeps the bas
   expect(base).toBeGreaterThanOrEqual(0);
   expect(styles.findIndex(path => path.startsWith('/assets/CalendarRoute-'))).toBeGreaterThan(base);
   expect(styles.findIndex(path => path.startsWith('/assets/lunar-calendar-'))).toBeGreaterThan(base);
+});
+
+test('A continuing Moon phase shows the published opening and current sky without adjacent phase rows', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(new Date('2026-12-19T16:10:00Z'));
+  await page.addInitScript(() => {
+    localStorage.setItem('tldrastro:selectedLocation', JSON.stringify({
+      label: 'Synthetic New York', latitude: 40.7128, longitude: -74.006, timeZone: 'America/New_York'
+    }));
+  });
+  await bundledPublications(page);
+  const key = 'cms/calendar-day/phase/first-quarter';
+  const signKey = 'cms/calendar-day/moon/aries';
+  const signText = 'Separate transiting sign reading.';
+  const opening = 'First phase sentence. Second phase sentence.';
+  const ending = 'Extended phase reading.';
+  await page.route('**/api/content-reader', route => {
+    const query = route.request().postDataJSON();
+    const rows = [key, signKey].filter(k => query.keys?.includes(k)).map(k => ({
+      id: 'qa-' + k, content_key: k, body: k === key ? opening + '\n\n' + ending : signText,
+      status: 'LIVE', lane: 'serving', review_state: null, surface: 'sky',
+      mode: 'in_depth', provider: 'manual', updated_at: '2026-01-01T00:00:00Z'
+    }));
+    return route.fulfill({ json: readerResponse(rows) });
+  });
+  await page.goto('/?date=2026-12-19#calendar?view=day&date=2026-12-19');
+  const card = page.locator('.calendar-day-overview .calendar-sky-card__lockup');
+  await expect(card.locator('.calendar-phase-preview')).toHaveText(opening, { timeout: 60_000 });
+  await expect(card.locator('.calendar-kind-label')).toHaveText(['Moon Phase', 'Moon Sign']);
+  await expect(card.locator('h2')).toHaveText(['First Quarter', 'Aries']);
+  await expect(card.locator('.calendar-moon-sign__body')).toHaveText(signText);
+  await expect(card.locator('.calendar-moon-sign .astro-glyph')).toHaveText('♈\uFE0E');
+  await card.getByRole('button', { name: 'Read First Quarter Moon in Aries' }).click();
+  const detail = page.getByRole('dialog', { name: 'First Quarter Moon in Aries' });
+  await expect(detail).toContainText(opening);
+  await expect(detail).toContainText(ending);
+  await expect(detail.locator('h2')).toHaveText(['First Quarter', 'Aries']);
+  await expect(detail.locator('section').last()).toContainText(signText);
+  await expect(detail).toContainText('Dec 19, 11:10 AM · Sun in Sagittarius · Moon in Aries');
+  await expect(detail).not.toContainText(/(?:Previous|Next) ·/);
 });

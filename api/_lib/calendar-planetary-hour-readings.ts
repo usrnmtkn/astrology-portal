@@ -1,6 +1,6 @@
 import type { HourRuler } from "../../src/shared/features/calendar/calendarPlanetaryHours.js";
 
-// Verbatim Calendar readings, 2026-12-16. The hour ruler and contact together
+// Calendar readings, with the December 19 Moon revision. The ruler and contact together
 // identify a passage. Never substitute names, signs or a different angle.
 export const planetaryHourReadings = {
   introduction: "You can work with any of the seven planets every day of the week. Choose a planetary hour based on what you’d like to accomplish or manifest. To work with a planet on both its day and hour, schedule your ritual during the first or eighth planetary hour, counting from sunrise.",
@@ -15,12 +15,12 @@ export const planetaryHourReadings = {
     },
     "Moon": {
       "daytime": {
-        "preview": "Set your intentions for the day, week or month ahead.",
-        "schedule": "Set your intentions for the day, week or month ahead. The Moon rules your intuition, emotions and subconscious mind.",
-        "ritual": "Place the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water."
+        "preview": "Use the Moon’s hour for meditation, protection and glamour magick.",
+        "schedule": "Set aside time for meditation or tending to your home. The Moon rules your intuition, emotions and subconscious mind.",
+        "ritual": "Work with Luna to develop your intuition and psychic abilities. Her hour is also associated with protection and glamour magick, influencing how you’re perceived by others.\n\nPlace the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water."
       },
-      "preview": "Set your intentions, tend to your home or ask for guidance through your dreams.",
-      "schedule": "Set your intentions for the day, week or month ahead. The Moon rules your intuition, emotions and subconscious mind. Set aside time for meditation, dream work or tending to your home.\n\nOn Monday morning, use the Moon’s hour to set your intentions for the week, taking into consideration the zodiac sign she’s in.",
+      "preview": "Set aside time for meditation, dream work or glamour magick.",
+      "schedule": "Set aside time for meditation, dream work or tending to your home. The Moon rules your intuition, emotions and subconscious mind.",
       "ritual": "Work with Luna to develop your intuition and psychic abilities, experience lucid or prophetic dreams and strengthen your connection to your higher self. Her hour is also associated with protection and glamour magick, influencing how you’re perceived by others.\n\nPlace the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water. Ask Luna for guidance through your dreams."
     },
     "Mars": {
@@ -85,13 +85,13 @@ export const planetaryHourContacts: Record<HourRuler, HourContactReading[]> = {
       "other": "Jupiter",
       "aspect": "sextile",
       "heading": "🟢 Harmonious · Moon sextile Jupiter",
-      "body": "The Moon is forming a harmonious sextile with Jupiter. Jupiter expands upon what he comes into contact with, making this a particularly lovely hour to set intentions for something you’d like to see grow.\n\nIf you’ve already set your intentions for the week or month ahead, use this hour to expand upon what you’ve been calling into your life. You can also spend time meditating, developing your intuition or deepening your spiritual practice.\n\nThis is a favorable hour for rituals dedicated to Luna, manifestation work involving abundance and spiritual growth, and magick associated with intuition, prophetic dreams and psychic development."
+      "body": "The Moon is forming a harmonious sextile with Jupiter. You can spend time meditating, developing your intuition or deepening your spiritual practice.\n\nThis is a favorable hour for rituals dedicated to Luna, manifestation work involving abundance and spiritual growth, and magick associated with intuition and psychic development."
     },
     {
       "other": "Mars",
       "aspect": "square",
       "heading": "🟠 Challenging · Moon square Mars",
-      "body": "The Moon is approaching a square with Mars. If you’re planning to set new intentions, initiate a project or begin a new manifestation cycle, I’d recommend waiting for a more favorable Moon hour.\n\nUse this time to tend to your home, clear out physical clutter or continue your regular meditation practice. You can also revisit the intentions you’ve already set.\n\nI’d postpone any rituals dedicated to Luna, as well as any magick involving manifestation, intuition, psychic development, dream work or glamour, until the Moon has moved away from her square with Mars."
+      "body": "The Moon is approaching a square with Mars. If you’re planning to initiate a project or begin a new manifestation cycle, I’d recommend waiting for a more favorable Moon hour.\n\nUse this time to tend to your home, clear out physical clutter or continue your regular meditation practice.\n\nI’d postpone any rituals dedicated to Luna, as well as any magick involving manifestation, intuition, psychic development, dream work or glamour, until the Moon has moved away from her square with Mars."
     }
   ],
   "Mars": [
