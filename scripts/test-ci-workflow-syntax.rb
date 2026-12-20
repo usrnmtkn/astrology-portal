@@ -42,7 +42,11 @@ files.each do |file|
     raise 'Required API gate must depend on every contract shard' unless gate.fetch('needs') == ['scope', 'content-studio-api-contracts']
     raise 'Required API gate must inspect failed peers' unless gate.fetch('if') == '${{ !cancelled() }}'
     raise 'Required API gate must validate selection and matrix result' unless gate.fetch('steps').any? { |step| step['run'] == 'node scripts/check-affected-api-gate.mjs' && step.fetch('env', {})['API_SCOPE_RESULT'] == '${{ needs.scope.result }}' && step.fetch('env', {})['API_MATRIX_RESULT'] == '${{ needs.content-studio-api-contracts.result }}' }
-    raise 'Every API shard must run its full knowledge prerequisite' unless matrix.fetch('steps').any? { |step| step['run'] == 'npm run pretest:content-studio-api && node scripts/run-content-studio-api-shard.mjs --shard ${{ matrix.shard }}' && !step.key?('if') }
+    steps = matrix.fetch('steps')
+    prep = steps.index { |step| step['run'] == 'npm run pretest:content-studio-api' && !step.key?('if') }
+    runner = steps.index { |step| step['run'] == 'node scripts/run-content-studio-api-shard.mjs --shard ${{ matrix.shard }}' && !step.key?('if') }
+    raise 'Every API shard must prepare knowledge before running' unless prep && runner && prep < runner
+    raise 'Hour detail releases require native startup' unless steps.any? { |step| step['run'] == 'npm run test:production-health' && step['if'] == 'fromJSON(needs.scope.outputs.test_plan).hourDetailOnly == true' }
     raise 'Every API shard must test the exact PR head' unless matrix.fetch('steps').any? { |step| step['uses'] == 'actions/checkout@v6' && step.fetch('with', {})['ref'] == '${{ github.event.pull_request.head.sha || github.sha }}' }
     { 'node scripts/test-content-studio-publication-concurrency.mjs' => 'postgres', 'node scripts/test-weekly-checkpoint-postgres.mjs' => 'weeklyPostgres', 'npm run test:studio-variables' => 'variables' }.each do |command, flag|
       raise 'Selected database and variable contracts must remain required' unless matrix.fetch('steps').any? { |step| step['run'] == command && step['if'] == "matrix.shard == 1 && fromJSON(needs.scope.outputs.test_plan).#{flag}" && !step.key?('continue-on-error') }
@@ -73,6 +77,9 @@ files.each do |file|
     raise 'Overlay checks must run independently of reader shards' if reader.fetch('steps').any? { |step| step.fetch('run', '').include?(overlay_command) }
     raise 'Overlay job must execute its full viewport suite' unless overlays.fetch('steps').any? { |step| step.fetch('run', '').include?(overlay_command) && step['run'].include?('--shard=${{ matrix.shard }}/3') }
     preflight = jobs.fetch('build-preflight')
+    guarded = preflight.fetch('steps').select { |step| step['if'] == 'fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true' }
+    raise 'Keep all four standard build checks outside the detail-only path' unless guarded.size == 4 && guarded.all? { |step| step.fetch('run').start_with?('npm run build', 'npm run typecheck:server') }
+    raise 'Hour detail releases must run the exact plan and budget' unless preflight.fetch('steps').any? { |step| step['if'] == 'fromJSON(needs.scope.outputs.test_plan).hourDetailOnly == true' && step['run'] == 'npm run build:knowledge && node scripts/ci-hour-detail-browser.mjs' && step.dig('env', 'CI_AFFECTED_TEST_PLAN') == '${{ needs.scope.outputs.test_plan }}' }
     raise 'Browser preflight must wait for source selection' unless preflight.fetch('needs') == 'scope'
     raise 'Browser preflight must keep both existing bundle guards' unless preflight.fetch('steps').any? { |step| step['run'] == 'npm run build && npm run qa:bundle' } && preflight.fetch('steps').any? { |step| step['run'] == 'npm run build:admin && node scripts/check-admin-bundle-budgets.mjs' }
     raise 'Browser preflight must verify native server startup' unless preflight.fetch('steps').any? { |step| step['run'] == 'npm run typecheck:server && npm run test:production-health' }

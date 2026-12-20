@@ -95,6 +95,27 @@ its head against the checkout and reject unknown commands or malformed paths.
 Selected API commands retain their knowledge prerequisite. Browser jobs retain
 their existing fresh builds/previews, timeouts, assertions and worker limits.
 
+## Recurring planetary hour text
+
+Only a single-file change confined to existing schedule or ritual string values
+in the planetary hour table qualifies for `hourDetailOnly`. The selector compares
+the parsed table and all surrounding code with the base revision. It checks
+the consumer list too. An added consumer, a preview or contact edit, another
+changed file, or a scheduled run keeps ordinary selection. Timing, ephemeris
+and unverified table changes still select full regression.
+
+For a clean committed plan with this flag, prepare knowledge once, run the
+selected API contract, server typecheck, native health and deployment checks.
+Pass the same plan as `CI_AFFECTED_TEST_PLAN` to
+`node scripts/ci-hour-detail-browser.mjs`. This is the local and hosted build
+preflight for this case. It builds one fresh authenticated reader, runs both
+complete hour specs in that preview, and enforces its bundle budget. Do not
+also start the unrelated Studio and public Web builds. Record receipts for
+the API command and both whole specs. The API checks include weekday rulers,
+both DST transitions, missing solar events, real contact times and the exact
+copy served. Annual event publications and two-year subscription exports stay
+in their own suites. Main, PR and nightly gates remain independent.
+
 ## Visual acceptance before hosted CI
 
 For a layout or styling change, first reproduce the reported problem in a fresh

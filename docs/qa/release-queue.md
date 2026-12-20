@@ -5,7 +5,11 @@ variable `RELEASE_ACTIVE_PR` identifies that candidate by its numeric PR number.
 Main checks remain enabled. Missing admission holds PRs before expensive runner
 jobs; the three required aggregate/privacy checks fail closed with `RELEASE_HELD`.
 This is a scheduling hold, not a tested application failure or a passing gate.
-An admitted browser run first validates the pinned browser environment, native
+For a verified `hourDetailOnly` plan, follow the [hour text preflight](affected-ci.md#recurring-planetary-hour-text).
+The only affected build is the fresh authenticated reader. The API job owns
+server typechecking and native health. No other plan qualifies for this exception.
+
+Otherwise an admitted browser run first validates the pinned browser environment, native
 server imports, and Web, authenticated reader startup and Studio build budgets.
 Selected browser jobs start only after that preflight succeeds; their existing
 checks remain intact.

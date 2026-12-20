@@ -9,6 +9,9 @@ export function apiTestCommands(pkg) {
   ])];
 }
 
+export const hourDetailSpecs = ['tests/visual/calendar-hour-subscriptions.spec.ts','tests/visual/calendar-planetary-hours.spec.ts'];
+export const hourDetailCommand = 'node --import tsx scripts/test-calendar-hour-copy.mts';
+
 export function validateTestPlan(plan, {head, commands} = {}) {
   assert.equal(plan?.schema, 'affected-tests/v1', 'Missing affected-test plan');
   assert(/^[a-f0-9]{40}$/u.test(plan.head), 'Invalid plan revision');
@@ -27,6 +30,14 @@ export function validateTestPlan(plan, {head, commands} = {}) {
     ||index===0&&(plan.postgres||plan.weeklyPostgres||plan.variables)?[index+1]:[]);
   assert.deepEqual(plan.apiShards,expected,'Missing or unexpected API shards');
   assert(!plan.browserSpecs.length||plan.browserJobs.length,'Browser cases have no selected job');
+  if (plan.hourDetailOnly !== undefined) assert.equal(typeof plan.hourDetailOnly,'boolean');
+  if (plan.hourDetailOnly) {
+    assert.deepEqual(plan.files,['api/_lib/calendar-planetary-hour-readings.ts']);
+    assert.deepEqual(plan.apiCommands,[hourDetailCommand]);
+    assert.deepEqual(plan.browserSpecs,hourDetailSpecs);
+    assert.deepEqual(plan.browserJobs,['build-preflight']);
+    assert(!plan.postgres && !plan.weeklyPostgres && !plan.variables);
+  }
   return plan;
 }
 
