@@ -288,7 +288,7 @@ test('A continuing Moon phase shows the published opening and current sky withou
     }));
   });
   await bundledPublications(page);
-  const key = 'cms/calendar-day/phase/first-quarter';
+  const key = 'cms/calendar-day/phase/waxing-gibbous';
   const signKey = 'cms/calendar-day/moon/aries';
   const signText = 'Separate transiting sign reading.';
   const opening = 'First phase sentence. Second phase sentence.';
@@ -306,15 +306,40 @@ test('A continuing Moon phase shows the published opening and current sky withou
   const card = page.locator('.calendar-day-overview .calendar-sky-card__lockup');
   await expect(card.locator('.calendar-phase-preview')).toHaveText(opening, { timeout: 60_000 });
   await expect(card.locator('.calendar-kind-label')).toHaveText(['Moon Phase', 'Moon Sign']);
-  await expect(card.locator('h2')).toHaveText(['First Quarter', 'Aries']);
+  await expect(card.locator('h2')).toHaveText(['Waxing Gibbous', 'Aries']);
   await expect(card.locator('.calendar-moon-sign__body')).toHaveText(signText);
   await expect(card.locator('.calendar-moon-sign .astro-glyph')).toHaveText('♈\uFE0E');
-  await card.getByRole('button', { name: 'Read First Quarter Moon in Aries' }).click();
-  const detail = page.getByRole('dialog', { name: 'First Quarter Moon in Aries' });
+  await card.getByRole('button', { name: 'Read Waxing Gibbous Moon in Aries' }).click();
+  const detail = page.getByRole('dialog', { name: 'Waxing Gibbous Moon in Aries' });
   await expect(detail).toContainText(opening);
   await expect(detail).toContainText(ending);
-  await expect(detail.locator('h2')).toHaveText(['First Quarter', 'Aries']);
+  await expect(detail.locator('h2')).toHaveText(['Waxing Gibbous', 'Aries']);
   await expect(detail.locator('section').last()).toContainText(signText);
   await expect(detail).toContainText('Dec 19, 11:10 AM · Sun in Sagittarius · Moon in Aries');
   await expect(detail).not.toContainText(/(?:Previous|Next) ·/);
+});
+
+test('The 78% waxing Moon shows the gibbous reading after the Aries to Taurus ingress', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(new Date('2026-12-19T23:21:00Z'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('tldrastro:selectedLocation', JSON.stringify({
+    label: 'Synthetic New York', latitude: 40.7128, longitude: -74.006, timeZone: 'America/New_York'
+  })));
+  await bundledPublications(page);
+  await page.goto('/?date=2026-12-19#calendar?view=day&date=2026-12-19');
+  const card = page.locator('.calendar-day-overview .calendar-sky-card__lockup');
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(card.locator('h2')).toHaveText(['Waxing Gibbous', 'Taurus'], { timeout: 60_000 });
+    await expect(card.locator('.calendar-sky-card__meta')).toContainText('78% lit');
+    await expect(card.locator('.calendar-phase-preview')).toContainText('As the Moon waxes toward her opposition');
+    await expect(page.locator('.lunar-week-day.is-selected')).toHaveAccessibleName(/Waxing Gibbous.*Moon in Taurus/);
+    await card.getByRole('button', { name: 'Read Waxing Gibbous Moon in Taurus' }).click();
+    const detail = page.getByRole('dialog', { name: 'Waxing Gibbous Moon in Taurus' });
+    await expect(detail.locator('h2')).toHaveText(['Waxing Gibbous', 'Taurus']);
+    await expect(detail).toContainText('Give yourself time to experiment before the Full Moon.');
+    await expect(detail).not.toContainText('First Quarter');
+    await page.keyboard.press('Escape');
+  }
 });

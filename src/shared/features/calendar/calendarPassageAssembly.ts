@@ -1,4 +1,5 @@
 import type { SkySnapshot } from '../../types';
+import { lunarSnapshot } from '../../lunarPhase.js';
 import type { LunarCalendarDay, LunarCalendarEvent, LunarCalendarMonth } from '../../../../apps/web/src/services/ephemeris';
 import type { LiveGeneratedContent } from '../../../../apps/web/src/services/generatedContent';
 import type { CalendarOverviewValue } from './calendarOverviewResolve';
@@ -44,7 +45,7 @@ export function calendarDailyPassageValues(context: CalendarPassageContext, date
   // Studio's transition pair starts at local midnight, even after the ingress.
   // The live Moon placement is read from Sky separately.
   fact('moonSign', facts?.moonSign || day.moonSign);
-  fact('moonPhase', sky?.moonPhase || day.moonPhase);
+  fact('moonPhase', (sky && lunarSnapshot(sky)?.name) || sky?.moonPhase || day.moonPhase);
   fact('nextMoonSign', facts?.nextMoonSign); fact('nextMoonSignEntryTime', facts?.nextMoonSignEntryTime); fact('seasonName', facts?.seasonName);
   const position = sunParts.filter(part => part.action === 'sun').map(part => part.text).join('');
   fact('sunPosition', position);

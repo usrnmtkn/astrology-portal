@@ -288,6 +288,6 @@ test("Sky shows the phase, sign and illumination for the selected instant after 
     label: "New York, NY", latitude: 40.7128, longitude: -74.006, timeZone: "America/New_York"
   })));
   await page.goto("/?date=2026-12-18#sky");
-  await expect(page.locator(".sky-lunar-phase")).toHaveText("First Quarter Moon in Aries · 68% lit", { timeout: 60_000 });
+  await expect(page.locator(".sky-lunar-phase")).toHaveText("Waxing Gibbous Moon in Aries · 68% lit", { timeout: 60_000 });
   await expect(page.locator(".sky-lunar-phase")).toBeVisible();
 });

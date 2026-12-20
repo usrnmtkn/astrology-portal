@@ -280,6 +280,7 @@ test.describe("visual regression baseline", () => {
         .toBeVisible({ timeout: routeReadyTimeoutMs });
     });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect(page.locator(".sky-lunar-phase")).toHaveText("Waxing Crescent Moon in Leo · 7% lit", { timeout: routeReadyTimeoutMs });
     await expect.soft(page).toHaveScreenshot("client-sky-desktop-light.png", screenshotOptions);
 
     await expectRouteLoadsWithin(page, "/#calendar", "client calendar desktop light", async () => {

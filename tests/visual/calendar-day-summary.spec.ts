@@ -304,7 +304,7 @@ for (const scenario of [
       await expect(guidance).toContainText(transitionBody);
       await expect(guidance).not.toContainText(record.body);
       await expect(page.locator('.calendar-day-overview .calendar-sky-card__lockup h2')).toHaveText([
-        scenario.date === "2026-10-27" ? "Full Moon" : "Waning Gibbous", scenario.sign
+        "Waning Gibbous", scenario.sign
       ]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       if (load === 0) await page.reload();
