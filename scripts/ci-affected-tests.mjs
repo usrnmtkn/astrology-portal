@@ -312,7 +312,7 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       if(JSON.stringify(withoutScripts(pkg))!==JSON.stringify(withoutScripts(previousPackage))){all=true;reasons.push('package metadata or dependencies');continue;}
       const changedNames=new Set([...new Set([...Object.keys(pkg.scripts),...Object.keys(previousPackage.scripts??{})])].filter(name=>pkg.scripts[name]!==previousPackage.scripts?.[name]));
       if([...changedNames].some(name=>!/^(?:test|qa|privacy)(?::|$)/u.test(name))){all=true;reasons.push('build or runtime script');continue;}
-      const prior=new Set((previousPackage.scripts?.['test:content-studio-api']??'').split(' && '));
+      const prior=new Set(apiTestCommands(previousPackage));
       for(const command of commands)if(!prior.has(command)||[...changedNames].some(name=>name!=='test:content-studio-api'&&command.includes(`npm run ${name}`)))api.add(command);
       continue;
     }

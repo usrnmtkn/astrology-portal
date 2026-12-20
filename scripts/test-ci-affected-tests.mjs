@@ -25,6 +25,16 @@ assert.deepEqual(configuredBrowserSpecs("export default {testDir:'./tests/visual
 assert.deepEqual(configuredBrowserSpecs("export default {testDir:'./tests/studio-auth',testMatch:['a.spec.ts']};",collision),[collision[1]]);
 assert.deepEqual(configuredBrowserSpecs(readFileSync('playwright.memory.config.ts','utf8'),collision),[],'A separately registered config without testMatch retains the existing explicit-command selection behavior');
 assert.throws(()=>configuredBrowserSpecs("export default {testDir:'./tests/studio-auth',testMatch:['missing.spec.ts']};",collision),/must be tracked/,'Missing sources fail closed instead of disappearing from coverage');
+// A scheduler-only change must not rediscover an unchanged Studio preview API.
+const schedulerBase=structuredClone(pkg);
+schedulerBase.scripts['test:browser-balance']+=' --plan';
+const manifestPlan=previousPackage=>createAffectedPlan({files:['package.json'],head,base:head,previousPackage});
+assert.deepEqual(manifestPlan(schedulerBase).apiCommands,[]);
+const previousAdmin=structuredClone(pkg);
+previousAdmin.scripts['qa:admin-bundle']='';
+const newlyRegistered=apiTestCommands(pkg).filter(command=>!apiTestCommands(previousAdmin).includes(command));
+assert(newlyRegistered.length>0);
+assert.deepEqual(manifestPlan(previousAdmin).apiCommands,newlyRegistered);
 const fullBrowserPlan=planFor(['vercel.json']);
 for(const source of authSources) {
   assert(fullBrowserPlan.browserSpecs.includes(source),'Shared fallback must retain the complete Studio auth consumers');
