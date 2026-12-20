@@ -467,9 +467,14 @@ for(const width of [320,390,960,1440]) for(const theme of ['light','dark']) {
   await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`test-results/design-you-transits-overview-${width}-${theme}.png`});
   await daily.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/design-you-transits-cards-${width}-${theme}.png`});
   const first=daily.locator('a.personal-transit-card').first(), title=(await first.getAttribute('data-aspect-name'))!;
-  const preview=await first.locator('.transit-card-preview').innerText();await first.click();
+  const opening=first.locator('.personal-transit-card__opening');
+  await expect(opening).toBeVisible();
+  expect(await opening.evaluate(node=>node.scrollHeight<=node.clientHeight+1)).toBe(true);
+  const preview=(await opening.innerText()).trim();
+  expect(preview.length).toBeGreaterThan(0);
+  await first.click();
   const article=page.locator('.you-transit-article-page');await expect(article.getByRole('heading',{level:1})).toHaveText(title);
-  await expect(article).toContainText(preview.replace(/\.\.\.$/,'').slice(0,70));
+  await expect(article).toContainText(preview,{ignoreCase:true});
   await page.getByRole('button',{name:'Back to updates',exact:true}).click();await expect(summary.locator('h2')).toBeVisible();expect(await summary.locator('p').allTextContents()).toEqual(summaryBefore);
   await page.reload();await expect(summary.locator('h2')).toBeVisible({timeout:60_000});expect(await summary.locator('p').allTextContents()).toEqual(summaryBefore);
   await profile.getByRole('tab',{name:'Natal Chart',exact:true}).click();await expect(profile.locator('.natal-big-three')).toBeVisible();
