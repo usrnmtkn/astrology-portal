@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { friendTransitCardHeadline, normalizeFriendTransitHeadline } from '../src/shared/personalTransitHeadlines.js';
 import { createApiStore } from '../tests/helpers/calendar-review-api.mjs';
 import { csvRecordForRow, csvDraftPatch, csvChanges, csvCreateTransitBody, newTransitCsvRow } from '../apps/admin/src/studioCsv.js';
 import { personalTransitCopyVersion, retainPersonalTransitAlternate } from '../apps/web/src/content/fallbackArchitectureV3/resolver/personalTransitCopyVersions.mjs';
@@ -361,5 +362,117 @@ test('editorial notes remain editable, persist through reopen, and stay private'
     assert.equal(saved.sections.packageRecord.body_you, original.sections.packageRecord.body_you);
     assert.equal(saved.sections.packageRecord.body_they, original.sections.packageRecord.body_they);
     assert.equal(JSON.stringify(projectReaderRow(saved)).includes(note), false);
+  } finally { await store.close(); }
+});
+
+test('personal transit titles stay separate through draft, publication, projection and preview', async () => {
+  const headline = 'I’m tired of doing everything around here.';
+  const friend = normalizeFriendTransitHeadline('{name} is tired of doing everything around here.');
+  assert.equal(friend, '{{Name}} is tired of doing everything around here.');
+  assert.equal(friendTransitCardHeadline(friend, "Jo $&"), "Jo $& is tired of doing everything around here.");
+  assert.equal(friendTransitCardHeadline(friend, " "), "");
+  assert.equal(friendTransitCardHeadline(headline, "Alex"), "");
+  const store = await createApiStore([original]);
+  try {
+    const save = (headline_they: unknown, title = headline) => store.invoke('PATCH', {
+      id: original.id, expectedUpdatedAt: original.updated_at, reviewStatus: 'needs_review', headline: title,
+      sections: { ...original.sections, packageDraft: { ...original.sections.packageRecord, headline: title, headline_they } }
+    });
+    for (const invalid of [headline, '{{Name}} and {{Name}}', '{{Name}} {{untilDate}}', '{{Name}}', 1]) {
+      assert.equal((await save(invalid)).status, 400, String(invalid));
+    }
+    assert.equal((await save(friend, friend)).status, 400);
+    const created = await save(friend);
+    assert.equal(created.status, 200, JSON.stringify(created));
+    const id = created.payload.rows[0].id;
+    const reopened = await store.invoke('GET', undefined, '/api/admin/generated-content?id=' + id);
+    const draft = reopened.payload.rows[0];
+    assert.equal(draft.status, 'DRAFT');
+    assert.equal(draft.sections.packageDraft.headline_they, friend);
+    assert.equal(draft.sections.packageDraft.headline, headline);
+    assert.equal(JSON.stringify(projectReaderRow(draft)).includes(friend), false);
+    const live = await store.invoke('POST', { keys: [key] }, '/api/content-reader');
+    assert.equal(live.payload.rows[0].sections.packageRecord.headline_they, undefined);
+    const publish = await store.invoke('PATCH', { id, expectedUpdatedAt: draft.updated_at, ownerAction: 'approve-package-revision' });
+    assert.equal(publish.status, 200, JSON.stringify(publish));
+    const saved = publish.payload.rows[0];
+    const read = await store.invoke('POST', { keys: [key] }, '/api/content-reader');
+    const record = read.payload.rows[0].sections.packageRecord;
+    assert.equal(record.headline, headline);
+    assert.equal(record.headline_they, friend);
+    assert.equal(record.body_you, original.sections.packageRecord.body_you);
+    assert.equal(record.body_they, original.sections.packageRecord.body_they);
+    assert.equal(projectReaderRow({ ...saved, content_key: 'authored/connection-activation/moon' }).sections.packageRecord.headline_they, undefined);
+    const preview = (voice: string) => renderTransitNatalPreviewState(normalizeTransitNatalPreviewInput({
+      planet: 'mercury', natalPoint: 'venus', aspect: 'trine', window: 'Until October 20, 2026', voice
+    }), [saved], fixturePublications([saved]));
+    assert.equal(preview('you').headline, headline);
+    const theirs = preview('Alex');
+    assert.equal(theirs.headline, 'Alex is tired of doing everything around here.');
+    assert.equal(theirs.headlineSources[0].field, 'headline_they');
+    assert.equal(theirs.headlineSources[0].contentKey, key);
+    assert.match(theirs.body, /Original Friend passage/);
+  } finally { await store.close(); }
+});
+
+for (const contentKey of [key, key + '/aquarius/12/11', 'authored/transit-aspect/moon/moon/hard/variant-C', 'authored/transit-return/chiron']) {
+  test('paired titles survive CSV export, a second edit and approval for ' + contentKey, async () => {
+    const source: any = { ...original.sections.packageRecord, contentKey, body: original.body };
+    if (contentKey.includes('/transit-return/')) { delete source.body_they; delete source.body_you; }
+    delete source.headline;
+    const seed = { ...original, content_key: contentKey, sections: { packageRecord: source } };
+    const store = await createApiStore([seed]);
+    try {
+      const exported = csvRecordForRow(seed);
+      assert.equal(exported.title, seed.headline);
+      assert.equal(exported.headline_they, '');
+      const pair = { ...exported, title: 'I’m changing my mind.', headline_they: '{{Name}} is changing their mind.' };
+      assert.deepEqual(csvChanges(seed, pair).map(change => change.path).sort(), ['headline', 'headline_they']);
+      const first = await store.invoke('PATCH', { id: seed.id, expectedUpdatedAt: seed.updated_at, ...csvDraftPatch(seed, pair) });
+      assert.equal(first.status, 200, JSON.stringify(first));
+      const draft = first.payload.rows[0];
+      assert.notEqual(draft.id, seed.id);
+      const reopened = csvRecordForRow(draft);
+      assert.equal(reopened.title, pair.title);
+      assert.equal(reopened.headline_they, pair.headline_they);
+      const legacy = { ...reopened };
+      delete legacy.headline_they;
+      assert.deepEqual(csvChanges(draft, legacy), []);
+      const revised = { ...reopened, title: 'I want a different plan.', headline_they: '{{Name}} wants a different plan.' };
+      const second = await store.invoke('PATCH', { id: draft.id, expectedUpdatedAt: draft.updated_at, ...csvDraftPatch(draft, revised) });
+      assert.equal(second.status, 200, JSON.stringify(second));
+      const edited = second.payload.rows[0];
+      assert.equal(edited.sections.packageDraft.headline_they, revised.headline_they);
+      assert.equal(edited.sections.packageDraft.headline, revised.title);
+      assert.equal(edited.sections.packageRecord.headline_they, undefined);
+      const approved = await store.invoke('PATCH', { id: edited.id, expectedUpdatedAt: edited.updated_at, ownerAction: 'approve-package-revision' });
+      assert.equal(approved.status, 200, JSON.stringify(approved));
+      const result = projectReaderRow(approved.payload.rows[0]).sections.packageRecord;
+      assert.equal(result.headline, revised.title);
+      assert.equal(result.headline_they, revised.headline_they);
+      assert.equal(result.body, source.body);
+      if (source.body_they) assert.equal(result.body_they, source.body_they);
+    } finally { await store.close(); }
+  });
+}
+
+test('a title-only proposal inherits both passages without filling an empty body mirror', async () => {
+  const contentKey = key + '/aquarius/12/11';
+  const seed = { ...original, status: 'DRAFT', lane: 'reference', review_state: 'needs-review', content_key: contentKey,
+    sections: { packageRecord: { ...original.sections.packageRecord, contentKey, review_status: 'needs_review', body: '' } } };
+  const store = await createApiStore([seed]);
+  try {
+    const pair = { headline: 'I want a different plan.', headline_they: '{{Name}} wants a different plan.' };
+    const edit = await store.invoke('PATCH', { id: seed.id, expectedUpdatedAt: seed.updated_at,
+      reviewStatus: 'needs_review', sections: { ...seed.sections, packageDraft: pair } });
+    assert.equal(edit.status, 200, JSON.stringify(edit));
+    const saved = edit.payload.rows[0];
+    assert.equal(saved.status, 'DRAFT');
+    assert.equal(saved.sections.packageRecord.body, '');
+    const exported = csvRecordForRow(saved);
+    assert.equal(exported.title, pair.headline);
+    assert.equal(exported.headline_they, pair.headline_they);
+    assert.equal(exported.body_you, seed.sections.packageRecord.body_you);
+    assert.equal(exported.body_they, seed.sections.packageRecord.body_they);
   } finally { await store.close(); }
 });

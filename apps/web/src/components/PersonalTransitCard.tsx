@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { personalTransitCardCopy, type TransitCardContact } from "../content/personalTransitCardCopy";
 import { FormattedText } from "./FormattedProse";
 import { CardReadMore } from "./CardReadMore";
 import { normalizeAspectType, pointGlyph } from "./charts/chartAssets";
@@ -17,17 +18,21 @@ export function PersonalTransitIcon({ aspect, planet }: { aspect: string; planet
   </span>;
 }
 
-export function PersonalTransitCard({ aspect, planet, aspectName, headline, time, orb, body, href, onOpen, background }: {
-  aspect: string; planet: string; aspectName: string; headline?: string; time: string; orb: string;
+export function PersonalTransitCard({ aspect, planet, aspectName, contact, headline, time, orb, body, href, onOpen, background }: {
+  aspect: string; planet: string; aspectName: string; contact?: TransitCardContact; headline?: string; time: string; orb: string;
   body: string; href?: string; onOpen: () => void; background: boolean;
 }) {
   const customHeadline = headline && headline !== aspectName ? headline : "";
+  const { title, preview } = contact
+    ? personalTransitCardCopy(contact, customHeadline, body)
+    : { title: customHeadline, preview: body };
   const content = <>
     <PersonalTransitIcon aspect={aspect} planet={planet} />
-    <h3 className="updates-aspect-row__title">{customHeadline || aspectName}</h3>
+    {title ? <span className="personal-transit-card__aspect-name">{aspectName}</span> : null}
+    <h3 className="updates-aspect-row__title">{title || aspectName}</h3>
+    {preview ? <span className={contact ? "updates-aspect-row__description personal-transit-card__opening" : "updates-aspect-row__description transit-card-preview"}><FormattedText text={preview} /></span> : null}
     <span className="updates-aspect-row__meta-line">{time}<span aria-hidden="true"> · </span><span className="updates-aspect-row__orb">{orb}</span></span>
-    {body ? <span className="updates-aspect-row__description transit-card-preview"><FormattedText text={body} /></span> : null}
-    {customHeadline ? <span className="personal-transit-card__aspect-name">{aspectName}</span> : null}
+    {contact?.untilDate && !background && time.startsWith("Exact ") ? <span className="personal-transit-card__until">Until {contact.untilDate}</span> : null}
     {href ? <CardReadMore appearance="icon" /> : null}
   </>;
   const className = `updates-aspect-row updates-aspect-row--personal personal-transit-card${background ? " updates-aspect-row--background" : ""}`;

@@ -1,6 +1,10 @@
 import { studioLazy as lazy } from "./studioLazy";
 import { AdminSelect, AdminDisclosureSummary } from "./AdminNativeControls";
 import { StudioButton, StudioInput, StudioTextarea } from "./StudioControls";
+import { friendTransitCardHeadline } from "../../../src/shared/personalTransitHeadlines";
+import { personalTransitCardCopy } from "../../web/src/content/personalTransitCardCopy";
+import { FormattedText } from "../../../src/shared/components/FormattedProse";
+import { aspectTechnicalVerb } from "./bondEffectPageAssembly";
 import { Fragment, Suspense, useEffect, useState } from "react";
 import { renderTransitNatalPreview, transitNatalExactContentKey, type TransitNatalSelection, type TransitNatalReadingContext, type TransitPassageSource } from "./transitNatalSources";
 import { subscribeToContentUpdates } from "../../web/src/services/contentUpdateSignal";
@@ -12,7 +16,44 @@ import { Stack, Text } from "./studio-ds/primitives";
 import { containedDisclosure } from "./studio-ds/recipes";
 import { transitNatalExactActionLabel, transitNatalLiveServingSource, transitSourceEditScope, transitExactPassageState, type TransitExactPassageState } from "./transitNatalEditorScope";
 
+const exampleFriendName = "Alex";
 const PersonalTransitAiWriter = lazy(() => import("./PersonalTransitAiWriter"));
+
+export function TransitCardDraftPreview({ contentKey, headline, friendHeadline, body, friendBody, selectedAspect }: {
+  contentKey: string; headline: string; friendHeadline: string; body: string; friendBody: string; selectedAspect: string;
+}) {
+  const [, family, moving, target, scope, sign, transitHouse, natalHouse] = contentKey.split("/");
+  const isReturn = family === "transit-return";
+  const moonAliases: Record<string, string> = { a: "ascendant", c: "chiron", j: "jupiter", m: "mercury", s: "sun" };
+  const name = (key: string) => key.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  const shared = ["soft", "hard", "any"].includes(scope);
+  const matchingAspect = scope === "any" || (scope === "hard" && ["square", "opposition"].includes(selectedAspect))
+    || (scope === "soft" && ["trine", "sextile", "conjunction"].includes(selectedAspect));
+  const aspectWord = isReturn ? "conjunct" : aspectTechnicalVerb(shared ? (matchingAspect && selectedAspect) || "{{aspectWord}}" : scope);
+  const contact = { planet: name(moving), natal: name(isReturn ? moving : moving === "moon" ? moonAliases[target] ?? target : target), aspectWord, untilDate: "{{untilDate}}",
+    sign: sign && transitHouse && natalHouse ? name(sign) : undefined };
+  const { title, preview } = personalTransitCardCopy(contact, headline, body.replaceAll("{{aspectWord}}", aspectWord));
+  const label = isReturn ? `${contact.planet} return` : `${contact.planet}${contact.sign ? " in " + contact.sign : ""} ${aspectWord} your natal ${contact.natal}`;
+  const namedTitle = friendTransitCardHeadline(friendHeadline, exampleFriendName);
+  const friendOpening = !isReturn && namedTitle && personalTransitCardCopy(contact, namedTitle,
+    friendBody.replaceAll("{{aspectWord}}", aspectWord).replaceAll("{{Name}}", exampleFriendName), "their").preview;
+  return <>
+    <section className="studio-surface studio-section" aria-label="You card draft preview">
+      <Text size="meta" tone="secondary">You card preview · Draft</Text>
+      {title && <Text size="meta" tone="secondary">{label}</Text>}
+      <h3>{title || label}</h3>
+      {preview ? <p><FormattedText text={preview} /></p> : <p className="admin-field-hint">Add the You passage to preview its opening.</p>}
+      {shared && <p className="admin-field-hint">This wording is shared across matching aspects.</p>}
+    </section>
+    <section className="studio-surface studio-section" aria-label="Friend card draft preview">
+      <Text size="meta" tone="secondary">Friend card preview · Draft · Example with {exampleFriendName}</Text>
+      {namedTitle ? <h3>{namedTitle}</h3> : <p className="admin-field-hint">{friendHeadline.trim()
+        ? "Include {{Name}} once and write the rest of the headline in third person."
+        : "The Friend card will show the transit label."}</p>}
+      {friendOpening && <p><FormattedText text={friendOpening} /></p>}
+    </section>
+  </>;
+}
 
 export function RetainedCopy({ you, friend }: { you: string; friend: string }) {
   return <>{[[you, "You"], [friend, "Friend"]].filter(([text]) => text).map(([text, audience]) =>
@@ -176,8 +217,9 @@ export default function TransitNatalReaderPreview({ selection, voice, secret, on
     if (previous && JSON.stringify(previous.sources) === JSON.stringify(paragraph.sources)) previous.texts.push(paragraph.text);
     else groups.push({ texts: [paragraph.text], sources: paragraph.sources });
   }
-  // {{Name}} is an intentional Friend audience preview label; only absent
-  // calculated timing makes this preview incomplete.
+  // Keep the source template for edits. Only the rendered preview uses the example name.
+  const namedHeadline = voice === "{{Name}}" && state.preview?.headlineSources?.some(source => source.field === "headline_they")
+    ? friendTransitCardHeadline(state.preview.headline, exampleFriendName) : "";
   const incompleteContext = groups.some(group => group.texts.some(text => /\{\{(?:untilDate|window)\}\}/u.test(text)));
 
   return (
@@ -192,7 +234,8 @@ export default function TransitNatalReaderPreview({ selection, voice, secret, on
       {state.loading || loadedIdentity !== identity && !state.error ? <PageLoading compact message="Loading reader preview…" /> : state.preview && loadedIdentity === identity ? (
         <article className="admin-natal-source-card">
           <div className="admin-natal-source-card-copy">
-            <div className="admin-natal-source-card-heading"><h4>{state.preview.headline}</h4></div>
+            {namedHeadline && <Text size="meta" tone="secondary">Friend card · Example with {exampleFriendName}</Text>}
+            <div className="admin-natal-source-card-heading"><h4>{namedHeadline || state.preview.headline}</h4></div>
             {groups.some(group => group.sources.some(source => transitSourceEditScope(exactKey, source.contentKey).kind === "shared")) && <aside className="admin-field-hint">
               {exactKey ? (exactKey.split("/").length === 8
                 ? "The published preview is still using shared fallback writing. Write this six-part situation to start a separate save. A saved draft does not replace published reader copy."

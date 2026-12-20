@@ -1,3 +1,4 @@
+import { friendTransitCardHeadline, isPersonalTransitHeadlineKey } from "../../src/shared/personalTransitHeadlines.js";
 import { moonTransitNatalAliases, moonTransitVariantKeys } from "../../apps/web/src/content/fallbackArchitectureV3/resolver/moonTransitVariants.mjs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createRequire } from "node:module";
@@ -64,7 +65,15 @@ export function renderTransitNatalPreviewState(input: ReturnType<typeof normaliz
   const renderer = createTransitSynastryRenderer({ authoredCards: cards }, { templates }, { hookRows: hooks, vocabularyRows: vocabulary }, { blockedContentKeys });
   const preview = renderTransitNatalPreview(input, renderer, input.voice);
   const sources = new Map([...cards, ...hooks, ...vocabulary, ...templates].map(row => [row.contentKey, row]));
-  for (const paragraph of preview.paragraphs) for (const source of paragraph.sources) {
+  if (input.voice !== "you" && input.copyVersion !== "alternate") {
+    const key = preview.paragraphs[0]?.sources.find(source => isPersonalTransitHeadlineKey(source.contentKey))?.contentKey;
+    const headline = key && friendTransitCardHeadline(sources.get(key)?.headline_they, input.voice);
+    if (key && headline) {
+      preview.headline = headline;
+      preview.headlineSources = [{ contentKey: key, field: "headline_they", audience: "they" }];
+    }
+  }
+  for (const source of [...preview.headlineSources, ...preview.paragraphs.flatMap(paragraph => paragraph.sources)]) {
     const row = sources.get(source.contentKey);
     if (typeof row?.[source.field] !== "string") throw new AdminHttpError(503, "The reading's editable source could not be verified.");
     const publication = records.get(source.contentKey);

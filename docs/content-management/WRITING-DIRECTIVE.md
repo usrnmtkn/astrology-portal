@@ -313,6 +313,14 @@ The app should never pay a writer to rediscover astrology it already knows.
 The knowledge base supplies the meaning. The writing engine supplies the
 reader experience.
 
+## Personal transit card headlines (owner direction, 2026-12-20)
+
+Write two headlines for the same thought. On You, use the reader’s own
+words in first person or address them directly. On Friend, use `{{Name}}`
+once and write in third person. This supersedes the October naming rule
+for these card headlines only. Keep the passage in its own voice.
+Source: [owner task](thread:01a29467-ad19-76e0-8213-8b5c83be4f81).
+
 ## Friend personal transit naming (owner direction, 2026-10-05)
 
 Once the selected person is established by the page, section heading, or chart

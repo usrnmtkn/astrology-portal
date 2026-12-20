@@ -1,3 +1,4 @@
+import { isPersonalTransitHeadlineKey, normalizeFriendTransitHeadline } from "../../../src/shared/personalTransitHeadlines";
 import { skyPublicationScheduled, skyPublicationIsFuture, type SkyPublicationRow } from './skyArticlePublicationState';
 import { studioPackageRecord as objectRecord } from "../../../src/shared/studioPackagePatch.js";
 import { studioLazy as lazy, StudioPanelLoadError } from "./studioLazy";
@@ -295,6 +296,7 @@ const PersonalizedReadingEditor = lazy(() => import("./PersonalizedReadingEditor
 const CompositeReviewCard = lazy(() => import("./CompositeReviewCard"));
 const StudioCsvTools = lazy(() => import('./StudioCsvTools'));
 const TransitNatalReaderPreview = lazy(() => import("./TransitNatalReaderPreview"));
+const TransitCardDraftPreview = lazy(() => import("./TransitNatalReaderPreview").then(module => ({ default: module.TransitCardDraftPreview })));
 const RetainedCopy = lazy(() => import("./TransitNatalReaderPreview").then(module => ({ default: module.RetainedCopy })));
 const TransitNatalPreviewOptions = lazy(() => import("./TransitNatalReaderPreview").then(module => ({ default: module.TransitNatalPreviewOptions })));
 const TransitNatalExactSourceAction = lazy(() => import("./TransitNatalReaderPreview").then(module => ({ default: module.TransitNatalExactSourceAction })));
@@ -1567,6 +1569,7 @@ function packageFieldString(draft: AdminDraft, key: string) {
 }
 
 function writesPersonalTransitExactCopy(draft: AdminDraft) {
+  if (draft.mode === "studio-draft" || typeof draftPackageProposal(draft)?.headline_they === "string") return false;
   return draft.contentKey.startsWith("authored/transit-return/")
     || (draft.contentKey.startsWith("authored/transit-aspect/") && draft.contentKey.split("/").length === 8);
 }
@@ -3032,7 +3035,8 @@ function assertRowsPayload<T>(payload: { rows?: T[] }, endpoint: string): T[] {
 function draftFromRow(row: AdminGeneratedContentRow): AdminDraft {
   const packageRecord = rowPackageRecord(row);
   const packageDraft = objectRecord(objectRecord(row.sections)?.packageDraft);
-  const editablePackageRecord = packageDraft ?? packageRecord;
+  const editablePackageRecord = packageDraft && isPersonalTransitHeadlineKey(row.content_key)
+    ? effectivePackageRecord(row.sections) : packageDraft ?? packageRecord;
   const isVocabularyRow = row.block_type === "vocabulary_phrase"
     || row.content_key.startsWith("vocab/")
     || row.content_key.startsWith("fallback-vocab/")
@@ -11409,7 +11413,7 @@ export function GeneratedContentAdminDashboard() {
                 }
       : null;
     const lunarIdentity = lunarContentIdentity(currentDraft.contentKey);
-    const headlineFieldLabel = isWheelTooltipDraft ? "Source label" : isCompleteEffortDraft ? "Card heading" : isSkySummaryDraft ? "Editor name" : lunarIdentity ? "Editor name" : fallbackEditorGuidance?.headlineLabel
+    const headlineFieldLabel = isExactPersonalTransitDraft ? "You card headline" : isWheelTooltipDraft ? "Source label" : isCompleteEffortDraft ? "Card heading" : isSkySummaryDraft ? "Editor name" : lunarIdentity ? "Editor name" : fallbackEditorGuidance?.headlineLabel
       ?? (isAstro101Draft
         ? "Card title"
         : isVocabularyDraft
@@ -12433,11 +12437,21 @@ export function GeneratedContentAdminDashboard() {
               <label className="admin-title-field">
                 <span>{headlineFieldLabel}</span>
                 <StudioInput aria-label={headlineFieldLabel} value={currentDraft.headline} onChange={(event) => updateHeadline(event.target.value)} placeholder={isVocabularyDraft ? "Example: Moon phase / Balsamic / Reflection" : undefined} />
-                {fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.headlineHint}</small>}
+                {isExactPersonalTransitDraft
+                  ? <small className={fieldHintClassName}>Write the thought in the reader’s own words. Start with “I” when it fits. The card shows the transit and dates separately.</small>
+                  : fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.headlineHint}</small>}
                 {isVocabularyDraft && <small className={fieldHintClassName}>{isPackageDraft ? "This label helps editors find the phrase. The stable source key remains unchanged." : "This is the human name editors see in the table. New rows use it to generate the internal key."}</small>}
                 {isAstro101Draft && <small className={fieldHintClassName}>Title on the Learn hub card and at the top of the article.</small>}
-                {!fallbackEditorGuidance && !isVocabularyDraft && !isAstro101Draft && !isAuthoredPackageCard && <small className={fieldHintClassName}>{!isCompleteEffortDraft && (isWheelTooltipDraft || isSkySummaryDraft || lunarIdentity || isTemplateDraft || isFallbackHookDraft) ? "Editor-facing name used to find this source in Content Studio." : "Title shown to readers."}</small>}
+                {!isExactPersonalTransitDraft && !fallbackEditorGuidance && !isVocabularyDraft && !isAstro101Draft && !isAuthoredPackageCard && <small className={fieldHintClassName}>{!isCompleteEffortDraft && (isWheelTooltipDraft || isSkySummaryDraft || lunarIdentity || isTemplateDraft || isFallbackHookDraft) ? "Editor-facing name used to find this source in Content Studio." : "Title shown to readers."}</small>}
               </label>
+              {isExactPersonalTransitDraft && (
+                <label className="admin-title-field">
+                  <span>Friend card headline</span>
+                  <StudioInput aria-label="Friend card headline" value={packageFieldString(currentDraft, "headline_they")}
+                    onChange={(event) => setDraft(setPackageRecordField(currentDraft, "headline_they", normalizeFriendTransitHeadline(event.target.value)))} />
+                  <small className={fieldHintClassName}>Say the same thing in third person. Use {"{{Name}}"} once for the friend’s name. Leave blank to show the transit label.</small>
+                </label>
+              )}
               {isAstro101Draft && (
                 <>
                   <label className="admin-title-field">
@@ -12486,6 +12500,13 @@ export function GeneratedContentAdminDashboard() {
               )}
             </section>
           )}
+          {isExactPersonalTransitDraft && <Suspense fallback={null}>
+            <TransitCardDraftPreview contentKey={currentDraft.contentKey} headline={currentDraft.headline}
+              friendHeadline={packageFieldString(currentDraft, "headline_they")}
+              friendBody={packageFieldString(currentDraft, "body_they")}
+              body={showPackageBodyYou && !isExactTransitReturnDraft ? packageFieldString(currentDraft, "body_you") : currentDraft.body}
+              selectedAspect={transitNatalAspect} />
+          </Suspense>}
           {showPackageBodyYou && !skyFallbackEditor && (
             <label className="admin-review-copy-editor studio-surface" data-reader-audience="you">
               <span>{bodyYouLabel}</span>
@@ -12502,8 +12523,10 @@ export function GeneratedContentAdminDashboard() {
                     : setPackageSectionField(currentDraft, "body_you", value));
                 }}
               />
-              {fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.bodyYouHint}</small>}
-              {!fallbackEditorGuidance && <small className={fieldHintClassName}>{isExactTransitReturnDraft
+              {isAuthoredTransitAspectDraft
+                ? <small className={fieldHintClassName}>Start with one blunt, specific observation. Follow it with what the reader might notice or do. Keep the required transit and timing variables in the full reading.</small>
+                : fallbackEditorGuidance && <small className={fieldHintClassName}>{fallbackEditorGuidance.bodyYouHint}</small>}
+              {!isAuthoredTransitAspectDraft && !fallbackEditorGuidance && <small className={fieldHintClassName}>{isExactTransitReturnDraft
                 ? "Used when someone reads this return in You."
                 : "Used when someone reads their own natal chart in You."}</small>}
             </label>

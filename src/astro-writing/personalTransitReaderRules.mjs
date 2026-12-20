@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 // never exemptions for newly generated or owner-edited reader text.
 const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 export const PERSONAL_TRANSIT_READER_RULES = freeze({
-  id: 'personal-transit-reader-copy-2026-10-13-v3',
-  authority: 'thread:01a11216-18b5-7f83-af91-fa040ad41096; owner instruction 2026-10-11; thread:01a12e21-0d00-7112-abcf-6434a30f23b1; everyday-language and plain direct life-coach corrections 2026-10-13',
+  id: 'personal-transit-reader-copy-2026-12-20-v4',
+  authority: 'December 20, 2026 owner direction on You card openings (thread:01a29467-ad19-76e0-8213-8b5c83be4f81). thread:01a11216-18b5-7f83-af91-fa040ad41096; owner instruction 2026-10-11; thread:01a12e21-0d00-7112-abcf-6434a30f23b1; everyday-language and plain direct life-coach corrections 2026-10-13',
   scope: 'New Personal Transit You/Friend reader copy; existing source text and publication status remain unchanged.',
   precedence: 'Current owner rules override historical wording in every example. Examples never license an exception.',
   hardBannedWords: ['steady', 'steadier', 'steadiness', 'settled', 'pleasure', 'bond', 'whether', 'alignment'],
@@ -26,7 +26,7 @@ export const PERSONAL_TRANSIT_READER_RULES = freeze({
     'Do not add signs, houses, dates, life status or guaranteed outcomes. Preserve only the destination’s allowed placeholders and emit every required placeholder.',
     'Owner examples supply voice only: sentence movement, directness, development and an earned ending. Their subjects, scenarios, psychology, history, facts, perspective and timing must not transfer. They are not universal plots or sentence templates.',
     'You addresses the reader. Friend describes the selected person with they/them/their. Do not involve the reader in the affected relationship or announce observers. No Friends will notice, Observers will see or People around them will watch scaffolding.',
-    'The transit name remains the title. The body may lead with the human concern. No mandatory With transiting opening and no prescribed sentence count or sequence.'
+    'On You, lead with a blunt, specific thought the reader can recognize. Name the feeling or action and its object before giving advice. Avoid vague pronouns that make the reader guess what happened. The card already identifies the transit and timing. Put required astrology and timing in the full passage after the personal point. Never invent dialogue or a situation. Keep the Friend perspective separate.'
   ],
   validationContract: {
     hardWords: 'Reject exact whole-word matches, case-insensitively, after Unicode NFKC and invisible-format normalization; never rewrite the saved text.',

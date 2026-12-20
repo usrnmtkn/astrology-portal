@@ -89,6 +89,16 @@ for (const [width, theme] of [[1440, "light"], [1440, "dark"], [390, "light"], [
       await expect(card.locator('.personal-transit-icon > svg')).toHaveAttribute('stroke-width', '1.6');
       await expect(card.locator('.personal-transit-icon__planet')).toHaveCSS('width', '30px');
       await expect(card.locator('.personal-transit-icon__planet > span')).toHaveCSS('color', 'rgb(255, 255, 255)');
+      const opening = card.locator('.personal-transit-card__opening');
+      if (await opening.count()) {
+        await expect(opening).toHaveCSS('font-size', '19px');
+        await expect(opening).toHaveCSS('line-height', '28.5px');
+        expect(await opening.evaluate(node => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+        expect(await card.evaluate(node => {
+          const items = [...node.children].filter(el => el.matches('h3,.personal-transit-card__aspect-name,.personal-transit-card__opening,.updates-aspect-row__meta-line'));
+          return items.map(el => el.tagName === "H3" ? "heading" : el.classList[0]);
+        })).toEqual([...(await heading.textContent() === aspectName ? [] : ["personal-transit-card__aspect-name"]), "heading", "updates-aspect-row__description", "updates-aspect-row__meta-line"]);
+      }
       if (await card.locator('.transit-card-preview').count()) {
         await expect(card.locator('.transit-card-preview')).toHaveCSS('-webkit-line-clamp', '3');
         await expect(card.locator('.transit-card-preview')).toHaveCSS('font-size', '19px');
@@ -111,7 +121,7 @@ for (const [width, theme] of [[1440, "light"], [1440, "dark"], [390, "light"], [
     await row.hover();
     await expect(row.locator('.updates-aspect-row__title')).toHaveCSS('color', titleColor);
     const readingHref = (await row.getAttribute("href"))!;
-    const description = await row.locator(".transit-card-preview").innerText();
+    const description = await row.locator(".updates-aspect-row__description").innerText();
     await row.click();
     const article = page.locator(".you-transit-article");
     await expect(article.getByRole("heading", { level: 1 })).toHaveText("Moon in Libra square your natal Jupiter");

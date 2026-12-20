@@ -8,6 +8,9 @@ import { useEffect, useState } from "react";
 import type { NatalAspectPatternActivationTimingWindow } from "../../services/natalAspectPatterns";
 import { loadUserGeneratedInterpretation } from "../../services/userGeneratedContent";
 import { FriendProfileForecast } from "./FriendProfileForecast";
+import { personalTransitCardCopy, type TransitCardContact } from "../../content/personalTransitCardCopy";
+import { friendTransitCardHeadline, isPersonalTransitHeadlineKey } from "../../../../../src/shared/personalTransitHeadlines";
+import { transitV3AuthoredCardForContentKey } from "../../content/fallbackArchitectureV3Runtime";
 import { PersonalTransitIcon } from "../../components/PersonalTransitCard";
 import { ChevronRight } from "lucide-react";
 import { pointGlyph } from "../../components/charts/chartAssets";
@@ -21,29 +24,47 @@ import { AspectBadge } from "../../components/charts/AspectBadge";
 
 const queuedReadingPollMs = 5_000;
 
+type CardContactLookup = (id: string) => TransitCardContact | undefined;
+
 function FriendPersonalTransitCard({
+  cardContactFor,
+  friendName,
   onOpen,
   transit,
   shortTerm
 }: {
   onOpen: (id: string) => void;
+  cardContactFor?: CardContactLookup;
+  friendName: string;
   transit: FriendPersonalTransitView;
   shortTerm: boolean;
 }) {
+  const section = transit.readerSections?.[0];
+  const source = section?.sourceKeys.find(isPersonalTransitHeadlineKey);
+  const headline = friendTransitCardHeadline(transitV3AuthoredCardForContentKey(source)?.headline_they, friendName);
+  const contact = headline ? cardContactFor?.(transit.id) : undefined;
+  // The shared return passage can address the reader directly. Use the named heading on its own.
+  const sharedReturn = headline && source?.startsWith("authored/transit-return/");
+  const opening = contact && section && !sharedReturn && personalTransitCardCopy(contact, headline, section.body, "their").preview;
+  const timing = shortTerm ? transit.timingLabel : transit.rangeLabel;
   return (
     <button
-      aria-label={`Open full entry for ${transit.title}`}
+      aria-label={`Open full entry for ${headline || transit.title}`}
       className="updates-aspect-row friend-transit-row reading-story-card personal-transit-card"
       onClick={() => onOpen(transit.id)}
       type="button"
     >
       <PersonalTransitIcon aspect={transit.evidence.aspect} planet={transit.evidence.transitPlanet} />
       <span className="updates-aspect-row__content">
-        <h3 className="updates-aspect-row__title">{transit.title}</h3>
+        {headline && <span className="updates-aspect-row__meta-line">{transit.title}</span>}
+        <h3 className="updates-aspect-row__title">{headline || transit.title}</h3>
+        {!sharedReturn && <FormattedProse className={opening ? "updates-aspect-row__description personal-transit-card__opening"
+          : "updates-aspect-row__description transit-card-preview reading-story-card__preview"} text={opening || transit.summary} />}
         <span className="updates-aspect-row__meta-line" aria-label={transit.timingLabel}>
-          <span>{shortTerm ? transit.timingLabel : transit.rangeLabel} · {transit.orb}</span>
+          <span>{timing} · {transit.orb}</span>
         </span>
-        <FormattedProse className="updates-aspect-row__description transit-card-preview reading-story-card__preview" text={transit.summary} />
+        {contact?.untilDate && shortTerm && !timing.includes(contact.untilDate) &&
+          <span className="updates-aspect-row__meta-line">Until {contact.untilDate}</span>}
         <CardReadMore appearance="icon" />
       </span>
 
@@ -79,6 +100,7 @@ function persistedFriendTransitReadingIdentity(subjectId: string, targetDate: st
 
 export function FriendTransitsTab({
   brief,
+  cardContactFor,
   isLoading = false,
   onGenerateReading,
   onOpenBondTransit,
@@ -94,6 +116,7 @@ export function FriendTransitsTab({
   lunationCard
 }: {
   brief: FriendTransitsBrief;
+  cardContactFor?: CardContactLookup;
   lunationAssembly?: WeeklyHoroscopeAssembly | null;
   lunationCard?: ReactNode;
   isLoading?: boolean;
@@ -258,6 +281,8 @@ export function FriendTransitsTab({
               {(shortExpanded ? primaryThemes : primaryThemes.slice(0, 3)).map((transit) => (
                 <FriendPersonalTransitCard
                   key={transit.id}
+                  friendName={friendName}
+                  cardContactFor={cardContactFor}
                   onOpen={onOpenPersonalTransit}
                   transit={transit}
                   shortTerm
@@ -273,6 +298,8 @@ export function FriendTransitsTab({
               {(longExpanded ? longerCycles : longerCycles.slice(0, 3)).map((transit) => (
                 <FriendPersonalTransitCard
                   key={transit.id}
+                  friendName={friendName}
+                  cardContactFor={cardContactFor}
                   onOpen={onOpenPersonalTransit}
                   transit={transit}
                   shortTerm={false}
