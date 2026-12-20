@@ -1,3 +1,4 @@
+import { visibleMoonPhase } from "../../lunarPhase.js";
 import type { LunarCalendarDay, LunarCalendarEvent } from "../../../../apps/web/src/services/ephemeris";
 
 function exactPrincipalLunation(day: LunarCalendarDay) {
@@ -38,28 +39,26 @@ export function calendarPhaseLabelForDay(
     return principalLunationLabel(lunation);
   }
 
-  // Older imports may have only a percentage. Prefer the calculated phase
-  // even at a week boundary and on days of equal rounded illumination.
+  // Calendar markers belong to the local event date, even when noon falls
+  // before or after the actual quarter.
   if (day.moonPhase) {
     const quarter = day.events.find(event => event.type === "lunation" && /^(First|Last|Third) Quarter/.test(event.title));
-    return quarter ? principalLunationLabel(quarter).replace(/ Moon$/, "") : day.moonPhase;
+    return quarter ? principalLunationLabel(quarter).replace(/ Moon$/, "")
+      : visibleMoonPhase(day.moonPhase, day.illumination);
   }
 
-  const dayIndex = calendarDays.findIndex((calendarDay) => calendarDay.dateKey === day.dateKey);
-  const previousDay = dayIndex > 0 ? calendarDays[dayIndex - 1] : null;
-  const nextDay = dayIndex >= 0 && dayIndex < calendarDays.length - 1 ? calendarDays[dayIndex + 1] : null;
-  const illuminationTrend = nextDay
-    ? nextDay.illumination - day.illumination
-    : previousDay
-      ? day.illumination - previousDay.illumination
-      : 0;
-  const isWaxing = illuminationTrend >= 0;
-
-  if (day.illumination >= 50) {
-    return isWaxing ? "Waxing Gibbous" : "Waning Gibbous";
-  }
-
-  return isWaxing ? "Waxing Crescent" : "Waning Crescent";
+  // Percentage-only imports need a neighbouring day to tell which side is lit.
+  const index = calendarDays.findIndex(item => item.dateKey === day.dateKey);
+  const next = index >= 0 ? calendarDays[index + 1] : undefined;
+  const previous = calendarDays[index - 1];
+  const waxing = next && next.illumination !== day.illumination
+    ? next.illumination > day.illumination
+    : !previous || day.illumination >= previous.illumination;
+  if (day.illumination === 0) return "New Moon";
+  if (day.illumination === 100) return "Full Moon";
+  if (day.illumination === 50) return waxing ? "First Quarter" : "Last Quarter";
+  if (day.illumination > 50) return waxing ? "Waxing Gibbous" : "Waning Gibbous";
+  return waxing ? "Waxing Crescent" : "Waning Crescent";
 }
 
 export function calendarMoonContinuationText({

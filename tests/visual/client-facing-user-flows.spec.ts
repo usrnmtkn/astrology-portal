@@ -2669,7 +2669,7 @@ test.describe("client-facing user flow case studies", () => {
 
     await expect(weeklyView.getByLabel("Selected week").getByRole("button", { name: /^Tuesday, August 4\. / })).toHaveAccessibleName(/Waning Gibbous/);
     await expect(weeklyView.getByLabel("Selected week").getByRole("button", { name: /^Wednesday, August 5\. / })).toHaveAccessibleName(/Last Quarter\./);
-    await expect(weeklyView.getByLabel("Selected week").getByRole("button", { name: /^Thursday, August 6\. / })).toHaveAccessibleName(/Last Quarter phase/);
+    await expect(weeklyView.getByLabel("Selected week").getByRole("button", { name: /^Thursday, August 6\. / })).toHaveAccessibleName(/Waning Crescent/);
     await expect(weeklyView.locator('[data-calendar-date="2026-08-06"] .is-quarter-disc')).toHaveCount(0);
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -2912,7 +2912,7 @@ test.describe("client-facing user flow case studies", () => {
 
   test.describe("New York lunation boundary", () => {
     test.use({ timezoneId: "America/New_York" });
-    test("calendar distinguishes the exact Full Moon from its continuing phase", async ({ page }) => {
+    test("calendar distinguishes the exact Full Moon from the adjacent gibbous phases", async ({ page }) => {
       const assertNoClientErrors = await expectNoClientErrors(page);
 
       await seedClientState(page, { now: "2026-07-29T03:30:00.000Z" });
@@ -2924,7 +2924,7 @@ test.describe("client-facing user flow case studies", () => {
 
       const strip = page.getByLabel("Selected week");
       const continuing = strip.locator('[data-calendar-date="2026-07-30"]');
-      await expect(continuing).toHaveAccessibleName(/Full Moon phase\. Moon in Aquarius/);
+      await expect(continuing).toHaveAccessibleName(/Waning Gibbous\. Moon in Aquarius/);
       await expect(continuing.locator(".is-full-disc")).toHaveCount(0);
       const exact = strip.getByRole("button", { name: /Full Moon\. Moon in Aquarius/ });
       await expect(exact).toHaveAttribute("data-calendar-date", "2026-07-29");

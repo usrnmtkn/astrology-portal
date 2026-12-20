@@ -74,10 +74,10 @@ for (const scenario of [
     expect(seasonStyle.overflow).toBe(false);
     await expect(panel.locator('.calendar-sky-card__meta')).toContainText('Virgo season');
     // The season changes in its own row. The lunar heading stays with the Moon.
-    // The Moon passes 135° between the two reference instants.
-    await expect(title).toHaveText(scenario.zone === 'Asia/Tokyo' ? 'Waxing Gibbous' : 'First Quarter');
+    // The Moon is waxing gibbous on both sides of 135°.
+    await expect(title).toHaveText('Waxing Gibbous');
     await expect(skyCard.locator('.calendar-phase-open')).toBeVisible();
-    await expect(skyCard.locator('.calendar-phase-preview')).toContainText(scenario.zone === 'Asia/Tokyo' ? 'opposition' : 'waxing square');
+    await expect(skyCard.locator('.calendar-phase-preview')).toContainText('opposition');
     await expect(skyCard.locator('.calendar-moon-sign__title')).toHaveText('Aquarius');
     await expect(skyCard.locator('.calendar-moon-sign__body')).toContainText('Moon in Aquarius');
     await skyCard.locator('.calendar-phase-open').click();
