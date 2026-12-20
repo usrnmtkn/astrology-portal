@@ -1,16 +1,15 @@
 # TLDR Astro Claude instructions
 
-## Release queue
+## Independent validation and production deployment
 
 Before pushing a new or replacement CI candidate, complete the mandatory scoped
 preflight in [`docs/qa/release-queue.md`](docs/qa/release-queue.md), including for
 test-only changes. Follow the same runbook for CI waits, merging and deployment.
-One coordinator groups compatible ready fixes into one tested release candidate
-and advances it through automatic production acceptance. Apply the runbook's
-turnaround and bounded-wait rules; a separate PR does not require a separate
-production release.
-Reuse recorded release authorization instead of asking the human to reconfirm
-an operational slot, merge or deployment within that scope.
+Each change has one owner. Branch, test and submit independently, even while
+another PR or deployment is running. Never reserve a testing slot or wait for
+another chat to finish. Coordinate only the protected merge to main and its
+production rollout. Verify the current base, exact head, required checks and
+production handoff. Reuse recorded release authority within its existing scope.
 
 Any reader-facing astrology copy written in chat must use the owner’s writing rules, phrase bank, corpus, voice, tone, and prior editorial decisions. Semantic components determine meaning; the owner’s writing determines how that meaning is expressed.
 
@@ -333,17 +332,10 @@ and date; a generic `owner_chat` label is not valid provenance.
 Scope: `apps/web/src/content/fallbackArchitectureV3/**` and
 `packages/astro-knowledge/**`.
 
-The v1 flight rule halted all work whenever any open PR touched the scope.
-With multiple concurrent agent sessions that halted everything constantly and
-made the owner adjudicate every merge. v2 protects the same things — approved
-copy and generated-artifact integrity — with a queue and an invariant instead
-of a stop.
-
-1. **Queue, don't halt.** Open PRs in scope do not block branching or
-   development. Release candidates merge one at a time, oldest-ready-first
-   unless the owner reorders. Group compatible ready scope PRs under the release
-   runbook, preserving review history and approval scope. Immediately before
-   merging, integrate onto current main and regenerate all generated artifacts.
+1. **Independent validation.** Open PRs do not block another branch,
+   preflight or CI run. Coordinate only the final merge and rollout under the
+   release runbook. If main advances, integrate it, regenerate affected
+   artifacts and validate the updated candidate before merging.
 
 2. **Overlap is judged on source files only.** `dist/tldr-content.js`, the
    bundled manifests, and `content-book.html` are generated — never merge them
@@ -359,7 +351,7 @@ of a stop.
 4. **Stop-and-report is reserved for:** (a) a source-file conflict with
    another open PR that rebasing cannot resolve, (b) any change to approved
    copy without quoted owner approval, (c) CI failures not on the known
-   pre-existing list. Everything else proceeds through the queue.
+   pre-existing list. Continue independent work while resolving a blocker.
 
 5. **PR hygiene.** A scope PR idle for 3+ days must be rebased or closed by
    its owning session before that session opens another scope PR.

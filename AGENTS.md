@@ -64,12 +64,11 @@ or commit without the owner's request.
 Before pushing a new or replacement CI candidate, complete the mandatory scoped
 preflight in [`docs/qa/release-queue.md`](docs/qa/release-queue.md), including for
 test-only changes. Follow the same runbook for CI waits, merging and deployment.
-One coordinator groups compatible ready fixes into one tested release candidate
-and advances it through automatic production acceptance. Apply the runbook's
-turnaround and bounded-wait rules; a separate PR does not require a separate
-production release.
-Reuse recorded release authorization instead of asking the human to reconfirm
-an operational slot, merge or deployment within that scope.
+Each change has one owner. Branch, test and submit independently, even while
+another PR or deployment is running. Never reserve a testing slot or wait for
+another chat to finish. Coordinate only the protected merge to main and its
+production rollout. Verify the current base, exact head, required checks and
+production handoff. Reuse recorded release authority within its existing scope.
 
 - Before expensive checks, run `node scripts/ci-affected-tests.mjs --worktree`.
   Report the triggering files, API command count, browser file count and any
@@ -350,12 +349,12 @@ automatic prose approval.
 
 ## Serving-content merge model (v2 - replaces the flight rule; canonical text in CLAUDE.md)
 
-Open PRs touching `apps/web/src/content/fallbackArchitectureV3/**` or `packages/astro-knowledge/**` do NOT block branching or development. Queue, don't halt:
+Open PRs touching `apps/web/src/content/fallbackArchitectureV3/**` or `packages/astro-knowledge/**` do NOT block branching or development. Test independently.
 
-1. Release candidates merge one at a time, oldest-ready-first unless the owner reorders. Group compatible ready scope PRs under the release runbook; preserve their review history and approval scope. Immediately before merging, integrate onto current main and regenerate all generated artifacts.
+1. Coordinate only the final merge and rollout. Before merging, integrate current main and regenerate affected artifacts. If the base changes, revalidate the updated candidate.
 2. Overlap is judged on SOURCE files only. `dist/tldr-content.js`, bundled manifests, and `content-book.html` are generated - never merge them across branches; the merging PR regenerates them from its sources. A conflict exists only when two PRs edit the same source content.
 3. Every scope PR must leave all `review_status: approved` rows byte-identical, unless the PR description quotes the owner's explicit approval for the specific change. Diff the approved rows before merging to verify. Violations are a hard stop.
-4. Stop-and-report is reserved for: (a) a source-file conflict with another open PR that rebasing cannot resolve, (b) any change to approved copy without quoted owner approval, (c) CI failures not on the known pre-existing list. Everything else proceeds through the queue.
+4. Stop-and-report is reserved for: (a) a source-file conflict with another open PR that rebasing cannot resolve, (b) any change to approved copy without quoted owner approval, (c) CI failures not on the known pre-existing list. Continue independent work while resolving a blocker.
 5. A scope PR idle 3+ days must be rebased or closed by its owning session before that session opens another scope PR.
 6. Gate-relevant checks must run in an isolated worktree with its own dependencies installed by `npm ci`. Never symlink or reuse `node_modules` across worktrees. Before reporting a content gate, build `@tldr/astro-knowledge` locally in that worktree and regenerate every affected artifact there; confirm workspace package links resolve inside the isolated worktree.
 

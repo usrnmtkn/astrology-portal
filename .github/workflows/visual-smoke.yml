@@ -14,12 +14,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: visual-smoke-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  group: visual-smoke-${{ github.event.pull_request.number || github.sha }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   scope:
-    if: ${{ (github.ref_type == 'branch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && vars.RELEASE_ACTIVE_PR != '' && format('{0}', github.event.pull_request.number) == vars.RELEASE_ACTIVE_PR) }}
+    if: ${{ github.event_name == 'pull_request' || (github.ref_type == 'branch' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
     # Always evaluate the actual revision, including merge commits on main.
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -934,15 +934,17 @@ jobs:
     # An always() gate can remain queued and block the next revision's run.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Require the coordinator release slot
-        env:
-          RELEASE_ACTIVE_PR: ${{ vars.RELEASE_ACTIVE_PR }}
+      - name: Verify the validation event
         run: node scripts/ci-release-admission.mjs
       - run: node scripts/test-browser-release-gate.mjs
       - name: Require every applicable browser job to pass
@@ -950,6 +952,14 @@ jobs:
           BROWSER_JOB_RESULTS: ${{ toJSON(needs) }}
           CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
         run: node scripts/check-browser-release-gate.mjs
+      # Only the final required gate waits for the preceding production rollout.
+      # Main itself must never wait for its own deployment.
+      - name: Verify the production predecessor before merge
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_MAIN: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-production-handoff.mjs
 
 env:
   PRIVATE_REPORT_DOCUMENTS: ${{ secrets.PRIVATE_REPORT_DOCUMENTS }}
