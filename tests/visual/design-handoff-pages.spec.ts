@@ -2211,17 +2211,44 @@ for(const width of [390,1440]) for(const theme of ['light','dark']) for(const au
 }
 
 for(const audience of ['you','they']) for(const sect of ['day','night'] as const) test(`Sect page tagged CMS paragraphs ${sect} ${audience}`,async({page})=>{
- await page.setViewportSize({width:390,height:1000});await seed(page,'light','off',{},sect);await authenticate(page,sect);
- const planets=sect==='day'?['Jupiter','Saturn','Mars']:['Venus','Mars','Saturn'];
+ await page.setViewportSize({width:390,height:1000});const natal=await seed(page,'light','off',{},sect);await authenticate(page,sect);
+ const planets=sect==='day'?['Sun','Jupiter','Saturn','Mars']:['Moon','Venus','Mars','Saturn'];
+ const list='Sun, Jupiter and Saturn. Moon, Venus and Mars. Mercury can belong to either group.';
+ const closing='Your Mars placement. Read about Jupiter, Venus, Mars and Saturn.';
  const key=`cms/natal-chart-context/${audience}/sect/${sect}`,subject=audience==='you'?'Your':'{{ownerName}}’s';
  const row={id:'eeeeeeee-eeee-4eee-beee-eeeeeeeeeeef',content_key:key,surface:'natal',mode:'article',status:'LIVE',lane:'serving',review_state:null,headline:null,summary:null,
-  body:`${subject} exact CMS lead.`,sections:planets.map(planet=>({id:planet.toLowerCase(),heading:planet,body:`${subject} ${planet} paragraph stays complete.\n\nThe second ${planet} paragraph remains.`})),source_snapshot:{contentType:'mustache-template'},updated_at:now};
+  body:`${subject} exact CMS lead.\n\n${list}`,sections:[...planets.map(planet=>({id:planet.toLowerCase(),heading:planet,body:`${subject} ${planet} paragraph stays complete.\n\nThe second ${planet} paragraph remains.`})),{id:'understanding',heading:'Understanding your chart',body:closing}],source_snapshot:{contentType:'mustache-template'},updated_at:now};
  await page.route('**/api/content-reader',route=>{const q=route.request().postDataJSON();return route.fulfill({json:readerResponse(q.keys?.includes(key)?[row]:[])});});
  await page.goto(audience==='you'?'/you/natal/sect':'/friends/fixture-friend/natal/sect');
  const article=page.locator('.natal-sect-article');await expect(article.locator('.natal-sect-section-header h2')).toHaveText(planets);
- const saved=(audience==='you'?'Your':'Fixture Friend’s');await expect(article.locator('.natal-sect-intro > p')).toHaveText(`${saved} exact CMS lead.`);
- await expect(article.locator('.natal-sect-sections p')).toHaveText(planets.flatMap(planet=>[`${saved} ${planet} paragraph stays complete.`,`The second ${planet} paragraph remains.`]));
+ const saved=(audience==='you'?'Your':'Fixture Friend’s');await expect(article.locator('.natal-sect-intro > p')).toHaveText([`${saved} exact CMS lead.`,list]);
+ await expect(article.locator('.natal-sect-sections p')).toHaveText([...planets.flatMap(planet=>[`${saved} ${planet} paragraph stays complete.`,`The second ${planet} paragraph remains.`]),closing]);
  await expect(article).not.toContainText('{{ownerName}}');
+ await expect(article.getByRole('heading')).toHaveText([sect==='day'?'Day chart':'Night chart',...planets,'Understanding your chart']);
+ if(audience==='they'){
+  await expect(article.getByRole('link')).toHaveCount(0);
+  return;
+ }
+ const links=article.locator('.natal-sect-intro > p a');
+ await expect(links).toHaveText(['Sun','Jupiter','Saturn','Moon','Venus','Mars','Mercury']);
+ const closingLinks=['Jupiter','Venus','Mars','Saturn'];
+ await expect(article.locator('.natal-sect-sections > section:last-child a')).toHaveText(closingLinks);
+ for(const planet of await links.allTextContents()){
+  const position=natal.positions.find(p=>p.planet===planet)!;
+  const expected='/#you/placement/'+[planet,position.sign,position.house?position.house+'h':'house-pending'].join('-').toLowerCase();
+  const matches=article.getByRole('link',{name:planet,exact:true});
+  await expect(matches).toHaveCount(1+(planets.includes(planet)?2:0)+Number(closingLinks.includes(planet)));
+  for(const link of await matches.all())expect((await link.getAttribute('href'))?.endsWith(expected)).toBe(true);
+ }
+ const light=article.locator('.natal-sect-section-header h2 a').first();
+ await light.focus();await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(new RegExp('#you/placement/'+planets[0].toLowerCase()+'-'));
+ const placement=page.locator('.you-transit-article-page');
+ await expect(placement.getByRole('heading',{level:1})).toContainText(planets[0]);
+ await page.reload();await expect(placement.getByRole('heading',{level:1})).toContainText(planets[0]);
+ await page.getByRole('button',{name:'Back to natal chart',exact:true}).click();
+ await expect(page).toHaveURL(/\/you\/natal\/sect$/);
+ await expect(light).toHaveText(planets[0]);
 });
 
 for(const audience of ['you','they']) test(`Sect page unavailable writing and network recovery ${audience}`,async({page})=>{
