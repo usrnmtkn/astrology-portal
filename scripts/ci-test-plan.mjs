@@ -9,6 +9,7 @@ export function apiTestCommands(pkg) {
   ])];
 }
 
+export const hourEditionFile = 'tests/helpers/calendar-hour-readings.mts';
 export const hourDetailSpecs = ['tests/visual/calendar-hour-subscriptions.spec.ts','tests/visual/calendar-planetary-hours.spec.ts'];
 export const hourDetailCommand = 'node --import tsx scripts/test-calendar-hour-copy.mts';
 
@@ -32,11 +33,17 @@ export function validateTestPlan(plan, {head, commands} = {}) {
   assert(!plan.browserSpecs.length||plan.browserJobs.length,'Browser cases have no selected job');
   if (plan.hourDetailOnly !== undefined) assert.equal(typeof plan.hourDetailOnly,'boolean');
   if (plan.hourDetailOnly) {
-    assert.deepEqual(plan.files,['api/_lib/calendar-planetary-hour-readings.ts']);
+    assert.deepEqual(plan.files,['api/_lib/calendar-planetary-hour-readings.ts',...(plan.files.length===2?[hourEditionFile]:[])]);
     assert.deepEqual(plan.apiCommands,[hourDetailCommand]);
     assert.deepEqual(plan.browserSpecs,hourDetailSpecs);
     assert.deepEqual(plan.browserJobs,['build-preflight']);
     assert(!plan.postgres && !plan.weeklyPostgres && !plan.variables);
+  }
+  if(plan.browserReuse!==undefined){
+    const {run,jobs,specs}=plan.browserReuse;
+    assert(Number.isSafeInteger(run) && run>0 && Array.isArray(jobs) && jobs.every(job=>typeof job==='string'));
+    assert(Array.isArray(specs) && specs.length && new Set(specs).size===specs.length);
+    assert(specs.every(spec=>plan.browserSpecs.includes(spec)),'Unselected browser evidence');
   }
   return plan;
 }
@@ -45,14 +52,24 @@ export function affectedTestPlan(env = process.env) {
   if (env.CI_AFFECTED_TEST_PLAN === undefined) return null;
   const head = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-  return validateTestPlan(JSON.parse(env.CI_AFFECTED_TEST_PLAN), {
+  const selected=JSON.parse(env.CI_AFFECTED_TEST_PLAN);
+  if(selected?.browserReuse){
+    assert(env.GITHUB_EVENT_NAME==='pull_request' && env.GITHUB_SHA===head &&
+      env.GITHUB_WORKFLOW_REF?.startsWith(env.GITHUB_REPOSITORY+'/.github/workflows/visual-smoke.yml@'),
+      'Browser evidence requires this PR workflow and checkout');
+  }
+  return validateTestPlan(selected, {
     head, commands:apiTestCommands(pkg)
   });
 }
 
+export function freshBrowserSpecs(plan) {
+  return plan.browserSpecs.filter(spec=>!plan.browserReuse?.specs.includes(spec));
+}
+
 export function affectedBrowserIdentities(identities, plan) {
   if (!plan) return identities;
-  const selected = new Set(plan.browserSpecs);
+  const selected = new Set(freshBrowserSpecs(plan));
   return identities.filter(identity => selected.has(identity.match(/tests\/(?:visual|studio-auth)\/[^›]+\.spec\.ts/u)?.[0]));
 }
 

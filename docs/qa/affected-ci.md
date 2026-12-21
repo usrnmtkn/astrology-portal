@@ -97,12 +97,15 @@ their existing fresh builds/previews, timeouts, assertions and worker limits.
 
 ## Recurring planetary hour text
 
-Only a single-file change confined to existing schedule or ritual string values
-in the planetary hour table qualifies for `hourDetailOnly`. The selector compares
-the parsed table and all surrounding code with the base revision. It checks
-the consumer list too. An added consumer, a preview or contact edit, another
-changed file, or a scheduled run keeps ordinary selection. Timing, ephemeris
-and unverified table changes still select full regression.
+A change confined to existing schedule or ritual string values in the
+planetary hour table qualifies for `hourDetailOnly`. Its only allowed companion
+is `tests/helpers/calendar-hour-readings.mts` with the final edition checksum,
+optional word count and edition note updated. The hour contract recalculates
+the actual checksum and word count and must pass. The selector compares the
+parsed table and all surrounding code with the base revision. A changed test
+assertion, preview, contact, additional file or unexpected consumer keeps
+ordinary coverage. Timing, ephemeris, unverified table changes and scheduled
+runs retain full regression.
 
 For a clean committed plan with this flag, prepare knowledge once, run the
 selected API contract, server typecheck, native health and deployment checks.
@@ -115,6 +118,28 @@ the API command and both whole specs. The API checks include weekday rulers,
 both DST transitions, missing solar events, real contact times and the exact
 copy served. Annual event publications and two-year subscription exports stay
 in their own suites. Main, PR and nightly gates remain independent.
+
+## Browser results after integrating main
+
+The browser workflow can carry forward whole passing browser files for a
+Calendar presentation PR after a clean merge of main. The update must have the
+previous PR head and the new main as its two parents. The complete PR patch
+must have identical file modes and blob IDs on both bases. The checkout tree
+must match the PR head. The workflow limits incoming changes to QA documentation,
+the isolated Learn block renderer and its spec, or classified Calendar
+presentation edits. For a presentation or lesson change it computes the
+incoming selection and reruns every overlapping file. Unknown inputs run fresh.
+
+The selector checks the previous Visual smoke run through the read-only Actions
+API. It requires a single successful first attempt within 24 hours, the same
+repository, PR, previous head, previous base, full browser selection and matrix,
+plus every successful shard, preflight and aggregate gate. A missing marker,
+rerun or lookup failure means fresh execution. The gate rechecks the evidence
+before accepting any reuse. A run that reused results cannot supply another
+marker. The scope log records the run ID and reused files. All selected jobs
+still succeed on this revision, including fresh builds, budgets and non-browser
+checks. Main, scheduled runs, local plans, API, privacy and production checks
+never consume this browser evidence.
 
 ## Visual acceptance before hosted CI
 

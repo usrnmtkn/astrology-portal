@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {hourEditionFile,hourDetailSpecs} from './ci-test-plan.mjs';
+
+const workflow='.github/workflows/visual-smoke.yml';
+const sha=/^[0-9a-f]{40}$/u;
+const hour='api/_lib/calendar-planetary-hour-readings.ts';
+const phase='apps/web/src/features/calendar/calendarPhaseReadings.ts';
+const styles=['apps/web/src/styles/calendar-planetary-hours.css','apps/web/src/styles/lunar-calendar.css'];
+const learn='apps/web/src/features/learn/LearnExperience.tsx';
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:8000}).trimEnd();
+const api=path=>JSON.parse(execFileSync('gh',['api','repos/'+process.env.GITHUB_REPOSITORY+'/actions/'+path],
+  {encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:12000,maxBuffer:4*1024*1024}));
+
+export function browserContext(env=process.env) {
+  if(env.GITHUB_EVENT_NAME!=='pull_request'||!env.GITHUB_EVENT_PATH)return;
+  return {repo:env.GITHUB_REPOSITORY,event:JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8')),checkout:env.GITHUB_SHA};
+}
+
+// Only the gate on a fresh, same-repository PR may publish this marker.
+// Bind the full selection and matrix, including the jobs that own each file.
+function evidence(plan,number,base,head,jobs) {
+  const key=createHash('sha256').update(JSON.stringify([plan.files,plan.browserSpecs,plan.browserJobs,
+    plan.hourDetailOnly,jobs])).digest('hex');
+  return ['v1',number,base,head,key].join(' ');
+}
+
+function candidate(plan,{repo,event,checkout},runGit) {
+  const pr=event.pull_request;
+  assert(repo && pr.head.repo.full_name===repo && pr.base.repo.full_name===repo);
+  assert(Number.isSafeInteger(event.number) && event.number>0 && pr.base.ref==='main');
+  const head=pr.head.sha,base=pr.base.sha;
+  assert([head,base,checkout].every(s=>sha.test(s)) && plan.head===checkout && plan.base===base);
+  assert.equal(runGit('merge-base',base,head),base);
+  assert.equal(runGit('rev-parse',checkout+'^{tree}'),runGit('rev-parse',head+'^{tree}'));
+  assert(plan.browserSpecs.length && plan.browserJobs.every(job=>
+    ['visual-smoke','studio-admin-flows','reader-surface-suites','build-preflight'].includes(job)));
+  assert(plan.hourDetailOnly || plan.reasons.some(r=>r.startsWith('verified Calendar ')));
+  // Do not extend an old result to arbitrary test edits or mixed changes.
+  if(!plan.hourDetailOnly){
+    const [file,spec]=plan.files;
+    assert(file===hour||file===phase||styles.includes(file));
+    if(plan.files.length>1){
+      assert.deepEqual(plan.files,[styles[0],hourDetailSpecs[1]]);
+      const expectation=/^    await expect\(panel\.locator\("\.planetary-writeup"\)\)\.toHaveCSS\("row-gap", "\d+px"\);$/mu;
+      const old=runGit('show',base+':'+spec),current=runGit('show',head+':'+spec);
+      assert(old!==current && old.replace(expectation,'')===current.replace(expectation,''));
+    }
+  }
+  return {head,base};
+}
+
+export function previousInputs(plan,context,runGit=git) {
+  const {head,base}=candidate(plan,context,runGit);
+  const {before,action}=context.event;
+  assert.equal(action,'synchronize');
+  assert(sha.test(before) && before!==head);
+  // Only a clean integration of main. Compare both sides of the patch including
+  // complete blob IDs, modes, additions and deletions. Refuse conflict edits.
+  assert.equal(runGit('rev-list','--parents','-n','1',head),[head,before,base].join(' '));
+  const oldBase=runGit('merge-base','--all',before,base);
+  assert(sha.test(oldBase) && oldBase!==base);
+  const diff=(a,b)=>runGit('diff','--raw','--no-abbrev','--no-renames','-z',a,b);
+  assert.equal(diff(oldBase,before),diff(base,head));
+  const incoming=runGit('diff','--name-only','--no-renames','-z',oldBase,base).split('\0').filter(Boolean);
+  assert(incoming.length && incoming.every(f=>!plan.files.includes(f)));
+  assert(!incoming.includes(hourEditionFile) || (incoming.length===2 && incoming.includes(hour)));
+  if(incoming.includes(learn)){
+    // The lesson renderer is lazy. Imports, route and module initialization
+    // must remain byte-identical. Reject shared or unrecognized Learn edits.
+    const block=/\nfunction BlockView\(\{[\s\S]+?\n\}\n(?=\nfunction LearnArticle\()/u;
+    const old=runGit('show',oldBase+':'+learn),current=runGit('show',base+':'+learn);
+    assert(old!==current && old.replace(block,'')===current.replace(block,''));
+  }
+  return {oldBase,before,incoming};
+}
+
+function incomingType(files) {
+  const lesson=files.includes(learn) && files.every(f=>f===learn||f==='tests/visual/astro-101-learn.spec.ts');
+  const presentation=files.every(f=>styles.includes(f)||f===phase||f===hour||f===hourEditionFile);
+  return {lesson,presentation,docs:files.every(f=>/^(?:README\.md|docs\/qa\/[\w-]+\.md)$/u.test(f))};
+}
+
+// Keep unknown or shared code out of the optimization even if its selector
+// happens to return no tests. Collect the incoming change's own consumers.
+export function unaffectedSpecs(plan,previous,select) {
+  const files=previous.incoming;
+  const {lesson,presentation,docs}=incomingType(files);
+  if(docs)return plan.browserSpecs;
+  if(!lesson&&!presentation)return [];
+  const incoming=select({files,base:previous.oldBase,head:plan.base});
+  if(!incoming.browserSpecs.length||incoming.postgres||incoming.weeklyPostgres||incoming.variables)return [];
+  if(lesson && (incoming.reasons.length||!incoming.browserSpecs.includes('tests/visual/astro-101-learn.spec.ts')))return [];
+  if(presentation && (!incoming.reasons.length||incoming.reasons.some(r=>!r.startsWith('verified Calendar '))))return [];
+  if(files.includes(hourEditionFile)&&!incoming.hourDetailOnly)return [];
+  return plan.browserSpecs.filter(spec=>!incoming.browserSpecs.includes(spec) &&
+    !(files.includes(hour)&&hourDetailSpecs.includes(spec)));
+}
+
+export function verifyBrowserEvidence(plan,context,previous,jobs,get=api,now=Date.now()) {
+  const {before,oldBase}=previous;
+  const result=get('workflows/visual-smoke.yml/runs?event=pull_request&head_sha='+before+'&per_page=10');
+  assert.equal(result.total_count,1);
+  const [run]=result.workflow_runs;
+  assert(run?.head_sha===before && run.path===workflow && run.event==='pull_request' &&
+    run.head_repository?.full_name===context.repo && run.repository?.full_name===context.repo);
+  assert(Number.isSafeInteger(run.id) && run.id>0 && run.run_attempt===1 &&
+    run.status==='completed' && run.conclusion==='success');
+  const age=now-Date.parse(run.updated_at);
+  assert(age>=0 && age<=24*60*60*1000);
+  const response=get('runs/'+run.id+'/attempts/1/jobs?per_page=100');
+  assert.equal(response.jobs.length,response.total_count);
+  const expected='Browser evidence '+evidence(plan,context.event.number,oldBase,before,jobs);
+  for(const name of ['scope','build-preflight',...jobs,'browser-release-gate']){
+    const matches=response.jobs.filter(job=>job.name===name);
+    assert.equal(matches.length,1);
+    const [job]=matches;
+    assert(job.run_id===run.id && job.status==='completed' && job.conclusion==='success');
+    if(name==='browser-release-gate')assert(job.steps.some(s=>s.name===expected && s.conclusion==='success'));
+  }
+  return run.id;
+}
+
+// A miss is ordinary execution. Never publish a reusable marker for a run
+// that already consumed prior evidence. GitHub supplies all proof metadata.
+export function planBrowserEvidence(plan,context,outputs,select,get=api,runGit=git) {
+  if(!context)return {};
+  let marker;
+  try {
+    const {base,head}=candidate(plan,context,runGit);
+    const jobs=plan.browserJobs.flatMap(job=>{
+      if(job==='build-preflight')return [];
+      if(job==='visual-smoke')return [job];
+      const shards=job==='studio-admin-flows'?outputs.studio_admin_shards:outputs.reader_surface_shards;
+      return JSON.parse(shards).map(i=>job+' ('+i+')');
+    });
+    marker=evidence(plan,context.event.number,base,head,jobs);
+    if(context.event.action!=='synchronize')return {marker};
+    const previous=previousInputs(plan,context,runGit);
+    const specs=unaffectedSpecs(plan,previous,select);
+    if(!specs.length)return {marker};
+    const run=verifyBrowserEvidence(plan,context,previous,jobs,get);
+    return {receipt:{run,jobs,specs}};
+  } catch {
+    return {marker};
+  }
+}
+
+// The aggregate gate repeats the immutable Git and GitHub proof checks. A
+// revoked or unavailable receipt here must fail the gate, never waive work.
+export function checkReuse(plan,context,get=api,runGit=git) {
+  if(!plan.browserReuse)return;
+  const {run,jobs,specs}=plan.browserReuse;
+  assert(context && Array.isArray(jobs) && Array.isArray(specs) && specs.length);
+  assert(specs.every(spec=>plan.browserSpecs.includes(spec)) && new Set(specs).size===specs.length);
+  const previous=previousInputs(plan,context,runGit);
+  const files=previous.incoming;
+  const {lesson,presentation,docs}=incomingType(files);
+  assert(lesson || presentation || docs);
+  if(files.includes(hour))assert(!specs.some(spec=>hourDetailSpecs.includes(spec)));
+  assert.equal(verifyBrowserEvidence(plan,context,previous,jobs,get),run);
+}

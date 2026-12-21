@@ -36,7 +36,9 @@ checks remain intact.
    successful exact-head checks and approval scope. Use the expected head SHA
    with the merge API. GitHub's strict current-base rule serializes competing
    merges. If main changes, integrate it, regenerate affected artifacts,
-   recompute selection and validate the updated head. Never bypass the rule.
+   recompute selection and validate the updated head. Merge main into the PR
+   branch to preserve [eligible browser results](affected-ci.md#browser-results-after-integrating-main).
+   A rebase or a conflict resolution runs fresh. Never bypass this rule.
 4. Let Vercel deploy the merge from main. Verify the production alias SHA,
    health, both deployment checks and the affected customer journeys.
    Follow this revision's main checks through completion. Preserve failures

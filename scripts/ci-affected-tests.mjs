@@ -4,10 +4,11 @@ import {appendFileSync, existsSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
-import {calendarPresentation,phaseSource,hourSource,baseSource,unchangedOutsideHourDetail} from './ci-calendar-presentation.mjs';
+import {browserContext,planBrowserEvidence} from './ci-browser-reuse.mjs';
+import {calendarPresentation,phaseSource,hourSource,baseSource,hourEditionOnly,unchangedOutsideHourDetail} from './ci-calendar-presentation.mjs';
 import {apiCommandShards} from './run-content-studio-api-shard.mjs';
 import {expandMatrixValues, expandNpmScripts, specsSelectedByConfig} from './test-browser-suite-coverage.mjs';
-import {apiTestCommands,validateTestPlan,preflightInventory,hourDetailSpecs,hourDetailCommand} from './ci-test-plan.mjs';
+import {apiTestCommands,validateTestPlan,preflightInventory,hourEditionFile,hourDetailSpecs,hourDetailCommand} from './ci-test-plan.mjs';
 
 const nonRuntime = /^(?:docs\/|README(?:\.[^/]+)?$|LICENSE(?:\.[^/]+)?$|AGENTS\.md$|CLAUDE\.md$)/u;
 const infrastructure = /^(?:\.github\/workflows\/|scripts\/(?:ci-|test-ci-|check-affected-api-gate|check-browser-release-gate|test-browser-release-gate|test-browser-suite-coverage|test-content-studio-api-shards|run-content-studio-api-shard|run-affected-playwright|balanced-browser-tests|test-browser-balance)|config\/.*(?:durations|timings).*\.json$)/u;
@@ -328,28 +329,11 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       if(!specs.every(spec=>runnableSpecs.has(spec))||required.some(command=>!command)) {
         all=true;reasons.push('missing Calendar contract: '+file);continue;
       }
-      // Only this one literal-table diff can share one browser build. Run the
-      // whole suite if a new consumer appears or an expected test disappears.
-      const detail = !nightly && files.length===1 && file===hourSource &&
-        unchangedOutsideHourDetail((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8'));
       for(const command of required)api.add(command);
       for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
       for(const spec of specs)selected.add(spec);
       for(const spec of runnableSpecs)if(graph.reachesCard([spec],changed))selected.add(spec);
       build=true;
-      if (detail) {
-        // The event archive excludes daily guidance. Feed exports do not
-        // include ritual/schedule paragraphs. The baseline sees only preview.
-        const otherSpecs = ['calendar-2027-approved-copy','calendar-subscriptions','visual-regression-baseline']
-          .map(name=>'tests/visual/'+name+'.spec.ts');
-        if (hourDetailSpecs.every(spec=>selected.has(spec)) &&
-            [...selected].every(spec=>hourDetailSpecs.includes(spec)||otherSpecs.includes(spec)) &&
-            api.size===2 && api.has(hourDetailCommand) && api.has('node --import tsx scripts/test-calendar-subscriptions.mts')) {
-          otherSpecs.forEach(spec=>selected.delete(spec));
-          api.delete('node --import tsx scripts/test-calendar-subscriptions.mts');
-          hourDetailOnly=true;
-        }
-      }
       reasons.push('verified Calendar '+(file.endsWith('.css')?'style values':'prose')+': '+file);
       continue;
     }
@@ -418,6 +402,24 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
     if(file.startsWith('apps/web/supabase/migrations/')) {if(!known){all=true;reasons.push(`unmapped migration: ${file}`);}continue;}
     all=true;reasons.push(`shared or unclassified dependency: ${file}`);
   }
+  // Narrow only after collecting every consumer of the source AND helper.
+  // A new API or browser dependency must keep its ordinary coverage.
+  if(!all && files[0]===hourSource &&
+      (files.length===1 || (files.length===2 && files[1]===hourEditionFile &&
+        hourEditionOnly(root,base,hourEditionFile,readBase))) &&
+      unchangedOutsideHourDetail((readBase??baseSource)(root,base,hourSource),readFileSync(path.join(root,hourSource),'utf8'))) {
+    // The event archive excludes daily guidance. Feed exports do not
+    // include ritual/schedule paragraphs. The baseline sees only preview.
+    const otherSpecs = ['calendar-2027-approved-copy','calendar-subscriptions','visual-regression-baseline']
+      .map(name=>'tests/visual/'+name+'.spec.ts');
+    if (hourDetailSpecs.every(spec=>selected.has(spec)) &&
+        [...selected].every(spec=>hourDetailSpecs.includes(spec)||otherSpecs.includes(spec)) &&
+        api.size===2 && api.has(hourDetailCommand) && api.has('node --import tsx scripts/test-calendar-subscriptions.mts')) {
+      otherSpecs.forEach(spec=>selected.delete(spec));
+      api.delete('node --import tsx scripts/test-calendar-subscriptions.mts');
+      hourDetailOnly=true;
+    }
+  }
   if(all){commands.forEach(command=>api.add(command));runnableSpecs.forEach(spec=>selected.add(spec));build=true;}
   const apiCommands=commands.filter(command=>api.has(command));
   const postgres=all||sharedCalendar||files.some(file=>!/^tests\/(?:visual|studio-auth)\//u.test(file)&&/content.*publication|generated-content\.ts$|content_studio|private_revisions.*\.sql$|test-content-studio-publication-concurrency/u.test(file));
@@ -485,8 +487,20 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
   const outputs={test_plan:JSON.stringify(plan),hour_detail_only:String(plan.hourDetailOnly),api_needed:String(plan.apiShards.length>0),api_shards:JSON.stringify(plan.apiShards)};
   const catalogSpecs=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(file=>/^tests\/(?:visual|studio-auth)\/[^/]+\.spec\.ts$/u.test(file)&&existsSync(file));
   const jobs=browserJobCatalog(process.cwd(),JSON.parse(readFileSync('package.json','utf8')).scripts,catalogSpecs);
-  outputs.studio_admin_shards=JSON.stringify(fileShards(plan.browserSpecs,jobs['studio-admin-flows'],'tests/visual/content-dashboard-admin-user-flows.spec.ts',8));
-  outputs.reader_surface_shards=JSON.stringify(fileShards(plan.browserSpecs,jobs['reader-surface-suites'],'tests/visual/calendar-event-sky-navigation.spec.ts',3));
+  const matrices=specs=>({
+    studio_admin_shards:JSON.stringify(fileShards(specs,jobs['studio-admin-flows'],'tests/visual/content-dashboard-admin-user-flows.spec.ts',8)),
+    reader_surface_shards:JSON.stringify(fileShards(specs,jobs['reader-surface-suites'],'tests/visual/calendar-event-sky-navigation.spec.ts',3))
+  });
+  Object.assign(outputs,matrices(plan.browserSpecs));
+  if(process.argv.length===2 && process.env.CI_BROWSER_EVIDENCE==='true' && process.env.GITHUB_OUTPUT){
+    const {marker,receipt}=planBrowserEvidence(plan,browserContext(),outputs,createAffectedPlan);
+    if(marker)outputs.browser_evidence=marker;
+    if(receipt){
+      outputs.test_plan=JSON.stringify({...plan,browserReuse:receipt});
+      Object.assign(outputs,matrices(plan.browserSpecs.filter(spec=>!receipt.specs.includes(spec))));
+      console.log(JSON.stringify({verifiedBrowserRun:receipt.run,reusedBrowserFiles:receipt.specs}));
+    }
+  }
   for(const job of Object.keys(jobs))outputs[job.replaceAll('-','_')]=String(plan.browserJobs.includes(job));
   const lines=Object.entries(outputs).map(([key,value])=>`${key}=${value}`).join('\n')+'\n';
   if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,lines);
