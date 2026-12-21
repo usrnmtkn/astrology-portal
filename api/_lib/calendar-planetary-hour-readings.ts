@@ -21,7 +21,7 @@ export const planetaryHourReadings = {
       },
       "preview": "Set aside time for meditation, dream work or glamour magick.",
       "schedule": "Set aside time for meditation, dream work or tending to your home. The Moon rules your intuition, emotions and subconscious mind.",
-      "ritual": "Work with Luna to develop your intuition and psychic abilities, experience lucid or prophetic dreams and strengthen your connection to your higher self. Her hour is also associated with protection and glamour magick, influencing how you’re perceived by others.\n\nPlace the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water. Ask Luna for guidance through your dreams."
+      "ritual": "Work with Luna to develop your intuition and psychic abilities, experience lucid or prophetic dreams and strengthen your connection to your higher self. Her hour is also associated with protection and glamour magick. You can work with Luna to influence how others perceive you.\n\nPlace the High Priestess tarot card on your altar alongside a white candle and an offering of fresh water or Moon water. Ask Luna for guidance through your dreams."
     },
     "Mars": {
       "preview": "Schedule a workout, get a project moving again or advocate for a cause you’re passionate about.",
