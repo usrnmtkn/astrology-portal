@@ -22,6 +22,36 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test("Learn keeps prose around embedded lists and renders separate lists once", async ({ page }) => {
+  const original = lessons.find(row => row.facts.slug === "/learn/astro-101/what-is-a-birth-chart");
+  const blocks = [
+    { heading: "Mixed", body: "Opening paragraph.\n\n- First item.\n- Second item.\n\nAfter the list.",
+      list: [{ ordered: false, items: ["First item.", "Second item."] }] },
+    { heading: "Steps", body: "1. First step.\n2. Last step.\n\nClosing paragraph.",
+      list: [{ ordered: true, items: ["First step.", "Last step."] }] },
+    { heading: "Separate", body: "A separate introduction.", list: [{ ordered: false, items: ["Extra item."] }] },
+    { heading: "List only", list: [{ ordered: true, items: ["Standalone item."] }] }
+  ];
+  const lesson = { ...original, sections: { ...original.sections, blocks } };
+  await page.route("**/api/content-reader", async route => {
+    const query = route.request().postDataJSON();
+    if (query.prefix !== "education/astro-101/") return route.fallback();
+    const response = await educationReaderResponse(query, [lesson]);
+    await route.fulfill({ status: response.status, json: await response.json() });
+  });
+  await page.goto(lesson.facts.slug);
+  const sections = page.locator(".learn-article-body .article-section");
+  await expect(sections.locator(":scope > p, :scope > ul > li, :scope > ol > li")).toHaveText([
+    "Opening paragraph.", "First item.", "Second item.", "After the list.",
+    "First step.", "Last step.", "Closing paragraph.", "A separate introduction.", "Extra item.", "Standalone item."
+  ]);
+  await expect(sections.locator("ul.learn-article-list")).toHaveCount(2);
+  await expect(sections.locator("ol.learn-article-list")).toHaveCount(2);
+  await page.reload();
+  await expect(sections.getByText("Opening paragraph.", { exact: true })).toBeVisible();
+  await expect(sections.getByText("Closing paragraph.", { exact: true })).toBeVisible();
+});
+
 test("Learn hub is reachable from the overflow menu", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Learn" })).toHaveCount(0);

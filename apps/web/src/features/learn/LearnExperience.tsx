@@ -67,14 +67,30 @@ function BlockView({
   body: string;
   list?: Astro101Page["blocks"][number]["list"];
 }) {
-  const lists = list?.length ? <BlockLists lists={list} /> : null;
-  const prose = !lists && body ? fullDetailReaderFacingParagraphs([style === "note" || style === "callout" ? noteTextFromBody(body) : body])
-    .map((paragraph, index) => <FormattedProse key={index} text={paragraph} />) : null;
+  // Imported lessons carry the list twice. The complete body preserves its
+  // position between paragraphs. Keep separate structured lists as well.
+  const text = style === "note" || style === "callout" ? noteTextFromBody(body) : body;
+  const embedded = list?.length ? text.split(/\r?\n/u).map(line =>
+    line.trim().match(/^(?:[-+*]|(\d+)\.)\s+(.+)$/u)
+  ) : [];
+  const extraLists = list?.filter(({ items, ordered }) => !embedded.some((line, start) =>
+    line && items.every((item, offset) => {
+      const match = embedded[start + offset];
+      return match && Boolean(match[1]) === ordered && match[2] === item.trim();
+    })
+  ));
+  const content = <>
+    {fullDetailReaderFacingParagraphs([text]).map((paragraph, index) => (
+      <FormattedProse key={index} text={paragraph} listClassName="learn-article-list"
+        className={style === "lede" ? "learn-lede" : undefined} />
+    ))}
+    <BlockLists lists={extraLists} />
+  </>;
   if (style === "note" || style === "callout") {
     return (
       <aside className={`learn-note learn-note--${style}`} aria-label={style === "note" ? "Note" : "Callout"}>
         <span className="learn-kicker">{style === "note" ? "Note" : "Callout"}</span>
-        <div>{lists}{prose}</div>
+        <div>{content}</div>
       </aside>
     );
   }
@@ -82,7 +98,7 @@ function BlockView({
     return (
       <figure className="learn-affirmation">
         {heading ? <figcaption className="learn-kicker">{heading}</figcaption> : null}
-        {body ? <blockquote><FormattedProse text={body} /></blockquote> : null}
+        {body || list?.length ? <blockquote>{content}</blockquote> : null}
       </figure>
     );
   }
@@ -95,20 +111,18 @@ function BlockView({
         <span className="learn-glyph-disk" aria-hidden="true">{glyph}</span>
         <div>
           {heading ? <h2>{heading}</h2> : null}
-          {lists}
-          {prose}
+          {content}
         </div>
       </section>
     );
   }
   if (style === "lede") {
-    return body ? <FormattedProse className="learn-lede" text={body} /> : null;
+    return content;
   }
   return (
     <section className="article-section">
       {heading ? <h2>{heading}</h2> : null}
-      {lists}
-      {prose}
+      {content}
     </section>
   );
 }
