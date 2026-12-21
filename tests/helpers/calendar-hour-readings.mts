@@ -5,7 +5,7 @@ import { planetaryHourContacts, planetaryHourReadings as copy } from "../../api/
 import type { CalendarPlanetaryHour, HourRuler } from "../../src/shared/features/calendar/calendarPlanetaryHours.js";
 
 export async function verifyHourReadings() {
-  // The December edition with the December 19 Moon correction. Pin paragraph boundaries, headings,
+  // The December edition with the approved December 20 nighttime Moon wording. Pin paragraph boundaries, headings,
   // typographic punctuation and order. No second editable copy in the test.
   const symbols = { Sun: "☉", Moon: "☽", Mars: "♂", Mercury: "☿", Jupiter: "♃", Venus: "♀", Saturn: "♄" };
   // Check the Moon variants separately so the discontinued prompt cannot return on weekdays or with an aspect.
@@ -51,6 +51,6 @@ export async function verifyHourReadings() {
     }
   }
   const source = blocks.join("\n\n");
-  assert.equal(source.split(/\s+/u).length, 2436);
-  assert.equal(createHash("sha256").update(source).digest("hex"), "d29b1c15f934ff038b9cc7e9ebac2896f5bdba602a2799592e0f266550cf1d35");
+  assert.equal(source.split(/\s+/u).length, 2441);
+  assert.equal(createHash("sha256").update(source).digest("hex"), "72ffea7c3232271058574cb10ed7c35e1d3e12e729ac89dc658fc1abc4036e24");
 }
