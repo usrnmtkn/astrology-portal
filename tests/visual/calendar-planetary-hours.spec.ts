@@ -73,7 +73,7 @@ for (const [width, app] of [[1180, false], [390, false], [390, true]] as const) 
     await expect(overview.locator(".calendar-sky-card__lockup")).toHaveCSS("background-color", surface);
     await expect(entry).toHaveCSS("border-radius", "14px");
     await expect(overview.locator(".calendar-sky-card__lockup")).toHaveCSS("border-radius", "14px");
-    await expect(panel.locator(".planetary-writeup")).toHaveCSS("row-gap", "24px");
+    await expect(panel.locator(".planetary-writeup")).toHaveCSS("row-gap", "32px");
     // The approved date strip spacing is separate from the gaps between cards.
     await expect(page.locator(".lunar-calendar-week-view")).toHaveCSS("row-gap", width <= 720 ? "20px" : "24px");
     const day = page.locator(".lunar-calendar-week-view .calendar-day-panel");

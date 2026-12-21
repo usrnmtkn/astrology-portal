@@ -234,7 +234,7 @@
   background: var(--calendar-card);
   color: var(--calendar-ink);
 }
-.planetary-writeup { display: grid; gap: var(--space-6); }
+.planetary-writeup { display: grid; gap: var(--space-7); }
 .planetary-writeup h3 {
   font-family: var(--font-ui);
   margin: 0 0 var(--space-3);
