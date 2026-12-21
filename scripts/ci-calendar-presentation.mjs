@@ -150,3 +150,18 @@ export function calendarPresentation(root,base,file,readBase=baseSource) {
   if (!lstatSync(source,{throwIfNoEntry:false})?.isFile()) return;
   return classifyCalendarPresentation(file,readBase(root,base,file),readFileSync(source,'utf8'));
 }
+
+// Match the two final edition pins as a pair, in their original position.
+// The required hour-copy command independently recomputes both from the book.
+export function hourEditionOnly(root,base,file,readBase=baseSource) {
+  const target=path.join(root,file);
+  const info=lstatSync(target,{throwIfNoEntry:false});
+  if(!info?.isFile() || (info.mode & 0o111))return false;
+  const before=readBase(root,base,file),after=readFileSync(target,'utf8');
+  const pins=/\n  assert\.equal\(source\.split\(\/\\s\+\/u\)\.length, [1-9]\d*\);\n  assert\.equal\(createHash\("sha256"\)\.update\(source\)\.digest\("hex"\), "([a-f0-9]{64})"\);\n\}\n?$/u;
+  const old=typeof before==='string' && pins.exec(before),current=pins.exec(after);
+  if(!old || !current || old[1]===current[1])return false;
+  const edition=/(\nexport async function verifyHourReadings\(\) \{\n  \/\/ The )[A-Za-z0-9 ,.-]+( Pin paragraph boundaries, headings,\n  \/\/ typographic punctuation and order\.)/u;
+  const stable=(source,match)=>source.slice(0,match.index).replace(edition,'$1$2');
+  return stable(before,old)===stable(after,current);
+}

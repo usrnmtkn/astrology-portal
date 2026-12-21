@@ -4,9 +4,9 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,realpathSync} fr
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {classifyCalendarPresentation,phaseSource,hourSource} from './ci-calendar-presentation.mjs';
+import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
 import {fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
-import {validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
+import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
 
@@ -91,6 +91,34 @@ for(const field of ['ritual','schedule']) {
   assert.throws(()=>validateTestPlan({...details,files:[hourSource,'another.ts']}));
 }
 const prose=hourText.replace('"ritual": "', '"ritual": "Earlier text. ');
+const helper=readFileSync(hourEditionFile,'utf8');
+const digestOnly=helper.replace(/(update\(source\).digest\("hex"\), ")[a-f0-9]{64}/u,'$1'+'a'.repeat(64));
+assert.notEqual(helper,digestOnly);
+const edition=digestOnly.replace(/(source\.split.*length, )\d+/u,(_match,prefix)=>prefix+'999')
+  .replace(/The [^\n]+ Pin paragraph boundaries/u,'The previous edition. Pin paragraph boundaries');
+const paired=(previous,copy=prose,extra=[],nightly=false)=>createAffectedPlan({
+  files:[hourEditionFile,hourSource,...extra],head,base:head,nightly
+},(_root,_base,file)=>file===hourEditionFile?previous:copy);
+const validPin=previous=>hourEditionOnly(process.cwd(),head,hourEditionFile,()=>previous);
+assert(validPin(digestOnly));
+{
+  const p=paired(edition);
+  assert(p.hourDetailOnly);
+  assert.deepEqual(p.files,[hourSource,hourEditionFile]);
+  assert.deepEqual(p.browserJobs,['build-preflight']);
+  assert.throws(()=>validateTestPlan({...p,files:[hourSource,'tests/helpers/other.mts']}));
+}
+for(const stale of [undefined,helper,edition.replace('assert.equal','assert.notEqual'),
+    edition.replace('await timingForContact','false && await timingForContact'),
+    edition.replace('blocks.join','blocks.reverse().join'),edition+'\n// extra',
+    edition.replace('previous edition','changed\u2028return; //')]){
+  assert(!validPin(stale),'Only the two edition pins and their note may change');
+}
+assert(!paired(edition.replace('assert.equal','assert.notEqual')).hourDetailOnly);
+assert(!paired(edition,hourBase).hourDetailOnly);
+assert(!paired(edition,prose,['README.md']).hourDetailOnly);
+assert(!paired(edition,prose,[],true).hourDetailOnly);
+assert(!presentationPlan([hourEditionFile]).hourDetailOnly);
 assert(!presentationPlan([hourSource,'README.md'],new Map([[hourSource,prose]])).hourDetailOnly);
 const contact=prose.replace('"body": "', '"body": "Earlier contact. ');
 assert.notEqual(contact,prose);
