@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { cmsSurfaceKeys } from "../apps/web/src/content/cmsSurfaceOverrides.ts";
 import { skyDebilityFields, skyDebilityField, skyDebilityTemplateErrors } from "../apps/web/src/content/skyDebilityCatalog.ts";
 import { assembleSkyDebilityCopy, joinSkyDebilityList } from "../apps/web/src/content/skyDebilityAssembly.ts";
 import { skyDebilityPhraseSets, skyDebilityPhraseKey, skyDebilityPlacementId } from "../apps/web/src/content/skyDebilityPhrases.ts";
-import { resolveSkyDebilityCopy, skyDebilityContentKeys } from "../apps/web/src/content/skyDebilityCopy.ts";
+import { resolveSkyDebilityCopy, skyDebilityContentKeys, skyDebilityDefinition, skyDignitySummary } from "../apps/web/src/content/skyDebilityCopy.ts";
 import { installContentPublications } from "../apps/web/src/content/contentPublicationState.ts";
 import { DIGNITY_SIGNS, TRADITIONAL_DIGNITY_PLANETS, planetSignDebilities, traditionalSkyDebilities } from "../apps/web/src/services/planetSignDignity.mjs";
 import { approvedThreePlanetContext, singularSaturnContext } from "../tests/fixtures/sky-effort-short.ts";
@@ -22,7 +22,8 @@ const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
 assert.equal(skyDebilityPhraseSets.length, 18);
 assert.equal(new Set(skyDebilityContentKeys()).size, skyDebilityFields.length);
 assert.equal(skyDebilityFields.length, 88);
-assert.match(readFileSync(new URL("../apps/web/src/content/cmsSurfaceOverrides.ts", import.meta.url), "utf8"), /skyDebilityFields\.map\(field => field\.key\)/u);
+assert.deepEqual(cmsSurfaceKeys.skyDebility(positions({ Venus: "Scorpio", Saturn: "Aries" })), ["cms/sky-debility/dignityDefinition"]);
+assert.deepEqual(cmsSurfaceKeys.skyDebility([]), []);
 for (const key of [oneKey, manyKey, connectorKey, "cms/sky-debility/signConditionMany"]) assert.ok(skyDebilityContentKeys().includes(key));
 for (const field of skyDebilityFields) assert.deepEqual(skyDebilityTemplateErrors(field.key, field.body), [], field.key);
 for (const planet of TRADITIONAL_DIGNITY_PLANETS) for (const sign of DIGNITY_SIGNS) {
@@ -167,14 +168,20 @@ assert.equal(resolveSkyDebilityCopy(new Map([[venusKey, row(venusKey, editedBody
 assert.equal(resolveSkyDebilityCopy(undefined, snapshot({ Venus: "Aries" })).visible, true);
 const definitionKey = "cms/sky-debility/dignityDefinition";
 const explanation = "This is a saved definition fixture.";
+assert.equal(skyDebilityDefinition(), skyDignitySummary);
+assert.equal(skyDebilityDefinition(new Map([[definitionKey, row(definitionKey, explanation, "DRAFT")]]) as never), skyDignitySummary);
 assert.ok(resolveSkyDebilityCopy(new Map([[definitionKey, row(definitionKey, explanation)]]) as never, saturn).body.includes("This is a saved definition fixture."));
 assert.equal(resolveSkyDebilityCopy(new Map([[definitionKey, row(definitionKey, explanation, "DRAFT")]]) as never, saturn).paragraphs[1], singularSaturnContext);
 installContentPublications([{ content_key: definitionKey, state: "live", revision: 3, row_id: `live:${definitionKey}`, row_updated_at: liveTime, updated_at: liveTime }]);
+assert.equal(skyDebilityDefinition(), null);
+assert.equal(skyDebilityDefinition(new Map([[definitionKey, row(definitionKey, explanation)]]) as never), explanation);
+assert.equal(skyDebilityDefinition(new Map([[definitionKey, { ...row(definitionKey, explanation), id: "stale" }]]) as never), null);
 assert.equal(resolveSkyDebilityCopy(undefined, saturn).visible, false);
 assert.equal(resolveSkyDebilityCopy(new Map([[definitionKey, { ...row(definitionKey, explanation), id: "stale" }]]) as never, saturn).visible, false);
 assert.equal(resolveSkyDebilityCopy(new Map([[definitionKey, row(definitionKey, explanation)]]) as never, saturn).visible, true);
 installContentPublications([{ content_key: definitionKey, state: "retired", revision: 4, row_id: null, row_updated_at: null, updated_at: liveTime }]);
 assert.equal(resolveSkyDebilityCopy(undefined, saturn).visible, false);
+assert.equal(skyDebilityDefinition(new Map([[definitionKey, row(definitionKey, explanation)]]) as never), null);
 console.log(JSON.stringify({ result: "passed", placementSets: 18, catalogFields: skyDebilityFields.length, combinationStatesChecked: checked, countsByQualifyingPlanets: counts, lifecycleChecks: "live/draft/stale/retired", ownerParagraph: "exact match", legacyOverrides: "preserved without mixing", countAndGrammar: "calculated for every combination" }, null, 2));
 
 const olderContext = "{countWord} out of the {totalWord} classical planets {countVerb} currently in detriment or fall: {planetList}. {dignityExplanationSentence} With {planetReference} involved, you may notice that it takes more effort to {planetFunctionList}. It may help to {responseList}.";
@@ -186,3 +193,5 @@ for (const name of ["situationPhrase", "planetFunctionVerbPhrase", "responseClau
 for(const content_key of [venusKey,definitionKey])installContentPublications([{content_key,state:'live',revision:20002,row_id:null,row_updated_at:null,updated_at:liveTime}]);
 assert.equal(resolveSkyDebilityCopy(new Map([[venusKey,row(venusKey,editedBody)]]) as never,original).body,assembleSkyDebilityCopy(original).body,'Exact reset ignores stale QA and restores baseline');
 assert.equal(resolveSkyDebilityCopy(new Map([[definitionKey,row(definitionKey,explanation)]]) as never,saturn).body,assembleSkyDebilityCopy(saturn).body,'Reusable field reset restores exact baseline');
+
+assert.equal(skyDebilityDefinition(new Map([[definitionKey,row(definitionKey,explanation)]]) as never), skyDignitySummary);

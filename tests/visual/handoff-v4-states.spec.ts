@@ -48,23 +48,70 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) test(`Ha
   await expect(page.getByRole('button', { name: 'What is dignity?', exact: true })).toHaveCount(0);
   for (let count = 2; count <= 7; count++) {
     await page.evaluate(value => (window as any).renderCount(value), count);
-    const effort = page.locator('.sky-debility-ledger'), cards = effort.locator('.sky-debility-card'); await expect(cards).toHaveCount(count);
-    await expect(effort.locator('h3')).toHaveText('Things may take more effort right now');
+    const effort = page.locator('.sky-debility-ledger'), cards = effort.locator('.sky-debility-card');
+    // Mercury in Pisces is one planet but has a link under each condition.
+    const detriment = ['Mercury Rx in Pisces','Venus Rx in Scorpio','Jupiter in Gemini'].filter((_, i) => count >= [3,4,6][i]);
+    const fall = ['Sun in Libra','Moon in Scorpio','Mercury Rx in Pisces','Mars in Cancer','Saturn Rx in Aries'].filter((_, i) => count >= [1,2,3,5,7][i]);
+    await expect(effort.locator('h3')).toHaveText('What may take more effort');
     await expect(effort.locator('h3')).toHaveCSS('font-size', width <= 800 ? '30px' : '36px');
-    await expect(effort.locator('.sky-today-ledger__copy p').last()).toContainText(`${['','','Two','Three','Four','Five','Six','Seven'][count]} of the seven classical planets are`);
-    for(const paragraph of await effort.locator('.sky-today-ledger__copy p').all()){await expect(paragraph).toHaveCSS('font-family',/Newsreader/);await expect(paragraph).toHaveCSS('font-size','19px');await expect(paragraph).toHaveCSS('line-height','28.5px');await expect(paragraph).toHaveCSS('font-weight','400');}
-    await expect(effort.locator('mark')).toHaveCount(0); await expect(cards.locator('strong')).toHaveText(['Sun in Libra', 'Moon in Scorpio', 'Mercury Rx in Pisces', 'Venus Rx in Scorpio', 'Mars in Cancer', 'Jupiter in Gemini', 'Saturn Rx in Aries'].slice(0, count));
-    if (count >= 3) await expect(cards.nth(2)).toContainText('Detriment and fall');
-    const grid = (await effort.locator('.sky-debility-cards').boundingBox())!, first = (await cards.first().boundingBox())!;
+    await expect(effort.locator('h4')).toHaveText(['In detriment', 'In fall']);
+    for (const [name, expected] of [['In detriment', detriment], ['In fall', fall]] as const) {
+      const group = effort.getByRole('region', { name, exact: true });
+      await expect(group.getByRole('link').locator('strong')).toHaveText(expected);
+      if (!expected.length) await expect(group.locator('.sky-debility-empty')).toHaveText('None on this date.');
+      await expect(group.locator('p:not(.sky-debility-empty)')).toHaveCount(0);
+      if (expected.length) await expect(group.locator('.sky-debility-card__topic').first()).toHaveCSS('font-size','14px');
+    }
+    await expect(effort.locator('mark')).toHaveCount(0);
+    const grid = (await effort.locator('.sky-today-ledger__copy').boundingBox())!, first = (await cards.first().boundingBox())!;
+    const [left, right] = await effort.locator('.sky-debility-group').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().toJSON()));
+    await expect(effort.locator('.sky-debility-card__topic')).toHaveCount(detriment.length + fall.length);
+    for (const group of await effort.locator('.sky-debility-group').all()) {
+      await expect(group.locator(':scope > h4 + :is(ul, .sky-debility-empty):last-child')).toHaveCount(1);
+    }
     if (width === 1440) {
-      expect(Math.abs(first.width - (grid.width - 32) / 3)).toBeLessThan(1);
+      expect(left.y).toBeCloseTo(right.y, 0);
+      expect(right.x - left.right).toBeCloseTo(16, 0);
+      const fallRows = await effort.getByRole('list', { name: 'In fall' }).getByRole('link').evaluateAll(links => links.map(link => link.getBoundingClientRect().toJSON()));
+      if (detriment.length <= 1) {
+        expect(right.width).toBeCloseTo(2 * left.width + 16, 0);
+        expect(fallRows[1].y).toBeCloseTo(fallRows[0].y, 0);
+        expect(fallRows[1].left - fallRows[0].right).toBeCloseTo(16, 0);
+        expect(fallRows[0].width).toBeCloseTo(left.width, 0);
+        expect(fallRows[1].width).toBeCloseTo(left.width, 0);
+        if (fallRows.length > 2) expect(fallRows[2].top).toBeGreaterThan(fallRows[0].bottom);
+      } else {
+        expect(left.width).toBeCloseTo(right.width, 0);
+        expect(fallRows[1].top - fallRows[0].bottom).toBeCloseTo(16, 0);
+      }
+      expect(first.width).toBeCloseTo(left.width, 0);
+      const surfaces = await effort.evaluate(node => {
+        const groups = Array.from(node.querySelectorAll('.sky-debility-group'));
+        const links = Array.from(node.querySelectorAll('.sky-debility-card'));
+        return {
+          clearGroups: groups.every(group => getComputedStyle(group).backgroundColor === 'rgba(0, 0, 0, 0)'),
+          separateCards: links.every(link => {
+            const style = getComputedStyle(link);
+            const rect = link.getBoundingClientRect();
+            const slot = link.parentElement!.getBoundingClientRect();
+            return style.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(style.borderRadius) > 0
+              && rect.width === slot.width && rect.height === slot.height;
+          })
+        };
+      });
+      expect(surfaces).toEqual({ clearGroups: true, separateCards: true });
       const title = (await effort.locator('h3').boundingBox())!; expect(Math.abs(title.x - grid.x)).toBeLessThan(1);
-      await expect(effort).toHaveCSS('padding', '56px 0px');
+      await expect(effort).toHaveCSS('padding', '24px 0px 32px');
       const titleColor = await cards.first().locator('strong').evaluate(node => getComputedStyle(node).color); await cards.first().hover(); await expect(cards.first().locator('strong')).toHaveCSS('color', titleColor);
-      if (count >= 4) expect((await cards.nth(3).boundingBox())!.y).toBeGreaterThan(first.y);
+      if (fall.length >= 4) {
+        const fallLinks = effort.getByRole('list', { name: 'In fall' }).getByRole('link');
+        expect((await fallLinks.nth(3).boundingBox())!.y).toBeGreaterThan((await fallLinks.first().boundingBox())!.y);
+      }
     } else {
-      if (count > 1) expect((await cards.nth(1).boundingBox())!.y).toBeGreaterThan(first.y + first.height);
-      const explain = (await effort.getByRole('button', { name: 'What is dignity?', exact: true }).boundingBox())!; expect(explain.y).toBeGreaterThanOrEqual(grid.y + grid.height);
+      expect(right.x).toBeCloseTo(left.x, 0);
+      expect(right.y).toBeGreaterThan(left.bottom);
+      expect((await cards.nth(1).boundingBox())!.y).toBeGreaterThan(first.y + first.height);
+      const explain = (await effort.getByRole('button', { name: 'What is dignity?', exact: true }).boundingBox())!; expect(explain.y + explain.height).toBeLessThanOrEqual(grid.y);
     }
     await expectReadableTheme(page, '.sky-debility-ledger h3, .sky-today-ledger__copy p, .sky-debility-card strong, .sky-debility-card__copy > span');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -94,16 +141,20 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) test(`Di
   await page.evaluate(() => document.fonts.ready);
   const before = await placements.boundingBox();
   for (const [index, state] of ['live', 'retired'].entries()) {
-    // A missing pinned reading and an ineligible retired reading both stay hidden.
+    // Neither a missing nor a retired legacy interpretation suppresses the calculated list.
     await page.evaluate(value => (window as any).renderMissingCopy(value), state);
     await expect(page.locator('.sky-page')).toHaveAttribute('data-fixture-revision', String(index + 1));
-    await expect(page.locator('.sky-debility-ledger')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'What is dignity?', exact: true })).toHaveCount(0);
+    const section = page.locator('.sky-debility-ledger');
+    await expect(section.getByRole('list', { name: 'In fall' }).getByRole('link').locator('strong')).toHaveText(['Sun in Libra','Moon in Scorpio']);
+    await expect(section.getByRole('button', { name: 'What is dignity?', exact: true })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(placements).toBeVisible();
     await expect(row).toBeVisible();
     expect(await row.innerText()).toEqual(placementCopy);
-    expect(await placements.boundingBox()).toEqual(before);
+    const after = await placements.boundingBox();
+    expect(after?.width).toEqual(before?.width);
+    expect(after?.x).toEqual(before?.x);
+    expect(after!.y).toBeGreaterThan(before!.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`dignity-copy-${state}-${width}-${theme}.png`) });
   }

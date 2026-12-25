@@ -1,4 +1,27 @@
-# Editable Sky detriment/fall summary
+# Sky detriment and fall
+
+## Reader behavior from December 25, 2026
+
+The Sky page uses the selected date’s seven traditional positions. It shows
+the panel only when at least two distinct planets are in detriment or fall.
+Mercury in Pisces counts once toward that minimum and appears in both lists.
+On desktop, each planet has its own clickable card beneath the condition
+heading. The December 25 desktop refinement keeps the compact stacked lists
+on phones. A group with multiple planets takes two
+of the three placement columns when the other has at most one planet and
+the section is at least 1,000 pixels wide. Otherwise the two groups share
+the available width equally. The linked placements use short topics from
+`skyPlanetTopics` that stay the same across signs, motion and dates. An empty
+group says “None on this date.”
+
+For the simpler December 25 layout, the question mark beside the title opens
+“What is dignity?” with both explanations. The reader uses the structured
+`skyDignitySummary` when no override applies. A live Studio definition
+replaces that entire explanation. A retired or unavailable published definition
+hides the help control and leaves the calculated lists visible.
+Saved readings, including exact combinations and old phrase templates, remain
+in Studio. They no longer select, suppress or supply the Sky page lists.
+The following sections document the earlier editor and its stored records.
 
 ## Editorial location
 

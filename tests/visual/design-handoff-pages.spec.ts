@@ -1280,17 +1280,16 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     const effort = page.locator('.sky-debility-ledger');
     await expect(effort).toBeVisible(); await expect(effort.locator('mark')).toHaveCount(0);
     await expect(effort.locator('.sky-today-ledger__head h3')).toHaveCSS('font-size', width <= 800 ? '30px' : '36px');
-    await expect(effort.locator('.sky-today-ledger__copy p').first()).toHaveCSS('font-size', '19px');
+    await expect(effort.locator('.sky-debility-card__topic').first()).toHaveCSS('font-size', '14px');
     await expect(effort.getByRole('link').filter({ has: page.locator('.sky-debility-card__copy') }).first()).toBeVisible();
-    const head = (await effort.locator('.sky-today-ledger__head').boundingBox())!, copy = (await effort.locator('.sky-today-ledger__copy').boundingBox())!, cards = (await effort.locator('.sky-debility-cards').boundingBox())!;
-    expect(Math.abs(head.x - copy.x)).toBeLessThan(1); expect(Math.abs(head.x - cards.x)).toBeLessThan(1);
+    const head = (await effort.locator('.sky-today-ledger__head').boundingBox())!, copy = (await effort.locator('.sky-today-ledger__copy').boundingBox())!, cards = (await effort.locator('.sky-debility-cards').last().boundingBox())!;
+    expect(Math.abs(head.x - copy.x)).toBeLessThan(1); expect(cards.x).toBeGreaterThanOrEqual(copy.x); expect(cards.x + cards.width).toBeLessThanOrEqual(copy.x + copy.width + 1);
     const explain = effort.getByRole('button', { name: 'What is dignity?', exact: true });
     const action = (await explain.boundingBox())!;
-    if (width === 390) expect(action.y).toBeGreaterThanOrEqual(cards.y + cards.height);
-    else expect(Math.abs(action.y + action.height / 2 - head.y - head.height / 2)).toBeLessThan(1);
+    expect(Math.abs(action.y + action.height / 2 - head.y - head.height / 2)).toBeLessThan(1);
     await explain.click();
-    await expect(page.getByRole('dialog')).toContainText('A planet is in detriment when it is in the sign opposite one it rules.');
-    await expect(page.getByRole('dialog')).toContainText('In both cases, it has to work differently to do what usually comes more easily.');
+    await expect(page.getByRole('dialog')).toContainText('A planet feels at home in a sign it rules.');
+    await expect(page.getByRole('dialog')).toContainText('A planet is exalted in the sign that brings out its strengths.');
     await page.keyboard.press('Escape'); await expect(explain).toBeFocused();
     await effort.scrollIntoViewIfNeeded(); await page.screenshot({ path: `test-results/handoff-v4-sky-${width}-${theme}.png` });
     await page.goto('/?date=2026-10-24#sky/placement/mercury/scorpio');
@@ -1510,10 +1509,10 @@ async function expectUnifiedSkyBody(page: Page, family = 'Newsreader') {
 for(const width of [320,390,768,1440]) for(const theme of ['light','dark']) test(`Unified Sky body typography ${width} ${theme}`,async({page})=>{
   test.setTimeout(90_000);await page.setViewportSize({width,height:1100});await seed(page,theme);
   await page.goto('/?date=2026-10-13#sky');const summary=page.getByLabel('Daily sky summary');await expect(summary).toBeVisible({timeout:60_000});
-  const effort=page.locator('.sky-debility-ledger');await expect(effort.locator('.sky-today-ledger__copy p').first()).toBeVisible();await expect(page.locator('.sky-placement-group .planet-placement-row')).toHaveCount(14);
+  const effort=page.locator('.sky-debility-ledger');await expect(effort.locator('.sky-debility-card__copy').first()).toBeVisible();await expect(page.locator('.sky-placement-group .planet-placement-row')).toHaveCount(14);
   await page.evaluate(()=>document.fonts.ready);await expectUnifiedSkyBody(page);
-  const reading=await summary.locator(':scope > p').allTextContents(),effortParagraphs=await effort.locator('.sky-today-ledger__copy p').allTextContents();
-  const headings=await effort.locator('h3').allTextContents();expect(headings).toEqual(['Things may take more effort right now']);
+  const reading=await summary.locator(':scope > p').allTextContents(),effortLabels=await effort.locator('.sky-debility-card__copy').allTextContents();
+  const headings=await effort.locator('h3, h4').allTextContents();expect(headings).toEqual(['What may take more effort', 'In detriment', 'In fall']);
   await effort.getByRole('button',{name:'What is dignity?',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();expect(await dialog.locator('p').count()).toBeGreaterThan(0);
   for(const p of await dialog.locator('p').all()){await expect(p).toHaveCSS('font-family',/Newsreader/);await expect(p).toHaveCSS('font-size','19px');await expect(p).toHaveCSS('line-height','28.5px');}
   await page.keyboard.press('Escape');await expect(effort.getByRole('button',{name:'What is dignity?',exact:true})).toBeFocused();
@@ -1525,7 +1524,7 @@ for(const width of [320,390,768,1440]) for(const theme of ['light','dark']) test
   }
   await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`test-results/sky-body-unified-${width}-${theme}.png`});await effort.screenshot({path:`test-results/sky-body-detriment-${width}-${theme}.png`});
   const destination=summary.getByRole('link').first();await destination.click();await expect(page.locator('.sky-detail-article')).toBeVisible({timeout:60_000});await page.reload();await expect(page.locator('.sky-detail-article')).toBeVisible();await page.getByRole('button',{name:'Close detail',exact:true}).click();
-  await expect(summary.locator(':scope > p')).toHaveText(reading);await expect(effort.locator('.sky-today-ledger__copy p')).toHaveText(effortParagraphs);await expectUnifiedSkyBody(page);
+  await expect(summary.locator(':scope > p')).toHaveText(reading);await expect(effort.locator('.sky-debility-card__copy')).toHaveText(effortLabels);await expectUnifiedSkyBody(page);
   await page.reload();await expect(summary).toBeVisible({timeout:60_000});await expectUnifiedSkyBody(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -1809,7 +1808,7 @@ for (const width of [320, 390, 768, 820, 1024, 1440, 1920]) for (const theme of 
       await expect(cards).toHaveCount(count, { timeout: 60_000 });
       await section.scrollIntoViewIfNeeded();
       await page.evaluate(() => document.fonts.ready);
-      const before = await section.locator('.sky-today-ledger__copy p').allTextContents();
+      const before = await section.locator('.sky-debility-card__copy').allTextContents();
       const layout = await section.evaluate(node => {
         const rect = (selector: string) => node.querySelector(selector)!.getBoundingClientRect().toJSON();
         const style = getComputedStyle(node);
@@ -1817,41 +1816,40 @@ for (const width of [320, 390, 768, 820, 1024, 1440, 1920]) for (const theme of 
         return { root: node.getBoundingClientRect().toJSON(), padding: parseFloat(style.paddingLeft),
           placements: sky.querySelector('.placement-section')!.getBoundingClientRect().toJSON(),
           placementContent: sky.querySelector(innerWidth <= 800 ? '.sky-placement-group .planet-placement-row--sky' : '.sky-placement-group .placement-table')!.getBoundingClientRect().toJSON(),
-          head: rect('.sky-today-ledger__head'), copy: rect('.sky-today-ledger__copy'),
-          grid: rect('.sky-debility-cards'), help: rect('.sky-debility-explain'),
-          columns: getComputedStyle(node.querySelector('.sky-debility-cards')!).gridTemplateColumns.split(' ').length };
+          head: rect('.sky-today-ledger__head'), copy: rect('.sky-today-ledger__copy'), help: rect('.sky-debility-explain'),
+          counts: Array.from(node.querySelectorAll('.sky-debility-group'), group => group.querySelectorAll('a').length),
+          columns: getComputedStyle(node.querySelector('.sky-today-ledger__copy')!).gridTemplateColumns.split(' ').length };
       });
       expect(layout.padding).toBe(width <= 800 ? 24 : 0);
       expect(layout.root.x).toBeCloseTo(layout.placements.x, 0);
       expect(layout.root.right).toBeCloseTo(layout.placements.right, 0);
-      expect(layout.grid.x).toBeCloseTo(layout.placementContent.x, 0);
-      expect(layout.grid.right).toBeCloseTo(layout.placementContent.right, 0);
+      expect(layout.copy.x).toBeCloseTo(layout.placementContent.x, 0);
+      expect(layout.copy.right).toBeCloseTo(layout.placementContent.right, 0);
       expect(layout.head.x - layout.root.x).toBeCloseTo(layout.padding, 0);
       expect(layout.copy.x).toBeCloseTo(layout.head.x, 0);
-      expect(layout.grid.x).toBeCloseTo(layout.head.x, 0);
       expect(layout.copy.x + layout.copy.width).toBeLessThanOrEqual(layout.root.x + layout.root.width - layout.padding + 1);
-      expect(layout.columns).toBe(width > 800 ? 3 : 1);
+      const widerGroup = layout.copy.width >= 1000 && layout.counts.filter(count => count > 1).length === 1;
+      expect(layout.columns).toBe(width <= 800 ? 1 : widerGroup ? 3 : 2);
       await expect(section.locator('.sky-today-ledger__head h3')).toHaveCSS('font-size', width <= 800 ? '30px' : '36px');
       await expect(section.locator('.sky-today-ledger__head h3')).toHaveCSS('line-height', width <= 800 ? '33.6px' : '40.32px');
-      await expect(cards.first().locator('strong')).toHaveCSS('font-size', width <= 800 ? '17px' : '20px');
-      if (width > 800) {
-        expect(layout.help.x).toBeGreaterThanOrEqual(layout.head.x + layout.head.width);
-        expect(layout.help.y + layout.help.height / 2).toBeCloseTo(layout.head.y + layout.head.height / 2, 0);
-        expect(layout.help.x + layout.help.width).toBeCloseTo(layout.root.x + layout.root.width - layout.padding, 0);
-      } else expect(layout.help.y).toBeGreaterThanOrEqual(layout.grid.y + layout.grid.height);
+      await expect(cards.first().locator('strong')).toHaveCSS('font-size', '17px');
+      expect(layout.help.x).toBeGreaterThanOrEqual(layout.head.x + layout.head.width);
+      expect(layout.help.y + layout.help.height / 2).toBeCloseTo(layout.head.y + layout.head.height / 2, 0);
+      expect(layout.help.x - layout.head.right).toBeCloseTo(8, 0);
+      if (width <= 800) expect(layout.help.right).toBeCloseTo(layout.root.right - layout.padding, 0);
       for (const card of await cards.all()) {
         expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
         if (width >= 1440) expect(await card.locator('strong').evaluate(node => node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight))).toBeLessThan(1.1);
       }
-      await expectReadableTheme(page, '.sky-debility-ledger h3, .sky-debility-explain, .sky-debility-card strong, .sky-debility-card__copy > span');
+      await expectReadableTheme(page, '.sky-debility-ledger h3, .sky-debility-ledger h4, .sky-debility-explain, .sky-debility-card strong, .sky-debility-card__topic, .sky-debility-empty');
       await page.mouse.move(0, 0);
       await expectRenderedTextContrast(page, '.sky-debility-ledger .sky-today-ledger__copy', 7);
       const help = section.getByRole('button', { name: 'What is dignity?', exact: true });
       await help.click();
-      await expect(page.getByRole('dialog')).toContainText('A planet is in detriment when it is in the sign opposite one it rules.');
+      await expect(page.getByRole('dialog')).toContainText('A planet feels at home in a sign it rules.');
       await page.keyboard.press('Escape');
       await expect(help).toBeFocused();
-      expect(await section.locator('.sky-today-ledger__copy p').allTextContents()).toEqual(before);
+      expect(await section.locator('.sky-debility-card__copy').allTextContents()).toEqual(before);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await section.locator('h3').click();
       await section.screenshot({ path: `test-results/sky-effort-layout-${width}-${theme}-${date}.png` });

@@ -1,5 +1,3 @@
-import { skyDebilityFields } from "./skyDebilityCatalog";
-import { skyDebilityInterpretationKey } from "./skyDebilityInterpretation";
 import type { SkyDebilityDisplayPosition } from "./skyDebilityPresentation";
 import { emptyHouseCmsKeys } from "./emptyHouseRulership.js";
 
@@ -17,10 +15,8 @@ function keyPart(value: string | number | null | undefined) {
 
 export const cmsSurfaceKeys = {
   retrogradeSummary: () => ["cms/sky-retrograde-summary"],
-  skyDebility: (positions: readonly SkyDebilityDisplayPosition[] = []) => {
-    const key = skyDebilityInterpretationKey(positions);
-    return [...(key ? [key] : []), ...skyDebilityFields.map(field => field.key)];
-  },
+  skyDebility: (positions: readonly SkyDebilityDisplayPosition[] = []) =>
+    positions.length ? ["cms/sky-debility/dignityDefinition"] : [],
   soulRoadmap: (sun: string, moon: string, path: string) => [
     `cms/soul-roadmap/${keyPart(sun)}/${keyPart(moon)}/${keyPart(path)}`,
     "cms/soul-roadmap/template"

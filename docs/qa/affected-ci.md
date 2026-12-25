@@ -21,6 +21,13 @@ normal surface selection. Each file adds its own consumers to the union.
 Direct imports, fixtures, pinned Calendar journeys, alignment and both visual
 themes remain covered. A missing pinned contract forces full coverage.
 
+Sky dignity has a separate workflow that exercises all combinations, Studio
+drafts, rendering and the production page. The affected plan keeps the reader
+copy and Studio contracts, direct consumers and the Sky overview, loading,
+dated navigation, mobile and desktop journeys. Changes to the shared CMS keys
+qualify only when the other keys, helpers and imports are unchanged. A change
+to the shared catalog or the dignity calculation retains full selection.
+
 Nightly runs on main select every API command and database contract at 06:43 UTC
 and every browser profile at 07:17 UTC. Separate concurrency groups keep those
 runs independent from PR and push checks. The Studio and reader matrices use
