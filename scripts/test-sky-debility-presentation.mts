@@ -5,6 +5,7 @@ import { buildSync } from "esbuild";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { assembleSkyDebilityCopy } from "../apps/web/src/content/skyDebilityAssembly.ts";
+import { skyPlanetTopics } from "../apps/web/src/content/skyDebilityCopy.ts";
 import { skyDebilityField } from "../apps/web/src/content/skyDebilityCatalog.ts";
 import { skyDebilityPhraseSets } from "../apps/web/src/content/skyDebilityPhrases.ts";
 import { buildSkyDebilityComposition } from "../apps/admin/src/skyDebilityComposition.ts";
@@ -45,8 +46,10 @@ function verify(selected: Record<string, string>) {
       assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, { positions: skyPositions })), "", "A single planet in fall, detriment, or both must not render the dignity section");
     } else if (!headingOnlyCoverage.has(snapshot.count)) {
       const markup = renderToStaticMarkup(createElement(SkyDebilityCard, { positions: skyPositions }));
-      assert.equal(markup.match(/<header[^>]*>([\s\S]*?)<\/header>/u)?.[1], `<h3>${copy.openingHook}</h3>`);
-      assert.equal((markup.match(/<p>/gu) ?? []).length, 2);
+      assert.equal(markup.match(/<header[^>]*>([\s\S]*?)<\/header>/u)?.[1], "<h3>What may take more effort</h3>");
+      assert.deepEqual([...markup.matchAll(/<h4[^>]*>([^<]+)<\/h4>/gu)].map(match => match[1]), ["In detriment", "In fall"]);
+      assert.doesNotMatch(markup, /<p>|A planet feels at home|A planet is exalted/);
+      assert.match(markup, /aria-label="What is dignity\?"[^>]+aria-haspopup="dialog"/);
       assert(!markup.includes(`${snapshot.count} of 7`));
       headingOnlyCoverage.add(snapshot.count);
     }
@@ -124,13 +127,29 @@ for (const template of [countSentence.replace("{totalWord}", "seven"), countSent
   assert.equal(presented.some(part => part.emphasized), false);
 }
 
-// Reader retains the exact governed paragraphs and adds one calculated card per placement.
-const html = renderToStaticMarkup(createElement(SkyDebilityCard, { positions: original }));
-assert.equal((html.match(/href="#sky\/placement\//gu) ?? []).length, 6);
-assert.equal((html.match(/<p>/gu) ?? []).length, 2);
-assert(html.includes(`${highlightedCountStatement}</span>: `));
-assert(!html.includes('<mark class="content-highlight"'));
-assert(html.includes("Saturn retrograde in Aries</a>"));
+// The reader groups the calculated placements even when an old complete reading is live.
+const legacyKey = skyDebilityInterpretationKey(original)!;
+const html = renderToStaticMarkup(createElement(SkyDebilityCard, {
+  positions: original,
+  generatedContent: new Map([[legacyKey, { status: "LIVE", headline: "Old title", body: "{planetList} old prediction." }]]) as never
+}));
+assert.equal((html.match(/href="#sky\/placement\//gu) ?? []).length, 3);
+assert.match(html, /<h3>What may take more effort<\/h3>/);
+assert.doesNotMatch(html, /Old title|old prediction|effort-count-statement|You may/);
+const [detriment, fall] = html.split(/<h4[^>]*>In fall<\/h4>/u);
+assert.match(detriment, /In detriment<\/h4>.*Venus in Scorpio/);
+assert.doesNotMatch(detriment, /Mars in Cancer|Saturn Rx in Aries/);
+assert.match(fall, /Mars in Cancer.*Saturn Rx in Aries/);
+assert.doesNotMatch(fall, /Venus in Scorpio/);
+assert.deepEqual(Object.keys(skyPlanetTopics), [...TRADITIONAL_DIGNITY_PLANETS]);
+assert.doesNotMatch(html, /<p>|A planet feels at home|A planet is exalted/);
+assert.match(detriment, /Venus in Scorpio.*Relationships/);
+assert.match(fall, /Saturn Rx in Aries.*Responsibility/);
+const dual = renderToStaticMarkup(createElement(SkyDebilityCard, { positions: positions({ Mercury: "Pisces", Venus: "Aries" }) }));
+assert.equal((dual.match(/href="#sky\/placement\/mercury\/pisces"/gu) ?? []).length, 2);
+assert.equal((dual.match(/Communication/gu) ?? []).length, 2);
+assert.equal(new Set([...dual.matchAll(/aria-describedby="([^"]+)"/gu)].map(m => m[1])).size, 3);
+assert.equal((dual.match(/href="#sky\/placement\/venus\/aries"/gu) ?? []).length, 1);
 assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, { positions: positions({}) })), "");
 assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, { positions: original.slice(1) })), "");
 const publishedSingleCases = [
@@ -165,4 +184,4 @@ for (const fixture of publishedSingleCases) {
     positions: input, generatedContent: new Map([[key, { ...row, body: "" }]])
   })), "", "Unavailable exact wording must remain hidden");
 }
-console.log(JSON.stringify({ result: "passed", combinations, directAndRetrogradePresentations: presentations, countCoverage: [...countCoverage].sort(), headingOnlyCoverage: [...headingOnlyCoverage].sort(), hiddenPublishedSingleReadings: publishedSingleCases.length, exactOwnerDisplay: true, inlineLinksAndCalculatedCards: true, sourceMapParity: true }, null, 2));
+console.log(JSON.stringify({ result: "passed", combinations, directAndRetrogradePresentations: presentations, countCoverage: [...countCoverage].sort(), headingOnlyCoverage: [...headingOnlyCoverage].sort(), hiddenPublishedSingleReadings: publishedSingleCases.length, exactOwnerDisplay: true, groupedPlacementLinks: true, sourceMapParity: true }, null, 2));

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { linkedThreePlanetContext, highlightedCountStatement } from "../fixtures/sky-effort-short";
+import { skyDignitySummary } from "../../apps/web/src/content/skyDebilityCopy";
 import { expectEffortCardSpacing } from "./sky-debility-layout";
 import { readerResponse } from "../helpers/reader-response";
 import { bundledPublications } from "../helpers/bundled-publications";
@@ -47,12 +47,11 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`pu
 for (const fixture of [
   {date: "2009-10-15", key: "sun-libra-direct__mars-cancer-direct",
     template: "{sunPlacementSentence} and {marsPlacement} keep their sentence order.",
-    expected: "The Sun in Libra and Mars in Cancer keep their sentence order.", links: ["The Sun in Libra", "Mars in Cancer"]},
+    detriment: [], fall: ["Sun in Libra", "Mars in Cancer"]},
   {date: "1940-02-16", key: "sun-aquarius-direct__mercury-pisces-direct__venus-aries-direct__saturn-aries-direct",
     template: "{sunPlacementSentence} and {venusPlacement} share a clause; {saturnPlacement} has another; {mercuryPlacement} appears once.",
-    expected: "The Sun in Aquarius and Venus in Aries share a clause; Saturn in Aries has another; Mercury in Pisces appears once.",
-    links: ["The Sun in Aquarius", "Venus in Aries", "Saturn in Aries", "Mercury in Pisces"]}
-]) for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) test(`individual dignity links preserve full copy ${fixture.date} ${width}`, async ({page}) => {
+    detriment: ["Sun in Aquarius", "Mercury in Pisces", "Venus in Aries"], fall: ["Mercury in Pisces", "Saturn in Aries"]}
+]) for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) test(`dignity groups replace published readings ${fixture.date} ${width}`, async ({page}) => {
   await page.setViewportSize({width, height: 1000});
   await page.clock.setFixedTime(new Date("2026-11-04T17:00:00Z"));
   await page.addInitScript(value => localStorage.setItem("tldrastro:theme", value), theme);
@@ -68,16 +67,18 @@ for (const fixture of [
   await page.route("**/api/calendar?**", route => route.fulfill({json: {ok: true, calendar: {days: []}}}));
   await page.goto(`/?date=${fixture.date}#sky`);
   const card = page.locator(".sky-debility-ledger:visible").first();
-  const copy = card.locator(".sky-today-ledger__copy");
-  await expect(card.getByRole("heading", {level: 3})).toHaveText(row.headline, {timeout: 60_000});
-  await expect(copy.locator("p")).toHaveText(["Synthetic complete opening.", fixture.expected, "Synthetic complete ending."]);
-  await expect(copy.getByRole("link")).toHaveText(fixture.links);
-  await page.reload();
-  await expect(copy.locator("p")).toHaveText(["Synthetic complete opening.", fixture.expected, "Synthetic complete ending."], {timeout: 60_000});
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(card.getByRole("heading", {level: 3})).toHaveText(skyDignitySummary.title, {timeout: 60_000});
+    await expect(card).not.toContainText("Synthetic");
+    await expect(card.getByRole("region", {name: "In detriment", exact: true}).getByRole("link").locator("strong")).toHaveText(fixture.detriment);
+    await expect(card.getByRole("region", {name: "In fall", exact: true}).getByRole("link").locator("strong")).toHaveText(fixture.fall);
+    if (!fixture.detriment.length) await expect(card.locator(".sky-debility-empty")).toHaveText("None on this date.");
+  }
 });
 
 // The actual ephemeris supplies sign and motion at the regression instant.
-for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`inline effort paragraph ${width} ${theme}`, async ({ page }) => {
+for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`dignity headings and linked lists ${width} ${theme}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.clock.setFixedTime(new Date("2026-09-17T16:00:00.000Z"));
   await page.addInitScript(theme => localStorage.setItem("tldrastro:theme", theme), theme);
@@ -86,13 +87,22 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`in
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   const card = page.locator(".sky-debility-ledger:visible").first();
   await expect(card).toBeVisible({ timeout: 60_000 });
-  const paragraphs = card.locator(".sky-today-ledger__copy > p");
-  await expect(paragraphs).toHaveCount(2);
-  await expect(paragraphs.nth(0)).toContainText("You may want reassurance but find it hard to ask for");
-  await expect(paragraphs.nth(1)).toHaveText(linkedThreePlanetContext);
+  await expect(card.locator('h3, h4')).toHaveText(['What may take more effort', 'In detriment', 'In fall']);
+  await expect(card.locator(".sky-debility-group > p")).toHaveCount(0);
+  const help = card.getByRole("button", { name: "What is dignity?", exact: true });
+  await expect(help).toHaveAttribute("aria-haspopup", "dialog");
+  await help.click();
+  const dialog = page.getByRole("dialog", { name: "What is dignity?", exact: true });
+  await expect(dialog.locator("h3")).toHaveText(["In detriment", "In fall"]);
+  const paragraphs = dialog.locator("p");
+  await expect(paragraphs).toHaveText([skyDignitySummary.introduction, ...skyDignitySummary.groups.map(group => group.description)]);
+  await expect(paragraphs.nth(1)).toHaveCSS("font-family", /Newsreader/);
+  await expect(paragraphs.nth(1)).toHaveCSS("font-size", "19px");
+  await page.keyboard.press("Escape");
+  await expect(help).toBeFocused();
   await expectEffortCardSpacing(card);
   const head = card.locator(".sky-today-ledger__head");
-  await expect(head).toHaveText("Things may take more effort right now");
+  await expect(head).toHaveText("What may take more effort");
   await expect(head.locator(":scope > :not(h3)")).toHaveCount(0);
   const heading = head.getByRole("heading", { level: 3 });
   const headingType = await heading.evaluate(el => {
@@ -107,20 +117,18 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`in
   });
   expect(headingType).toBe(true);
   await expect(card.locator('mark.content-highlight')).toHaveCount(0);
-  await expect(paragraphs.nth(1)).toContainText(highlightedCountStatement);
-  await expect(paragraphs.nth(1).getByRole('link')).toHaveCount(3);
-  await expect(card.locator('.sky-debility-card')).toHaveCount(3);
-  for (const link of await paragraphs.nth(1).getByRole('link').all()) expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('underline');
-  await expect(paragraphs.nth(1).getByRole('link')).toHaveText(['Venus in Scorpio', 'Mars in Cancer', 'Saturn retrograde in Aries']);
-  await expect(paragraphs.nth(1)).toHaveCSS('font-family', /Newsreader/);
-  await expect(paragraphs.nth(1)).toHaveCSS('font-size', '19px');
+  await expect(card.getByRole('list', {name: 'In detriment'}).getByRole('link').locator('strong')).toHaveText(['Venus in Scorpio']);
+  await expect(card.getByRole('list', {name: 'In fall'}).getByRole('link').locator('strong')).toHaveText(['Mars in Cancer', 'Saturn Rx in Aries']);
+  await expect(card.getByRole('link')).toHaveCount(3);
+  await expect(card.getByRole('link', { name: 'Venus in Scorpio', exact: true })).toHaveAccessibleDescription('Relationships');
+  await expect(card.getByRole('link', { name: 'Saturn Rx in Aries', exact: true })).toHaveAccessibleDescription('Responsibility');
   expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await card.screenshot({ path: `test-results/effort-reader-inline-${width}-${theme}.png` });
-  await paragraphs.nth(1).getByRole("link", { name: "Read about Saturn retrograde in Aries", exact: true }).click();
+  await card.screenshot({ path: `test-results/dignity-lists-${width}-${theme}.png` });
+  await card.getByRole("link", { name: "Saturn Rx in Aries", exact: true }).click();
   await expect(page).toHaveURL(/#sky\/placement\/saturn\/aries$/);
 });
 
-for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`complete effort reading follows the actual sky ${width} ${theme}`, async ({ page }) => {
+for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`lists follow the actual sky regardless of saved readings ${width} ${theme}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.clock.setFixedTime(new Date("2026-10-05T16:00:00.000Z"));
   await page.addInitScript(theme => localStorage.setItem("tldrastro:theme", theme), theme);
@@ -139,28 +147,21 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`co
   await page.route("**/api/calendar?**", route => route.fulfill({ json: { ok: true, calendar: { days: [] } } }));
   const card = page.locator(".sky-debility-ledger:visible").first();
   await page.goto("/?date=2026-09-17#sky");
-  await expect(card).toContainText("September fixture opening stays complete.", { timeout: 60_000 });
-  await expect(card).toContainText("September fixture ending stays complete.");
-  await expect(card.locator(".sky-today-ledger__copy").getByRole("link")).toHaveCount(3);
+  const detriment = card.getByRole("list", {name: "In detriment"}).getByRole("link").locator("strong");
+  const fall = card.getByRole("list", {name: "In fall"}).getByRole("link").locator("strong");
+  await expect(detriment).toHaveText(["Venus in Scorpio"], {timeout: 60_000});
+  await expect(fall).toHaveText(["Mars in Cancer", "Saturn Rx in Aries"]);
+  await expect(card).not.toContainText("fixture");
   await page.goto("/?date=2026-10-05#sky");
-  await expect(card).toContainText("October fixture opening stays complete.", { timeout: 60_000 });
-  await expect(card).toContainText("October fixture ending stays complete.");
-  await expect(card).not.toContainText("September fixture");
-  const count = card.locator('.sky-today-ledger__copy');
-  await expect(card.locator('mark.content-highlight')).toHaveCount(0);
-  await expect(count).toContainText(highlightedCountStatement);
-  await expect(card).toContainText('the Sun in Libra and Saturn retrograde in Aries are in fall.');
-  await expect(count.getByRole('link')).toHaveText(['Venus retrograde in Scorpio', 'the Sun in Libra', 'Saturn retrograde in Aries']);
-  for (const link of await count.getByRole('link').all()) expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('underline');
-  await expect(card.getByRole("heading", { level: 3 })).toHaveText(october.headline);
+  for (const state of ["loaded", "reloaded", "missing"]) {
+    if (state === "missing") { rows = []; revision++; }
+    if (state !== "loaded") await page.reload();
+    await expect(detriment).toHaveText(["Venus Rx in Scorpio"], {timeout: 60_000});
+    await expect(fall).toHaveText(["Sun in Libra", "Saturn Rx in Aries"]);
+    await expect(card).not.toContainText("fixture");
+    await expect(card.getByRole("heading", {level: 3})).toHaveText(skyDignitySummary.title);
+    expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
   await expectEffortCardSpacing(card);
-  expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await page.reload();
-  await expect(card).toContainText("October fixture ending stays complete.", { timeout: 60_000 });
-  await expect(count).toContainText(highlightedCountStatement);
-  await card.screenshot({ path: `test-results/effort-complete-${width}-${theme}.png` });
-  // A known published reading with unavailable body stays unavailable.
-  rows = []; revision++;
-  await page.reload();
-  await expect(page.locator(".sky-debility-ledger")).toHaveCount(0, { timeout: 30_000 });
+  await card.screenshot({ path: `test-results/dignity-october-${width}-${theme}.png` });
 });

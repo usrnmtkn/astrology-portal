@@ -17,7 +17,7 @@ test("September 8 uses the revised Virgo clause and links planet names", async (
   await page.screenshot({ path: "test-results/sky-summary-september-8.png" });
 });
 
-test("debility card counts traditional detriment and fall under the sky today card", async ({ page }) => {
+test("debility card groups traditional detriment and fall under the sky today card", async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 1000 });
   await page.clock.setFixedTime(new Date("2026-09-07T16:00:00Z"));
@@ -27,16 +27,15 @@ test("debility card counts traditional detriment and fall under the sky today ca
   });
   await page.goto("/?date=2026-09-08#sky");
   const skyToday = page.getByRole("region", { name: "The sky today", exact: true });
-  const debility = page.getByRole("region", { name: "Things may take more effort right now", exact: true });
+  const debility = page.getByRole("region", { name: "What may take more effort", exact: true });
   await expect(skyToday).toBeVisible({ timeout: 60_000 });
   await expect(debility).toBeVisible();
   expect(await skyToday.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.sky-debility-ledger')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-  const heading = debility.getByRole("heading", { level: 3, name: "Things may take more effort right now" });
+  const heading = debility.getByRole("heading", { level: 3, name: "What may take more effort" });
   await expect(heading).toBeVisible();
   await expect(debility.locator(".sky-today-ledger__head p")).toHaveCount(0);
-  await expect(debility.getByTestId("effort-count-statement")).toHaveText("Two of the seven classical planets are currently in detriment or fall");
-  await expect(debility.locator(".sky-today-ledger__copy").getByRole("link")).toHaveText(["Mars in Cancer", "Saturn retrograde in Aries"]);
-  await expect(debility).toContainText("in detriment or fall");
+  await expect(debility.getByRole("region", { name: "In detriment", exact: true })).toContainText("None on this date.");
+  await expect(debility.getByRole("list", { name: "In fall" }).getByRole("link").locator("strong")).toHaveText(["Mars in Cancer", "Saturn Rx in Aries"]);
   const headingType = await heading.evaluate(el => {
     const style = getComputedStyle(el);
     const probe = document.createElement("h3");
@@ -49,7 +48,7 @@ test("debility card counts traditional detriment and fall under the sky today ca
     return values;
   });
   for (const value of Object.values(headingType)) expect(value.actual).toBe(value.expected);
-  await debility.getByRole("link", { name: "Read about Mars in Cancer" }).click();
+  await debility.getByRole("link", { name: "Mars in Cancer" }).click();
   await expect(page).toHaveURL(/#sky\/placement\/mars\/cancer/);
 });
 
@@ -129,24 +128,21 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("region", { name: "Placements", exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { name: /^Sky$/i })).toBeVisible();
       expect(await summary.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.sky-debility-ledger')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-      const debility = page.getByRole("region", { name: "Things may take more effort right now" });
+      const debility = page.getByRole("region", { name: "What may take more effort" });
       await expect(debility).toBeVisible();
-      const debilityHeading = debility.getByRole("heading", { level: 3, name: "Things may take more effort right now" });
+      const debilityHeading = debility.getByRole("heading", { level: 3, name: "What may take more effort" });
       await expect(debilityHeading).toBeVisible();
       await expect(debility.locator(".sky-today-ledger__head p")).toHaveCount(0);
-      const countStatement = debility.getByTestId("effort-count-statement");
-      await expect(countStatement).toHaveText(/^(One|Two|Three|Four|Five|Six|Seven) of the seven classical planets (is|are) currently in detriment or fall$/);
-      const debilitatedCount = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"].indexOf((await countStatement.innerText()).split(" ")[0]);
-      await expect(debility.locator(".sky-today-ledger__copy").getByRole("link")).toHaveCount(debilitatedCount);
-      await expect(debility.getByRole("link", { name: "Read about Saturn retrograde in Aries" })).toBeVisible();
-      await expect(debility).toContainText("in detriment or fall");
+      await expect(debility.locator("h4")).toHaveText(["In detriment", "In fall"]);
+      await expect(debility.getByRole("list", { name: "In fall" }).getByRole("link", { name: "Saturn Rx in Aries" })).toBeVisible();
+      await expect(debility.getByTestId("effort-count-statement")).toHaveCount(0);
       const headingOrder = await page.evaluate(() => Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6"), node => ({
         level: Number(node.tagName.slice(1)),
         text: node.textContent?.replace(/\s+/g, " ").trim() ?? "",
         visible: (node as HTMLElement).offsetParent !== null || getComputedStyle(node).position === "fixed"
       })));
       const visibleHeadings = headingOrder.filter(node => node.visible).map(node => node.text);
-      expect(visibleHeadings.indexOf("Things may take more effort right now")).toBeGreaterThan(visibleHeadings.findIndex(text => /^Sky$/i.test(text)));
+      expect(visibleHeadings.indexOf("What may take more effort")).toBeGreaterThan(visibleHeadings.findIndex(text => /^Sky$/i.test(text)));
       const debilityType = await debilityHeading.evaluate(el => {
         const style = getComputedStyle(el);
         const probe = document.createElement("h3");

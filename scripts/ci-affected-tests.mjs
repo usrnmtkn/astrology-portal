@@ -70,6 +70,58 @@ const presentationChecks = {
   hour: ['test-calendar-hour-copy','test-calendar-subscriptions']
 };
 
+// SkyOpeningView loads this card lazily. Placement articles, Studio and other
+// App routes do not render it. Preserve the landing page, loading, recovery,
+// date navigation, accessibility and layout checks plus actual module consumers.
+// The dedicated sky-debility-summary workflow also runs every placement set,
+// Studio's composition and draft journeys, and the deployed reader.
+const dignityJourneys = [
+  'sky-daily-summary','sky-dignity-visibility','sky-summary-paragraphs','sky-summary-supplied-copy',
+  'sky-summary-studio','sky-summary-cold-hydration','sky-compiled-guest-readiness',
+  'sky-early-loading','sky-loading-layout','sky-source-recovery','sky-live-clock',
+  'sky-anonymous-startup','sky-direct-preparation-navigation','dated-sky-route-recovery',
+  'sky-placement-date-labels','design-handoff-pages','handoff-v4-states','mobile-parity',
+  'body-paragraph-type','visual-regression-baseline'
+].map(name=>'tests/visual/'+name+'.spec.ts');
+
+const dignityFiles = new Set([
+  'apps/web/src/content/skyDebilityCopy.ts',
+  'apps/web/src/features/sky/SkyDebilityCard.tsx',
+  'apps/web/src/styles/sky-debility.css'
+]);
+const cmsKeysFile = 'apps/web/src/content/cmsSurfaceOverrides.ts';
+
+// Compare the entire shared key module except for this one arrow function
+// and its two former Sky-only imports. No other key or import can change.
+export function onlySkyDignityKeys(before,after) {
+  function rest(source) {
+    if(typeof source!=='string')return;
+    const ast=ts.createSourceFile(cmsKeysFile,source,ts.ScriptTarget.Latest,true);
+    if(ast.parseDiagnostics.length)return;
+    const omit=[];
+    for(const statement of ast.statements) {
+      if(ts.isImportDeclaration(statement)&&[
+        'import { skyDebilityFields } from "./skyDebilityCatalog";',
+        'import { skyDebilityInterpretationKey } from "./skyDebilityInterpretation";'
+      ].includes(statement.getText(ast)))omit.push(statement);
+      if(!ts.isVariableStatement(statement))continue;
+      for(const declaration of statement.declarationList.declarations) {
+        if(declaration.name.getText(ast)!=='cmsSurfaceKeys'||!declaration.initializer)continue;
+        const keys=ts.isAsExpression(declaration.initializer)?declaration.initializer.expression:declaration.initializer;
+        if(!ts.isObjectLiteralExpression(keys))continue;
+        for(const member of keys.properties) {
+          if(ts.isPropertyAssignment(member)&&member.name.getText(ast)==='skyDebility'&&ts.isArrowFunction(member.initializer))omit.push(member.initializer);
+        }
+      }
+    }
+    if(omit.filter(ts.isArrowFunction).length!==1)return;
+    for(const node of omit.reverse())source=source.slice(0,node.getFullStart())+source.slice(node.end);
+    return source.trimStart();
+  }
+  const previous=rest(before);
+  return previous!==undefined&&before!==after&&previous===rest(after);
+}
+
 const calendarBrowserFamily = /^tests\/visual\/(?:calendar-|dated-lunation-|lunation-)/u;
 // Browser journeys load UI through routes rather than importing its components.
 // Include every source in that surface, including children passed by App.tsx.
@@ -319,6 +371,20 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       continue;
     }
     const changed=new Set([file]);
+    if((dignityFiles.has(file)||file===cmsKeysFile)&&existsSync(path.join(root,file))&&
+        (file!==cmsKeysFile||onlySkyDignityKeys((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8')))) {
+      const contracts=commands.filter(command=>command==='npm run test:reader-copy-boundary'||command.includes('scripts/test-content-studio-crud-contract.mjs'));
+      if(contracts.length!==2||!dignityJourneys.every(spec=>runnableSpecs.has(spec))) {
+        all=true;reasons.push('missing Sky dignity contract: '+file);continue;
+      }
+      for(const contract of contracts)api.add(contract);
+      for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
+      for(const spec of dignityJourneys)selected.add(spec);
+      for(const spec of runnableSpecs)if(graph.reachesCard([spec],changed))selected.add(spec);
+      build=true;
+      reasons.push('Sky dignity reader: '+file);
+      continue;
+    }
     const features=calendarPresentation(root,base,file,readBase);
     if(features) {
       // A local copy or CSS token cannot execute a different route. Keep actual

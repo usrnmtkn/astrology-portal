@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
-import {fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
+import {onlySkyDignityKeys,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
@@ -303,6 +303,33 @@ assert(!friendsUi.reasons.some(reason=>reason.startsWith('shared or unclassified
 const friendsStyle=planFor(['apps/web/src/styles/friends-detail.css']);
 assert.equal(friendsStyle.apiCommands.length,0);assert(friendsStyle.browserSpecs.includes('tests/visual/friends-pair-forecast.spec.ts'));
 assert(!friendsStyle.browserSpecs.includes('tests/visual/sky-live-clock.spec.ts'));
+// The shared key list is eligible only when all other surfaces are identical.
+const keysFile='apps/web/src/content/cmsSurfaceOverrides.ts';
+const keys=readFileSync(keysFile,'utf8');
+const differentKey=keys.replace('cms/sky-debility/dignityDefinition','cms/sky-debility/alternate');
+assert(onlySkyDignityKeys(differentKey,keys));
+assert(onlySkyDignityKeys('import { skyDebilityFields } from "./skyDebilityCatalog";\n'+differentKey,keys));
+assert(!onlySkyDignityKeys(undefined,keys));
+assert(!onlySkyDignityKeys(keys,keys));
+assert(!onlySkyDignityKeys(differentKey,keys.replace('cms/sky-retrograde-summary','cms/unrelated')));
+assert(!onlySkyDignityKeys(differentKey,keys+'\nexport const other = true;'));
+assert(!onlySkyDignityKeys(differentKey,keys+'{'));
+const dignityPaths=['apps/web/src/content/skyDebilityCopy.ts','apps/web/src/features/sky/SkyDebilityCard.tsx','apps/web/src/styles/sky-debility.css',keysFile];
+const dignityPlan=createAffectedPlan({files:dignityPaths,head,base:head},()=>differentKey);
+assert.equal(dignityPlan.reasons.filter(reason=>reason.startsWith('Sky dignity reader:')).length,4);
+for(const spec of ['sky-daily-summary','sky-dignity-visibility','sky-summary-studio','sky-anonymous-startup','sky-source-recovery','sky-live-clock','design-handoff-pages','handoff-v4-states','mobile-parity','generic-sky-key-dates','you-transit-card-flow'])
+  assert(dignityPlan.browserSpecs.includes('tests/visual/'+spec+'.spec.ts'),spec);
+assert(dignityPlan.browserJobs.includes('visual-smoke'));
+for(const name of ['test:reader-copy-boundary','test-content-studio-crud-contract','test-calendar-planetary-studio'])
+  assert(dignityPlan.apiCommands.some(command=>command.includes(name)),name);
+assert(!dignityPlan.browserSpecs.includes('tests/visual/friends-feed-exact.spec.ts'));
+const sharedKeysPlan=createAffectedPlan({files:[keysFile],head,base:head},()=>differentKey.replace('cms/sky-retrograde-summary','cms/unrelated'));
+assert.deepEqual(sharedKeysPlan.browserSpecs,fullBrowserPlan.browserSpecs);
+assert.deepEqual(sharedKeysPlan.apiCommands,fullBrowserPlan.apiCommands);
+const dignityAndCalculation=planFor([...dignityPaths.slice(0,3),'apps/web/src/services/planetSignDignity.mjs']);
+assert.deepEqual(dignityAndCalculation.browserSpecs,fullBrowserPlan.browserSpecs);
+assert.deepEqual(dignityAndCalculation.apiCommands,fullBrowserPlan.apiCommands);
+
 const skyUi=planFor(['apps/web/src/features/sky/SkyDatePicker.tsx']);
 assert(skyUi.browserSpecs.includes('tests/visual/sky-live-clock.spec.ts'));
 assert(!skyUi.browserSpecs.includes('tests/visual/horoscope-model-choice.spec.ts'));
