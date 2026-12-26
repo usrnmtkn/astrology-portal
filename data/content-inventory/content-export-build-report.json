@@ -2,7 +2,7 @@
   "schemaVersion": "content-export-report-v1",
   "result": "PASS",
   "generatedOn": "2026-08-10",
-  "sourceCommit": "1ad41eedc421ad97ac78c313d90bc7d6c1f74022",
+  "sourceCommit": "87ab6fd476bb89ef071f261ab41b04615dca00d1",
   "contentFingerprint": "b89fd21aab3b930d82d24b8429d4bd1484c737333a205eec8393c482577e2531",
   "approvedProductionRecords": 10956,
   "exportedRecords": 10956,
