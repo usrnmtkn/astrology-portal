@@ -3,8 +3,8 @@
   "status": "index-only. No content moved, rewritten, or approved.",
   "deterministic": "This payload contains no timestamps. Identical inputs produce a byte-identical file.",
   "totals": {
-    "canonicalObjects": 15738,
-    "sourceRecordsIndexed": 26665,
+    "canonicalObjects": 15740,
+    "sourceRecordsIndexed": 26667,
     "objectsFoundInMoreThanOneStore": 2050,
     "unresolved": 0,
     "skipped": 55,
@@ -14,7 +14,7 @@
     "ll-matrix-v13": 1014,
     "v13-locked": 301,
     "phrasebank": 7064,
-    "astro-knowledge/data": 3416,
+    "astro-knowledge/data": 3418,
     "authored-placements": 314,
     "daily-glance-config": 31,
     "matrix-v9": 3430,
@@ -29,7 +29,7 @@
     "machine-proposal": 725,
     "owner-approved-prose": 10406,
     "unverified": 7748,
-    "factual-evidence": 7786
+    "factual-evidence": 7788
   },
   "byKind": {
     "aspect-generic": {
@@ -108,10 +108,10 @@
       }
     },
     "document": {
-      "objects": 601,
-      "records": 601,
+      "objects": 603,
+      "records": 603,
       "stores": {
-        "astro-knowledge/data": 601
+        "astro-knowledge/data": 603
       }
     },
     "phrasebank-entry": {
@@ -104591,6 +104591,48 @@
           "surfacePermission": [
             "doctrine-only"
           ]
+        }
+      ]
+    },
+    {
+      "id": "doc/skyscript_aspects_and_chart_shapes",
+      "kind": "document",
+      "sources": [
+        {
+          "store": "astro-knowledge/data",
+          "nativeKey": "skyscript-aspects-and-chart-shapes",
+          "rowKey": "skyscript-aspects-and-chart-shapes",
+          "status": "DRAFT",
+          "authorityClass": "factual-evidence",
+          "surfacePermission": [
+            "doctrine-only"
+          ],
+          "locator": {
+            "document": true
+          },
+          "path": "packages/astro-knowledge/data/frameworks/skyscript-aspects-and-chart-shapes.json",
+          "sourceSha256": "1363665a0dbc13076cd54fa140145323ff4ab26c662273b721b8532e1ba81f39"
+        }
+      ]
+    },
+    {
+      "id": "doc/skyscript_sun_aspects",
+      "kind": "document",
+      "sources": [
+        {
+          "store": "astro-knowledge/data",
+          "nativeKey": "skyscript-sun-aspects",
+          "rowKey": "skyscript-sun-aspects",
+          "status": "DRAFT",
+          "authorityClass": "factual-evidence",
+          "surfacePermission": [
+            "doctrine-only"
+          ],
+          "locator": {
+            "document": true
+          },
+          "path": "packages/astro-knowledge/data/frameworks/skyscript-sun-aspects.json",
+          "sourceSha256": "c2c1058931fb80434568888d8b53bf63aa5d03003c6e011d91bc4bd0bcc12cb3"
         }
       ]
     },
@@ -543925,7 +543967,7 @@
     }
   ],
   "integrity": {
-    "contentSha256": "3c6a7af45d96f07ac27f1e67f9bb4a88c46fc51442bee8ca23262816a12a07e3",
-    "distinctSourceFiles": 3457
+    "contentSha256": "b5d5e4312a021ab9b34acab92ff071e870417871d59958eb71b91da2b8893126",
+    "distinctSourceFiles": 3459
   }
 }

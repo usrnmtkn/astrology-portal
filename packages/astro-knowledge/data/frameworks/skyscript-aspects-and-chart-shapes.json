@@ -1,0 +1,146 @@
+{
+  "id": "skyscript-aspects-and-chart-shapes",
+  "kind": "framework",
+  "title": "An Introduction to Aspects and Chart Shaping in Natal Astrology",
+  "role": "meaning-only",
+  "category": "natal-chart",
+  "sections": [
+    {
+      "id": "source",
+      "heading": "Nicholas Campion · Skyscript",
+      "body": "https://www.skyscript.co.uk/aspects2.html",
+      "items": [
+        {
+          "label": "Reviewed",
+          "body": "2026-12-26"
+        },
+        {
+          "label": "Use",
+          "body": "Supplementary natal meaning only. Defer to calculated chart facts, governed interpretations and owner corrections. Exclude external wording, examples and voice from drafting. No reader text or publication approval."
+        }
+      ]
+    },
+    {
+      "id": "aspects",
+      "heading": "Aspect technique",
+      "body": "Use Campion’s table and discussions of motion, isolation and sign boundaries as context. The app supplies aspect membership, permitted orbs and timing.",
+      "items": [
+        {
+          "label": "Orb",
+          "body": "Distance from exactness. Compare precision within the adopted convention."
+        },
+        {
+          "label": "Applying and separating",
+          "body": "Check whether the separation from exactness is decreasing or increasing. Static orb size alone cannot decide this."
+        },
+        {
+          "label": "Unaspected planets",
+          "body": "Identify which aspects and bodies were checked. Consider uneven expression only after confirming isolation."
+        },
+        {
+          "label": "Out-of-sign aspects",
+          "body": "An accepted angle may cross the usual sign relationship. Verify actual signs before assigning a common element or modality."
+        }
+      ]
+    },
+    {
+      "id": "aspect-patterns",
+      "heading": "Aspect patterns",
+      "body": "Use the complete configuration. The labels below correspond to the project’s pattern identifiers. Verify all edges, including the oppositions.",
+      "items": [
+        {
+          "label": "t_square",
+          "body": "T-Square · Two opposing planets each square the same apex. Check a close supporting trine or sextile and the area opposite the apex. The empty leg is a derived position."
+        },
+        {
+          "label": "grand_square",
+          "body": "Grand Cross or Grand Square · Four squares and two oppositions. Follow the interplay of both axes without assigning a single apex."
+        },
+        {
+          "label": "grand_trine",
+          "body": "Grand Trine · Three mutual trines. Identify what comes easily and what might go undeveloped."
+        },
+        {
+          "label": "kite",
+          "body": "Kite · A fourth planet opposes one Grand Trine member and sextiles the other two. The opposition directs the available support."
+        },
+        {
+          "label": "mystic_rectangle",
+          "body": "Mystic Rectangle · Two oppositions linked by two trines and two sextiles. Identify how the links help each side respond to the other."
+        },
+        {
+          "label": "yod",
+          "body": "Yod · Campion describes four planets including an opposition. Use the TLDR Astro convention below for identification."
+        }
+      ]
+    },
+    {
+      "id": "synthesis",
+      "heading": "Pattern context",
+      "body": "For a T-Square or Grand Cross, check whether the signs share a modality. Cardinal suggests initiating, fixed sustaining or resisting, mutable adapting or evading. For a Grand Trine, verify any shared element before exploring fire as initiative, earth as practice, air as exchange or water as sensitivity."
+    },
+    {
+      "id": "project-geometry",
+      "heading": "TLDR Astro conventions",
+      "body": "Source for the app rules is packages/astro-knowledge/engine/aspect-patterns/index.js. Retain calculated roles, confidence and out-of-sign warnings. Count nested configurations once in synthesis. A transit activation needs separate dated evidence.",
+      "items": [
+        {
+          "label": "Yod",
+          "body": "Three planets. Two planets form a sextile and each makes a quincunx to the same apex. The point opposite the apex is derived. A fourth planet is optional and does not define the Yod."
+        },
+        {
+          "label": "Grand Cross",
+          "body": "Use grand_square internally. Preserve its component T-Squares and the Grand Trine underlying a Kite as structural relationships."
+        }
+      ]
+    },
+    {
+      "id": "chart-shapes",
+      "heading": "Whole-chart shapes",
+      "body": "Assess planetary distribution around the entire circle. Check occupancy across 0° Aries. Campion’s six headings follow. Angular spans are approximate descriptions, never a new detector policy.",
+      "items": [
+        {
+          "label": "See-Saw",
+          "body": "Two separated groups facing each other. Compare the competing priorities."
+        },
+        {
+          "label": "Splay",
+          "body": "Several tight clusters. Identify distinct concentrations of interest."
+        },
+        {
+          "label": "Locomotive",
+          "body": "About 240° occupied with an open third. Examine the gap."
+        },
+        {
+          "label": "Bucket",
+          "body": "One isolated planet across from the main half-chart group. Consider its role as the handle."
+        },
+        {
+          "label": "Bundle",
+          "body": "Roughly 120° contains the planets. Look for concentrated interests."
+        },
+        {
+          "label": "Splash",
+          "body": "Planets dispersed around the wheel. Explore breadth and competing interests."
+        }
+      ]
+    },
+    {
+      "id": "jones-comparison",
+      "heading": "Separate comparison with the Jones classification",
+      "body": "https://www.astro.com/astrology/in_jonespatterns_e.htm",
+      "items": [
+        {
+          "label": "Scope",
+          "body": "Astrodienst, Chart Patterns according to Marc Edmund Jones. Use the ten planets from Sun through Pluto. Exclude angles, nodes and other points."
+        },
+        {
+          "label": "Bowl",
+          "body": "Planets occupy approximately one half of the wheel without a lone handle across the gap. This seventh shape is absent from Campion’s list."
+        }
+      ]
+    }
+  ],
+  "voiceNeutral": true,
+  "status": "DRAFT"
+}
