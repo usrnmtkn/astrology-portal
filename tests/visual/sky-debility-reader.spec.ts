@@ -120,8 +120,9 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`di
   await expect(card.getByRole('list', {name: 'In detriment'}).getByRole('link').locator('strong')).toHaveText(['Venus in Scorpio']);
   await expect(card.getByRole('list', {name: 'In fall'}).getByRole('link').locator('strong')).toHaveText(['Mars in Cancer', 'Saturn Rx in Aries']);
   await expect(card.getByRole('link')).toHaveCount(3);
-  await expect(card.getByRole('link', { name: 'Venus in Scorpio', exact: true })).toHaveAccessibleDescription('Relationships');
-  await expect(card.getByRole('link', { name: 'Saturn Rx in Aries', exact: true })).toHaveAccessibleDescription('Responsibility');
+  await expect(card.getByRole('link', { name: 'Venus in Scorpio', exact: true })).toHaveAccessibleDescription('Love, beauty, money & values');
+  await expect(card.getByRole('link', { name: 'Mars in Cancer', exact: true })).toHaveAccessibleDescription('Desire, action & conflict');
+  await expect(card.getByRole('link', { name: 'Saturn Rx in Aries', exact: true })).toHaveAccessibleDescription('Time, limits & commitments');
   expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await card.screenshot({ path: `test-results/dignity-lists-${width}-${theme}.png` });
   await card.getByRole("link", { name: "Saturn Rx in Aries", exact: true }).click();
