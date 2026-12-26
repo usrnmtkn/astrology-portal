@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {appendFileSync, existsSync, readFileSync, readdirSync} from 'node:fs';
+import {appendFileSync, existsSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
@@ -84,8 +84,41 @@ const dignityJourneys = [
   'body-paragraph-type','visual-regression-baseline'
 ].map(name=>'tests/visual/'+name+'.spec.ts');
 
+const topicSource = 'apps/web/src/content/skyDebilityCopy.ts';
+const topicJourneys = ['handoff-v4-states','sky-dignity-visibility']
+  .map(name=>'tests/visual/'+name+'.spec.ts');
+
+// Only the seven label literals can differ. Keep keys, order, declarations,
+// imports, condition copy and the publication resolver byte-for-byte intact.
+export function onlySkyTopicLabels(before,after) {
+  function outsideLabels(source) {
+    if(typeof source!=='string')return;
+    const ast=ts.createSourceFile(topicSource,source,ts.ScriptTarget.Latest,true);
+    if(ast.parseDiagnostics.length)return;
+    const declarations=ast.statements.filter(ts.isVariableStatement)
+      .flatMap(statement=>[...statement.declarationList.declarations])
+      .filter(declaration=>declaration.name.getText(ast)==='skyPlanetTopics');
+    if(declarations.length!==1)return;
+    const record=declarations[0].initializer;
+    const planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'];
+    if(!record||!ts.isObjectLiteralExpression(record)||record.properties.length!==planets.length)return;
+    const parts=[];
+    let end=0;
+    for(const [index,property] of record.properties.entries()) {
+      if(!ts.isPropertyAssignment(property)||property.name.getText(ast)!==planets[index])return;
+      const value=property.initializer;
+      if(!ts.isStringLiteral(value)||!value.text.trim())return;
+      parts.push(source.slice(end,value.getStart(ast)));
+      end=value.end;
+    }
+    return JSON.stringify([...parts,source.slice(end)]);
+  }
+  const previous=outsideLabels(before);
+  return previous!==undefined&&before!==after&&previous===outsideLabels(after);
+}
+
 const dignityFiles = new Set([
-  'apps/web/src/content/skyDebilityCopy.ts',
+  topicSource,
   'apps/web/src/features/sky/SkyDebilityCard.tsx',
   'apps/web/src/styles/sky-debility.css'
 ]);
@@ -374,15 +407,18 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
     if((dignityFiles.has(file)||file===cmsKeysFile)&&existsSync(path.join(root,file))&&
         (file!==cmsKeysFile||onlySkyDignityKeys((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8')))) {
       const contracts=commands.filter(command=>command==='npm run test:reader-copy-boundary'||command.includes('scripts/test-content-studio-crud-contract.mjs'));
-      if(contracts.length!==2||!dignityJourneys.every(spec=>runnableSpecs.has(spec))) {
+      const labelsOnly=file===topicSource&&lstatSync(path.join(root,file)).isFile()&&
+        onlySkyTopicLabels((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8'));
+      const journeys=labelsOnly?topicJourneys:dignityJourneys;
+      if(contracts.length!==2||!journeys.every(spec=>runnableSpecs.has(spec))) {
         all=true;reasons.push('missing Sky dignity contract: '+file);continue;
       }
       for(const contract of contracts)api.add(contract);
       for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
-      for(const spec of dignityJourneys)selected.add(spec);
+      for(const spec of journeys)selected.add(spec);
       for(const spec of runnableSpecs)if(graph.reachesCard([spec],changed))selected.add(spec);
       build=true;
-      reasons.push('Sky dignity reader: '+file);
+      reasons.push((labelsOnly?'Sky topic labels: ':'Sky dignity reader: ')+file);
       continue;
     }
     const features=calendarPresentation(root,base,file,readBase);
