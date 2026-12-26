@@ -10,13 +10,13 @@ export { skyDebilitySlots } from "./skyDebilityAssembly.js";
 // Planet topics are the same in every sign. Combination readings and the
 // earlier phrase bank remain available to Studio only.
 export const skyPlanetTopics: Record<string, string> = {
-  Sun: "Confidence",
-  Moon: "Emotional needs",
-  Mercury: "Communication",
-  Venus: "Relationships",
-  Mars: "Taking action",
-  Jupiter: "Personal growth",
-  Saturn: "Responsibility"
+  Sun: "Identity, vitality & purpose",
+  Moon: "Feelings, care & belonging",
+  Mercury: "Thinking & communication",
+  Venus: "Love, beauty, money & values",
+  Mars: "Desire, action & conflict",
+  Jupiter: "Growth, belief & opportunity",
+  Saturn: "Time, limits & commitments"
 };
 
 export const skyDignitySummary = {
