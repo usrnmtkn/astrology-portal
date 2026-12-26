@@ -1,4 +1,10 @@
 /** Complete directional passages are indivisible. This module never writes prose. */
+// Check the selected template before name substitution. Display names must
+// never make an otherwise eligible interpretation disappear.
+export function requiresRomanticContext(template) {
+  return /\b(?:romance|romantic|dating|sexual|sexually|sexy|chemistry|attraction|attracted|desired|desire(?!\s+to\b)|share a bed)\b/iu.test(template);
+}
+
 export function relationshipTemplatePair(row) {
   const read = (publicField, storedField) => {
     const publicValue = row?.[publicField];

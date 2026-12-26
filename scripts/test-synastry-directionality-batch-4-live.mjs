@@ -20,11 +20,11 @@ const renderers = [
   createTransitSynastryRenderer(lib, templates, { hookRows: bundled.hookRows, vocabularyRows: source.vocabularyRows })
 ];
 const synastry = source.hookRows.filter(r => r.contentKey.startsWith('fallback-hook/synastry-pair/'));
-assert.equal(synastry.length, 483);
-assert.equal(new Set(synastry.map(r => r.contentKey)).size, 483);
+assert.equal(synastry.length, 484);
+assert.equal(new Set(synastry.map(r => r.contentKey)).size, 484);
 const counts = {};
 for (const row of synastry) { const action = classifySynastryDirectionality(row.contentKey).action; counts[action] = (counts[action] ?? 0) + 1; }
-assert.deepEqual(counts, { AUTHOR_REVERSE: 397, RECIPROCAL_NO_REVERSE: 76, NEEDS_DIRECTION_REVIEW: 10 });
+assert.deepEqual(counts, { AUTHOR_REVERSE: 398, RECIPROCAL_NO_REVERSE: 76, NEEDS_DIRECTION_REVIEW: 10 });
 assert.equal(release.rows.length, 24);
 assert.deepEqual(releaseSynastryDirections(source.hookRows, release), source.hookRows);
 for (const patch of release.rows) {
@@ -52,6 +52,52 @@ for (const patch of release.rows) {
     }
   }
 }
+// Cover the complete synastry library, including grouped fallback aspects.
+// These are the only entries that currently need an explicitly romantic context.
+const romanticRows = new Set([
+  'venus/mars/conjunction', 'venus/mars/hard', 'venus/mars/soft', 'venus/saturn/conjunction',
+  'mars/mars/hard', 'venus/pluto/hard', 'moon/lilith/conjunction', 'moon/lilith/soft',
+  'neptune/lilith/conjunction', 'uranus/neptune/soft'
+]);
+const contacts = new Map();
+for (const row of synastry) {
+  const [, , first, second, group] = row.contentKey.split('/');
+  const aspects = group === 'hard' ? ['square', 'opposition'] : group === 'soft' ? ['trine', 'sextile'] : [group];
+  for (const aspect of aspects) for (const [planetA, planetB] of [[first, second], [second, first]]) {
+    contacts.set([planetA, planetB, aspect].join('/'), { planetA, planetB, aspect, otherName: 'Sofia' });
+  }
+}
+assert.equal(contacts.size, 1540);
+const withheld = new Set();
+for (const facts of contacts.values()) {
+  const reference = renderSynastryAspect({ ...facts, relationshipType: 'partner', romanticAllowed: true });
+  const key = reference.contentKey.slice('fallback-hook/synastry-pair/'.length);
+  const restricted = romanticRows.has(key);
+  if (restricted) withheld.add(key);
+  for (const renderer of renderers) {
+    const render = options => renderer.renderSynastryAspect({ ...facts, ...options });
+    assert.equal(render({ relationshipType: 'partner', romanticAllowed: true }).body, reference.body);
+    if (restricted) {
+      for (const context of [{ relationshipType: 'friend', romanticAllowed: false }, { relationshipType: 'family' }, { romanticAllowed: false }]) {
+        assert.throws(() => render(context), /does not permit romantic copy/, key);
+      }
+    } else {
+      assert.equal(render({ relationshipType: 'friend', romanticAllowed: false }).body, reference.body);
+    }
+  }
+}
+assert.deepEqual(withheld, romanticRows);
+for (const renderer of renderers) {
+  const square = { planetA: 'venus', planetB: 'mars', aspect: 'square', otherName: 'Romance', relationshipType: 'friend', romanticAllowed: false };
+  const forward = renderer.renderSynastryAspect(square);
+  assert.equal(forward.contentKey, 'fallback-hook/synastry-pair/venus/mars/square');
+  assert.match(forward.body, /^You and Romance can feel connected to each other and still get on each other’s nerves\. When you disagree, Romance may keep pressing a point/u);
+  const reverse = renderer.renderSynastryAspect({ ...square, planetA: 'mars', planetB: 'venus' });
+  assert.match(reverse.body, /When you disagree, you may keep pressing a point long after Romance has understood what you want\./u);
+  for (const { body } of [forward, reverse]) assert.match(body, /you could find yourselves having the same argument all over again\.$/u);
+}
+console.log('PASS: 1,540 directed synastry contacts, all three runtimes, including exact square and grouped opposition.');
+
 // The release guard must refuse unapproved changes even on an idempotent rerun.
 for (const field of ['body_you', 'body_they']) {
   const changed = structuredClone(source.hookRows);

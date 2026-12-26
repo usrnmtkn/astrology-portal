@@ -5,8 +5,10 @@ import { FriendProfileForecast } from "./FriendProfileForecast";
 import type { KeyboardEvent } from "react";
 
 import { signGlyph } from "../../components/charts/chartAssets";
-import { zodiacElementForSign } from "../../services/chartMath";
+import { zodiacElementForSign, zodiacSigns } from "../../services/chartMath";
 import { compatibilityCardParagraphs } from "./compatibilityCardCopy";
+
+const signNames = new Set(zodiacSigns.map(sign => sign.toLowerCase()));
 
 export type CompatibilityPlanetCard = {
   id: string;
@@ -87,7 +89,8 @@ export function CompatibilityTab({
             const friendElement = zodiacElementForSign(card.friendSign);
             const elementLabel = sameSign ? card.youSign : yourElement === friendElement ? `${yourElement} signs` : `${yourElement} meets ${friendElement.toLowerCase()}`;
             const tag = `${card.planet} · ${elementLabel}`;
-            const headline = card.headline && card.headline.toLowerCase() !== tag.toLowerCase() ? card.headline : "";
+            const title = card.headline?.trim() ?? "";
+            const headline = signNames.has(title.toLowerCase()) || title.toLowerCase() === tag.toLowerCase() ? "" : title;
             const fullParagraphs = compatibilityCardParagraphs(card);
             const opensDetail = fullParagraphs.length > 0 && Boolean(onOpenCard);
             const openDetail = () => {

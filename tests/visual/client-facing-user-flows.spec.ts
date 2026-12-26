@@ -1270,7 +1270,8 @@ async function expectRelationshipWheelGeometry(page: Page, label: string) {
   expect(geometry.outer.max, `${label} outer glyphs stay inside the zodiac band`).toBeLessThan(geometry.signInnerRadius);
   expect(geometry.scaledGlyphs, `${label} never shrinks crowded glyphs`).toBe(0);
   expect(geometry.inner.min, `${label} inner glyphs stay outside the aspect well`).toBeGreaterThanOrEqual(108);
-  expect(geometry.inner.max, `${label} inner glyphs stay inside the planet band`).toBeLessThan(190);
+  expect(geometry.inner.max, `${label} inner glyphs clear the inner house ring`).toBeLessThan(Math.min(...geometry.houses.radii[1]));
+  expect(Math.max(...geometry.houses.radii[1]), `${label} houses sit next to their own planets`).toBeLessThan(Math.min(...geometry.houses.radii[0]));
   expect(geometry.outer.min, `${label} outer glyphs clear the outer house ring`).toBeGreaterThan(Math.max(...geometry.houses.radii[0]));
   for (const radii of geometry.houses.radii.filter(ring => ring.length)) {
     expect(radii, `${label} has twelve numbers in each house ring`).toHaveLength(12);
@@ -2074,8 +2075,8 @@ test.describe("client-facing user flow case studies", () => {
       "Nikki synastry wheel"
     );
     await expect(synastryWheel.locator('.wheel-surfaces > circle')).toHaveCount(5);
-    await expect(synastryWheel.locator('.wheel-surface--inner-planets')).toHaveAttribute('r', '190');
-    await expect(synastryWheel.locator('.wheel-surface--houses')).toHaveAttribute('r', '132');
+    await expect(synastryWheel.locator('.wheel-surface--inner-planets')).toHaveAttribute('r', '128');
+    await expect(synastryWheel.locator('.wheel-surface--houses')).toHaveAttribute('r', '168');
     await expectRelationshipWheelGeometry(page, "Nikki synastry chart wheel");
 
     await selectFriendDetailTab(page, "Composite");
@@ -5876,46 +5877,37 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
         const first = inverse ? "Mars" : "Venus";
         const second = inverse ? "Venus" : "Mars";
         const title = `Your ${first} square Sofia's ${second}`;
-        const row = fallbackSourceRowsV3.hookRows.find(r => r.contentKey === "fallback-hook/synastry-pair/venus/mars/hard")!;
+        const row = fallbackSourceRowsV3.hookRows.find(r => r.contentKey === "fallback-hook/synastry-pair/venus/mars/square")!;
         const copy = String(inverse ? row.body_they : row.body_you)
           .replaceAll(inverse ? "{{holder1}}" : "{{holder2}}", "Sofia");
+        expect(copy).toContain("You and Sofia can feel connected to each other");
+        expect(copy).toMatch(/having the same argument all over again\.$/u);
+        expect(copy).not.toMatch(/attracted|attraction|intimate/iu);
         await expectClientRouteLoads(page, "/#friends?tab=charts&chart=friend-batch4&view=compatibility");
         await expect(page.getByRole("heading", { name: "Planet by planet", exact: true })).toBeVisible();
         await expect(page.locator(".compatibility-dynamic-row")).toHaveCount(0);
         const compatibility = page.locator(".friend-compatibility-stage");
-        if (relationshipType !== "family") {
-          await expect(compatibility.getByRole("heading", { name: title, exact: true })).toBeVisible();
-          await expect(compatibility).toContainText(copy);
-          const dynamics = page.getByRole("region", { name: "Compatibility dynamics", exact: true });
-          for (const paragraph of await dynamics.locator("p").all()) {
-            await expect(paragraph).not.toBeEmpty();
-          }
-          const headingStyle = (element: Element) => {
-            const style = getComputedStyle(element);
-            return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing,
-              style.marginTop, style.marginBottom, style.textTransform, style.textAlign];
-          };
-          expect(await dynamics.getByRole("heading", { name: "Challenges", level: 2, exact: true }).evaluate(headingStyle))
-            .toEqual(await page.getByRole("heading", { name: "Planet by planet", level: 2, exact: true }).evaluate(headingStyle));
-          await dynamics.screenshot({ path: `test-results/venus-mars-compatibility-${width}-${theme}-${inverse}-${relationshipType}.png` });
-        } else {
-          await expect(compatibility).not.toContainText(copy);
+        await expect(compatibility.getByRole("heading", { name: title, exact: true })).toBeVisible();
+        await expect(compatibility).toContainText(copy);
+        const dynamics = page.getByRole("region", { name: "Compatibility dynamics", exact: true });
+        for (const paragraph of await dynamics.locator("p").all()) {
+          await expect(paragraph).not.toBeEmpty();
         }
+        const headingStyle = (element: Element) => {
+          const style = getComputedStyle(element);
+          return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing,
+            style.marginTop, style.marginBottom, style.textTransform, style.textAlign];
+        };
+        expect(await dynamics.getByRole("heading", { name: "Challenges", level: 2, exact: true }).evaluate(headingStyle))
+          .toEqual(await page.getByRole("heading", { name: "Planet by planet", level: 2, exact: true }).evaluate(headingStyle));
+        await dynamics.screenshot({ path: `test-results/venus-mars-compatibility-${width}-${theme}-${inverse}-${relationshipType}.png` });
+
         await page.reload();
         await expect(page.getByRole("heading", { name: "Planet by planet", exact: true })).toBeVisible();
-        if (relationshipType !== "family") {
-          await expect(compatibility.getByRole("heading", { name: title, exact: true })).toBeVisible();
-          await expect(compatibility).toContainText(copy);
-        }
+        await expect(compatibility.getByRole("heading", { name: title, exact: true })).toBeVisible();
+        await expect(compatibility).toContainText(copy);
         await selectFriendDetailTab(page, "Synastry");
         const synastry = page.getByRole("button", { name: `Open full entry for ${title}`, exact: true });
-        if (relationshipType === "family") {
-          // The current Synastry design retains calculated contact facts when
-          // interpretation copy is unavailable. Family must exclude the prose.
-          await expect(synastry.locator(".reading-story-card__preview")).toHaveCount(0);
-          await expect(page.locator(".friend-synastry-stage")).not.toContainText(copy);
-          return;
-        }
         await expect(synastry).toContainText(copy);
         await synastry.scrollIntoViewIfNeeded();
         await page.screenshot({ path: `test-results/venus-mars-square-${width}-${theme}-${inverse}-${relationshipType}.png` });

@@ -1518,6 +1518,9 @@ function mercuryReturnCopy(row, field2, window, SourceGapError2) {
 }
 
 // resolver/relationshipTemplate.mjs
+function requiresRomanticContext(template) {
+  return /\b(?:romance|romantic|dating|sexual|sexually|sexy|chemistry|attraction|attracted|desired|desire(?!\s+to\b)|share a bed)\b/iu.test(template);
+}
 function relationshipTemplatePair(row) {
   const read = (publicField, storedField) => {
     const publicValue = row?.[publicField];
@@ -2796,7 +2799,7 @@ ${passHook}`;
         otherName
       })[k] ?? "");
       const body = pairSentences;
-      if (romanticAllowed === false && /\b(?:romance|romantic|dating|sexual|sexy|chemistry|attraction|attracted)\b/iu.test(body)) {
+      if ((romanticAllowed === false || relationshipType != null && !romanticAllowed) && requiresRomanticContext(pairVoice ?? "")) {
         throw new SourceGapError(`SOURCE_GAP: synastry relationship context ${relationshipType ?? "unspecified"} does not permit romantic copy`);
       }
       if (!selectionTier) {
@@ -6687,7 +6690,7 @@ function skyV4FieldValue(source, path) {
 }
 
 // resolver/index.browser.ts
-var PACKAGE_VERSION = "v3-2026-12-19-calendar-voc";
+var PACKAGE_VERSION = "v3-2026-12-26-synastry";
 function stablePackageValue(value) {
   if (Array.isArray(value)) {
     return value.map(stablePackageValue);
