@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
-import {onlySkyDignityKeys,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
+import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
@@ -315,6 +315,34 @@ assert(!onlySkyDignityKeys(differentKey,keys.replace('cms/sky-retrograde-summary
 assert(!onlySkyDignityKeys(differentKey,keys+'\nexport const other = true;'));
 assert(!onlySkyDignityKeys(differentKey,keys+'{'));
 const dignityPaths=['apps/web/src/content/skyDebilityCopy.ts','apps/web/src/features/sky/SkyDebilityCard.tsx','apps/web/src/styles/sky-debility.css',keysFile];
+const topicFile=dignityPaths[0];
+const topics=readFileSync(topicFile,'utf8');
+const priorTopics=topics.replace(/(\n  Venus: )"[^"]+"/u,'$1"Earlier topic"');
+assert(onlySkyTopicLabels(priorTopics,topics));
+assert(!onlySkyTopicLabels(undefined,topics));
+assert(!onlySkyTopicLabels(topics,topics));
+for(const other of [
+  topics.replace('Venus:','Other:'), topics.replace('Venus:','Sun:'),
+  topics.replace(/  Venus: [^\n]+\n/u,''), topics.replace('Venus:', 'Extra: "X", Venus:'),
+  topics.replace(/Venus: "[^"]+"/u, 'Venus: ""'),
+  topics.replace(/Venus: "[^"]+"/u, 'Venus: makeTopic()'),
+  topics.replace('skyDignitySummary =', 'differentSummary ='),
+  topics.replace('publicationAllowsContent(', 'otherCheck('), topics+'{'
+])assert(!onlySkyTopicLabels(priorTopics,other));
+const labelPlan=createAffectedPlan({files:[topicFile,'scripts/test-sky-debility-presentation.mts',
+  'tests/visual/sky-debility-reader.spec.ts','tests/visual/sky-debility-production.spec.ts'],head,base:head},()=>priorTopics);
+assert(labelPlan.reasons.includes('Sky topic labels: '+topicFile));
+for(const spec of ['handoff-v4-states','sky-dignity-visibility'])
+  assert(labelPlan.browserSpecs.includes('tests/visual/'+spec+'.spec.ts'));
+for(const spec of ['design-handoff-pages','sky-early-loading','sky-compiled-guest-readiness','mobile-parity'])
+  assert(!labelPlan.browserSpecs.includes('tests/visual/'+spec+'.spec.ts'));
+assert(labelPlan.browserJobs.includes('visual-smoke'));
+assert(labelPlan.apiCommands.includes('npm run test:reader-copy-boundary'));
+assert(labelPlan.apiCommands.some(command=>command.includes('test-content-studio-crud-contract')));
+const mixedPlan=createAffectedPlan({files:[topicFile,dignityPaths[2]],head,base:head},()=>priorTopics);
+assert(mixedPlan.browserSpecs.includes('tests/visual/design-handoff-pages.spec.ts'));
+assert(mixedPlan.browserSpecs.includes('tests/visual/sky-early-loading.spec.ts'));
+
 const dignityPlan=createAffectedPlan({files:dignityPaths,head,base:head},()=>differentKey);
 assert.equal(dignityPlan.reasons.filter(reason=>reason.startsWith('Sky dignity reader:')).length,4);
 for(const spec of ['sky-daily-summary','sky-dignity-visibility','sky-summary-studio','sky-anonymous-startup','sky-source-recovery','sky-live-clock','design-handoff-pages','handoff-v4-states','mobile-parity','generic-sky-key-dates','you-transit-card-flow'])

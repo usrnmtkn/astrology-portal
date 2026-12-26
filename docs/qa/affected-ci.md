@@ -28,6 +28,12 @@ dated navigation, mobile and desktop journeys. Changes to the shared CMS keys
 qualify only when the other keys, helpers and imports are unchanged. A change
 to the shared catalog or the dignity calculation retains full selection.
 
+When only the seven Sky planet topic strings change, the selector keeps the
+dignity layout and visibility tests, direct consumers, API contracts and build
+checks. The dedicated Sky workflow still checks the exact labels, accessibility
+and deployed page. Any change to the surrounding code or planet keys keeps the
+broader selection. Each additional file contributes its own checks.
+
 Nightly runs on main select every API command and database contract at 06:43 UTC
 and every browser profile at 07:17 UTC. Separate concurrency groups keep those
 runs independent from PR and push checks. The Studio and reader matrices use
