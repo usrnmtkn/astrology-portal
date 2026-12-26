@@ -142,12 +142,21 @@ assert.doesNotMatch(detriment, /Mars in Cancer|Saturn Rx in Aries/);
 assert.match(fall, /Mars in Cancer.*Saturn Rx in Aries/);
 assert.doesNotMatch(fall, /Venus in Scorpio/);
 assert.deepEqual(Object.keys(skyPlanetTopics), [...TRADITIONAL_DIGNITY_PLANETS]);
+assert.deepEqual(skyPlanetTopics, {
+  Sun: "Identity, vitality & purpose",
+  Moon: "Feelings, care & belonging",
+  Mercury: "Thinking & communication",
+  Venus: "Love, beauty, money & values",
+  Mars: "Desire, action & conflict",
+  Jupiter: "Growth, belief & opportunity",
+  Saturn: "Time, limits & commitments"
+});
 assert.doesNotMatch(html, /<p>|A planet feels at home|A planet is exalted/);
-assert.match(detriment, /Venus in Scorpio.*Relationships/);
-assert.match(fall, /Saturn Rx in Aries.*Responsibility/);
+assert.match(detriment, /Venus in Scorpio.*Love, beauty, money &amp; values/);
+assert.match(fall, /Saturn Rx in Aries.*Time, limits &amp; commitments/);
 const dual = renderToStaticMarkup(createElement(SkyDebilityCard, { positions: positions({ Mercury: "Pisces", Venus: "Aries" }) }));
 assert.equal((dual.match(/href="#sky\/placement\/mercury\/pisces"/gu) ?? []).length, 2);
-assert.equal((dual.match(/Communication/gu) ?? []).length, 2);
+assert.equal((dual.match(/Thinking &amp; communication/gu) ?? []).length, 2);
 assert.equal(new Set([...dual.matchAll(/aria-describedby="([^"]+)"/gu)].map(m => m[1])).size, 3);
 assert.equal((dual.match(/href="#sky\/placement\/venus\/aries"/gu) ?? []).length, 1);
 assert.equal(renderToStaticMarkup(createElement(SkyDebilityCard, { positions: positions({}) })), "");
