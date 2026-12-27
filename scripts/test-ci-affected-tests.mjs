@@ -4,6 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,realpathSync} fr
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {onlyPresentationText,presentationJourneys} from './ci-presentation-text.mjs';
 import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
 import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
@@ -303,6 +304,136 @@ assert(!friendsUi.reasons.some(reason=>reason.startsWith('shared or unclassified
 const friendsStyle=planFor(['apps/web/src/styles/friends-detail.css']);
 assert.equal(friendsStyle.apiCommands.length,0);assert(friendsStyle.browserSpecs.includes('tests/visual/friends-pair-forecast.spec.ts'));
 assert(!friendsStyle.browserSpecs.includes('tests/visual/sky-live-clock.spec.ts'));
+// Test literal changes against both parsed versions, without importing UI code.
+const view='apps/web/src/features/friends/Example.tsx';
+function edits(source,from,to,file=view) {
+  assert.notEqual(source.replace(from,to),source,String(from));
+  return onlyPresentationText(file,source,source.replace(from,to));
+}
+for(const [input,from,to] of [
+  ['<p>We saved your chart.</p>','We saved your chart.','Chart saved.'],
+  ['<img alt="Chart" />','Chart','Birth chart'],
+  ['<input placeholder="City" />','City','Birth city'],
+  ['<button aria-label={"Close"} />','Close','Dismiss'],
+  ['<Panel buttonLabel="Share" />','Share','Send'],
+  ['<p>{ready && "View"}</p>','View','Read'],
+  ['<h2>{ok ? "Ready" : "Waiting"}</h2>','Waiting','Loading'],
+  ['const label = ok ? "Delete" : "Cancel"','Delete','Remove'],
+  ['const SAVE_LABEL = "Save"','Save','Keep'],
+  ['const STEPS_TITLES = ["First","Next"]','First','Start'],
+  ['const sectionLabels = { notes: "Notes" } as const','Notes','My notes'],
+  ['const sections = [{ id: "sun", title: "Sun", paragraphs: ["One"] }]','One','First'],
+  ['export function signTitle(name: string) { return "About"; }','About','Intro'],
+  ['<p>Follow <a href="/help">these steps</a>.</p>','these steps','this guide'],
+  ['<div title={`Read ${name} on ${date} now`} />',' on ',' by '],
+  ['const card = {body: "Visit [help](/guide) for {{name}}."}','Visit','See']
+])assert(edits(input,from,to),input);
+for(const [input,from,to] of [
+  ['<p>Ready</p>','Ready',' '],
+  ['<p>Ready</p>','Ready','<b>Ready</b>'],
+  ['<a href="/sky">Sky</a>','/sky','/you'],
+  ['<p className="good">Saved</p>','good','bad'],
+  ['<input value="delete" />','delete','remove'],
+  ['<p data-testid="old">Saved</p>','old','new'],
+  ['<option>Aries</option>','Aries','Leo'],
+  ['<style>strong</style>','strong','small'],
+  ['<p>{state === "saved" ? "Yes" : "No"}</p>','saved','done'],
+  ['<p>{`Read ${name}`}</p>','name','date'],
+  ['<p>{translate("sky.key")}</p>','sky.key','sky.value'],
+  ['<button onClick={() => open("sky")}>Read</button>','sky','you'],
+  ['const label = route("friends");','friends','settings'],
+  ['const label = "Read"; open("friends");','Read"; open("friends','Go"; open("sky'],
+  ['const sectionLabels = { notes: "Notes" }','notes','other'],
+  ['const sections = [{ id: "a", label: "A" }]','"a"','"b"'],
+  ['const section = {contentKey: "key-a"}','key-a','key-b'],
+  ['const text = "Visit [help](/guide)"','/guide','/you'],
+  ['const message = "Hi {{name}}"','name','other'],
+  ['const heading = "Read %s"','%s','%d'],
+  ['const title = "Visit https://example.org"','org','com'],
+  ['fetch(url, {body:"query"})','query','reply'],
+  ['import data from "./labels"','labels','config'],
+  ['const label = "Old"','"Old"','"New']
+])assert(!edits(input,from,to),input);
+const wheelFile='apps/web/src/services/zodiacWheelFacts.ts';
+assert(edits('const dignityLabels = { fall: "Fall" }','Fall','In fall',wheelFile));
+assert(!edits('const points = new Set(["Moon"])','Moon','Sun',wheelFile));
+assert(!edits('function wheelDegree(n: number) {return n + 1;}','1','2',wheelFile));
+assert(!edits('const request = { body: "command" }','command','response'));
+const jsonFile='apps/web/src/features/calendar/data/lunar-journal.entries.json';
+const record='{"entries":[{"contentKey":"abc","title":"Sky","blocks":[{"text":"Hello"}]}]}';
+assert(edits(record,'Hello','Hi',jsonFile));
+assert(!edits(record,'abc','def',jsonFile));
+assert(!edits(record,'Hello','Hi"',jsonFile));
+assert(!edits('{"provenance":{"body":"Saved"}}','Saved','Other','apps/web/src/content/skyDailySummaryClauses.json'));
+assert(!onlyPresentationText(view,undefined,'<p>New</p>'));
+assert(!onlyPresentationText(view,'<p>Old</p>',undefined));
+assert(!onlyPresentationText(view,'<p>Same</p>','<p>Same</p>'));
+for(const file of [phaseSource,hourSource,'apps/web/src/services/ephemeris.ts','api/index.ts',
+  'apps/web/src/content/fallbackArchitectureV3/bundle.ts','apps/web/src/content/cmsSurfaceOverrides.ts'])
+  assert(!edits('const title = "Old"','Old','New',file),file);
+
+const textAreas={
+  'features/account/AccountView.tsx':'reader-viewport-containment',
+  'features/articles/ArticlesExperience.tsx':'article-navigation-stability',
+  'features/auth/SignupView.tsx':'reader-viewport-containment',
+  'features/calendar/CalendarView.tsx':'calendar-day-summary',
+  'features/friends/FriendRow.tsx':'friends-directory-handoff',
+  'features/horoscopes/HoroscopeReader.tsx':'horoscope-reader-ux',
+  'features/learn/LearnExperience.tsx':'astro-101-learn',
+  'features/reports/Reports.tsx':'reports-handoff',
+  'features/settings/GuestSettingsView.tsx':'reader-viewport-containment',
+  'features/sky/SkyToday.tsx':'sky-daily-summary',
+  'features/you/YouRoute.tsx':'you-transit-card-flow',
+  'components/PortalTopbar.tsx':'header-navigation-overflow'
+};
+for(const [entry,journey] of Object.entries(textAreas)) {
+  const file='apps/web/src/'+entry;
+  assert(edits('<p>Before</p>','Before','After',file));
+  assert(presentationJourneys(file).includes('tests/visual/'+journey+'.spec.ts'),file);
+}
+for(const file of execFileSync('git',['ls-files','apps/web/src','apps/admin/src','src/shared/components','src/shared/features'],{encoding:'utf8'}).trim().split('\n')) {
+  for(const pin of presentationJourneys(file))assert(workflowSources.includes(pin),'Missing runnable journey for '+file+': '+pin);
+}
+
+// Use real modules, imports, registered API commands and browser jobs together.
+const priorText=new Map();
+for(const [file,from,to] of [
+  [view.replace('Example','FriendChartDeleteDialog'),/>([^<>\n]+)<\/button>/u,'>Earlier $1</button>'],
+  ['apps/web/src/features/settings/GuestSettingsView.tsx',/aria-label="/u,'aria-label="Earlier '],
+  ['apps/web/src/content/learnIndexCatalog.ts',/label: "/u,'label: "Earlier '],
+  ['apps/web/src/features/you/natalAspectPatternLabels.ts',/feel: "/u,'feel: "Earlier '],
+  ['apps/admin/src/AdminAccessGate.tsx',/<h2>/u,'<h2>Earlier '],
+  ['apps/web/src/content/skyDebilityCopy.ts',/helpTitle: "/u,'helpTitle: "Earlier '],
+  ['apps/web/src/content/skyDailySummaryAssembly.json',/"opening": "/u,'"opening": "Earlier ']
+]) {
+  const actual=readFileSync(file,'utf8');
+  assert(edits(actual,from,to,file),file);
+  priorText.set(file,actual.replace(from,to));
+}
+const textPlan=createAffectedPlan({files:[...priorText.keys()],head,base:head},(_,__,file)=>priorText.get(file));
+for(const file of priorText.keys()) {
+  assert(textPlan.reasons.includes('Display text only: '+file),file);
+  for(const pin of presentationJourneys(file))assert(textPlan.browserSpecs.includes(pin),pin);
+}
+assert(textPlan.browserJobs.includes('visual-smoke'));
+assert(textPlan.apiCommands.includes('npm run test:reader-copy-boundary'));
+assert(textPlan.apiCommands.some(command=>command.includes('test-content-studio-crud-contract')));
+assert(textPlan.apiCommands.length<fullBrowserPlan.apiCommands.length);
+assert(!textPlan.browserSpecs.includes('tests/visual/design-handoff-pages.spec.ts'));
+assert(textPlan.browserSpecs.includes('tests/visual/mobile-parity.spec.ts'),'Keep the inline Friends delete dialog renderer');
+assert(textPlan.browserSpecs.includes('tests/visual/calendar-workspace.spec.ts'),'Keep the direct summary catalog import');
+assert(textPlan.apiCommands.includes('node --import tsx scripts/test-content-live-status.mts'));
+assert(textPlan.apiCommands.includes('node scripts/test-content-live-status-node-runtime.mjs'));
+assert(!textPlan.apiCommands.includes('node --import tsx scripts/test-horoscope-owner-publication.mts'));
+assert(!textPlan.browserSpecs.includes('tests/visual/horoscope-writing.spec.ts'));
+assert(textPlan.browserSpecs.length<fullBrowserPlan.browserSpecs.length/4);
+assert(!textPlan.browserSpecs.includes('tests/visual/calendar-month-overview.spec.ts'));
+const textMixed=createAffectedPlan({files:[view.replace('Example','FriendChartDeleteDialog'),
+  'apps/web/src/services/ephemeris.ts'],head,base:head},(_,__,file)=>priorText.get(file));
+assert.deepEqual(textMixed.browserSpecs,fullBrowserPlan.browserSpecs);
+assert.deepEqual(textMixed.apiCommands,fullBrowserPlan.apiCommands);
+console.log('PASS display text, templates, real reader and Studio journeys, protected data and mixed behavior');
+
 // The shared key list is eligible only when all other surfaces are identical.
 const keysFile='apps/web/src/content/cmsSurfaceOverrides.ts';
 const keys=readFileSync(keysFile,'utf8');
