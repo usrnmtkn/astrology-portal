@@ -1,5 +1,6 @@
 import { historicalCalendarRow } from "./lib/calendar-copy-history.mjs";
 import { historicalBondRow } from "./lib/bond-copy-approval-history.mjs";
+import { verifyLaterSynastrySquare } from "./lib/verified-synastry-square-history.mjs";
 import { historicalSynastryRow } from "./lib/synastry-directionality-history.mjs";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
@@ -63,6 +64,7 @@ const postBaselineOwnerReleases = new Set([
   "owner-authored-lilith-second-house-2026-08-25",
 ]);
 const postBaselineOwnerKeys = new Set([
+  verifyLaterSynastrySquare(source.hookRows),
   "fallback-hook/natal-you-placement-complete-final/lilith/sagittarius/3",
 ]);
 const signs = new Set([

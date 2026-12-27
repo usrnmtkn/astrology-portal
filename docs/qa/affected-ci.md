@@ -10,6 +10,26 @@ permissions and bypass settings are unchanged.
 Use `node scripts/ci-affected-tests.mjs --worktree` for a local estimate before
 running expensive checks. Use the frozen revision for release evidence.
 
+Display wording across the reader and Content Studio gets a focused plan.
+The selector parses the previous and current versions of each file. It accepts
+visible JSX text, accessibility and display attributes, named label and prose
+fields, label dictionaries, and wording around unchanged template variables.
+This includes shared components and supported JSON copy. The plan combines
+the affected screens' browser journeys, direct test dependencies, the reader
+copy check and build checks. For example, changing a Friends button and a
+Settings heading together keeps checks for both screens. A wording change
+that reaches a shared content registry keeps its status, native runtime and
+Studio CRUD contracts. Loading that registry in a test fixture alone does
+not select journeys for unrelated content. Direct imports and rendering
+harnesses still select their complete files.
+
+Links, variable names, catalog keys, control values, imports and executable
+code must stay the same. A missing base, a parse error or an unrecognized
+edit uses normal selection for that file. Server code, generated content,
+protected Calendar readings and timing rules keep their existing checks.
+Missing required journeys force full coverage. The seven Sky labels keep
+their dedicated checks, and scheduled full regressions are unchanged.
+
 Calendar has a narrow path for changes to literal phase paragraphs and planetary
 hour previews, activities, rituals and contact guidance. It compares parsed
 TypeScript with the base and requires the same keys and executable structure.
@@ -27,6 +47,12 @@ copy and Studio contracts, direct consumers and the Sky overview, loading,
 dated navigation, mobile and desktop journeys. Changes to the shared CMS keys
 qualify only when the other keys, helpers and imports are unchanged. A change
 to the shared catalog or the dignity calculation retains full selection.
+
+When only the seven Sky planet topic strings change, the selector keeps the
+dignity layout and visibility tests, direct consumers, API contracts and build
+checks. The dedicated Sky workflow still checks the exact labels, accessibility
+and deployed page. Any change to the surrounding code or planet keys keeps the
+broader selection. Each additional file contributes its own checks.
 
 Nightly runs on main select every API command and database contract at 06:43 UTC
 and every browser profile at 07:17 UTC. Separate concurrency groups keep those

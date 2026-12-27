@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {appendFileSync, existsSync, readFileSync, readdirSync} from 'node:fs';
+import {appendFileSync, existsSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {browserContext,planBrowserEvidence} from './ci-browser-reuse.mjs';
+import {presentationJourneys,presentationOnly} from './ci-presentation-text.mjs';
 import {calendarPresentation,phaseSource,hourSource,baseSource,hourEditionOnly,unchangedOutsideHourDetail} from './ci-calendar-presentation.mjs';
 import {apiCommandShards} from './run-content-studio-api-shard.mjs';
 import {expandMatrixValues, expandNpmScripts, specsSelectedByConfig} from './test-browser-suite-coverage.mjs';
@@ -13,6 +14,14 @@ import {apiTestCommands,validateTestPlan,preflightInventory,hourEditionFile,hour
 const nonRuntime = /^(?:docs\/|README(?:\.[^/]+)?$|LICENSE(?:\.[^/]+)?$|AGENTS\.md$|CLAUDE\.md$)/u;
 const infrastructure = /^(?:\.github\/workflows\/|scripts\/(?:ci-|test-ci-|check-affected-api-gate|check-browser-release-gate|test-browser-release-gate|test-browser-suite-coverage|test-content-studio-api-shards|run-content-studio-api-shard|run-affected-playwright|balanced-browser-tests|test-browser-balance)|config\/.*(?:durations|timings).*\.json$)/u;
 const budget = /^scripts\/(?:(?:web|admin)-bundle-budgets\.json|check-(?:web|admin)-bundle-budgets\.mjs|release-build-preflight\.mjs)$/u;
+// These two server registries aggregate unrelated content families. For a
+// verified wording change, cover the registry itself without selecting every
+// browser fixture that happens to initialize the Studio API.
+const contentRegistries = ['api/_lib/content-live-status.ts','api/admin/generated-content-libraries.ts'];
+const registryContracts = [
+  'scripts/test-content-live-status.mts','scripts/test-content-live-status-node-runtime.mjs',
+  'scripts/test-content-studio-crud-contract.mjs'
+];
 const webUi = /^apps\/web\/src\/(?:(?:features|components|routes)\/.*\.(?:[jt]sx|css)|styles\/.*\.css)$/u;
 const sharedCalendarFiles = new Set([
   'CalendarPassageProse.tsx',
@@ -84,8 +93,41 @@ const dignityJourneys = [
   'body-paragraph-type','visual-regression-baseline'
 ].map(name=>'tests/visual/'+name+'.spec.ts');
 
+const topicSource = 'apps/web/src/content/skyDebilityCopy.ts';
+const topicJourneys = ['handoff-v4-states','sky-dignity-visibility']
+  .map(name=>'tests/visual/'+name+'.spec.ts');
+
+// Only the seven label literals can differ. Keep keys, order, declarations,
+// imports, condition copy and the publication resolver byte-for-byte intact.
+export function onlySkyTopicLabels(before,after) {
+  function outsideLabels(source) {
+    if(typeof source!=='string')return;
+    const ast=ts.createSourceFile(topicSource,source,ts.ScriptTarget.Latest,true);
+    if(ast.parseDiagnostics.length)return;
+    const declarations=ast.statements.filter(ts.isVariableStatement)
+      .flatMap(statement=>[...statement.declarationList.declarations])
+      .filter(declaration=>declaration.name.getText(ast)==='skyPlanetTopics');
+    if(declarations.length!==1)return;
+    const record=declarations[0].initializer;
+    const planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'];
+    if(!record||!ts.isObjectLiteralExpression(record)||record.properties.length!==planets.length)return;
+    const parts=[];
+    let end=0;
+    for(const [index,property] of record.properties.entries()) {
+      if(!ts.isPropertyAssignment(property)||property.name.getText(ast)!==planets[index])return;
+      const value=property.initializer;
+      if(!ts.isStringLiteral(value)||!value.text.trim())return;
+      parts.push(source.slice(end,value.getStart(ast)));
+      end=value.end;
+    }
+    return JSON.stringify([...parts,source.slice(end)]);
+  }
+  const previous=outsideLabels(before);
+  return previous!==undefined&&before!==after&&previous===outsideLabels(after);
+}
+
 const dignityFiles = new Set([
-  'apps/web/src/content/skyDebilityCopy.ts',
+  topicSource,
   'apps/web/src/features/sky/SkyDebilityCard.tsx',
   'apps/web/src/styles/sky-debility.css'
 ]);
@@ -299,6 +341,7 @@ export function createDependencyGraph(root, files) {
       const file=pending.pop();
       if(changed.has(file))return true;
       if(seen.has(file))continue;seen.add(file);
+      if(presentation==='text'&&contentRegistries.includes(file))continue;
       // Route evidence supplies the rendered children. Importing an App helper
       // does not mean a Sky journey renders every Friends and Calendar view.
       if((presentation||ui&&routeKnown)&&file==='apps/web/src/App.tsx')continue;
@@ -313,6 +356,7 @@ export function createDependencyGraph(root, files) {
     // Importing an unrelated App export (e.g. a Friends renderer) does not
     // display these cards. The card journeys are pinned independently.
     reachesCard:(roots,changed)=>reaches(roots,changed,false,false,true),
+    reachesText:(roots,changed)=>reaches(roots,changed,false,false,'text'),
     reachesBrowser:(roots,changed,ui=false)=>reaches(roots,changed,true,ui),
     appImports:file=>dependencies('apps/web/src/App.tsx').has(file)};
 }
@@ -371,18 +415,28 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       continue;
     }
     const changed=new Set([file]);
-    if((dignityFiles.has(file)||file===cmsKeysFile)&&existsSync(path.join(root,file))&&
-        (file!==cmsKeysFile||onlySkyDignityKeys((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8')))) {
-      const contracts=commands.filter(command=>command==='npm run test:reader-copy-boundary'||command.includes('scripts/test-content-studio-crud-contract.mjs'));
-      if(contracts.length!==2||!dignityJourneys.every(spec=>runnableSpecs.has(spec))) {
-        all=true;reasons.push('missing Sky dignity contract: '+file);continue;
+    const dignity=(dignityFiles.has(file)||file===cmsKeysFile)&&existsSync(path.join(root,file))&&
+      (file!==cmsKeysFile||onlySkyDignityKeys((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8')));
+    const labelsOnly=dignity&&file===topicSource&&lstatSync(path.join(root,file)).isFile()&&
+      onlySkyTopicLabels((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8'));
+    const textOnly=!labelsOnly&&presentationOnly(root,base,file,readBase);
+    if(dignity||textOnly) {
+      if(textOnly&&sharedCalendarFiles.has(file))sharedCalendar=true;
+      const registered=textOnly&&graph.reachesCard(contentRegistries,changed);
+      const required=registered?registryContracts:dignity?['scripts/test-content-studio-crud-contract.mjs']:[];
+      const contracts=[commands.find(command=>command==='npm run test:reader-copy-boundary'),
+        ...required.map(test=>commands.find(command=>commandSources(command,pkg.scripts).includes(test)))];
+      const journeys=labelsOnly?topicJourneys:textOnly?presentationJourneys(file):dignityJourneys;
+      if(contracts.some(command=>!command)||!journeys.every(spec=>runnableSpecs.has(spec))) {
+        all=true;reasons.push((dignity?'missing Sky dignity contract: ':'missing presentation contract: ')+file);continue;
       }
       for(const contract of contracts)api.add(contract);
-      for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
-      for(const spec of dignityJourneys)selected.add(spec);
-      for(const spec of runnableSpecs)if(graph.reachesCard([spec],changed))selected.add(spec);
+      const reaches=registered?graph.reachesText:graph.reachesCard;
+      for(const command of commands)if(reaches(commandSources(command,pkg.scripts),changed))api.add(command);
+      for(const spec of journeys)selected.add(spec);
+      for(const spec of runnableSpecs)if(reaches([spec],changed))selected.add(spec);
       build=true;
-      reasons.push('Sky dignity reader: '+file);
+      reasons.push((labelsOnly?'Sky topic labels: ':textOnly?'Display text only: ':'Sky dignity reader: ')+file);
       continue;
     }
     const features=calendarPresentation(root,base,file,readBase);

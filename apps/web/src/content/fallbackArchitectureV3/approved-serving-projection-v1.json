@@ -1,6 +1,6 @@
 {
   "schema": "tldrastro-approved-serving-projection/v1",
-  "packageVersion": "v3-2026-12-19-calendar-voc",
+  "packageVersion": "v3-2026-12-26-synastry",
   "policy": {
     "eligibleReviewStatuses": [
       "approved",
@@ -18,16 +18,16 @@
     "runtimeFilter": "defense-in-depth"
   },
   "manifest": {
-    "contentHash": "9a5ae2240505980841e2d1f62de5d634",
-    "keyManifestHash": "9db18966aa21a24241ad8de4133ba6f6",
-    "keyCount": 9285
+    "contentHash": "8b0e8f0cf2695590f0ce9a5e8f0231fc",
+    "keyManifestHash": "d76de9d8ccc839d465a592867c78c588",
+    "keyCount": 9286
   },
   "lineage": {
     "file": "approved-serving-lineage-v1.json",
-    "sha256": "987e5020d5b12cc21b5d4db1789955701f03b07c227d4472b3303a0cad01ba1d",
-    "count": 9826,
-    "emissionCount": 9902,
-    "exactSourceMatchCount": 7663
+    "sha256": "332515145a381c00644065682d887ba7212db0406fb4d8eb31688d6d85f1c821",
+    "count": 9827,
+    "emissionCount": 9903,
+    "exactSourceMatchCount": 7664
   },
   "partitions": {
     "skyCore": {
@@ -50,7 +50,7 @@
     },
     "relationshipHooks": {
       "file": "bundled-relationship-hook-rows-v3.json",
-      "hookRows": 826
+      "hookRows": 827
     },
     "emptyHouses": {
       "file": "bundled-empty-house-rows-v3.json",

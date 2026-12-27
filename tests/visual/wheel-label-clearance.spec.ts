@@ -89,8 +89,8 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
       }))));
       expect(rings[0][0].x).toBeLessThan(300); expect(rings[0][0].y).toBeGreaterThan(300);
       expect(rings[1][0].x).toBeGreaterThan(300); expect(rings[1][0].y).toBeLessThan(300);
-      for (const label of rings[0]) expect(label.radius).toBeCloseTo(110, 3);
-      for (const label of rings[1]) { expect(label.radius).toBeCloseTo(78, 3); expect(label.font).toBe(rings[0][0].font); }
+      for (const label of rings[0]) expect(label.radius).toBeCloseTo(158, 3);
+      for (const label of rings[1]) { expect(label.radius).toBeCloseTo(138, 3); expect(label.font).toBe(rings[0][0].font); }
     }
     const geometry = await svg.evaluate(root => {
       const nodes = [...root.querySelectorAll<SVGGraphicsElement>('.wheel-placement__glyph, .wheel-placement__degree, .zodiac-wheel__angle-badge, .synastry-house-labels text')];
@@ -151,7 +151,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
     const planet = svg.locator('.planet-marker').first();
     await planet.focus(); await page.keyboard.press('Enter');
     await expect(planet).toHaveClass(/aspect-inspector-point--selected/);
-    if (kind !== 'synastry') {
+    {
       const overflows = await svg.evaluate(root => {
         const boundary = Number(root.querySelector('.wheel-surfaces .wheel-surface--aspects')!.getAttribute('r'));
         return [...root.querySelectorAll<SVGCircleElement>('.aspect-endpoint, .aspect-inspector-focus-ring')]

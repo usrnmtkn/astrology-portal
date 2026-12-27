@@ -134,7 +134,7 @@ const levelCounts = { exact_owner_approved: 0, owner_signoff_untraced: 0 };
 const batchExactRows = new Set();
 let exactApprovalRecordsResolved = 0;
 
-assert.equal(rows.length, 483, "Expected 483 synastry serving rows");
+assert.equal(rows.length, 484, "Expected 484 synastry serving rows");
 
 const directionRelease = JSON.parse(fs.readFileSync(path.join(repoRoot, "apps/web/src/content/fallbackArchitectureV3/authored-inputs/synastry-directionality-live-v1.json"), "utf8"));
 // Validate historical whole-row records against their historical payload, while
@@ -200,9 +200,9 @@ for (const currentRow of rows) {
   }
 }
 
-assert.deepEqual(statusCounts, { approved: 165, reviewed: 318 });
-assert.deepEqual(levelCounts, { exact_owner_approved: 165, owner_signoff_untraced: 0 });
-assert.equal(exactApprovalRecordsResolved, 165);
+assert.deepEqual(statusCounts, { approved: 166, reviewed: 318 });
+assert.deepEqual(levelCounts, { exact_owner_approved: 166, owner_signoff_untraced: 0 });
+assert.equal(exactApprovalRecordsResolved, 166);
 assert.deepEqual(batchExactRows, batchExactKeys);
 assert.equal(manifest.totals.synastryRows, 483);
 assert.equal(manifest.totals.approved, 132);
