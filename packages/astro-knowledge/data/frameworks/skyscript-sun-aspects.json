@@ -1,0 +1,214 @@
+{
+  "id": "skyscript-sun-aspects",
+  "kind": "framework",
+  "title": "Aspect Meanings in Birth Charts — Aspects involving the Sun",
+  "role": "meaning-only",
+  "category": "natal-chart",
+  "sections": [
+    {
+      "id": "source",
+      "heading": "Michael McClain · Skyscript",
+      "body": "https://www.skyscript.co.uk/sunaspects.html",
+      "items": [
+        {
+          "label": "Reviewed",
+          "body": "2026-12-26"
+        },
+        {
+          "label": "Use",
+          "body": "Supplementary natal meaning only. Defer to calculated chart facts, governed interpretations and owner corrections. Exclude external wording, examples and voice from drafting. No reader text or publication approval."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "heading": "Natal Sun contacts",
+      "body": "Use the angle heading and the other planet as a joint locator. Check the condition, dignity, sign and reliable house of each body. These brief study cues identify possibilities. A contact alone cannot establish biography, gender roles, diagnoses or outcomes."
+    },
+    {
+      "id": "conjunction",
+      "heading": "Conjunctions",
+      "body": "0° · Combined expression",
+      "items": [
+        {
+          "label": "Sun conjunct Moon",
+          "body": "Will and instinct coincide"
+        },
+        {
+          "label": "Sun conjunct Mercury",
+          "body": "Identification with opinions"
+        },
+        {
+          "label": "Sun conjunct Venus",
+          "body": "Sociability and approval"
+        },
+        {
+          "label": "Sun conjunct Mars",
+          "body": "Assertive initiative"
+        },
+        {
+          "label": "Sun conjunct Jupiter",
+          "body": "Confidence beyond capacity"
+        },
+        {
+          "label": "Sun conjunct Saturn",
+          "body": "Restraint and persistence"
+        },
+        {
+          "label": "Sun conjunct Uranus",
+          "body": "Independent self-expression"
+        },
+        {
+          "label": "Sun conjunct Neptune",
+          "body": "Intuitive identification"
+        },
+        {
+          "label": "Sun conjunct Pluto",
+          "body": "Concentrated personal will"
+        }
+      ]
+    },
+    {
+      "id": "sextile",
+      "heading": "Sextiles",
+      "body": "60° · Cooperation",
+      "items": [
+        {
+          "label": "Sun sextile Moon",
+          "body": "Negotiating needs"
+        },
+        {
+          "label": "Sun sextile Mars",
+          "body": "Deliberate initiative"
+        },
+        {
+          "label": "Sun sextile Jupiter",
+          "body": "Curiosity and persuasion"
+        },
+        {
+          "label": "Sun sextile Saturn",
+          "body": "Realistic ambition"
+        },
+        {
+          "label": "Sun sextile Uranus",
+          "body": "Openness to alternatives"
+        },
+        {
+          "label": "Sun sextile Neptune",
+          "body": "Creative responsiveness"
+        },
+        {
+          "label": "Sun sextile Pluto",
+          "body": "Influence through trust"
+        }
+      ]
+    },
+    {
+      "id": "square",
+      "heading": "Squares",
+      "body": "90° · Friction",
+      "items": [
+        {
+          "label": "Sun square Moon",
+          "body": "Conditioning complicates intention"
+        },
+        {
+          "label": "Sun square Mars",
+          "body": "Impatience prompts action"
+        },
+        {
+          "label": "Sun square Jupiter",
+          "body": "Excessive commitments"
+        },
+        {
+          "label": "Sun square Saturn",
+          "body": "Anticipated rejection inhibits ambition"
+        },
+        {
+          "label": "Sun square Uranus",
+          "body": "Independence challenges constraints"
+        },
+        {
+          "label": "Sun square Neptune",
+          "body": "Uncertain direction"
+        },
+        {
+          "label": "Sun square Pluto",
+          "body": "Accumulating control struggles"
+        }
+      ]
+    },
+    {
+      "id": "trine",
+      "heading": "Trines",
+      "body": "120° · Ease",
+      "items": [
+        {
+          "label": "Sun trine Moon",
+          "body": "Instinct supports intention"
+        },
+        {
+          "label": "Sun trine Mars",
+          "body": "Sustained effort"
+        },
+        {
+          "label": "Sun trine Jupiter",
+          "body": "Confident generosity"
+        },
+        {
+          "label": "Sun trine Saturn",
+          "body": "Steadiness under responsibility"
+        },
+        {
+          "label": "Sun trine Uranus",
+          "body": "Original leadership"
+        },
+        {
+          "label": "Sun trine Neptune",
+          "body": "Intuitive comprehension"
+        },
+        {
+          "label": "Sun trine Pluto",
+          "body": "Sustained concentration"
+        }
+      ]
+    },
+    {
+      "id": "opposition",
+      "heading": "Oppositions",
+      "body": "180° · Polarization or alternation",
+      "items": [
+        {
+          "label": "Sun opposite Moon",
+          "body": "Alternating priorities and needs"
+        },
+        {
+          "label": "Sun opposite Mars",
+          "body": "Reciprocal competitiveness"
+        },
+        {
+          "label": "Sun opposite Jupiter",
+          "body": "Overstated promises"
+        },
+        {
+          "label": "Sun opposite Saturn",
+          "body": "Reliance on reassurance"
+        },
+        {
+          "label": "Sun opposite Uranus",
+          "body": "Independence through confrontation"
+        },
+        {
+          "label": "Sun opposite Neptune",
+          "body": "Ambiguous obstacles"
+        },
+        {
+          "label": "Sun opposite Pluto",
+          "body": "Defensiveness under challenge"
+        }
+      ]
+    }
+  ],
+  "voiceNeutral": true,
+  "status": "DRAFT"
+}
