@@ -87,7 +87,8 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const rows = source.hookRows.map(historicalSynastryRow).filter((row) => row.contentKey?.startsWith(synastryPrefix));
 const rowsByKey = new Map(rows.map((row) => [row.contentKey, row]));
 
-assert.equal(rows.length, 483, "The stock-closer pass must not add or remove synastry rows");
+assert.equal(rowsByKey.has(synastryPrefix + "venus/mars/square"), true);
+assert.equal(rows.length, manifest.synastryRowCountAfter + 1, "Only the later exact square has been added");
 assert.equal(manifest.synastryRowCountBefore, 483);
 assert.equal(manifest.synastryRowCountAfter, 483);
 assert.equal(manifest.modifiedCount, 336);

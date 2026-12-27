@@ -64,7 +64,7 @@ try {
       .map(([, x, y, house]) => ({ x: Number(x), y: Number(y), house: Number(house) }));
   }
   const outerHouses = houses(html, "outer"), innerHouses = houses(html, "inner");
-  for (const [ring, labels, radius] of [["outer", outerHouses, 110], ["inner", innerHouses, 78]]) {
+  for (const [ring, labels, radius] of [["outer", outerHouses, 158], ["inner", innerHouses, 138]]) {
     assert.deepEqual(labels.map(label => label.house), Array.from({ length: 12 }, (_, index) => index + 1), `${ring} chart has its own complete house ring`);
     for (const label of labels) assert.ok(Math.abs(Math.hypot(label.x - 300, label.y - 300) - radius) < 0.001);
   }
@@ -77,13 +77,16 @@ try {
   assert.deepEqual(houses(render({ innerAscendantLongitude: 270 }), "outer"), outerHouses);
   {
     const outerOnly = render({ innerAscendantLongitude: undefined, innerMidheavenLongitude: undefined });
-    assert.equal(houses(outerOnly, "outer").length, 12);
+    assert.deepEqual(houses(outerOnly, "outer"), outerHouses);
+    assert.doesNotMatch(outerOnly, /synastry-house-ring-divider/);
     assert.equal(houses(outerOnly, "inner").length, 0, "An inner sign name alone cannot establish time-dependent houses");
     const innerOnly = render({ ascendantLongitude: undefined, midheavenLongitude: undefined });
     assert.equal(houses(innerOnly, "outer").length, 0);
     assert.equal(houses(innerOnly, "inner").length, 12);
+    assert.ok(houses(innerOnly, "inner").every(label => Math.abs(Math.hypot(label.x - 300, label.y - 300) - 158) < 0.001));
     const untimed = render({ ascendantLongitude: undefined, innerAscendantLongitude: undefined });
     assert.equal(houses(untimed, "outer").length + houses(untimed, "inner").length, 0);
+    assert.doesNotMatch(untimed, /wheel-surface--houses|synastry-house-ring-divider/);
   }
 
   assert.match(html, /class="(?=[^"]*\bsky-wheel\b)(?=[^"]*\bsynastry-wheel\b)[^"]*"/);

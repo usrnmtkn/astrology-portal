@@ -1,8 +1,8 @@
 {
-  "packageVersion": "v3-2026-12-19-calendar-voc",
-  "contentHash": "9a5ae2240505980841e2d1f62de5d634",
-  "keyManifestHash": "9db18966aa21a24241ad8de4133ba6f6",
-  "keyCount": 9285,
+  "packageVersion": "v3-2026-12-26-synastry",
+  "contentHash": "8b0e8f0cf2695590f0ce9a5e8f0231fc",
+  "keyManifestHash": "d76de9d8ccc839d465a592867c78c588",
+  "keyCount": 9286,
   "keys": [
     "authored:approved/calendar-weekly-overview/2026-08-03",
     "authored:authored/calendar-weekly-moon/aquarius",
@@ -6900,6 +6900,7 @@
     "hook:fallback-hook/synastry-pair/venus/mars/conjunction",
     "hook:fallback-hook/synastry-pair/venus/mars/hard",
     "hook:fallback-hook/synastry-pair/venus/mars/soft",
+    "hook:fallback-hook/synastry-pair/venus/mars/square",
     "hook:fallback-hook/synastry-pair/venus/midheaven/conjunction",
     "hook:fallback-hook/synastry-pair/venus/midheaven/hard",
     "hook:fallback-hook/synastry-pair/venus/midheaven/soft",

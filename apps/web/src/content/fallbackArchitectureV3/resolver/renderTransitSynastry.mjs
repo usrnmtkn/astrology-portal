@@ -1,6 +1,6 @@
 import { selectMoonTransitVariant } from "./moonTransitVariants.mjs";
 import { MERCURY_RETURN_CONTACT_KEY, mercuryReturnCopy } from "./mercuryReturnReader.mjs";
-import { resolveBondEffect } from "./relationshipTemplate.mjs";
+import { requiresRomanticContext, resolveBondEffect } from "./relationshipTemplate.mjs";
 import { prioritizeExactTransitSources, transitAspectSituationKey } from "./transitAspectSourcePriority.mjs";
 import { bindStudioVariableReference } from "../../studioCustomVariables.mjs";
 import { resolveZodiacSeasonVariables, zodiacSeasonVariableNames } from "./zodiacSeasonVariables.mjs";
@@ -1140,7 +1140,7 @@ function renderSynastryAspectReference({
 }) {
   assertKey("fallback-template/synastry.aspect-v3");
   const tpl = templates.templates.find((t) => t.contentKey === "fallback-template/synastry.aspect-v3");
-  // Exact aspect rows win. Until exact non-conjunction rows are approved, the
+  // Exact aspect rows win. For contacts without their own approved row, the
   // existing hard/soft family is retained as an explicitly labeled fallback.
   const aspectFamily = aspect === "square" || aspect === "opposition"
     ? "hard"
@@ -1178,7 +1178,7 @@ function renderSynastryAspectReference({
       otherName
     };
     const headlinePair = tpl.headline.replace(/\{\{([\w.]+)\}\}/g, (_, k) => ctx[k] ?? "");
-    if (romanticAllowed === false && /\b(?:romance|romantic|dating|sexual|sexy|chemistry|attraction|attracted)\b/iu.test(pairSentences)) {
+    if ((romanticAllowed === false || (relationshipType != null && !romanticAllowed)) && requiresRomanticContext(pairVoice ?? "")) {
       throw new SourceGapError(`SOURCE_GAP: synastry relationship context ${relationshipType ?? "unspecified"} does not permit romantic copy`);
     }
     if (!selectionTier) {

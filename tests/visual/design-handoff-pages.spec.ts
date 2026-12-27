@@ -240,11 +240,18 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width, height: 1100 });
     await seed(page, theme); await authenticate(page);
     await page.goto('/?date=2026-10-13#friends?tab=charts&chart=fixture-friend&view=compatibility');
-    const cards = page.locator('.compatibility-card-list .compatibility-card');
+    const comparisons = page.getByRole('region', { name: 'Planet by planet' });
+    const cards = comparisons.locator('.compatibility-card');
     const first = cards.first();
     await expect(first).toBeVisible({ timeout: 60_000 });
+    await comparisons.getByRole('button', { name: 'See all 7' }).click();
+    await expect(cards).toHaveCount(7);
+    await expect(cards.locator('h3')).toHaveCount(0);
+    await expect(cards.locator('.compatibility-card__signs > span')).toHaveCount(14);
+    await expect(cards.locator('.compatibility-card__action')).toHaveText(
+      ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map(planet => `Read ${planet}`)
+    );
     await expect(first.locator('.compatibility-card__glyph')).toHaveCSS('width', '56px');
-    await expect(first.locator('h3')).toHaveCount(0);
     await expect(first.locator('.compatibility-card__action')).toHaveCSS('min-height', '48px');
     await expect(first.locator('.compatibility-card__action')).toContainText('Read Sun');
     await expect(first.locator('.compatibility-card__preview p').first()).toHaveCSS('font-size', '17px');
@@ -834,7 +841,9 @@ for(const width of [390,1440]) for(const theme of ['light','dark']) {
   await page.screenshot({path:`test-results/design-friends-${width}-${theme}.png`,fullPage:true});
   await page.goto('/#friends?tab=charts&chart=fixture-friend&view=natal');
   await expect(page.locator('.friend-profile-heading h1')).toHaveText('Fixture Friend');
-  const friendHeadingBox=(await page.locator('.friend-profile-heading').boundingBox())!, friendChartBox=(await page.locator('.friend-detail-chart-rail').boundingBox())!;
+  const friendRail = page.locator('.friend-detail-chart-rail');
+  await expect(friendRail.locator('.interactive-zodiac-wheel__svg')).toBeVisible();
+  const friendHeadingBox=(await page.locator('.friend-profile-heading').boundingBox())!, friendChartBox=(await friendRail.boundingBox())!;
   expect(friendChartBox.y).toBeGreaterThanOrEqual(friendHeadingBox.y+friendHeadingBox.height);
   await expect(page.locator('.friend-natal-stage .natal-big-three')).toBeVisible();
   for (const section of await page.locator('.friend-natal-stage .natal-placement-section').all()) { await section.scrollIntoViewIfNeeded(); await expect(section.locator('.placement-table-row').first()).toBeVisible(); }

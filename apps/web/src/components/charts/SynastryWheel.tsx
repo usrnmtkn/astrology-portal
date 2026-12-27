@@ -110,17 +110,17 @@ export const SynastryWheel = memo(function SynastryWheel({
   const center = 300;
   const isNatalWheel = typeof ascendantLongitude === "number" && Number.isFinite(ascendantLongitude);
   const innerHousesKnown = typeof innerAscendantLongitude === "number" && Number.isFinite(innerAscendantLongitude);
-  const aspectRadius = isNatalWheel && innerHousesKnown ? 60 : 96;
+  // Each known Ascendant contributes a band between its planets and the other chart.
+  const houseCount = Number(isNatalWheel) + Number(innerHousesKnown);
+  const houseWidth = 20;
+  const houseBandOuter = 168;
+  const houseBandInner = houseBandOuter - houseCount * houseWidth;
   const radius = {
     outer: 284,
     signInner: 240,
-    outerPlanet: 210,
-    houseBandOuter: 132,
-    houseBandMiddle: 96,
-    houseBandInner: aspectRadius,
-    innerPlanet: 162,
-    innerPlanetBandInner: 132,
-    aspect: aspectRadius
+    outerPlanet: 212,
+    innerPlanet: houseBandInner - 18,
+    aspect: houseBandInner - 64
   };
   const ascendantSignIndex = isNatalWheel ? Math.floor(normalizedLongitude(ascendantLongitude) / 30) : -1;
   const wholeHouseStartLongitude = ascendantSignIndex >= 0 ? ascendantSignIndex * 30 : 0;
@@ -145,18 +145,20 @@ export const SynastryWheel = memo(function SynastryWheel({
   const outerTicks = useMemo(() => new Map(outerPositions.map(position => [position.planet,
     wheelTickGeometry(center, angleForLongitude(zodiacLongitude(position)), radius.signInner - 6, radius.signInner)
   ])), [outerPositions, ascendantLongitude, isNatalWheel]);
+  // Leave room for the rotated two-digit house labels along the inside edge.
+  const innerTickRadius = houseBandInner - 2;
   const innerTicks = useMemo(() => new Map(innerPositions.map(position => [position.planet,
-    wheelTickGeometry(center, angleForLongitude(zodiacLongitude(position)), 184, 190)
-  ])), [innerPositions, ascendantLongitude, isNatalWheel]);
+    wheelTickGeometry(center, angleForLongitude(zodiacLongitude(position)), innerTickRadius - 6, innerTickRadius)
+  ])), [innerPositions, ascendantLongitude, isNatalWheel, innerTickRadius]);
   const tickBounds = useMemo(() => [...outerTicks.values()].map(tick => tick.bounds), [outerTicks]);
   const innerPlanetLayouts = useMemo(() => avoidWheelLabelCollisions(fittedWheelMarkerLayouts(
     innerPositions, position => position.planet, position => zodiacLongitude(position),
-    { radius: 162, minimumRadius: 148, center, minimumSpacing: 33, rowSpacing: 40, glyphSize: 22,
+    { radius: radius.innerPlanet, center, minimumSpacing: 33, rowSpacing: 40, glyphSize: 22,
       annotationOffset: synastryPlanetDegreeOffset, angleForLongitude }
-  ), center, 22, synastryPlanetDegreeOffset, tickBounds), [innerPositions, ascendantLongitude, isNatalWheel, tickBounds]);
+  ), center, 22, synastryPlanetDegreeOffset, tickBounds), [innerPositions, ascendantLongitude, isNatalWheel, radius.innerPlanet, tickBounds]);
   const outerPlanetLayouts = useMemo(() => avoidWheelLabelCollisions(fittedWheelMarkerLayouts(
     outerPositions, position => position.planet, position => zodiacLongitude(position),
-    { radius: radius.outerPlanet, minimumRadius: 202, center, minimumSpacing: 37.5, rowSpacing: 40,
+    { radius: radius.outerPlanet, center, minimumSpacing: 37.5, rowSpacing: 40,
       glyphSize: 26, annotationOffset: synastryPlanetDegreeOffset, angleForLongitude }
   ), center, 26, synastryPlanetDegreeOffset, [
     ...wheelAngleBadgeBounds(angularLabels, center),
@@ -164,8 +166,8 @@ export const SynastryWheel = memo(function SynastryWheel({
     ...[...innerPlanetLayouts.values()].flatMap(layout => wheelPlacementBounds(center, layout.marker, 22, synastryPlanetDegreeOffset))
   ]), [outerPositions, ascendantLongitude, isNatalWheel, innerPlanetLayouts, angularLabels, tickBounds]);
   const houseLabelRadius = {
-    outer: (radius.houseBandOuter + radius.houseBandMiddle) / 2 - (isNatalWheel && innerHousesKnown ? 4 : 0),
-    inner: ((isNatalWheel ? radius.houseBandMiddle : radius.houseBandOuter) + radius.houseBandInner) / 2
+    outer: houseBandOuter - houseWidth / 2,
+    inner: houseBandInner + houseWidth / 2
   };
 
   const signLabelRadius = (radius.outer + radius.signInner) / 2;
@@ -404,7 +406,7 @@ export const SynastryWheel = memo(function SynastryWheel({
 
     return "idle";
   }
-  const interAspectRadius = radius.aspect;
+  const interAspectRadius = radius.aspect - 8;
 
   function renderPlanet(position: PlanetPosition, ring: "outer" | "inner") {
     const angle = angleForLongitude(zodiacLongitude(position));
@@ -500,16 +502,16 @@ export const SynastryWheel = memo(function SynastryWheel({
       <g className="wheel-surfaces" aria-hidden="true">
         <circle className="wheel-surface--signs" cx={center} cy={center} r={radius.outer} />
         <circle className="wheel-surface--planets" cx={center} cy={center} r={radius.signInner} />
-        <circle className="wheel-surface--inner-planets" cx={center} cy={center} r={190} />
-        <circle className="wheel-surface--houses" cx={center} cy={center} r={132} />
+        {houseCount > 0 && <circle className="wheel-surface--houses" cx={center} cy={center} r={houseBandOuter} />}
+        <circle className="wheel-surface--inner-planets" cx={center} cy={center} r={houseBandInner} />
         <circle className="wheel-surface--aspects" cx={center} cy={center} r={radius.aspect} />
       </g>
       <circle className="sign-band" cx={center} cy={center} r={(radius.outer + radius.signInner) / 2} />
       <g className="wheel-rings synastry-base-rings">
         <circle cx={center} cy={center} r={radius.outer} />
         <circle cx={center} cy={center} r={radius.signInner} />
-        <circle cx={center} cy={center} r={radius.innerPlanetBandInner} className="faint" />
-        {isNatalWheel && innerHousesKnown ? <circle className="synastry-house-ring-divider" cx={center} cy={center} r={radius.houseBandMiddle} /> : null}
+        {houseCount > 0 && <circle cx={center} cy={center} r={houseBandOuter} className="faint" />}
+        {houseCount === 2 && <circle className="synastry-house-ring-divider" cx={center} cy={center} r={houseBandOuter - houseWidth} />}
       </g>
       <g className="wheel-sectors">
         {signs.map((sign, index) => {

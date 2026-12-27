@@ -38,6 +38,14 @@ try {
   assert.doesNotMatch(headlineGap, /<h3/);
   assert.match(headlineGap, /Sun · Fire signs/);
   assert.match(headlineGap, /Read Sun/);
+  const { zodiacSigns } = await server.ssrLoadModule("/src/services/chartMath.ts");
+  for (const sign of zodiacSigns) {
+    const mercury = { ...compatibilityCard, planet: "Mercury", youSign: "Pisces", friendSign: sign, headline: ` ${sign.toUpperCase()} ` };
+    const markup = renderToStaticMarkup(React.createElement(CompatibilityTab, { ...compatibilityProps, cards: [mercury] }));
+    assert.doesNotMatch(markup, /<h3/, "A zodiac sign alone is placement data, not a compatibility heading");
+    assert.ok(markup.includes(`<span>${sign}</span>`) && markup.includes("<span>Pisces</span>"));
+    assert.ok(markup.includes(passage));
+  }
   const withHeadline = renderToStaticMarkup(React.createElement(CompatibilityTab, {...compatibilityProps, cards: [{...compatibilityCard, headline: "Saved CMS headline"}]}));
   assert.match(withHeadline, /<h3>Saved CMS headline<\/h3>/);
   assert.ok(withHeadline.replace(/<[^>]+>/gu, "").includes(passage));
@@ -458,9 +466,9 @@ try {
     houseTransits: [], patternItems: [], bondTransits: [],
     onOpenPersonalTransit() {}
   }));
-  const visibleTiming = durationOnlyHtml.match(/updates-aspect-row__meta-line[^>]*>(.*?)<\/span><p/s)?.[1];
-  assert.ok(visibleTiming, "Stationary timing is rendered.");
-  assert.equal((visibleTiming.match(/3Y3M/g) ?? []).length, 1,
+  const visibleTiming = durationOnlyHtml.match(/updates-aspect-row__meta-line[^>]*><span>([^<]+)<\/span>/)?.[1];
+  assert.equal(visibleTiming, "3Y3M · 1°", "Stationary timing stays visible alongside the orb.");
+  assert.equal((durationOnlyHtml.replace(/<[^>]+>/gu, "").match(/3Y3M/g) ?? []).length, 1,
     "The established card/header contract keeps the sole visible timing estimate.");
   assert.doesNotMatch(durationOnlyHtml, /class="[^"]*planet-placement-row__duration/,
     "Duration pills remain in article headers rather than repeating on cards.");
