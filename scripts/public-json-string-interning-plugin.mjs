@@ -11,6 +11,30 @@ const sourceFiles = [
   "/apps/web/src/content/fallbackArchitectureV3/bundled-relationship-authored-cards-v3.json"
 ];
 
+// Repeated paragraphs can be shared even when each pair has a unique closing.
+// Restrict this to body values in the relationship JSON module. The normal
+// literal pass below can then intern the identical paragraphs across readings.
+function exposeRelationshipParagraphs(code, parse) {
+  const pieces = [];
+  let cursor = 0;
+  function visit(node) {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "Property" && (node.key.name ?? node.key.value) === "body"
+      && node.value.type === "Literal" && typeof node.value.value === "string" && node.value.value.includes("\n\n")) {
+      const { start, end, value } = node.value;
+      pieces.push(code.slice(cursor, start), JSON.stringify(value.split("\n\n")), '.join("\\n\\n")');
+      cursor = end;
+      return;
+    }
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) child.forEach(visit);
+      else if (child && typeof child === "object") visit(child);
+    }
+  }
+  visit(parse(code));
+  return pieces.join("") + code.slice(cursor);
+}
+
 export function internJsonStringLiterals(code, parse, minimumLength = 80) {
   const ast = parse(code);
   const names = new Set();
@@ -61,8 +85,13 @@ export function internPublicJsonStringsPlugin() {
     apply: "build",
     enforce: "post",
     transform(code, id) {
-      if (!sourceFiles.some(file => id.replaceAll("\\", "/").endsWith(file))) return;
-      return internJsonStringLiterals(code, code => this.parse(code), 32);
+      const path = id.replaceAll("\\", "/");
+      if (!sourceFiles.some(file => path.endsWith(file))) return;
+      const parse = value => this.parse(value);
+      if (path.endsWith("/bundled-relationship-authored-cards-v3.json")) {
+        code = exposeRelationshipParagraphs(code, parse);
+      }
+      return internJsonStringLiterals(code, parse, 32);
     }
   };
 }

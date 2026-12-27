@@ -18,13 +18,13 @@
     "runtimeFilter": "defense-in-depth"
   },
   "manifest": {
-    "contentHash": "8b0e8f0cf2695590f0ce9a5e8f0231fc",
+    "contentHash": "c734f1ee9e69d49a5bbbd9640481aa5e",
     "keyManifestHash": "d76de9d8ccc839d465a592867c78c588",
     "keyCount": 9286
   },
   "lineage": {
     "file": "approved-serving-lineage-v1.json",
-    "sha256": "332515145a381c00644065682d887ba7212db0406fb4d8eb31688d6d85f1c821",
+    "sha256": "6b6dff15782b8af02804b8b00ee91fe77657e5e111c4c377015b25def144553d",
     "count": 9827,
     "emissionCount": 9903,
     "exactSourceMatchCount": 7664
