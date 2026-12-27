@@ -1,4 +1,5 @@
 export type RelationshipPerspective = "you" | "friend";
+export function requiresRomanticContext(template: string): boolean;
 export function relationshipTemplatePair(row: unknown): { you: unknown; friend: unknown };
 export function missingRelationshipPerspectives(row: unknown): RelationshipPerspective[];
 export function interpolateRelationshipTemplate(template: string, variables: Record<string, string>): string;

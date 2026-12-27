@@ -290,6 +290,7 @@ for (const width of [390,1440]) for (const theme of ['light','dark']) test(`Plan
   const store=await studioApiStore([],{uuidIds:true});
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));
+  let drainInventory: (() => Promise<void>) | undefined;
   try {
     await page.setViewportSize({width,height:1000});
     await page.addInitScript(theme=>{
@@ -297,7 +298,7 @@ for (const width of [390,1440]) for (const theme of ['light','dark']) test(`Plan
       localStorage.setItem('tldrastro:studio-theme',theme);
       localStorage.setItem('tldrastro:studio-palette','green');
     },theme);
-    await routeStudioInventoryApi(page,{call:store.call,answer:async(route,url)=>{
+    drainInventory = await routeStudioInventoryApi(page,{call:store.call,answer:async(route,url)=>{
       if(url.pathname==='/api/admin/content-live-status'){
         await route.fulfill({json:{ok:true,statuses:await store.call({method:'statuses',body:route.request().postDataJSON()})}});return true;
       }
@@ -377,14 +378,22 @@ for (const width of [390,1440]) for (const theme of ['light','dark']) test(`Plan
     await expect(preview.locator('.admin-natal-reader-preview-part > p').last()).toHaveText(you);
     await group.screenshot({path:`test-results/natal-retrograde-modifier-${width}-${theme}.png`});
     await page.goto(href.replace('motion=retrograde','motion=direct'));
+    await expect(preview.locator('.admin-natal-reader-preview-part > p').first()).toBeVisible();
     await expect(preview).not.toContainText(you);
     await expect(page.getByRole('button',{name:'Create retrograde modifier',exact:true})).toHaveCount(0);
     await page.goto(href.replace('house=4','house=5'));
+    await expect(preview.locator('.admin-natal-reader-preview-part > p').first()).toBeVisible();
     await expect(preview).not.toContainText(you);
     await page.goto(href.replace('planet=saturn','planet=jupiter'));
+    await expect(preview.locator('.admin-natal-reader-preview-part > p').first()).toBeVisible();
     await expect(preview).not.toContainText(you);
     expect(errors).toEqual([]);
-  } finally {store.close();}
+  } finally {
+    try {
+      await page.close();
+      await drainInventory?.();
+    } finally { store.close(); }
+  }
 });
 for(const width of [390,1440]) test(`Studio saves and publishes separate complete Friend wording ${width}`,async({page})=>{
   test.setTimeout(90_000);
@@ -392,10 +401,11 @@ for(const width of [390,1440]) test(`Studio saves and publishes separate complet
   const store=await studioApiStore([{id:'fixture-complete-friend',content_key:key,surface:'you',mode:'in_depth',status:'LIVE',lane:'serving',review_state:null,
     provider:'tldrastro-fallback-architecture-v3',body:original,headline:'Chiron in Taurus in the twelfth house',summary:'',updated_at:'2026-10-25T12:00:00Z',
     sections:{packageRecord:source},facts:{fallbackArchitectureV3:true,review_status:'approved'},source_snapshot:{contentType:'fallback-system',review_status:'approved'}}]);
+  let drainInventory: (() => Promise<void>) | undefined;
   try{
     await page.setViewportSize({width,height:1000});
     await page.addInitScript(()=>localStorage.setItem('tldrastro:contentAdminSecret','calendar-api-fixture'));
-    await routeStudioInventoryApi(page,{call:store.call,answer:async(route,url)=>{
+    drainInventory = await routeStudioInventoryApi(page,{call:store.call,answer:async(route,url)=>{
       if(url.pathname==='/api/admin/content-live-status'){
         await route.fulfill({json:{ok:true,statuses:await store.call({method:'statuses',body:route.request().postDataJSON()})}});return true;
       }
@@ -436,7 +446,12 @@ for(const width of [390,1440]) test(`Studio saves and publishes separate complet
     await page.reload();
     await expect(card).toContainText(key);
     await page.screenshot({path:`test-results/studio-complete-friend-${width}.png`,fullPage:true});
-  }finally{store.close();}
+  } finally {
+    try {
+      await page.close();
+      await drainInventory?.();
+    } finally { store.close(); }
+  }
 });
 
 for (const width of [390,1440]) for (const kind of ['placement','empty-house'] as const) for (const failure of ['response','stall'] as const) {
