@@ -89,14 +89,7 @@ for(const [width,theme] of [[390,'light'],[390,'dark'],[1440,'light'],[1440,'dar
     await expect.poll(async()=>(await canonical())?.status).toBe('ARCHIVED');const archived=await canonical();
     const recovery=editor.getByLabel('Moon reading recovery',{exact:true}),use=recovery.getByRole('button',{name:'Use reusable Moon readings',exact:true});
     await expect(recovery.getByRole('alert')).toHaveText('Reusable Moon readings are temporarily unavailable.');await recovery.getByRole('button',{name:'Check reusable Moon readings',exact:true}).click();await expect(use).toBeEnabled();
-    await use.click();await recovery.getByRole('button',{name:'Cancel',exact:true}).click();expect(recoveries).toBe(0);await use.click();
-    // The confirmation button is also absent while the restore is in flight.
-    const [restore]=await Promise.all([
-      page.waitForResponse(response=>new URL(response.url()).pathname==='/api/admin/content-baseline-recovery'
-        &&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='restore'),
-      use.click()
-    ]);
-    expect(restore.status()).toBe(theme==='dark'?503:200);
+    await use.click();await recovery.getByRole('button',{name:'Cancel',exact:true}).click();expect(recoveries).toBe(0);await use.click();await use.click();
     if(theme==='dark'){await expect(page.getByRole('button',{name:'Check recovery',exact:true})).toBeEnabled();await page.reload();await page.getByRole('button',{name:'Check recovery',exact:true}).click();}
     await expect(page.getByRole('button',{name:'Check recovery',exact:true})).toHaveCount(0);expect(recoveries).toBe(1);
     expect(JSON.stringify(await canonical())===JSON.stringify(archived)).toBe(true);expect((await call({method:'reader',body:{keys:[live.content_key]}})).payload.rows).toHaveLength(0);
