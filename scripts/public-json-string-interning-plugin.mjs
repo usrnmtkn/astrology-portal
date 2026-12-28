@@ -61,7 +61,11 @@ export function internPublicJsonStringsPlugin() {
     apply: "build",
     enforce: "post",
     transform(code, id) {
-      if (!sourceFiles.some(file => id.replaceAll("\\", "/").endsWith(file))) return;
+      const path = id.replaceAll("\\", "/");
+      if (path.endsWith("/packages/astro-knowledge/dist/sky-runtime-web.json")) {
+        return internJsonStringLiterals(code, value => this.parse(value));
+      }
+      if (!sourceFiles.some(file => path.endsWith(file))) return;
       return internJsonStringLiterals(code, code => this.parse(code), 32);
     }
   };

@@ -9,6 +9,16 @@ import { isDeepStrictEqual } from "node:util";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "apps/web/dist");
 const manifest = JSON.parse(readFileSync(path.join(dist, ".vite/manifest.json"), "utf8"));
+// Both the grid and embedded Studio use the same startup tokens. Standalone
+// Studio keeps its own import and has a separate build.
+const css = file => readFileSync(path.join(dist, file), "utf8");
+const startup = manifest["index.html"].css.map(css).join("\n");
+const studio = css(manifest["../admin/src/studio-system.css"].file);
+for (const token of ["--motion-page-duration:", "--chart-grid-planet-bg:"]) {
+  assert.ok(startup.includes(token), "Shared theme must load at startup");
+  assert.ok(!studio.includes(token), "Lazy Studio must not duplicate the startup theme");
+}
+assert.ok(studio.includes("--workspace-gutter:"), "Keep Studio workspace tokens");
 const deliveredByChunk = new Map();
 async function deliveredValues(name) {
   if (!deliveredByChunk.has(name)) {
