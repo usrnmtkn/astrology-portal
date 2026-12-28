@@ -6,6 +6,8 @@ import { PersonalTransitIcon } from "../../components/PersonalTransitCard";
 import "../../styles/profile-overview.css";
 import "../../styles/you-transits.css";
 import { ChartFullscreenButton } from "../../components/charts/ChartFullscreenButton";
+import { AspectGridButton } from "../../components/charts/AspectGridButton";
+import type { AspectReader } from "../../components/charts/FullChartView";
 import { ChartDownload } from "../../components/charts/ChartDownload";
 import type { ChartReportSource } from "../../services/chartReport";
 import { NatalPlacementSections } from "../../components/NatalPlacementSections";
@@ -135,6 +137,7 @@ export type YouTransitArticle = {
 };
 
 export type YouPageProps = {
+  renderTransitAspect?: AspectReader;
   accountId?: string | null;
   accountRecovery?: YouAccountRecovery;
   onArticleNavigate?: (update: () => void) => void;
@@ -394,6 +397,7 @@ function YouProfileSummary({
 
 function YouNatalChartPanel({
   ariaLabel = "Natal chart",
+  renderTransitAspect,
   natalChart,
   natalChartStatus,
   natalChartError,
@@ -403,6 +407,7 @@ function YouNatalChartPanel({
   report
 }: {
   ariaLabel?: string;
+  renderTransitAspect?: AspectReader;
   natalChart: ReactNode;
   natalChartStatus: "idle" | "loading" | "ready" | "error";
   natalChartError: string;
@@ -436,7 +441,11 @@ function YouNatalChartPanel({
         </div>
       ) : null}
       {viewMode === "table" && tableContent ? <>{tableContent}<div hidden>{natalChart}</div></> : natalChart}
-      {!showViewToggle && natalChart && <div className="natal-chart-controls"><div className="you-transit-legend" aria-label="Chart rings"><span>Sky · outer</span><span>You · inner</span></div><ChartFullscreenButton title="Transit chart" report={report}>{natalChart}</ChartFullscreenButton></div>}
+      {!showViewToggle && natalChart && <div className="natal-chart-controls">
+        <div className="you-transit-legend" aria-label="Chart rings"><span>Sky · outer</span><span>You · inner</span></div>
+        {report?.kind === "transit" && renderTransitAspect && <AspectGridButton source={report} renderAspect={renderTransitAspect} />}
+        <ChartFullscreenButton title="Transit chart" report={report} renderAspect={renderTransitAspect}>{natalChart}</ChartFullscreenButton>
+      </div>}
       {(natalChartStatus === "idle" || natalChartStatus === "loading") && (
         <section className="you-empty-card you-calculating-card" aria-label="Chart calculation">
           <span>Chart</span>
@@ -1180,6 +1189,7 @@ export function YouPage({
   transitsLoading = false,
   weeklyTransitRows = [],
   transitArticle,
+  renderTransitAspect,
   natalPlacementContentStatus,
   onRetryNatalPlacementContent,
   transitCopyLoading = false,
@@ -1319,6 +1329,7 @@ export function YouPage({
           pending={natalChartStatus === "idle" || natalChartStatus === "loading"} onRetry={() => window.location.reload()}>
         <YouNatalChartPanel
           ariaLabel={activeChartLabel}
+          renderTransitAspect={profileTab === "transits" ? renderTransitAspect : undefined}
           natalChart={activeChart}
           report={chartReport}
           natalChartStatus={natalChartStatus}

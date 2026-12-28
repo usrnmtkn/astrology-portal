@@ -321,6 +321,8 @@
   --chart-surface-houses: #eef1f5;
   --chart-surface-aspects: var(--surface);
   --chart-ring-line: #c3cad5;
+  /* Keep the planet axes darker than both ends of the light chart canvas. */
+  --chart-grid-planet-bg: var(--chart-ring-line);
   --chart-sector-line: #b7bfcb;
   --chart-angle-badge-bg: var(--ink);
   --chart-angle-badge-fg: var(--surface);
@@ -1446,6 +1448,10 @@
   --chart-dialog-height: min(960px, calc(100svh - 28px));
   --chart-download-width: 400px;
   --full-chart-wheel-desktop: 640px;
+  /* Two square placement and planet tiles, separated by the same gutter as the aspect cells. */
+  --full-chart-axis-width: calc(2 * var(--control-navigation-size) + var(--border-width-medium));
+  /* Share the extra space for the pinned axis across both phone margins. */
+  --full-chart-grid-outset: calc(var(--space-3) / -2);
   --full-chart-mobile-cell: clamp(11px, calc((100vw - 182px) / 12), 16px);
   --chart-dialog-mobile-height: calc(100svh - 16px);
   --chart-dialog-padding: clamp(calc(var(--space-4) + var(--space-1) / 2), 3vw, calc(var(--space-7) - var(--space-1) / 2));
@@ -1691,6 +1697,10 @@
   --chart-surface-planets: var(--surface-2);
   --chart-surface-houses: var(--bg);
   --chart-ring-line: var(--line-strong);
+  --chart-grid-planet-bg: var(--surface);
+  @media (max-width: 760px) {
+    --chart-grid-planet-bg: var(--surface-raised);
+  }
   --chart-sector-line: var(--line-strong);
   --startup-ink: #eceef2;
   --startup-brand-ink: #d6f0eb;

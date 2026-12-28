@@ -32,7 +32,7 @@ const appSource = read("apps/web/src/App.tsx");
 
 assert.match(
   generatedContentSource,
-  /export async function loadLiveGeneratedContentForKeys[\s\S]*?loadReaderRows\(\{ keys: batch \}, requestSignal\)/u,
+  /export async function loadLiveGeneratedContentForKeys[\s\S]*?readLiveGeneratedContentForKeys\(keys, options\)[\s\S]*?loadReaderRows\(\{ keys: keys\.slice\(start, start \+ batchSize\) \}, requestSignal\)/u,
   "Targeted hydration must query only the requested exact content keys."
 );
 assert.match(
@@ -42,8 +42,13 @@ assert.match(
 );
 assert.match(
   appSource,
-  /if \(mode === "calendar"\)[\s\S]*?calendarContentRequest\.contentKeys\.filter[\s\S]*?loadLiveGeneratedContentForKeys\(missingKeys, \{ requireFresh: cached\.content\.size > 0 \}\)/u,
+  /if \(mode === "calendar"\)[\s\S]*?calendarContentRequest\.contentKeys\.filter[\s\S]*?loadLiveGeneratedContentForKeys\(missingKeys, \{ requireFresh: cached\.content\.size > 0, parallelBatches: true \}\)/u,
   "Calendar must use its own exact-key request instead of scanning the Sky surface."
+);
+assert.match(
+  appSource,
+  /function SkyGridReading\b[\s\S]*?const keys = skyDetailRequiredAspectKeys\(sky, contact\.from, contact\.type, contact\.to\);[\s\S]*?loadSkyDetailContent\(sky, existing, keys, loadLiveGeneratedContentForKeys, \[\]\)/u,
+  "The grid must request only the selected contact's publication keys."
 );
 assert.doesNotMatch(
   appSource,
