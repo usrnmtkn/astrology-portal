@@ -953,14 +953,12 @@
       "content_role": "full_copy",
       "surface": "compat-deep",
       "headline": null,
-      "body": "Your Moon is your instinctual emotional world: how you feel, what comforts you, how you care for yourself and others, how you react when you are upset, and what helps you recover after stress. Most of it is unconscious, conditioned behavior.\n\nYour Moon is in Libra, meaning tension with someone you care about feels physical: you can't fully drop your shoulders while something between you is unresolved. You're the natural mediator and the designated sounding board, the one who'll play devil's advocate for whoever isn't there, just to keep the scales level. Your comfort is atmosphere: good lighting, a clean space, the right music, easy back-and-forth. Those aren't superficial preferences; they're how you calm yourself down. A Libra Moon gives you the reflex: keep the peace. What happened growing up shaped how you learned to use it. If you grew up where keeping up appearances took priority over dealing with problems directly, you may have learned to sense unspoken tension before anyone opened their mouth, and to be the one who stepped in to soften it. You still need things to feel fair and even, but you can confuse silence with peace. When you're upset, you adapt: you smooth things over, offer reasonable explanations for behavior that upset you, and hold off on the uncomfortable conversation that would actually fix it. Being agreeable isn't the same as being fine, and the people who truly know you know a polite 'it's fine' is usually the first sign that it isn't.\n\n{{other_name}}'s Moon is in Pisces, meaning they feel everything, theirs and everyone else's, and the line between the two blurs fast. They cry at commercials, give more than they have, and somehow always know which friend is quietly not okay. A nap that turns into a half-remembered dream, music in the dark, or an afternoon lost in a book or a playlist can bring them back when they're upset or the world gets too loud. A Pisces Moon gives them the reflex: drift. What happened growing up shaped how they learned to use it. If the people who raised them dealt with life by escaping it, through work, a screen, or their own imagination, they may have learned to slip out of reality when it got heavy, and that their daydreams were the one place nobody could follow. They need their sensitivity taken seriously and something to believe in that's bigger than the to-do list, because a life that's only logistics drains them. When they're upset, they drift: fewer texts, vaguer answers, more time in their own world. They won't bring it up on their own. But if someone asks whether they're okay and means it, they'll get the whole story.\n\nYour Moon in Libra and {{other_name}}'s Moon in Pisces are air and water: you can keep things graceful when {{other_name}} is caught up in a feeling, and {{other_name}} can see the tenderness you don't show most people. You're gentle and sensitive together, and none of it is performed. But when there's conflict, the same pattern can repeat: you stay reasonable, say it's fine, and put off the conversation, while {{other_name}} drifts, with fewer texts, vaguer answers, and more time in their own world. The longer you keep it polite, the further {{other_name}} drifts, and the further {{other_name}} drifts, the easier it is for you to believe there's nothing to fix. You're looking for things to feel even again so your shoulders can finally drop; {{other_name}} is looking for their sensitivity to be taken seriously without having to ask for it, and neither need runs deeper than the other. You're each reaching for the response that feels most natural.",
+      "body": "Your Moon is your instinctual emotional world: how you feel, what comforts you, how you care for yourself and others, how you react when you are upset, and what helps you recover after stress. Most of it is unconscious, conditioned behavior.\n\nYour Moon is in Libra, meaning tension with someone you care about feels physical: you can't fully drop your shoulders while something between you is unresolved. You're the natural mediator and the designated sounding board, the one who'll play devil's advocate for whoever isn't there, just to keep the scales level. Your comfort is atmosphere: good lighting, a clean space, the right music, easy back-and-forth. Those aren't superficial preferences; they're how you calm yourself down. A Libra Moon gives you the reflex: keep the peace. What happened growing up shaped how you learned to use it. If you grew up where keeping up appearances took priority over dealing with problems directly, you may have learned to sense unspoken tension before anyone opened their mouth, and to be the one who stepped in to soften it. You still need things to feel fair and even, but you can confuse silence with peace. When you're upset, you adapt: you smooth things over, offer reasonable explanations for behavior that upset you, and hold off on the uncomfortable conversation that would actually fix it. Being agreeable isn't the same as being fine, and the people who truly know you know a polite 'it's fine' is usually the first sign that it isn't.\n\n{{other_name}}'s Moon is in Pisces, meaning they feel everything, theirs and everyone else's, and the line between the two blurs fast. They cry at commercials, give more than they have, and somehow always know which friend is quietly not okay. A nap that turns into a half-remembered dream, music in the dark, or an afternoon lost in a book or a playlist can bring them back when they're upset or the world gets too loud. A Pisces Moon gives them the reflex: drift. What happened growing up shaped how they learned to use it. If the people who raised them dealt with life by escaping it, through work, a screen, or their own imagination, they may have learned to slip out of reality when it got heavy, and that their daydreams were the one place nobody could follow. They need their sensitivity taken seriously and something to believe in that's bigger than the to-do list, because a life that's only logistics drains them. When they're upset, they drift: fewer texts, vaguer answers, more time in their own world. They won't bring it up on their own. But if someone asks whether they're okay and means it, they'll get the whole story.\n\nYour Moon in Libra and {{other_name}}'s Moon in Pisces are air and water: you can keep things graceful when {{other_name}} is caught up in a feeling, and {{other_name}} can see the tenderness you don't show most people. You're gentle and romantic together, and none of it is performed. But when there's conflict, the same pattern can repeat: you stay reasonable, say it's fine, and put off the conversation, while {{other_name}} drifts, with fewer texts, vaguer answers, and more time in their own world. The longer you keep it polite, the further {{other_name}} drifts, and the further {{other_name}} drifts, the easier it is for you to believe there's nothing to fix. You're looking for things to feel even again so your shoulders can finally drop; {{other_name}} is looking for their sensitivity to be taken seriously without having to ask for it, and neither need runs deeper than the other. You're each reaching for the response that feels most natural.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "MOON-COMPATIBILITY-CARDS-RESOLVED.md"
-      ],
-      "body_sha256": "18eace930c7650191112309bb2a15938f1faebe23a7ebc6c5a48caed33787ed8",
-      "body_word_count": 608
+      ]
     },
     {
       "contentKey": "authored/compat-deep/moon/libra/sagittarius",
@@ -1087,14 +1085,12 @@
       "content_role": "full_copy",
       "surface": "compat-deep",
       "headline": null,
-      "body": "Your Moon is your instinctual emotional world: how you feel, what comforts you, how you care for yourself and others, how you react when you are upset, and what helps you recover after stress. Most of it is unconscious, conditioned behavior.\n\nYour Moon is in Pisces, meaning you feel everything, yours and everyone else's, and the line between the two blurs fast. You cry at commercials, give more than you have, and somehow always know which friend is quietly not okay. A nap that turns into a half-remembered dream, music in the dark, or an afternoon lost in a book or a playlist can bring you back when you're upset or the world gets too loud. A Pisces Moon gives you the reflex: drift. What happened growing up shaped how you learned to use it. If the people who raised you dealt with life by escaping it, through work, a screen, or their own imagination, you may have learned to slip out of reality when it got heavy, and that your daydreams were the one place nobody could follow. You need your sensitivity taken seriously and something to believe in that's bigger than the to-do list, because a life that's only logistics drains you. When you're upset, you drift: fewer texts, vaguer answers, more time in your own world. You won't bring it up on your own. But if someone asks whether you're okay and means it, they'll get the whole story.\n\n{{other_name}}'s Moon is in Libra, meaning tension with someone they care about feels physical: they can't fully drop their shoulders while something between them is unresolved. They're the natural mediator and the designated sounding board, the one who'll play devil's advocate for whoever isn't there, just to keep the scales level. Their comfort is atmosphere: good lighting, a clean space, the right music, easy back-and-forth. Those aren't superficial preferences; they're how they calm themselves down. A Libra Moon gives them the reflex: keep the peace. What happened growing up shaped how they learned to use it. If they grew up where keeping up appearances took priority over dealing with problems directly, they may have learned to sense unspoken tension before anyone opened their mouth, and to be the one who stepped in to soften it. They still need things to feel fair and even, but they can confuse silence with peace. When they're upset, they adapt: they smooth things over, offer reasonable explanations for behavior that upset them, and hold off on the uncomfortable conversation that would actually fix it. Being agreeable isn't the same as being fine, and the people who truly know them know a polite 'it's fine' is usually the first sign that it isn't.\n\nYour Moon in Pisces and {{other_name}}'s Moon in Libra are water and air: you can see the tenderness {{other_name}} doesn't show most people, and {{other_name}} can keep things graceful when you're caught up in a feeling. You're gentle and sensitive together, and none of it is performed. But when there's conflict, the same pattern can repeat: {{other_name}} stays reasonable, says it's fine, and puts off the conversation, while you drift, with fewer texts, vaguer answers, and more time in your own world. The longer {{other_name}} keeps it polite, the further you drift, and the further you drift, the easier it is for {{other_name}} to believe there's nothing to fix. You're looking for your sensitivity to be taken seriously without having to ask for it; {{other_name}} is looking for things to feel even again so their shoulders can finally drop, and neither need runs deeper than the other. You're each reaching for the response that feels most natural.",
+      "body": "Your Moon is your instinctual emotional world: how you feel, what comforts you, how you care for yourself and others, how you react when you are upset, and what helps you recover after stress. Most of it is unconscious, conditioned behavior.\n\nYour Moon is in Pisces, meaning you feel everything, yours and everyone else's, and the line between the two blurs fast. You cry at commercials, give more than you have, and somehow always know which friend is quietly not okay. A nap that turns into a half-remembered dream, music in the dark, or an afternoon lost in a book or a playlist can bring you back when you're upset or the world gets too loud. A Pisces Moon gives you the reflex: drift. What happened growing up shaped how you learned to use it. If the people who raised you dealt with life by escaping it, through work, a screen, or their own imagination, you may have learned to slip out of reality when it got heavy, and that your daydreams were the one place nobody could follow. You need your sensitivity taken seriously and something to believe in that's bigger than the to-do list, because a life that's only logistics drains you. When you're upset, you drift: fewer texts, vaguer answers, more time in your own world. You won't bring it up on your own. But if someone asks whether you're okay and means it, they'll get the whole story.\n\n{{other_name}}'s Moon is in Libra, meaning tension with someone they care about feels physical: they can't fully drop their shoulders while something between them is unresolved. They're the natural mediator and the designated sounding board, the one who'll play devil's advocate for whoever isn't there, just to keep the scales level. Their comfort is atmosphere: good lighting, a clean space, the right music, easy back-and-forth. Those aren't superficial preferences; they're how they calm themselves down. A Libra Moon gives them the reflex: keep the peace. What happened growing up shaped how they learned to use it. If they grew up where keeping up appearances took priority over dealing with problems directly, they may have learned to sense unspoken tension before anyone opened their mouth, and to be the one who stepped in to soften it. They still need things to feel fair and even, but they can confuse silence with peace. When they're upset, they adapt: they smooth things over, offer reasonable explanations for behavior that upset them, and hold off on the uncomfortable conversation that would actually fix it. Being agreeable isn't the same as being fine, and the people who truly know them know a polite 'it's fine' is usually the first sign that it isn't.\n\nYour Moon in Pisces and {{other_name}}'s Moon in Libra are water and air: you can see the tenderness {{other_name}} doesn't show most people, and {{other_name}} can keep things graceful when you're caught up in a feeling. You're gentle and romantic together, and none of it is performed. But when there's conflict, the same pattern can repeat: {{other_name}} stays reasonable, says it's fine, and puts off the conversation, while you drift, with fewer texts, vaguer answers, and more time in your own world. The longer {{other_name}} keeps it polite, the further you drift, and the further you drift, the easier it is for {{other_name}} to believe there's nothing to fix. You're looking for your sensitivity to be taken seriously without having to ask for it; {{other_name}} is looking for things to feel even again so their shoulders can finally drop, and neither need runs deeper than the other. You're each reaching for the response that feels most natural.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "MOON-COMPATIBILITY-CARDS-RESOLVED.md"
-      ],
-      "body_sha256": "fa7ca205f7fcef05295c2e78a6b2ae99ef5b4f642a1f351e925af0f543eb75d8",
-      "body_word_count": 607
+      ]
     },
     {
       "contentKey": "authored/compat-deep/moon/pisces/pisces",
@@ -7293,28 +7289,24 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Aries and {{other_name}}'s Venus in Leo are both fire signs, so the connection between you is strong and generous. You love taking initiative; {{other_name}} loves being adored. Because you both bring big energy and neither holds back, it's a lot of fun, but when you stop making a fuss {{other_name}} feels unappreciated, and {{other_name}}'s appetite for attention starts to feel like work to you.",
+      "body": "Your Venus in Aries and {{other_name}}'s Venus in Leo are both fire signs, so the romance between you runs hot and generous. You love the chase; {{other_name}} loves being adored. Because you both bring big energy and neither holds back, it's a lot of fun, but when you stop making a fuss {{other_name}} feels unappreciated, and {{other_name}}'s appetite for attention starts to feel like work to you.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "5a0f4b7d484eb8719866728bb39bd492ed34d7f31d3581f8a9e2fcb7dd27eae7",
-      "body_word_count": 67
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/aries/libra",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Aries and {{other_name}}'s Venus in Libra sit opposite each other, both cardinal, so the connection is built in. You want to take the lead; {{other_name}} wants the whole deal done beautifully. Because each of you carries the half of the effort the other skips, opposites like this pull, but when you rush the moment {{other_name}} wanted it lovely, so you find {{other_name}} fussy and {{other_name}} finds you blunt.",
+      "body": "Your Venus in Aries and {{other_name}}'s Venus in Libra sit opposite each other, both cardinal, so the attraction is built in. You want the chase and the spark; {{other_name}} wants the whole romance done beautifully. Because each of you carries the half of romance the other skips, opposites like this pull, but when you rush the moment {{other_name}} wanted it lovely, so you find {{other_name}} fussy and {{other_name}} finds you blunt.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "237cb8d381717ba85fc64c3c9494594b76a80f0961c3d9553cec1cfaa19ea057",
-      "body_word_count": 71
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/aries/pisces",
@@ -7513,14 +7505,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Pisces are earth and water, so you love with quiet constancy and {{other_name}} loves with open devotion. You show it by building something that lasts; {{other_name}} shows it by giving everything now. Because {{other_name}} softens your reserve and you give {{other_name}}'s dream a solid place to live, you each supply the other's missing piece, but when {{other_name}} pours out affection you respond with reliability, so {{other_name}} wonders where the poetry is and you wonder why everything you provide isn't poetry enough.",
+      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Pisces are earth and water, so you love with quiet constancy and {{other_name}} loves with open devotion. You show it by building something that lasts; {{other_name}} shows it by giving everything now. Because {{other_name}} softens your reserve and you give {{other_name}}'s dream a solid place to live, you each supply the other's missing piece, but when {{other_name}} pours out romance you respond with reliability, so {{other_name}} wonders where the poetry is and you wonder why everything you provide isn't poetry enough.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "76f7006ecc5108cf1a347fd28ffe98e1c3367de948ca80382f84f3685ddd9397",
-      "body_word_count": 89
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/gemini/aquarius",
@@ -7587,14 +7577,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Gemini and {{other_name}}'s Venus in Libra are both air signs, so charm comes naturally to you both. You love the banter; {{other_name}} loves the time spent together. Because time with each other is easy, social, and light on drama, it flows, but when you flit between interests {{other_name}} wants the two-of-us evening, so {{other_name}} feels like one option on your list and you feel tied down.",
+      "body": "Your Venus in Gemini and {{other_name}}'s Venus in Libra are both air signs, so charm comes naturally to you both. You love the banter; {{other_name}} loves the romance done right, together. Because time with each other is easy, social, and light on drama, it flows, but when you flit between interests {{other_name}} wants the two-of-us evening, so {{other_name}} feels like one option on your list and you feel tied down.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "b655da0029bd4c85d63a8614d266505f805bf1499295e2af3e9223c770df5da9",
-      "body_word_count": 69
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/gemini/pisces",
@@ -7625,14 +7613,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Gemini and {{other_name}}'s Venus in Scorpio are air and water, so you keep a connection light and {{other_name}} wants it deep, private, and total. You gravitate toward the conversation; {{other_name}} gravitates toward the whole person or not at all. Because {{other_name}} is the mystery you can't finish reading and you're the breeze {{other_name}} can't catch, the fascination is real, but when you chat with the whole room {{other_name}} feels irritated, and what's harmless fun to you looks like disloyalty to {{other_name}}.",
+      "body": "Your Venus in Gemini and {{other_name}}'s Venus in Scorpio are air and water, so you keep attraction light and {{other_name}} wants it deep, private, and total. You fall for the conversation; {{other_name}} falls for the whole person or not at all. Because {{other_name}} is the mystery you can't finish reading and you're the breeze {{other_name}} can't catch, the fascination is real, but when you flirt with the whole room {{other_name}} smolders, and what's harmless fun to you looks like disloyalty to {{other_name}}.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "46e097c0256357019b98252b76eaed80149ee1114312a6e45ee844d05f6eb1de",
-      "body_word_count": 84
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/gemini/virgo",
@@ -7651,56 +7637,48 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Leo and {{other_name}}'s Venus in Aquarius sit opposite each other, both fixed, so the connection is built in. You want to be the center of someone's world; {{other_name}} wants to love without owning or being owned. Because {{other_name}} has the cool you lack and you have the warmth {{other_name}} rations, opposites like this trade well, but when you turn up the attention {{other_name}} turns down the temperature, and you end up playing to an audience that claps politely.",
+      "body": "Your Venus in Leo and {{other_name}}'s Venus in Aquarius sit opposite each other, both fixed, so the attraction is built in. You want to be the center of someone's world; {{other_name}} wants to love without owning or being owned. Because {{other_name}} has the cool you lack and you have the warmth {{other_name}} rations, opposites like this trade well, but when you turn up the romance {{other_name}} turns down the temperature, and you end up playing to an audience that claps politely.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "11265ecbb18008621f134f761c6d01cb4cc6ca04fe42a23c284c266efbc6f18b",
-      "body_word_count": 81
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/leo/capricorn",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Leo and {{other_name}}'s Venus in Capricorn are fire and earth, so you show love in big gestures and {{other_name}} shows it with things that last. You need the warmth out loud; {{other_name}} proves it through loyalty and quality. Because {{other_name}}'s devotion is real even when it's undeclared and yours is impossible to miss, you can balance each other, but when you fish for praise {{other_name}} offers practicality, so you feel unappreciated and {{other_name}} feels like nothing they provide counts as care.",
+      "body": "Your Venus in Leo and {{other_name}}'s Venus in Capricorn are fire and earth, so you show love in big gestures and {{other_name}} shows it with things that last. You need the warmth out loud; {{other_name}} proves it through loyalty and quality. Because {{other_name}}'s devotion is real even when it's undeclared and yours is impossible to miss, you can balance each other, but when you fish for praise {{other_name}} offers practicality, so you feel unappreciated and {{other_name}} feels like nothing they provide counts as romance.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "a5d39f596e65fbc37fe6e3a178d8014bba74530cee884f260b9b4754e565dbd1",
-      "body_word_count": 84
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/leo/leo",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus and {{other_name}}'s Venus are both in Leo, so you both love largely and want to be adored right back. You show love like it's a performance for one, and so does {{other_name}}. Because the generosity flows both ways, it's warm, lavish, and fun, but when you're both waiting for applause, nobody's clapping, and the show goes quiet from both ends.",
+      "body": "Your Venus and {{other_name}}'s Venus are both in Leo, so you both love largely and want to be adored right back. You romance like it's a performance for one, and so does {{other_name}}. Because the generosity flows both ways, it's warm, lavish, and fun, but when you're both waiting for applause, nobody's clapping, and the show goes quiet from both ends.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "b790883722aacdff6f13b41f266d312eb38975256e2f4e7c2d7191327b097d8b",
-      "body_word_count": 62
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/leo/libra",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Leo and {{other_name}}'s Venus in Libra are fire and air, so you both love mingling as an art form. You bring the passion and the show; {{other_name}} brings the charm and the setting. Because being out together is a genuine pleasure, the warmth comes easily, but when you want top billing {{other_name}} keeps charming the whole room, so you feel less than chosen and {{other_name}} feels accused of something harmless.",
+      "body": "Your Venus in Leo and {{other_name}}'s Venus in Libra are fire and air, so you both love romance as an art form. You bring the passion and the show; {{other_name}} brings the charm and the setting. Because being out together is a genuine pleasure, the warmth comes easily, but when you want top billing {{other_name}} keeps charming the whole room, so you feel less than chosen and {{other_name}} feels accused of something harmless.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "8b7097bd609a62d43acc13b34ed7630725bdf6cc5557446fddf402d0b3cb9689",
-      "body_word_count": 73
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/leo/pisces",
@@ -7743,14 +7721,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Leo and {{other_name}}'s Venus in Virgo are fire and earth, so you love out loud and {{other_name}} loves in quiet, precise ways. You go for the grand gesture; {{other_name}} goes for the ten small ones you didn't notice. Because {{other_name}} quietly takes care of you and you bring the glow {{other_name}} won't ask for, you can suit each other well, but when you want the toast {{other_name}} hands you the checklist, so you feel like the connection is missing and {{other_name}} feels like their kind of caring doesn't count.",
+      "body": "Your Venus in Leo and {{other_name}}'s Venus in Virgo are fire and earth, so you love out loud and {{other_name}} loves in quiet, precise ways. You go for the grand gesture; {{other_name}} goes for the ten small ones you didn't notice. Because {{other_name}} quietly takes care of you and you bring the glow {{other_name}} won't ask for, you can suit each other well, but when you want the toast {{other_name}} hands you the checklist, so you feel like the romance is missing and {{other_name}} feels like their kind of caring doesn't count.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "853d01251a9083eec026ab9f2660e9d70867c543e302edfb335c8ec15678192c",
-      "body_word_count": 92
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/aquarius",
@@ -7769,42 +7745,36 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Libra and {{other_name}}'s Venus in Capricorn are air and earth, both cardinal, so you want the full connection and {{other_name}} wants the proven one. You love the gestures, the beauty, the pair of you; {{other_name}} loves selectively and shows it through commitment more than attention. Because {{other_name}} makes your connection solid and you soften {{other_name}}'s reserve, it can be an elegant match, but when you want to be noticed {{other_name}} points to everything they've already built for you, so you feel overlooked and {{other_name}} feels unappreciated.",
+      "body": "Your Venus in Libra and {{other_name}}'s Venus in Capricorn are air and earth, both cardinal, so you want the full romance and {{other_name}} wants the proven one. You love the gestures, the beauty, the pair of you; {{other_name}} loves selectively and shows it through commitment more than pursuit. Because {{other_name}} makes your romance solid and you soften {{other_name}}'s reserve, it can be an elegant match, but when you want to be swept up {{other_name}} points to everything they've already built for you, so you feel unromanced and {{other_name}} feels unappreciated.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "3b5a49c89e7e81d66fa0f40a0c42918b862ad069592d3674f8acbfcff665a773",
-      "body_word_count": 89
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/libra",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus and {{other_name}}'s Venus are both in Libra, so you both treat connection as an art and want everything between you fair and beautiful. You charm, accommodate, and keep it beautiful, and so does {{other_name}}. Because you're each as gracious as the other, being together is genuinely pleasant, but when you're both accommodating, nobody ever says what they actually want, and you can end up doing what neither of you preferred.",
+      "body": "Your Venus and {{other_name}}'s Venus are both in Libra, so you both treat romance as an art and want everything between you fair and beautiful. You charm, accommodate, and keep it beautiful, and so does {{other_name}}. Because you're each as gracious as the other, being together is genuinely pleasant, but when you're both accommodating, nobody ever says what they actually want, and you can end up doing what neither of you preferred.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "f16eca1d5da50fa9d73cad267ce94af134c3814f50dd7b03daa7287d8864b6e1",
-      "body_word_count": 72
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/pisces",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Libra and {{other_name}}'s Venus in Pisces are air and water, so you want the connection beautiful and {{other_name}} wants it boundless. You love the ideal done elegantly; {{other_name}} loves the dream completely. Because you're both softhearted dreamers, it's gentle and dreamy together, but you both idealize, and when the real person doesn't match the picture, each of you is quietly let down in a way neither mentions.",
+      "body": "Your Venus in Libra and {{other_name}}'s Venus in Pisces are air and water, so you want romance beautiful and {{other_name}} wants it boundless. You love the ideal done elegantly; {{other_name}} loves the dream completely. Because you're both softhearted romantics, it's gentle and dreamy together, but you both idealize, and when the real person doesn't match the picture, each of you is quietly let down in a way neither mentions.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "c85c610f700ac583db3c2cc6068b08377ed8e1236863d8cdff08284abd14d430",
-      "body_word_count": 70
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/sagittarius",
@@ -7823,14 +7793,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Libra and {{other_name}}'s Venus in Scorpio are air and water, so you want love graceful and {{other_name}} wants it undiluted. You keep the connection balanced and beautiful; {{other_name}} wants it deep, private, and total. Because {{other_name}} gives your connection some gravity and you give {{other_name}}'s intensity some light, you each add what the other's missing, but when {{other_name}} wants to know exactly where they stand you reach for the diplomatic version, so {{other_name}} finds you evasive and you find {{other_name}} heavy.",
+      "body": "Your Venus in Libra and {{other_name}}'s Venus in Scorpio are air and water, so you want love graceful and {{other_name}} wants it undiluted. You keep the connection balanced and beautiful; {{other_name}} wants it deep, private, and total. Because {{other_name}} gives your romance some gravity and you give {{other_name}}'s intensity some light, you each add what the other's missing, but when {{other_name}} wants to know exactly where they stand you reach for the diplomatic version, so {{other_name}} finds you evasive and you find {{other_name}} heavy.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "91bc4d3bc31d124dcbb93d30b3d056dd26a09d00c0f10fdb97a222e2e9d32b2d",
-      "body_word_count": 84
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/pisces/pisces",
@@ -7981,14 +7949,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Taurus and {{other_name}}'s Venus in Capricorn are both earth signs, so you both prefer real over flashy. You love through comfort and constancy; {{other_name}} loves through commitment and quality, once they're sure. Because neither of you needs affection performed to trust it, it's quiet and durable, but you both skimp on saying it out loud, and the feeling can end up filed under \"understood.\"",
+      "body": "Your Venus in Taurus and {{other_name}}'s Venus in Capricorn are both earth signs, so you both prefer real over flashy. You love through comfort and constancy; {{other_name}} loves through commitment and quality, once they're sure. Because neither of you needs affection performed to trust it, it's quiet and durable, but you both skimp on saying it out loud, and the romance can end up filed under \"understood.\"",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "7e8c660eebddb0f65f165376c3bb8454cb05fe43f9cdd02e8b92e4b7e9d530c5",
-      "body_word_count": 67
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/taurus/gemini",
@@ -8031,14 +7997,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Taurus and {{other_name}}'s Venus in Pisces are earth and water, so you love the sure thing and {{other_name}} loves the dream. You enjoy through the senses and the practical; {{other_name}} gives with everything and floats past the price tag. Because you give {{other_name}}'s vision solid ground and {{other_name}} gives your comfort some magic, it's a sweet trade, but when {{other_name}} dreams up the gesture you ask what it costs, so {{other_name}} feels doubted and you feel pulled off your solid ground.",
+      "body": "Your Venus in Taurus and {{other_name}}'s Venus in Pisces are earth and water, so you love the sure thing and {{other_name}} loves the dream. You enjoy through the senses and the practical; {{other_name}} gives with everything and floats past the price tag. Because you give {{other_name}}'s romance solid ground and {{other_name}} gives your comfort some magic, it's a sweet trade, but when {{other_name}} dreams up the gesture you ask what it costs, so {{other_name}} feels doubted and you feel pulled off your solid ground.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "9772a2ce2d34a3e16ddb8248b0450f8fb7d4dea8742ddd9af33f15a56926e8ee",
-      "body_word_count": 84
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/taurus/sagittarius",
@@ -8057,14 +8021,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Taurus and {{other_name}}'s Venus in Scorpio sit opposite each other, both fixed, so you lock onto each other and neither lets go. You love what you can hold: comfort, constancy, the sure thing; {{other_name}} loves at full depth and wants all of you. Because you're both loyal and all-in once you're in, the connection holds, but when {{other_name}} wants intensity you want ease, so your calm looks shallow to {{other_name}} and {{other_name}}'s depth looks like drama to you.",
+      "body": "Your Venus in Taurus and {{other_name}}'s Venus in Scorpio sit opposite each other, both fixed, so you lock onto each other and neither lets go. You love what you can hold: comfort, constancy, the sure thing; {{other_name}} loves at full depth and wants all of you. Because you're both loyal and all-in once you're in, the attraction holds, but when {{other_name}} wants intensity you want ease, so your calm looks shallow to {{other_name}} and {{other_name}}'s depth looks like drama to you.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "8410b1c7867120029de537157242446cb0e7a25e00cf0e6a30199440bb925057",
-      "body_word_count": 81
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/taurus/taurus",
@@ -8107,14 +8069,12 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Virgo and {{other_name}}'s Venus in Capricorn are both earth signs, so neither of you needs affection performed to trust it. You love in careful, useful ways; {{other_name}} loves in committed, substantial ones. Because the quiet devotion suits you both, it holds without fuss, but you're both so modest about showing care that the tenderness can go unexpressed for weeks.",
+      "body": "Your Venus in Virgo and {{other_name}}'s Venus in Capricorn are both earth signs, so neither of you needs affection performed to trust it. You love in careful, useful ways; {{other_name}} loves in committed, substantial ones. Because the quiet devotion suits you both, it holds without fuss, but you're both so modest about romance that the tenderness can go unexpressed for weeks.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": "owner-authored library (final voice)",
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
-      ],
-      "body_sha256": "45501bd6e57f0bbf6a5bf653477cdc1e124e638fefdda671082c657d7c29d1e7",
-      "body_word_count": 62
+      ]
     },
     {
       "contentKey": "authored/compat-pair/venus/virgo/libra",
@@ -9089,15 +9049,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Aquarius and {{other_name}}'s Venus in Leo sit opposite each other, both fixed, so the connection is built in. You want to love without owning or being owned; {{other_name}} wants to be the center of someone's world. Because you have the cool {{other_name}} lacks and {{other_name}} has the warmth you ration, opposites like this trade well, but when {{other_name}} turns up the attention you turn down the temperature, and {{other_name}} ends up playing to an audience that claps politely.",
+      "body": "Your Venus in Aquarius and {{other_name}}'s Venus in Leo sit opposite each other, both fixed, so the attraction is built in. You want to love without owning or being owned; {{other_name}} wants to be the center of someone's world. Because you have the cool {{other_name}} lacks and {{other_name}} has the warmth you ration, opposites like this trade well, but when {{other_name}} turns up the romance you turn down the temperature, and {{other_name}} ends up playing to an audience that claps politely.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "168bb148267261227f65dd448c0092c0a54fb08479f5f472896f95145fb898c1",
-      "body_word_count": 81
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/aquarius/libra",
@@ -9247,30 +9205,26 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Leo are earth and fire, so you show love with things that last and {{other_name}} shows it in big gestures. You prove it through loyalty and quality; {{other_name}} needs the warmth out loud. Because your devotion is real even when it's undeclared and theirs is impossible to miss, you can balance each other, but when {{other_name}} fishes for praise you offer practicality, so they feel unappreciated and you feel like nothing you provide counts as care.",
+      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Leo are earth and fire, so you show love with things that last and {{other_name}} shows it in big gestures. You prove it through loyalty and quality; {{other_name}} needs the warmth out loud. Because your devotion is real even when it's undeclared and theirs is impossible to miss, you can balance each other, but when {{other_name}} fishes for praise you offer practicality, so they feel unappreciated and you feel like nothing you provide counts as romance.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "b5dd8ea1882887235431fae88109ccdc42e2bb3a7a06705d725b7f6aac551d3a",
-      "body_word_count": 84
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/capricorn/libra",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Libra are earth and air, both cardinal, so you want the proven connection and {{other_name}} wants the full one. You love selectively and show it through commitment more than attention; {{other_name}} loves the gestures, the beauty, the pair of you. Because you make their connection solid and they soften your reserve, it can be an elegant match, but when {{other_name}} wants to be noticed you point to everything you've already built for them, so they feel overlooked and you feel unappreciated.",
+      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Libra are earth and air, both cardinal, so you want the proven romance and {{other_name}} wants the full one. You love selectively and show it through commitment more than pursuit; {{other_name}} loves the gestures, the beauty, the pair of you. Because you make their romance solid and they soften your reserve, it can be an elegant match, but when {{other_name}} wants to be swept up you point to everything you've already built for them, so they feel unromanced and you feel unappreciated.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "7b1c7696999ab379b9b10df7233bc85963acdd246a7545f4b0a6d451611f194f",
-      "body_word_count": 89
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/capricorn/sagittarius",
@@ -9303,30 +9257,26 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Taurus are both earth signs, so you both prefer real over flashy. You love through commitment and quality, once you're sure; {{other_name}} loves through comfort and constancy. Because neither of you needs affection announced to trust it, it's quiet and durable, but you both skimp on saying it out loud, and the feeling can end up assumed instead of said.",
+      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Taurus are both earth signs, so you both prefer real over flashy. You love through commitment and quality, once you're sure; {{other_name}} loves through comfort and constancy. Because neither of you needs affection announced to trust it, it's quiet and durable, but you both skimp on saying it out loud, and the romance can end up assumed instead of said.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "654182ed4d1ace1aeae450588d01b3c2db650fb3bb1aaee0d35fc9dc66b1714a",
-      "body_word_count": 68
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/capricorn/virgo",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Virgo are both earth signs, so neither of you needs affection announced to trust it. You love in committed, substantial ways; {{other_name}} loves in careful, useful ones. Because the quiet devotion suits you both, it holds without fuss, but you're both so modest about showing care that the tenderness can go unexpressed for weeks.",
+      "body": "Your Venus in Capricorn and {{other_name}}'s Venus in Virgo are both earth signs, so neither of you needs affection announced to trust it. You love in committed, substantial ways; {{other_name}} loves in careful, useful ones. Because the quiet devotion suits you both, it holds without fuss, but you're both so modest about romance that the tenderness can go unexpressed for weeks.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "ada6c5ebcc20b8936092ab000a4d199d1d5301f26705dc1a433d6ef9e9771b0a",
-      "body_word_count": 62
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/gemini/aries",
@@ -9359,15 +9309,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Leo and {{other_name}}'s Venus in Aries are both fire signs, so the connection between you is strong and generous. You love being adored; {{other_name}} loves taking initiative. Because you both bring big energy and neither holds back, it's a lot of fun, but when {{other_name}} stops making a fuss you feel unappreciated, and your appetite for attention starts to feel like work to them.",
+      "body": "Your Venus in Leo and {{other_name}}'s Venus in Aries are both fire signs, so the romance between you runs hot and generous. You love being adored; {{other_name}} loves the chase. Because you both bring big energy and neither holds back, it's a lot of fun, but when {{other_name}} stops making a fuss you feel unappreciated, and your appetite for attention starts to feel like work to them.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "19085b35a8c395630c48f6de10dc52a8aa78bee42d22582c7ef1e896914c685d",
-      "body_word_count": 67
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/leo/cancer",
@@ -9413,15 +9361,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Libra and {{other_name}}'s Venus in Aries sit opposite each other, both cardinal, so the connection is built in. You want the whole deal done beautifully; {{other_name}} wants to take the lead. Because each of you carries the half of the effort the other skips, opposites like this pull, but when {{other_name}} rushes the moment you wanted it lovely, so {{other_name}} finds you fussy and you find them blunt.",
+      "body": "Your Venus in Libra and {{other_name}}'s Venus in Aries sit opposite each other, both cardinal, so the attraction is built in. You want the whole romance done beautifully; {{other_name}} wants the chase and the spark. Because each of you carries the half of romance the other skips, opposites like this pull, but when {{other_name}} rushes the moment you wanted it lovely, so {{other_name}} finds you fussy and you find them blunt.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "03b56051bf889155da70ce3db782bafb4daa6d36fa1afaa08978379c567c857d",
-      "body_word_count": 71
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/cancer",
@@ -9441,30 +9387,26 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Libra and {{other_name}}'s Venus in Gemini are both air signs, so charm comes naturally to you both. You love the time spent together; {{other_name}} loves the banter. Because time with each other is easy, social, and light on drama, it flows, but when {{other_name}} flits between interests you want the two-of-us evening, so you feel like one option on their list and they feel tied down.",
+      "body": "Your Venus in Libra and {{other_name}}'s Venus in Gemini are both air signs, so charm comes naturally to you both. You love the romance done right, together; {{other_name}} loves the banter. Because time with each other is easy, social, and light on drama, it flows, but when {{other_name}} flits between interests you want the two-of-us evening, so you feel like one option on their list and they feel tied down.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "46f940e39e5f9d0852a6f9913de0594dff8fcd35c1a33c822192644e7e9a0101",
-      "body_word_count": 69
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/leo",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Libra and {{other_name}}'s Venus in Leo are air and fire, so you both love mingling as an art form. You bring the charm and the setting; {{other_name}} brings the passion and the show. Because being out together is a genuine pleasure, the warmth comes easily, but when {{other_name}} wants top billing you keep charming the whole room, so they feel less than chosen and you feel accused of something harmless.",
+      "body": "Your Venus in Libra and {{other_name}}'s Venus in Leo are air and fire, so you both love romance as an art form. You bring the charm and the setting; {{other_name}} brings the passion and the show. Because being out together is a genuine pleasure, the warmth comes easily, but when {{other_name}} wants top billing you keep charming the whole room, so they feel less than chosen and you feel accused of something harmless.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "39b7275023f36b5a1da0c077cfad865aaea665a04bbd3d8b7dde1c9ec2d60a02",
-      "body_word_count": 73
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/libra/taurus",
@@ -9536,15 +9478,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Pisces and {{other_name}}'s Venus in Capricorn are water and earth, so you love with open devotion and {{other_name}} loves with quiet constancy. You show it by giving everything now; {{other_name}} shows it by building something that lasts. Because you soften their reserve and they give your dream a solid place to live, you each supply the other's missing piece, but when you pour out affection {{other_name}} responds with reliability, so you wonder where the poetry is and they wonder why everything they provide isn't poetry enough.",
+      "body": "Your Venus in Pisces and {{other_name}}'s Venus in Capricorn are water and earth, so you love with open devotion and {{other_name}} loves with quiet constancy. You show it by giving everything now; {{other_name}} shows it by building something that lasts. Because you soften their reserve and they give your dream a solid place to live, you each supply the other's missing piece, but when you pour out romance {{other_name}} responds with reliability, so you wonder where the poetry is and they wonder why everything they provide isn't poetry enough.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "2cb57f3b59977b56ccf06dcd7a1642fc73a8079044807e7fedfe066c9ccd2066",
-      "body_word_count": 89
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/pisces/gemini",
@@ -9577,15 +9517,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Pisces and {{other_name}}'s Venus in Libra are water and air, so you want the connection boundless and {{other_name}} wants it beautiful. You love the dream completely; {{other_name}} loves the ideal done elegantly. Because you're both softhearted dreamers, it's gentle and dreamy together, but you both idealize, and when the real person doesn't match the picture, each of you is quietly let down in a way neither mentions.",
+      "body": "Your Venus in Pisces and {{other_name}}'s Venus in Libra are water and air, so you want romance boundless and {{other_name}} wants it beautiful. You love the dream completely; {{other_name}} loves the ideal done elegantly. Because you're both softhearted romantics, it's gentle and dreamy together, but you both idealize, and when the real person doesn't match the picture, each of you is quietly let down in a way neither mentions.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "7d89e1c38b8155ac8aa1623d9b1965338050dca813d884f35bdb63e7f8c59bd9",
-      "body_word_count": 70
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/pisces/sagittarius",
@@ -9618,15 +9556,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Pisces and {{other_name}}'s Venus in Taurus are water and earth, so you love the dream and {{other_name}} loves the sure thing. You give with everything and float past the price tag; {{other_name}} enjoys through the senses and the practical. Because {{other_name}} gives your vision solid ground and you give their comfort some magic, it's a sweet trade, but when you dream up the gesture {{other_name}} asks what it costs, so you feel doubted and they feel pulled off their solid ground.",
+      "body": "Your Venus in Pisces and {{other_name}}'s Venus in Taurus are water and earth, so you love the dream and {{other_name}} loves the sure thing. You give with everything and float past the price tag; {{other_name}} enjoys through the senses and the practical. Because {{other_name}} gives your romance solid ground and you give their comfort some magic, it's a sweet trade, but when you dream up the gesture {{other_name}} asks what it costs, so you feel doubted and they feel pulled off their solid ground.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "c6157b0bb82217c38d81115e2055471774e4a1fc65ff5afdd0d9a34794d6bc15",
-      "body_word_count": 84
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/pisces/virgo",
@@ -9776,15 +9712,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Scorpio and {{other_name}}'s Venus in Gemini are water and air, so you want a connection deep, private, and total and {{other_name}} keeps it light. You gravitate toward the whole person or not at all; {{other_name}} gravitates toward the conversation. Because you're the mystery they can't finish reading and they're the breeze you can't catch, the fascination is real, but when {{other_name}} mingles with the whole room you feel irritated, and what's harmless fun to them looks like disloyalty to you.",
+      "body": "Your Venus in Scorpio and {{other_name}}'s Venus in Gemini are water and air, so you want attraction deep, private, and total and {{other_name}} keeps it light. You fall for the whole person or not at all; {{other_name}} falls for the conversation. Because you're the mystery they can't finish reading and they're the breeze you can't catch, the fascination is real, but when {{other_name}} flirts with the whole room you smolder, and what's harmless fun to them looks like disloyalty to you.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "2412833cfc0c11bbc43731c49944f5a636b18ec7221ef20efdb286985e83e007",
-      "body_word_count": 83
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/scorpio/leo",
@@ -9804,30 +9738,26 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Scorpio and {{other_name}}'s Venus in Libra are water and air, so you want love undiluted and {{other_name}} wants it graceful. You want the connection deep, private, and total; {{other_name}} keeps it balanced and beautiful. Because you give their connection some gravity and they give your intensity some light, you each add what the other's missing, but when you want to know exactly where you stand {{other_name}} reaches for the diplomatic version, so you find them evasive and they find you heavy.",
+      "body": "Your Venus in Scorpio and {{other_name}}'s Venus in Libra are water and air, so you want love undiluted and {{other_name}} wants it graceful. You want the connection deep, private, and total; {{other_name}} keeps it balanced and beautiful. Because you give their romance some gravity and they give your intensity some light, you each add what the other's missing, but when you want to know exactly where you stand {{other_name}} reaches for the diplomatic version, so you find them evasive and they find you heavy.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "2592ca3e3f841bc28e77808c157be5ee73b29efea5b55208a1de7ec400f7a352",
-      "body_word_count": 84
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/scorpio/taurus",
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Scorpio and {{other_name}}'s Venus in Taurus sit opposite each other, both fixed, so you lock onto each other and neither lets go. You love at full depth and want all of {{other_name}}; {{other_name}} loves what they can hold: comfort, constancy, the sure thing. Because you're both loyal and all-in once you're in, the connection holds, but when you want intensity {{other_name}} wants ease, so their calm looks shallow to you and your depth looks like drama to them.",
+      "body": "Your Venus in Scorpio and {{other_name}}'s Venus in Taurus sit opposite each other, both fixed, so you lock onto each other and neither lets go. You love at full depth and want all of {{other_name}}; {{other_name}} loves what they can hold: comfort, constancy, the sure thing. Because you're both loyal and all-in once you're in, the attraction holds, but when you want intensity {{other_name}} wants ease, so their calm looks shallow to you and your depth looks like drama to them.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "1e9253c79a25c382a1541eb62a0e464177eb1e2254831c4bceb62cce95110173",
-      "body_word_count": 81
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/scorpio/virgo",
@@ -9899,15 +9829,13 @@
       "content_role": "full_copy",
       "surface": "compat-pair",
       "headline": null,
-      "body": "Your Venus in Virgo and {{other_name}}'s Venus in Leo are earth and fire, so you love in quiet, precise ways and {{other_name}} loves out loud. You go for the ten small things nobody notices; {{other_name}} goes for the grand gesture. Because you quietly take care of them and they bring the glow you won't ask for, you can suit each other well, but when {{other_name}} wants the toast you hand them the checklist, so they feel like the connection is missing and you feel like your kind of caring doesn't count.",
+      "body": "Your Venus in Virgo and {{other_name}}'s Venus in Leo are earth and fire, so you love in quiet, precise ways and {{other_name}} loves out loud. You go for the ten small things nobody notices; {{other_name}} goes for the grand gesture. Because you quietly take care of them and they bring the glow you won't ask for, you can suit each other well, but when {{other_name}} wants the toast you hand them the checklist, so they feel like the romance is missing and you feel like your kind of caring doesn't count.",
       "review_status": "approved",
-      "approved_via": "Owner-approved Satori (Ollama) revision, 2026-12-27",
+      "approved_via": null,
       "source_keys": [
         "VENUS-COMPATIBILITY-CARDS.md"
       ],
-      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch.",
-      "body_sha256": "71906295b12613442aab01acb3678266e35344d12ac07f01306e2c15d44f5084",
-      "body_word_count": 91
+      "editorial_notes": "Reversed-direction card authored from the owner-approved forward card (same dynamic, reader holds the other sign). Venus reversed batch."
     },
     {
       "contentKey": "authored/compat-pair/venus/virgo/taurus",

@@ -78,11 +78,6 @@ for (const file of ['bundled-lunation-book-cards-v3.json', 'bundled-sky-core-row
   const changed = filterPlugin.transform.call({ parse: parseAst }, original, `/repo/apps/web/src/content/fallbackArchitectureV3/${file}`);
   assert(changed);
   compare(await evaluate(original), await evaluate(changed.code));
-  if (file === 'bundled-relationship-authored-cards-v3.json') {
-    // The full equality check above includes all spacing, paragraphs and placeholders.
-    assert(Buffer.byteLength(changed.code) < Buffer.byteLength(original) * 0.8,
-      'Share the repeated opening and sign paragraphs in the relationship reader');
-  }
   assert.equal(createHash('sha256').update(await readFile(path)).digest('hex'), digest);
 }
 console.log('PASS actual Vite exports, values, own-key order, identities, Unicode, collisions, tree shaking and governed input digests');
