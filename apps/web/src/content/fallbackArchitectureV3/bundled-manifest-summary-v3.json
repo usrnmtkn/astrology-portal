@@ -1,14 +1,14 @@
 {
-  "packageVersion": "v3-2026-12-19-calendar-voc",
-  "contentHash": "9a5ae2240505980841e2d1f62de5d634",
-  "keyManifestHash": "9db18966aa21a24241ad8de4133ba6f6",
-  "keyCount": 9285,
+  "packageVersion": "v3-2026-12-26-synastry",
+  "contentHash": "8b0e8f0cf2695590f0ce9a5e8f0231fc",
+  "keyManifestHash": "d76de9d8ccc839d465a592867c78c588",
+  "keyCount": 9286,
   "runtimeCapability": "sky-placement-on-demand-v1",
   "partitions": {
     "core": {
-      "contentHash": "6b984ead63335a39f7d413435980757d",
-      "keyManifestHash": "3497a6f17c029a55fda85c8bacc6d1a1",
-      "keyCount": 7492
+      "contentHash": "8bbe035d4ba1bc990baf3d3bd789400d",
+      "keyManifestHash": "e84fa551bbf305c554e3c09b144f9f21",
+      "keyCount": 7493
     },
     "skyPlacement": {
       "contentHash": "f0ce2ff66b616deae515f6a0032a3406",

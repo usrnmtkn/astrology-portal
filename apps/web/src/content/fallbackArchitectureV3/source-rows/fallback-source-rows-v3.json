@@ -100923,6 +100923,24 @@
     "bodyTheySha256": "27b1f4e01655f736da05d0b68805c9bbe46f6dde5b22c4a1ae3ab441984b56a2",
     "reason": "Natal-only source identity; complete existing approved introduction reused without text changes."
    }
+  },
+  {
+   "contentKey": "fallback-hook/synastry-pair/venus/mars/square",
+   "content_role": "fallback_hook",
+   "grammar_frame": "complete_sentence",
+   "body_you": "You and {{holder2}} can feel connected to each other and still get on each other’s nerves. When you disagree, {{holder2}} may keep pressing a point long after you’ve understood what they want. You may be the first to reach out because you want to be on good terms again. If {{holder2}} takes that gesture to mean you’ve changed your mind, you could find yourselves having the same argument all over again.",
+   "body_they": "You and {{holder1}} can feel connected to each other and still get on each other’s nerves. When you disagree, you may keep pressing a point long after {{holder1}} has understood what you want. {{holder1}} may be the first to reach out because they want to be on good terms again. If you take that gesture to mean {{holder1}} has changed their mind, you could find yourselves having the same argument all over again.",
+   "review_status": "approved",
+   "source_keys": [
+    "406773757 Hayden's Book of Synastry (Ch. 19 pair entries)"
+   ],
+   "notes": "Owner-approved square reading. Venus reaches out and Mars presses the point in either chart order.",
+   "approval": {
+    "approvalLevel": "exact_owner_approved",
+    "recordPath": "packages/astro-knowledge/review/venus-mars-square-2026-12-26.json",
+    "payloadSha256": "a44174dd61b2e40b4f1da229d80e9cd65c8a7b1692c89327c6892523c4f70453",
+    "approvedAt": "2026-12-26"
+   }
   }
  ]
 }

@@ -158,9 +158,9 @@ for (let rotation = 0; rotation < 360; rotation += 15) {
     const boxes = [...placed.values()].flatMap(point => wheelPlacementBounds(300, point.marker, 26));
     assertSeparate([...badges, ...boxes]);
     placed.forEach((point, key) => assert.equal(point.angle, initial.get(key).angle, 'Collision avoidance never changes a calculated longitude.'));
-    const inner = avoidWheelLabelCollisions(fit(162, 22, 148), 300, 22, 22);
+    const inner = avoidWheelLabelCollisions(fit(110, 22, 110), 300, 22, 22);
     const innerBoxes = [...inner.values()].flatMap(point => wheelPlacementBounds(300, point.marker, 22));
-    const outer = avoidWheelLabelCollisions(fit(218, 26, 202), 300, 26, 22, [...badges, ...innerBoxes]);
+    const outer = avoidWheelLabelCollisions(fit(212, 26, 212), 300, 26, 22, [...badges, ...innerBoxes]);
     assertSeparate([...badges, ...innerBoxes, ...[...outer.values()].flatMap(point => wheelPlacementBounds(300, point.marker, 26))]);
   }
 }
@@ -174,7 +174,7 @@ for(let trial=0;trial<300;trial++){
  const fit=(radius,glyphSize,minimumRadius,rowSpacing)=>fittedWheelMarkerLayouts(points,p=>p.key,p=>p.longitude,{radius,glyphSize,minimumRadius,center:300,minimumSpacing:glyphSize===22?33:37.5,rowSpacing,annotationOffset:22,angleForLongitude:a=>a+rotation});
  const badges=wheelAngleBadgeBounds([0,75,180,255].map((a,i)=>({label:['ASC','MC','DSC','IC'][i],x:300+240*Math.cos((a+rotation)*Math.PI/180),y:300-240*Math.sin((a+rotation)*Math.PI/180)})),300);
  const outerTicks=points.map(p=>wheelTickGeometry(300,p.longitude+rotation,234,240));
- const innerTicks=points.map(p=>wheelTickGeometry(300,p.longitude+rotation,184,190));
+ const innerTicks=points.map(p=>wheelTickGeometry(300,p.longitude+rotation,120,126));
  const tickBoxes=outerTicks.map(tick=>tick.bounds);
  for(const [index,tick] of [...outerTicks,...innerTicks].entries()){
   assert.ok(Math.abs(Math.hypot(tick.outer.x-tick.inner.x,tick.outer.y-tick.inner.y)-6)<1e-6,'Every longitude stroke has a consistent length.');
@@ -182,10 +182,10 @@ for(let trial=0;trial<300;trial++){
   const expected=normalized(points[index%points.length].longitude+rotation);
   assert.ok(Math.abs(((actual-expected+540)%360)-180)<1e-6,'The stroke always marks the calculated longitude.');
  }
- const inner=avoidWheelLabelCollisions(fit(162,22,148,40),300,22,22,tickBoxes);
+ const inner=avoidWheelLabelCollisions(fit(110,22,110,40),300,22,22,tickBoxes);
  const innerBoxes=[...inner.values()].flatMap(p=>wheelPlacementBounds(300,p.marker,22));
  for(const paired of [false,true]){
- const outer=avoidWheelLabelCollisions(fit(paired?210:212,26,paired?202:142,paired?40:54),300,26,22,[...badges,...(paired?innerBoxes:[]),...(paired?tickBoxes:outerTicks.map(tick=>tick.bounds))]);
+ const outer=avoidWheelLabelCollisions(fit(212,26,paired?212:142,paired?40:54),300,26,22,[...badges,...(paired?innerBoxes:[]),...(paired?tickBoxes:outerTicks.map(tick=>tick.bounds))]);
  const boxes=[...badges,...(paired?innerBoxes:[]),...[...outer.values()].flatMap(p=>wheelPlacementBounds(300,p.marker,26))];
  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
   const a=boxes[i],b=boxes[j];assert(Math.abs(a.x-b.x)>=a.halfWidth+b.halfWidth-1e-6||Math.abs(a.y-b.y)>=a.halfHeight+b.halfHeight-1e-6,`Collision in random chart ${trial} paired=${paired}: ${i},${j}`);

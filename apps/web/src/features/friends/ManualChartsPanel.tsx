@@ -866,14 +866,10 @@ export function ManualChartsPanel({
     otherPronouns?: PronounChoice | null,
     relationshipType?: string | null
   ) {
-    const friendVenusMarsSquare = relationshipType != null
-      && normalizeRelationshipContextKey(relationshipType) === "friend"
-      && contact.aspect === "square"
-      && [contact.yourPoint.name, contact.friendPoint.name].sort().join("/") === "Mars/Venus";
     return renderReaderDirectedSynastryContact(contact, friendName, {
       otherPronouns,
       relationshipType,
-      romanticAllowed: isExplicitRomanticRelationship(relationshipType) || friendVenusMarsSquare
+      romanticAllowed: isExplicitRomanticRelationship(relationshipType)
     });
   }
 

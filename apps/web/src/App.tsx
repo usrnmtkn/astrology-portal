@@ -9276,7 +9276,9 @@ function relationshipAwareSynastryFallback(context: RelationshipFallbackGrammarC
       planetA: normalizeContentIdPart(primaryPoint),
       planetB: normalizeContentIdPart(comparisonPoint),
       aspect: normalizedAspect,
-      otherName: context.comparisonIsSelf ? "you" : context.comparisonName
+      otherName: context.comparisonIsSelf ? "you" : context.comparisonName,
+      relationshipType: context.relationshipType,
+      romanticAllowed: context.romanticAllowed ?? false
     });
 
     return readerFacingParagraphs(rendered.parts).join(" ");

@@ -26,6 +26,9 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`pu
   await expect(card.getByRole("list", { name: "In detriment" }).getByRole("link").locator("strong")).toHaveText(["Venus in Scorpio"]);
   await expect(card.getByRole("list", { name: "In fall" }).getByRole("link").locator("strong")).toHaveText(["Mars in Cancer", "Saturn Rx in Aries"]);
   await expect(card.getByRole("link")).toHaveCount(3);
+  await expect(card.locator(".sky-debility-card__topic")).toHaveText([
+    "Love, beauty, money & values", "Desire, action & conflict", "Time, limits & commitments"
+  ]);
   for (const placement of ["venus/scorpio", "mars/cancer", "saturn/aries"]) {
     await expect(card.locator(`.sky-debility-card[href="#sky/placement/${placement}"]`)).toBeVisible();
   }

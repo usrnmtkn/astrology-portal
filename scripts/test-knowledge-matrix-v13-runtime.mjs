@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { historicalCalendarRow } from "./lib/calendar-copy-history.mjs";
 import { historicalBondRow } from "./lib/bond-copy-approval-history.mjs";
+import { verifyLaterSynastrySquare } from "./lib/verified-synastry-square-history.mjs";
 import { historicalSynastryRow } from "./lib/synastry-directionality-history.mjs";
 
 import assert from "node:assert/strict";
@@ -211,6 +212,7 @@ const postV13GovernedReleases = new Set([
   "owner-authored-lilith-first-house-2026-08-25",
 ]);
 const postV13GovernedContentKeys = new Set([
+  verifyLaterSynastrySquare(sourceRows.hookRows),
   "fallback-hook/natal-you-placement-complete-final/lilith/sagittarius/3",
 ]);
 const priorApprovedRows = sourceRows.hookRows.map(historicalCalendarRow).map(historicalBondRow).map(historicalSynastryRow).filter((row) => (

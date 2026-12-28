@@ -1,12 +1,12 @@
 {
   "schemaVersion": "content-inventory-v1",
   "generatedOn": "2026-08-10",
-  "sourceCommit": "26c544030643bef810aa720c2f03db22d368e237",
+  "sourceCommit": "87ab6fd476bb89ef071f261ab41b04615dca00d1",
   "authorityRule": "Only owner-approved and owner-locked records may serve or export.",
-  "contentFingerprint": "52144b658c27810db4ce5a374c783d16cf32f4a30e4274d492618e8d0c4fda26",
-  "recordCount": 10955,
+  "contentFingerprint": "b89fd21aab3b930d82d24b8429d4bd1484c737333a205eec8393c482577e2531",
+  "recordCount": 10956,
   "statusCounts": {
-    "owner-approved": 10955
+    "owner-approved": 10956
   },
   "familyCounts": {
     "approved/calendar-weekly-overview": 1,
@@ -113,7 +113,7 @@
     "sky.retrograde.venus.scorpio.retrograde_passage": 1,
     "sky.station.chiron.taurus.retrograde": 1,
     "sky.station.mercury.pisces.retrograde": 1,
-    "synastry": 1791,
+    "synastry": 1792,
     "template": 4,
     "transit-meaning": 365,
     "vocabulary": 717
@@ -203568,6 +203568,37 @@
         "signs": [],
         "aspects": [],
         "events": [],
+        "houses": []
+      }
+    },
+    {
+      "contentKey": "fallback-hook/synastry-pair/venus/mars/square",
+      "contentFamily": "synastry",
+      "runtimeSource": "apps/web/src/content/fallbackArchitectureV3/source-rows/fallback-source-rows-v3.json",
+      "runtimeBucket": "hook",
+      "status": "owner-approved",
+      "sourceStatus": "approved",
+      "provenance": "source-archive",
+      "sourceAuthor": "composed",
+      "approvalRecord": "packages/astro-knowledge/review/venus-mars-square-2026-12-26.json",
+      "approvalVersionDate": "2026-12-26",
+      "contentHash": "075e8f74138879974cdc43dd0866b48b76198ad620f1de8788c6c79631144b81",
+      "wording": {
+        "body_you": "You and {{holder2}} can feel connected to each other and still get on each other’s nerves. When you disagree, {{holder2}} may keep pressing a point long after you’ve understood what they want. You may be the first to reach out because you want to be on good terms again. If {{holder2}} takes that gesture to mean you’ve changed your mind, you could find yourselves having the same argument all over again.",
+        "body_they": "You and {{holder1}} can feel connected to each other and still get on each other’s nerves. When you disagree, you may keep pressing a point long after {{holder1}} has understood what you want. {{holder1}} may be the first to reach out because they want to be on good terms again. If you take that gesture to mean {{holder1}} has changed their mind, you could find yourselves having the same argument all over again."
+      },
+      "astrology": {
+        "objects": [
+          "venus",
+          "mars"
+        ],
+        "signs": [],
+        "aspects": [
+          "square"
+        ],
+        "events": [
+          "square"
+        ],
         "houses": []
       }
     },

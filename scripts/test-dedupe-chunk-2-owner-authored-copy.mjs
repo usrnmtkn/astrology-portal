@@ -112,7 +112,8 @@ for (const target of targets) {
   bodies.body_they.add(row.body_they);
   pairBodies.set(pair, bodies);
 
-  const [forwardAspect, reverseAspect] = aspects[group];
+  // The square now has an exact row. Opposition still serves this grouped approval in both directions.
+  const [forwardAspect, reverseAspect] = target === "venus-mars/hard" ? ["opposition", "opposition"] : aspects[group];
   const renders = [{
     input: { planetA, planetB, aspect: forwardAspect, otherName: "Sofia" },
     expected: fillHolders(servingPayload.body_you, "you", "Sofia"),
