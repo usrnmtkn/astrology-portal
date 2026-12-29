@@ -33,11 +33,12 @@ export function SkyChartDownload({ sky }: { sky: SkySnapshot }) {
     getWheel={() => document.getElementById(skyChartWheelId)?.querySelector("svg") ?? null} />;
 }
 
-export function SkyChartPanel({ sky, onOpen }: { sky: SkySnapshot; onOpen: () => void }) {
+export function SkyChartPanel({ sky, onOpen, children }: { sky: SkySnapshot; onOpen: () => void; children?: React.ReactNode }) {
   return <section className="sky-panel sky-chart-column chart-layout__visual" aria-label="Current sky">
     <div className="chart-shell sky-chart-shell">
       <div id={skyChartWheelId} className="chart-frame"><InteractiveZodiacWheel snapshot={sky} /></div>
     </div>
+    {children}
     <button id="sky-full-chart-title-open" type="button" className="sky-chart-expand"
       aria-label="Open full current sky chart" onClick={onOpen}><Maximize2 size={24} aria-hidden="true" /></button>
   </section>;

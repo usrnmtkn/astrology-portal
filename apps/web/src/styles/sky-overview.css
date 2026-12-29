@@ -206,6 +206,7 @@
 .sky-page .placements-heading h2 { text-transform: none; letter-spacing: var(--tracking-dialog-title); }
 
 .sky-page > .sky-chart-column { position: relative; }
+.sky-chart-column > .sky-grid-open { left: var(--space-7); padding: 0; }
 .sky-chart-expand { position: absolute; right: var(--space-7); bottom: 0; display: grid; place-items: center; width: var(--size-5); height: var(--size-5); border: 0; border-radius: var(--radius-circle); background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow); font-family: var(--font-ui); font-size: var(--text-section-heading-size); cursor: pointer; }
 
 

@@ -44,6 +44,16 @@ for (const file of ['bundled-lunation-book-cards-v3.json', 'bundled-sky-core-row
 }
 assert.equal(filterPlugin.transform.call({ parse: parseAst }, filterCode, '/repo/unrelated.json'), undefined);
 assert.equal(filterPlugin.transform.call({ parse: parseAst }, filterCode, '/repo/apps/web/src/content/fallbackArchitectureV3/bundled-initial-reader-rows-v3.json'), undefined);
+const skyRuntime = new URL('../packages/astro-knowledge/dist/sky-runtime-web.json', import.meta.url);
+const skySource = await readFile(skyRuntime, 'utf8');
+const skyOriginal = transformJson(skySource);
+const skyResult = filterPlugin.transform.call({ parse: parseAst }, skyOriginal, skyRuntime.pathname);
+assert(skyResult && skyResult.code.length < skyOriginal.length);
+compare(await evaluate(skyOriginal), await evaluate(skyResult.code));
+assert.equal(await readFile(skyRuntime, 'utf8'), skySource);
+for (const suffix of ['?raw', '?url', '?import']) {
+  assert.equal(filterPlugin.transform.call({ parse: parseAst }, skyOriginal, skyRuntime.pathname + suffix), undefined);
+}
 const fixtures = [
   JSON.stringify({ [long]: long, second: long, surrogate: '\ud800', repeatedSurrogate: '\ud800'.repeat(100) }),
   JSON.stringify({ a: { copy: long }, b: { copy: long }, $tldrJsonString0: [long, long], '0': long }),

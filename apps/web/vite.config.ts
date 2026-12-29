@@ -151,7 +151,7 @@ function readerStartupLoadingStylesPlugin() {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const localEnv = loadEnv(mode, dirname(fileURLToPath(import.meta.url)), "");
 
   for (const [key, value] of Object.entries(localEnv)) {
@@ -179,6 +179,22 @@ export default defineConfig(({ mode }) => {
       internApplicationStringsPlugin()
     ],
     assetsInclude: ["**/*.wasm"],
+    // The Web entry loads theme.css via startup.css before Studio can open.
+    // Only omit that identical import in the Web build's lazy Studio sheet.
+    css: command === "build" ? {
+      postcss: {
+        plugins: [{
+          postcssPlugin: "reader-shared-startup-theme",
+          Once(sheet, { result }) {
+            if (result.opts.from !== resolve(adminAppRoot, "src/studio-system.css")) return;
+            const theme = resolve(repoRoot, "apps/web/src/styles/theme.css");
+            sheet.each(rule => {
+              if (rule.source?.input.file === theme) rule.remove();
+            });
+          }
+        }]
+      }
+    } : undefined,
     // Emit imported JSON as literals so the minifier can compact property keys
     // without retaining an escaped JSON string inside each JavaScript chunk.
     json: { stringify: false },

@@ -78,6 +78,8 @@ import { aspectGlyph, normalizeAspectType, pointGlyph, signGlyph } from "./compo
 import { type InterChartAspectLine } from "./components/charts/Wheels";
 import { InteractiveZodiacWheel, InteractiveWheelLoading } from "./components/charts/LazyInteractiveZodiacWheel";
 import { FullChartView } from "./components/charts/LazyFullChartView";
+import { AspectGridButton } from "./components/charts/AspectGridButton";
+import type { ReportAspect } from "./services/chartReport";
 import { normalizeAspect as normalizeFallbackV3Aspect, SourceGapError as FallbackV3SourceGapError } from "./content/fallbackArchitectureV3Runtime";
 import { installCompatibilityFallbackArchitectureV3Bundle, installFallbackArchitectureV3Bundle, installSkyPlacementFallbackArchitectureV3Bundle, installSkyCoreFallbackArchitectureV3Bundle, isDeferredFallbackArchitectureV3BundleLoaded, isRelationshipFallbackArchitectureV3BundleLoaded, loadDeferredFallbackArchitectureV3Bundle, loadEmptyHouseFallbackArchitectureV3Bundle, loadLunationBookFallbackArchitectureV3Bundle, loadCalendarFallbackArchitectureV3Bundle, loadRelationshipFallbackArchitectureV3Bundle, loadSkyPlacementFallbackArchitectureV3Bundle, loadInitialSkyListFallbackArchitectureV3Bundle, skyV4ReaderRenderer, fallbackRendererV3, transitSynastryFallbackRendererV3, fallbackV3AspectFeel, fallbackV3HookBody, fallbackV3PlanetTopic, fallbackV3SignRuler, fallbackV3SignStyle, renderHouseGlossaryV3, transitV3AuthoredCardForContentKey, transitV3SameBeatKeyForContentKey } from "./content/fallbackArchitectureV3Runtime";
 import { natalPlacementReaderSectionCopy } from "./content/natalPlacementReaderSections";
@@ -3818,6 +3820,75 @@ function normalizeSkyAspectSurface(
   };
 }
 
+function GridInterpretation({ paragraphs, exactAt, timeZone }: {
+  paragraphs: string[]; exactAt?: string | null; timeZone: string;
+}) {
+  return <>
+    {paragraphs.map((text, index) => <FormattedProse key={index} text={text} />)}
+    {exactAt && <time className="aspect-reading__meta" dateTime={exactAt}>
+      Exact · {new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric",
+        hour: "numeric", minute: "2-digit", timeZone, timeZoneName: "short" }).format(new Date(exactAt))}
+    </time>}
+  </>;
+}
+
+// The opening Sky snapshot can defer aspect timing. One worker request per
+// snapshot supplies all cells without recomputing histories on every tap.
+const gridTimings = new WeakMap<SkySnapshot, Promise<SkySnapshot>>();
+function timedGridSky(sky: SkySnapshot) {
+  const pending = gridTimings.get(sky);
+  if (pending) return pending;
+  const request = getAstrodienstSky(sky.location, new Date(sky.generatedAt), {
+    includeDailyEvents: false, includeTransitWindows: true, transitWindowPlanets: []
+  });
+  gridTimings.set(sky, request);
+  void request.catch(() => gridTimings.delete(sky));
+  return request;
+}
+
+function SkyGridReading({ cell, sky, existing }: {
+  cell: ReportAspect; sky: SkySnapshot; existing: GeneratedContentMap;
+}) {
+  // Chart rows are ordered for display. Keep the engine's subject order for
+  // signed readings, publication keys and retrograde motion.
+  const contact = sky.aspects.find(item => item.type === cell.type && (
+    item.from === cell.row && item.to === cell.column || item.from === cell.column && item.to === cell.row
+  ));
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<GeneratedContentMap | "error" | null>(null);
+  const [verifiedAt, setVerifiedAt] = useState<string | null>(null);
+  useEffect(() => {
+    if (!contact || contact.exactAt || contact.timing || sky.calculationDetail === "full") return;
+    let cancelled = false;
+    void timedGridSky(sky).then(timed => {
+      const match = timed.aspects.find(item => item.from === contact.from && item.to === contact.to && item.type === contact.type);
+      if (!cancelled) setVerifiedAt(match?.exactAt ?? null);
+    }).catch(() => { /* The reading is still available without an exact time. */ });
+    return () => { cancelled = true; };
+  }, [contact, sky]);
+  useEffect(() => {
+    if (!contact) return;
+    let cancelled = false;
+    setResult(null);
+    void Promise.all([loadContentRegistry("sky"), loadSkyPlacementFallbackArchitectureV3Bundle(false), refreshContentPublications()])
+      .then(() => {
+        if (cancelled) return;
+        const keys = skyDetailRequiredAspectKeys(sky, contact.from, contact.type, contact.to);
+        return loadSkyDetailContent(sky, existing, keys, loadLiveGeneratedContentForKeys, []);
+      })
+      .then(content => { if (!cancelled && content) setResult(content); })
+      .catch(() => { if (!cancelled) setResult("error"); });
+    return () => { cancelled = true; };
+  }, [contact, sky, existing, retry]);
+  if (!contact) return null;
+  if (result === "error") return <button type="button" className="full-chart__button" onClick={() => setRetry(n => n + 1)}>Retry interpretation</button>;
+  if (!result) return <span role="status">Loading interpretation…</span>;
+  const article = normalizeSkyAspectSurface(contact, result, sky.positions, sky.generatedAt, sky.location.timeZone);
+  const exactAt = contact.exactAt ?? contact.timing?.exactPasses[contact.timing.passIndex - 1]?.exactAt ?? verifiedAt;
+  return <GridInterpretation paragraphs={article.sections.flatMap(taggedSectionParagraphs)}
+    exactAt={exactAt} timeZone={sky.location.timeZone || "UTC"} />;
+}
+
 function skyAspectSeriesLine(aspect: SkySnapshot["aspects"][number], generatedAt: string) {
   const lines = skyAspectNarrativeTimingLines(aspect, generatedAt);
   return lines.length > 0 ? lines.join(" ") : null;
@@ -7348,6 +7419,34 @@ function normalizePersonalTransitSurface(
     surface: "personal-transit",
     status: packageSection ? (packageSection.layer === "authored" ? "servable" : "partial") : "not-servable",
     sections
+  };
+}
+
+function PersonalGridReading({ contact, sky, targetDate, generated }: {
+  contact: TransitItem; sky: SkySnapshot; targetDate: string; generated: GeneratedContentMap;
+}) {
+  const timeZone = sky.location.timeZone || "UTC";
+  const timing = usePersonalTransitSeries([contact], sky.generatedAt, timeZone).get(contact.id);
+  if (timing === undefined) return <span role="status">Calculating dates…</span>;
+  if (!timing) return <span className="aspect-reading__meta">Dates unavailable</span>;
+  const transit = withPersonalTiming(contact, timing);
+  const saved = generated.get(personalTransitGeneratedContentKey(transit, targetDate));
+  const reading = saved && hasReaderFacingGeneratedCopy(saved) ? saved : null;
+  const paragraphs = reading ? generatedContentParagraphs(reading) : [];
+  const body = reading
+    ? paragraphs.length ? paragraphs : generatedContentSections(reading).flatMap(section => readerFacingParagraphs([section.body]))
+    : normalizePersonalTransitSurface(transit, targetDate).sections.flatMap(taggedSectionParagraphs);
+  const exactAt = timing.exactPasses[timing.passIndex - 1]?.exactAt;
+  return <GridInterpretation paragraphs={body} timeZone={timeZone}
+    exactAt={exactAt && exactAt >= timing.currentStart && exactAt <= timing.currentEnd ? exactAt : undefined} />;
+}
+
+function withPersonalTiming(contact: TransitItem, timing: TransitItem["timing"]): TransitItem {
+  return {
+    ...contact, timing,
+    reportWindowLabel: timing?.currentEnd
+      ? `Until ${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: timing.timeZone || "UTC" }).format(new Date(timing.currentEnd))}`
+      : undefined
   };
 }
 
@@ -13762,6 +13861,9 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
   const transitDateButtonLabel = skyDate === todaySkyDate ? "Today" : skyDate === tomorrowSkyDate ? "Tomorrow" : formatSkyHeaderDateLabel(skyDate, todaySkyDate);
   const skyFullChartTitleId = "sky-full-chart-title";
   const skyFullChartMeta = `${formatSkyFullChartDate(skyDate)} · ${compactCityLabel(location.label)}`;
+  const skyChartSource = sky && { kind: "sky" as const, primary: sky, subtitle: skyFullChartMeta, downloadTimeZone: location.timeZone };
+  const readSkyCell = (cell: ReportAspect) => sky && <SkyGridReading
+    key={`${sky.generatedAt}:${cell.id}:${contentPublicationGeneration}`} cell={cell} sky={sky} existing={skyGeneratedContent} />;
 
   function selectTransitDate(nextDate: string) {
     if (!isDateInputValue(nextDate)) {
@@ -14060,7 +14162,9 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
                   </section>
             )}
             {!isSignupMode && !usesFullPageLayout && !isSkyLoading && sky && (
-              <SkyChartPanel sky={sky} onOpen={openFullSkyChart} />
+              <SkyChartPanel sky={sky} onOpen={openFullSkyChart}>
+                {skyChartSource && <AspectGridButton source={skyChartSource} renderAspect={readSkyCell} />}
+              </SkyChartPanel>
             )}
             {!isSignupMode && !usesFullPageLayout && isSkyLoading && (
               <section className="sky-panel sky-chart-column chart-layout__visual" aria-label="Loading current sky chart">
@@ -14403,7 +14507,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
             </button>
           )}
 
-          {skyFullChartOpen && sky && (
+          {skyFullChartOpen && sky && skyChartSource && (
             <ModalPortal
               className="sky-full-chart-modal-root"
               panelClassName="full-chart-panel full-chart-panel--sky"
@@ -14412,7 +14516,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
               width="100vw"
               onClose={() => setSkyFullChartOpen(false)}
             >
-              <FullChartView source={{ kind: "sky", primary: sky, subtitle: skyFullChartMeta, downloadTimeZone: location.timeZone }} titleId={skyFullChartTitleId} onClose={() => setSkyFullChartOpen(false)}>
+              <FullChartView source={skyChartSource} renderAspect={readSkyCell} titleId={skyFullChartTitleId} onClose={() => setSkyFullChartOpen(false)}>
                 <div aria-label={`Full sky chart for ${skyFullChartMeta}`}><InteractiveZodiacWheel snapshot={sky} /></div>
               </FullChartView>
             </ModalPortal>
@@ -15878,15 +15982,20 @@ function ProfileView({
     .slice(0, 4);
   const seriesTimings = usePersonalTransitSeries([...dailyGroups, ...backgroundGroups].map(group => group[0]),
     currentSky?.generatedAt || targetDate, currentSky?.location.timeZone || "UTC");
-  const withSeries = (group: TransitItem[]) => group.map(contact => {
-    const timing = seriesTimings.get(group[0].id);
-    return {
-      ...contact, timing,
-      reportWindowLabel: timing?.currentEnd
-        ? `Until ${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: timing.timeZone || "UTC" }).format(new Date(timing.currentEnd))}`
-        : undefined
-    };
-  });
+  const withSeries = (group: TransitItem[]) => group.map(contact => withPersonalTiming(contact, seriesTimings.get(group[0].id)));
+  function readTransitCell(cell: ReportAspect) {
+    if (!currentSky || !natalSky) return null;
+    if (transitCopyError) return <button type="button" className="full-chart__button" onClick={onRetryTransitCopy}>Retry interpretation</button>;
+    if (transitCopyLoading) return <span role="status">Loading interpretation…</span>;
+    // Unlike daily highlights, the matrix includes every chart contact. Match
+    // the moving point and fixed target in that order, even for self-returns.
+    const moving = currentSky.positions.filter(point => point.planet === cell.row);
+    const targets = natalTransitTargets(natalSky, !unknownBirthTime).filter(point => point.planet === cell.column);
+    const contact = personalContacts.find(item => item.transitPlanet === cell.row && item.natalPoint === cell.column && item.aspect === cell.type)
+      ?? buildNatalTransitItems(moving, targets, DEFAULT_SUNRISE_ORB_DEGREES, currentSky.location.timeZone)
+        .find(item => item.aspect === cell.type);
+    return contact && <PersonalGridReading contact={contact} sky={currentSky} targetDate={targetDate} generated={personalTransitGeneratedContent} />;
+  }
   const dailyAspectGroups = dailyGroups.map(withSeries);
   const backgroundAspectGroups = backgroundGroups.map(withSeries);
   const aspectRows = dailyAspectGroups.map(group => group[0]);
@@ -16802,6 +16911,7 @@ function ProfileView({
   return (
     <Suspense fallback={<FeatureLoadingFallback />}>
       <YouPage
+        renderTransitAspect={readTransitCell}
         accountId={accountId}
         accountRecovery={accountRecovery}
         onArticleNavigate={transitionPage}
