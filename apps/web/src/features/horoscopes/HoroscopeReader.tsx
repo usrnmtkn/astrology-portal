@@ -116,7 +116,7 @@ export default function HoroscopeReader({defaultSign,sunSign,location,sky}:{defa
   const previousAt = currentEdition ? new Date(Date.parse(currentEdition.window.startsAt) - 1).toISOString()
     : selection.period === 'seasonal' && namedSeason ? new Date(Date.parse(namedSeason.startsAt) - 1).toISOString() : adjacentHoroscopeReference(selection.period, reference, readingZone, -1);
   const nextAt = currentEdition?.window.endsAt ?? adjacentHoroscopeReference(selection.period, reference, readingZone, 1);
-  return <div className="learn-page horoscope-page">
+  return <div className="horoscope-page">
     <h1 className="sr-only">Horoscopes</h1>
     <div className="horoscope-periods" role="group" aria-label="Horoscope period">
       {HOROSCOPE_PERIODS.map(period=><button type="button" aria-pressed={selection.view!=='planets'&&selection.period===period} onClick={()=>select({...selection,period,view:'reading',editionId:null,at:null})} key={period}>{periodNames[period]}</button>)}

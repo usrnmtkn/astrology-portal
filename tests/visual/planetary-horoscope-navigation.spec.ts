@@ -75,14 +75,14 @@ for(const entry of ['list','detail'])test(`Planetary ${entry} loads the exact pu
  await page.goto(entry==='list'?list:`${list}&planet=sun&placement=scorpio`);
  await expect(page.getByRole('alert')).toContainText('could not load',{timeout:60_000});
  fail=false;await page.getByRole('button',{name:'Try again',exact:true}).click();
- if(entry==='detail'){await expect(page.locator('.horoscope-prose')).toHaveText(exact,{timeout:60_000});await page.getByRole('button',{name:'All planets',exact:true}).click();}
+ if(entry==='detail'){await expect(page.locator('.horoscope-prose')).toHaveText(exact,{timeout:60_000});await page.getByRole('button',{name:'Back',exact:true}).click();}
  const card=page.getByRole('link',{name:'Sun in Scorpio · Read horoscope',exact:true});
  await expect(card.locator('.planet-placement-row__description')).toHaveText(exact,{timeout:60_000});
  await card.click();
  const article=page.getByRole('article',{name:'Sun in Scorpio horoscope',exact:true});
  await expect(article.locator('.horoscope-prose')).toHaveText(exact,{timeout:60_000});
  await page.reload();await expect(article.locator('.horoscope-prose')).toHaveText(exact,{timeout:60_000});
- await page.getByRole('button',{name:'All planets',exact:true}).click();
+ await page.getByRole('button',{name:'Back',exact:true}).click();
  await expect(card.locator('.planet-placement-row__description')).toHaveText(exact,{timeout:60_000});
  retired=true;await page.reload();
  await expect(card).toBeVisible({timeout:60_000});
@@ -144,7 +144,16 @@ for(const width of [390,1440])for(const theme of ['light','dark']){
   await page.goBack();await expect(article.locator('.horoscope-prose')).toHaveText(body(6));
   await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`test-results/planetary-horoscope-${width}-${theme}.png`,fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.getByRole('button',{name:'All planets',exact:true}).click();await expect(sun).toBeVisible();
+  const back=page.getByRole('button',{name:'Back',exact:true});
+  await expect(back).toHaveAccessibleDescription('All planets');
+  await expect(back).toHaveCSS('position','fixed');
+  await expect(back.locator('span')).toBeVisible({visible:width>800});
+  const backBox=(await back.boundingBox())!,navBox=(await page.locator('.nav-pill').boundingBox())!;
+  expect(backBox.x+backBox.width).toBeLessThan(navBox.x);
+  expect(Math.abs(backBox.y-navBox.y)).toBeLessThan(1);
+  expect(Math.abs(backBox.height-navBox.height)).toBeLessThan(1);
+  await back.click();await expect(sun).toBeVisible();
+  await expect(back).toHaveCount(0);
   await page.goBack();await expect(article.locator('.horoscope-prose')).toHaveText(body(6));
   await page.getByRole('button',{name:'Planets',exact:true}).click();await expect(sun).toBeVisible();
   await page.getByRole('link',{name:/^Mercury Rx in Scorpio .*Read horoscope/}).click();
@@ -203,7 +212,7 @@ test('Planetary and Sky cards share remaining countdowns',async({page},info)=>{
  await expect(cards.first().locator('.placement-progress > span').last()).toHaveText('4 weeks left');
  await page.screenshot({path:info.outputPath('planetary-countdowns.png'),fullPage:true});
  await cards.first().click();await page.reload();
- await page.getByRole('button',{name:'All planets',exact:true}).click();
+ await page.getByRole('button',{name:'Back',exact:true}).click();
  await expect(cards).toHaveCount(14);
  for(const card of await cards.all())expect(await card.locator('.placement-progress > span').allTextContents()).toEqual(labels.get((await card.locator('.planet-placement-row__title').innerText()).trim()));
  await page.goto('/?date=2026-10-25#sky');
