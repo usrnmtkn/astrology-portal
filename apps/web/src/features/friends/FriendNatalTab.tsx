@@ -135,8 +135,8 @@ export function FriendNatalTab({
               metadata={ruler?.metadata} house={row.house}
               onClick={row.detailAvailable !== false ? () => onOpenEmptyHouse(row.house) : undefined} title={row.title.replace(/^Empty\s+/u, "")} variant="friend" />;
           })} />
-          {!isEventChart && <NatalInsightsSection audience="friend" birthTimeKnown={!birthTimeUnknown} generatedContent={generatedContent} ownerName={friendName} onOpenTopic={onOpenInsight} />}
           <NatalPatternsInsights snapshot={natalSky} audience="they" ownerName={friendName} chartId={chartId} disabled={isEventChart || birthTimeUnknown} items={patternItems} status={patternStatus} onOpenPattern={onOpenPattern}/>
+          {!isEventChart && <NatalInsightsSection audience="friend" birthTimeKnown={!birthTimeUnknown} generatedContent={generatedContent} ownerName={friendName} onOpenTopic={onOpenInsight} />}
         </>}
       </div>
     </div>

@@ -529,8 +529,8 @@ function YouNatalTab({
         </>
       )}
 
-      {natalInsights}
       <NatalPatternsInsights snapshot={natalSky} audience="you" items={natalAspectPatternItems} status={natalAspectPatternStatus} onOpenPattern={onOpenNatalAspectPatternDetail}/>
+      {natalInsights}
     </div>
   );
 }
