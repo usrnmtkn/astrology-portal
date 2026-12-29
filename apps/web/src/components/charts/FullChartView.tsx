@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { isMajorSkyAspect } from "../../services/skyDisplayAspects";
 import type { ReportAspect } from "../../services/chartReport";
 import { ArrowLeft, CircleHelp, CircleX, Pointer, Settings, X } from "lucide-react";
 import { buildChartReport, aspectSymbols, chartDisplayDetails, reportDegree, reportPointGlyph, type ChartReportSource, type ChartReport, type ReportPoint } from "../../services/chartReport";
@@ -452,7 +453,7 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
     gap: "var(--space-1) var(--space-3)",
     fontSize: "var(--type-label-size)",
   }}>
-    {transitLegendItems.map(([type, label, tone]) => gridOnly ? <span key={type} data-aspect={type}>
+    {transitLegendItems.filter(([type]) => !sky || isMajorSkyAspect(type)).map(([type, label, tone]) => gridOnly ? <span key={type} data-aspect={type}>
       <span className="full-chart__swatch"><GridAspectMark type={type} /></span>{label}
     </span> : <span key={type}>
       <span className="full-chart__glyph" data-tone={tone} aria-hidden="true">{aspectSymbols[type]}</span> {label}
@@ -598,7 +599,7 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
             <span><span className="full-chart__glyph">☌</span> Conjunction</span>
             <span><span className="full-chart__glyph" data-tone="flow">△ ⚹</span> Trine · Sextile</span>
             <span><span className="full-chart__glyph" data-tone="hard">□ ☍</span> Square · Opposition</span>
-            <span><span className="full-chart__glyph" data-tone="adjust">⚻</span> Quincunx</span>
+            {!sky && <span><span className="full-chart__glyph" data-tone="adjust">⚻</span> Quincunx</span>}
           </div>}
           <div className="full-chart__selection" role="status" style={compactTransit ? {
             position: "sticky",
