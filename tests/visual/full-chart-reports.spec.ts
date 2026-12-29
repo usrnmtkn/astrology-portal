@@ -11,6 +11,26 @@ async function expectLegendBelowGrid(grid: Locator, legend: Locator) {
   expect((await legend.boundingBox())!.y).toBeGreaterThanOrEqual(bounds.y + bounds.height - 1);
 }
 
+// Owner reference, Dec 29, 2026: desktop Sky matches the grid beside the wheel.
+// Compare rendered cells, placement labels and the key independently of the surrounding dialog.
+async function skyGridAppearance(chart: Locator) {
+  await chart.page().evaluate(() => document.fonts.ready);
+  return chart.locator(".full-chart__grid, .full-chart__grid :is(th, td, button, span):not(.sr-only), .full-chart__legend, .full-chart__legend span")
+    .evaluateAll(nodes => {
+      const origin = nodes[0].getBoundingClientRect();
+      return nodes.map(node => {
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return [
+          node.tagName, node.childElementCount ? null : node.textContent,
+          Math.round(rect.x - origin.x), Math.round(rect.y - origin.y), rect.width, rect.height,
+          style.backgroundColor, style.color, style.borderRadius, style.clipPath,
+          style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing,
+        ];
+      });
+    });
+}
+
 test("chart report calculation model retains precision and phase", async () => {
   await import("../../scripts/test-chart-reports.mts");
 });
@@ -107,7 +127,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
         await expect(grid).toHaveAccessibleDescription(await prompt.innerText());
         const promptBox = (await prompt.boundingBox())!;
         expect(promptBox.y).toBeGreaterThanOrEqual(position.y + position.height);
-        expect(promptBox.y + promptBox.height).toBeLessThanOrEqual((await hint.boundingBox())!.y);
+        expect(promptBox.y + promptBox.height).toBeLessThanOrEqual((await symbols.boundingBox())!.y);
         expect(await prompt.evaluate(node => {
           const actual = getComputedStyle(node);
           const reference = document.createElement("span");
@@ -142,8 +162,6 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     const text = reading.locator("p").first();
     const grid = report.getByRole("table");
     const hint = report.locator("summary", { hasText: "Aspect legend" });
-    const helpIcon = hint.locator(".full-chart__legend-help");
-    const closeIcon = hint.locator(".full-chart__legend-close");
     const symbols = report.locator(".full-chart__legend");
     const contact = grid.getByRole("button", { name: /Neptune square Mercury, orb/ });
     const checkSquareFills = async () => {
@@ -164,119 +182,99 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       expect(new Set(blanks.map(cell => cell.base)).size).toBe(1);
       expect(active.length).toBeGreaterThan(0);
       expect(fills.every(cell => cell.base !== clear)).toBe(true);
-      expect(active.every(cell => cell.tint !== clear && cell.tint !== cell.base)).toBe(true);
+      expect(active.every(cell => cell.tint === clear && cell.base === blanks[0].base)).toBe(true);
       expect(selected).toHaveLength(1);
       expect(selected[0].tint).not.toBe(clear);
       expect(active.every(cell => cell.tint !== selected[0].tint)).toBe(true);
     };
-    // Both standalone grids use a pinned planet tile beside each placement, including on phones.
-    const checkAxisAlignment = async (mode: string) => {
-      const mobile = width === 390;
-      const size = mobile ? 44 : 40;
-      const sun = grid.getByRole("rowheader", { name: /^Sun / });
-      await expect(sun).toHaveAttribute("title", /^Sun /);
-      await expect(sun).not.toContainText("Sun");
-      const glyphs = await grid.evaluate(table => {
-        const style = (node: Element) => {
-          const font = getComputedStyle(node);
-          return [font.fontFamily, font.fontSize, font.fontWeight, font.lineHeight, font.letterSpacing];
+    // Dec 29 owner screenshots: both grids share the full chart's labels, neutral squares and inline key.
+    const checkNamedRows = async (sky: boolean) => {
+      const rows = await grid.locator("tbody tr").evaluateAll(nodes => nodes.map(row => {
+        const th = row.querySelector("th")!;
+        const name = th.querySelector(".full-chart__row-name")!;
+        const position = th.querySelector("span[title]")!;
+        const glyph = th.querySelector(".full-chart__glyph")!;
+        const diagonal = row.querySelector(".full-chart__grid-point");
+        return {
+          named: th.title.startsWith(name.textContent! + " "),
+          glyph: glyph.textContent,
+          diagonal: diagonal?.textContent,
+          fits: [name, position].every(part => {
+            const box = part.getBoundingClientRect();
+            const cell = th.getBoundingClientRect();
+            return box.left >= cell.left && box.right <= cell.right + 1 &&
+              box.top >= cell.top - 1 && box.bottom <= cell.bottom + 1 && part.scrollWidth <= part.clientWidth + 1;
+          }),
+          singleLine: !name.textContent?.endsWith("Node") || name.getBoundingClientRect().height < 20,
+          position: position.textContent,
+          height: th.getBoundingClientRect().height,
         };
-        const tile = (node: Element) => {
-          const { width, height } = node.getBoundingClientRect();
-          const { backgroundColor, borderRadius } = getComputedStyle(node);
-          return { width, height, backgroundColor, borderRadius };
-        };
-        const header = table.querySelector("thead .full-chart__axis-point, td.full-chart__grid-point .full-chart__axis-point")!;
-        const column = table.querySelector("thead .full-chart__column-position");
-        const planet = style(header.querySelector(".full-chart__glyph")!);
-        const sign = style((column ?? table.querySelector("tbody .full-chart__transit-position")!).querySelector(".full-chart__glyph")!);
-        const angles = Array.from(table.querySelectorAll("thead .full-chart__axis-point [data-angle]"), style);
-        const rows = Array.from(table.querySelectorAll("tbody th"), cell => {
-          const point = cell.querySelector(".full-chart__axis-point")!;
-          const square = cell.nextElementSibling!.getBoundingClientRect();
-          const box = point.getBoundingClientRect();
-          const placement = cell.querySelector(".full-chart__transit-position")!;
-          const position = placement.getBoundingClientRect();
-          return {
-            placement: tile(placement),
-            placementGap: box.left - position.right,
-            symbol: point.querySelector(".full-chart__glyph")!.textContent,
-            diagonal: cell.parentElement!.querySelector("td.full-chart__grid-point .full-chart__glyph")?.textContent,
-            name: cell.getAttribute("aria-label"),
-            title: cell.getAttribute("title"),
-            marks: Array.from(cell.querySelectorAll(".full-chart__glyph"), style),
-            isAngle: !!point.querySelector("[data-angle]"),
-            tile: tile(point),
-            gap: square.left - box.right,
-            offset: square.top - box.top,
-            positionOffset: position.top + position.height / 2 - (box.top + box.height / 2),
-            height: cell.getBoundingClientRect().height,
-            fits: [cell, placement, point].every(node => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1),
-          };
-        });
-        return { planet, sign, angles, rows, header: tile(header), column: column && tile(column) };
-      });
-      expect(glyphs.planet[1]).toBe("24px");
-      expect(glyphs.sign[1]).toBe(mobile ? "24px" : "20px");
-      for (const angle of glyphs.angles) expect(angle[1]).toBe("12px");
-      expect(glyphs.header).toMatchObject({ width: size, height: size });
-      if (theme === "light") {
-        // Compare the rendered fill with the canvas, including the darker end of the phone gradient.
-        const colors = await grid.evaluate(table => {
-          const cells = table.querySelectorAll(".full-chart__axis-point, td.full-chart__grid-point");
-          const fills = new Set(Array.from(cells, cell => getComputedStyle(cell).backgroundColor));
-          const style = getComputedStyle(table);
-          const ctx = document.createElement("canvas").getContext("2d")!;
-          const rgb = (color: string) => {
-            ctx.clearRect(0, 0, 1, 1);
-            ctx.fillStyle = color;
-            ctx.fillRect(0, 0, 1, 1);
-            return Array.from(ctx.getImageData(0, 0, 1, 1).data);
-          };
-          return {
-            fills: [...fills].map(rgb),
-            canvas: ["--bg", "--color-page-bottom", "--surface-2"].map(token => rgb(style.getPropertyValue(token))),
-          };
-        });
-        expect(colors.fills).toHaveLength(1);
-        const [fill] = colors.fills;
-        expect(fill[3]).toBe(255);
-        for (const canvas of colors.canvas) {
-          for (const channel of [0, 1, 2]) expect(fill[channel]).toBeLessThan(canvas[channel]);
-        }
+      }));
+      if (sky) expect(rows).toHaveLength(12);
+      expect(rows[0].glyph).toContain("☉");
+      for (const row of rows) {
+        expect(row).toMatchObject({ named: true, fits: true, singleLine: true, height: width === 390 ? 44 : 40 });
+        expect(row.glyph).toBeTruthy();
+        if (sky) expect(row.glyph).toBe(row.diagonal);
+        expect(row.position).toMatch(/°.*′/);
       }
-      expect(glyphs.rows[0].symbol).toContain("☉");
-      for (const row of glyphs.rows) {
-        expect(row.symbol).toBeTruthy();
-        expect(row.title).toBe(row.name);
-        if (mode === "sky") expect(row.symbol).toBe(row.diagonal);
-        if (mobile) {
-          expect(row.placement).toMatchObject({ width: size, height: size });
-          if (mode === "transit") expect(row.placement).toEqual(glyphs.column);
-          expect(row.placementGap).toBeCloseTo(2, 0);
-        }
-        expect(row.marks).toEqual([glyphs.sign, row.isAngle ? glyphs.angles[0] : glyphs.planet]);
-        expect(row.tile).toEqual(glyphs.header);
-        expect(row.gap).toBeCloseTo(2, 0);
-        expect(row.offset).toBeCloseTo(0, 0);
-        expect(row.positionOffset).toBeCloseTo(0, 0);
-        expect(row.height).toBe(size);
-        expect(row.fits).toBe(true);
-      }
-      if (mobile || mode !== "transit") return;
-      const gaps = await grid.evaluate(table => {
-        const firstSquare = table.querySelector("tbody .full-chart__axis-point")!.getBoundingClientRect().left;
-        const labels = table.querySelectorAll("thead th[rowspan] > span, .full-chart__transit-position > span");
-        return Array.from(labels, label => {
-          const text = document.createRange();
-          text.selectNodeContents(label);
-          return firstSquare - text.getBoundingClientRect().right;
-        });
-      });
-      expect(gaps).toHaveLength(1 + await grid.getByRole("rowheader").count());
-      for (const gap of gaps) expect(gap).toBeCloseTo(12, 0);
+      await expect(grid.getByRole("rowheader").first()).toContainText("Sun");
+      expect(await grid.locator("td button").evaluateAll(buttons => buttons.every(button =>
+        button.children.length === 2 && button.getAttribute("aria-label")!.endsWith(button.lastElementChild!.textContent!)))).toBe(true);
     };
+    const checkTransitAxes = async () => {
+      await checkNamedRows(false);
+      const size = width === 390 ? 44 : 40;
+      const columns = await grid.locator("thead th[scope=col]:not([rowspan])").evaluateAll(nodes => nodes.map(th => {
+        const point = th.querySelector(".full-chart__axis-point")!;
+        const glyph = point.querySelector(".full-chart__glyph")!;
+        const placement = th.querySelector(".full-chart__column-position")!;
+        const sign = placement.querySelector(".full-chart__glyph")!;
+        const rect = point.getBoundingClientRect();
+        const cell = th.getBoundingClientRect();
+        // The surface spans the table spacing. Only the placements and glyphs must fit inside each header.
+        const fits = [placement, point].every(part => {
+          const box = part.getBoundingClientRect();
+          return box.left >= cell.left - 1 && box.right <= cell.right + 1 &&
+            box.top >= cell.top - 1 && box.bottom <= cell.bottom + 1 &&
+            part.scrollWidth <= part.clientWidth + 1 && part.scrollHeight <= part.clientHeight + 1;
+        });
+        return {
+          size: [rect.width, rect.height], label: th.getAttribute("aria-label"), glyph: glyph.textContent,
+          angle: glyph.hasAttribute("data-angle"), sign: sign.textContent,
+          fontSize: getComputedStyle(glyph).fontSize, signSize: getComputedStyle(sign).fontSize,
+          fits,
+          centered: Math.abs(rect.left + rect.width / 2 - (th.getBoundingClientRect().left + th.clientWidth / 2)) < 1,
+        };
+      }));
+      expect(columns).toHaveLength(await grid.locator("tbody tr").first().locator("td").count());
+      for (const col of columns) {
+        expect(col).toMatchObject({ size: [size, size], fits: true, centered: true, signSize: "15px" });
+        expect(col.label).toMatch(/°.*′/);
+        expect(col.glyph).toBeTruthy();
+        expect(col.sign).toBeTruthy();
+        expect(col.fontSize).toBe(col.angle ? "12px" : "15px");
+      }
+    };
+    // Compare the two actual rendered grids with the same chart fixture and theme.
+    const gridStyle = () => report.evaluate(root => {
+      const properties = (selector: string) => {
+        const node = root.querySelector(selector)!;
+        const style = getComputedStyle(node);
+        return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing, style.color];
+      };
+      return {
+        label: properties(".full-chart__row-name"),
+        placement: properties("tbody th span[title]"),
+        orb: properties("button[aria-pressed=false] > span + span"),
+        legend: properties(".full-chart__legend"),
+        point: getComputedStyle(root.querySelector(".full-chart__grid-point, .full-chart__axis-point")!).backgroundColor,
+        base: getComputedStyle(root.querySelector("td[data-aspect]")!).backgroundColor,
+        selected: getComputedStyle(root.querySelector("button[aria-pressed=true]")!).backgroundColor,
+      };
+    });
     const assertLayout = async (mode: string, beforeSelection: string[][]) => {
+      const sky = mode === "sky";
       await expect(report).toHaveAttribute("data-chart-kind", mode);
       await expect(report.getByRole("tab")).toHaveCount(0);
       await expect(report.locator("h2")).toHaveText("Aspect grid");
@@ -284,15 +282,30 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       await expect(report.locator("h2")).toHaveCSS("font-family", /Newsreader/);
       await expect(report.locator("h2")).toHaveCSS("font-size", width === 390 ? "24px" : "26px");
       if (width === 1440) {
-        const canvas = await panel.evaluate(node => getComputedStyle(node).backgroundColor);
         await expect(report.locator(".full-chart__aspects")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
         await expect(reading).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-        await expect(grid.getByRole("rowheader").first()).toHaveCSS("background-color", canvas);
-        if (mode === "transit") {
-          await expect(grid.locator("thead th[rowspan]")).toHaveCSS("background-color", canvas);
-          await expect(grid.locator(".full-chart__column-position").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      }
+      if (!sky) {
+        // Dec 29 owner correction: the surface starts below Natal and to the right of Transit.
+        const clear = "rgba(0, 0, 0, 0)";
+        const canvas = await panel.evaluate(node => getComputedStyle(node).backgroundColor);
+        const surface = await reading.evaluate(node => getComputedStyle(node).backgroundColor);
+        await expect(grid).toHaveCSS("background-color", clear);
+        await expect(grid.locator("th[scope=colgroup]")).toHaveCSS("background-color", clear);
+        await expect(grid.locator("thead th[rowspan]")).toHaveCSS("background-color", canvas);
+        await expect(grid.getByRole("rowheader").first()).toHaveCSS("background-color", surface);
+        await expect(grid.locator(".full-chart__axis-point").first()).not.toHaveCSS("background-color", surface);
+        for (const region of [grid.locator("tbody"), grid.locator(".full-chart__column").first()]) {
+          expect(await region.evaluate(el => getComputedStyle(el, "::before").backgroundColor)).toBe(surface);
         }
-        await expect(grid.locator(".full-chart__grid-point, .full-chart__axis-point").first()).not.toHaveCSS("background-color", canvas);
+        const natal = (await grid.locator("th[scope=colgroup] span").boundingBox())!;
+        const transit = (await grid.locator("th[rowspan] span").boundingBox())!;
+        const column = (await grid.locator(".full-chart__column").first().boundingBox())!;
+        const row = (await grid.locator("tbody th").first().boundingBox())!;
+        expect(natal.y + natal.height).toBeLessThan(column.y);
+        expect(transit.x + transit.width).toBeLessThan(column.x);
+        expect(transit.y + transit.height).toBeLessThan(row.y);
+        if (width === 1440) await expect(grid.locator(".full-chart__column-position").first()).toHaveCSS("background-color", clear);
       }
       expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await expect(text).toBeVisible({ timeout: 25000 });
@@ -316,11 +329,14 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
         return match;
       });
       expect(copy).toBeTruthy();
+      if (sky) {
+        if (width === 1440) await expect(grid).toHaveCSS("clip-path", /^polygon/);
+        await checkNamedRows(true);
+      } else await checkTransitAxes();
       await checkSquareFills();
-      await checkAxisAlignment(mode);
+      await expect(grid.locator("button[aria-pressed=true] .full-chart__glyph")).toBeVisible();
       expect(await neutralColors()).toEqual(beforeSelection);
       await expect(grid.locator("[data-guide], [data-selected]")).toHaveCount(0);
-      await expect(grid.locator("button[aria-pressed=true] .full-chart__aspect-mark")).toBeVisible();
       if (width === 390) {
         await expect(grid.locator("button[aria-pressed=true]")).toBeInViewport({ ratio: 1 });
         // The dedicated phone grids scroll horizontally to keep adjacent targets thumb-sized.
@@ -330,7 +346,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
           const cell = button.parentElement!;
           const bounds = cell.getBoundingClientRect();
           const style = getComputedStyle(button);
-          // The aspect glyph sits directly on the full tinted square, including after selection.
+          // The full square is a touch target, including after selection.
           return rect.width >= 44 && rect.height >= 44 &&
             rect.width === bounds.width && rect.height === bounds.height &&
             style.borderRadius === getComputedStyle(cell).borderRadius &&
@@ -350,11 +366,10 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
               .some(width => parseFloat(width) > 0);
         }).map(node => node.className || node.tagName));
       expect(outlined).toEqual([]);
-      await expectLegendBelowGrid(grid, hint);
-      await expect(symbols).toBeHidden();
-      await expect(helpIcon).toBeVisible();
-      await expect(closeIcon).toBeHidden();
-      if (width === 390) await expect(grid.locator("button[aria-pressed=true] > span")).toHaveCount(1);
+      await expect(hint).toHaveCount(0);
+      await expectLegendBelowGrid(grid, symbols);
+      await expect(symbols.locator(":scope > span")).toHaveCount(4);
+      await expect(grid.locator("button[aria-pressed=true] > span")).toHaveCount(2);
       await expect(reading).toHaveCSS("border-radius", "20px");
       await expect(reading.locator("div.aspect-reading__meta")).toContainText("Orb");
       await expect(reading.locator("time")).toBeVisible();
@@ -363,28 +378,6 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
         expect((await detail.boundingBox())!.y).toBeGreaterThanOrEqual(endOfCopy.y + endOfCopy.height - 1);
       }
       await capture(mode + "-grid");
-      await hint.click();
-      await expectLegendBelowGrid(grid, symbols);
-      await expect(helpIcon).toBeHidden();
-      await expect(closeIcon).toBeVisible();
-      await expect(symbols.locator(":scope > span")).toHaveCount(6);
-      await expect(symbols.locator(".full-chart__swatch")).toHaveCount(6);
-      expect(await report.evaluate(root => [...root.querySelectorAll("td[data-aspect] button[aria-pressed=false]")].every(button => {
-        const type = button.parentElement!.getAttribute("data-aspect");
-        const key = root.querySelector(`.full-chart__legend [data-aspect="${type}"] .full-chart__swatch`)!;
-        return getComputedStyle(key).color === getComputedStyle(button).color &&
-          getComputedStyle(key).backgroundColor === getComputedStyle(button).backgroundColor;
-      }))).toBe(true);
-      await capture(mode + "-legend");
-      await closeIcon.click();
-      await expect(symbols).toBeHidden();
-      await expect(helpIcon).toBeVisible();
-      await expect(closeIcon).toBeHidden();
-      await hint.press("Enter");
-      await expect(closeIcon).toBeVisible();
-      await hint.press("Enter");
-      await expect(symbols).toBeHidden();
-      await expect(helpIcon).toBeVisible();
       await reading.screenshot({ path: info.outputPath(mode + "-reading.png"), animations: "disabled" });
       await panel.evaluate(node => { node.scrollTop = 0; });
     };
@@ -403,6 +396,8 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       await expect(report.locator(".full-chart__positions")).toHaveCount(0);
     }
     await assertLayout("sky", skyColors);
+    const skyStyle = await gridStyle();
+    const standaloneSky = width === 1440 ? await skyGridAppearance(report) : null;
     const skyCopy = await text.innerText();
     await contact.click();
     await expect(reading).toHaveCount(0);
@@ -412,6 +407,15 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await expect(panel).toHaveCount(0);
     await expect(page).toHaveURL(/#sky$/);
     await expect(skyButton).toBeVisible();
+    if (standaloneSky) {
+      await openReport(page, "sky");
+      const full = panel.locator(".full-chart:not([data-grid-only])");
+      await full.getByRole("button", { name: /Neptune square Mercury, orb/ }).click();
+      await capture("sky-full-chart");
+      expect(standaloneSky).toEqual(await skyGridAppearance(full));
+      await full.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(panel).toHaveCount(0);
+    }
     await page.goto("/#you?tab=chart");
     await expect(page.getByRole("tab", { name: "Natal Chart", exact: true })).toHaveAttribute("aria-selected", "true");
     await expect(transitButton).toHaveCount(0);
@@ -424,6 +428,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await natal.click();
     await expect(reading.locator("h3")).toHaveText("Sun opposite natal Jupiter");
     await assertLayout("transit", transitColors);
+    expect(await gridStyle()).toEqual(skyStyle);
     const natalLabel = grid.getByRole("columnheader", { name: "Natal positions" }).locator("span");
     const transitLabel = grid.getByRole("columnheader", { name: "Transiting positions" }).locator("span");
     await expect(natalLabel).toHaveText("Natal");
@@ -475,14 +480,14 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
     await expect(emptyAxes).toBeFocused();
     await expect(emptyAxes).toBeChecked();
     await expect(text).toBeVisible();
-    await expectLegendBelowGrid(grid, hint);
+    await expectLegendBelowGrid(grid, symbols);
     await capture("transit-settings");
     await emptyAxes.click();
     await expect(emptyAxes).not.toBeChecked();
     const allRows = await grid.getByRole("rowheader").count();
     expect(allRows).toBeGreaterThan(visibleRows);
-    await checkAxisAlignment("transit");
-    await expectLegendBelowGrid(grid, hint);
+    await checkTransitAxes();
+    await expectLegendBelowGrid(grid, symbols);
     await checkSquareFills();
     await capture("transit-all");
     if (width === 390) {
@@ -578,7 +583,7 @@ test.describe("Phone aspect targets", () => {
     }
     const rowHeader = grid.getByRole("rowheader").first();
     expect(await report.evaluate(el => el.closest(".full-chart-panel")!.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    const rowPlanet = rowHeader.locator(".full-chart__axis-point");
+    const rowPlanet = rowHeader.getByText("Sun", { exact: true });
     await expect(rowPlanet).toBeInViewport({ ratio: 1 });
     const planetX = (await rowPlanet.boundingBox())!.x;
     const initial = (await rowHeader.boundingBox())!.x;
@@ -603,6 +608,7 @@ test.describe("Phone aspect targets", () => {
     await expect(buttons.nth(1)).toHaveAttribute("aria-current", "page");
     expect((await rowHeader.boundingBox())!.x).toBeCloseTo(initial, 0);
     expect((await rowPlanet.boundingBox())!.x).toBeCloseTo(planetX, 0);
+    await expect(rowPlanet).toBeInViewport({ ratio: 1 });
     await buttons.first().tap();
     await expect(buttons.first()).toHaveAttribute("aria-current", "page");
     const point = (await first.boundingBox())!;
