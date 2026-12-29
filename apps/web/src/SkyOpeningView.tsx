@@ -19,6 +19,7 @@ import { SkyPlacementList, SkyPlacementListSkeleton, SkyPlacementListItem, SkyTo
 import { formatPlanetDegree, placementStatuses, skyNodeDisplayPositions, solarPhaseStatusFor } from "./features/sky/skyHelpers";
 import { skyPlacementCardsSettled, skyPlacementDescriptionState, type SkyPlacementContentStatus } from "./features/sky/skyPlacementContentState";
 import { type LiveGeneratedContent } from "./services/generatedContent";
+import { isMajorSkyAspect } from "./services/skyDisplayAspects";
 import { cachedTimeZoneValue, createCalendarDateFormatter, localDateParts as eventCalendarParts } from "./services/skyAspectTiming";
 import { normalizedAngle, zodiacSignForLongitude, zodiacSignGlyphs } from "./services/chartMath";
 import type { PlanetPosition, SkySnapshot } from "./types";
@@ -330,7 +331,8 @@ export function SkyCards({
       });
     return () => { active = false; };
   }, [requestKey, summaryFactsRetry, sky.dailyEvents]);
-  const events = sky.dailyEvents ?? (dailyEvents.key === requestKey ? dailyEvents.events : []);
+  const events = (sky.dailyEvents ?? (dailyEvents.key === requestKey ? dailyEvents.events : []))
+    .filter(event => event.type !== "aspect" || (event.aspect && isMajorSkyAspect(event.aspect)));
   const sun = sky.positions.find((position) => position.planet === "Sun");
   const moon = sky.positions.find((position) => position.planet === "Moon");
   const lunar = lunarSnapshot(sky);

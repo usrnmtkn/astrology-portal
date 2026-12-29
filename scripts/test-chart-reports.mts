@@ -36,6 +36,10 @@ for (const [instant, first, firstLongitude, second, secondLongitude, type, orb] 
   data.positions = data.positions.filter(point => point.planet === first || point.planet === second)
     .map(point => ({ ...point, longitude: point.planet === first ? firstLongitude : secondLongitude }));
   const contact = buildChartReport({ kind, primary: data }).aspects[0];
+  if (kind === "sky" && type === "quincunx") {
+    assert.equal(contact, undefined, "Sky hides the same quincunx retained by the natal report");
+    continue;
+  }
   assert.equal(contact.type, type);
   assert.equal(wheelDegree(contact.orb), orb, `${kind} matches the reference's minute precision at ${instant}`);
 }
