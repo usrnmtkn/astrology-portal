@@ -1,5 +1,7 @@
-import {seed, authenticate, now} from '../helpers/synthetic-member-sources';
-import {test, expect} from '../helpers/polish-test';
+import {seed, authenticate, insightPreview, now} from '../helpers/synthetic-member-sources';
+import {test, expect, type Page} from '../helpers/polish-test';
+import {friendSafeNatalChart} from '../../apps/web/src/services/friendSafeNatalChart';
+import {readerResponse} from '../helpers/reader-response';
 
 for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
   test(`Friends directory handoff ${width} ${theme}`, async ({page}, info) => {
@@ -92,3 +94,133 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   });
 }
+
+const [opening, ...rest] = insightPreview.split("\n\n");
+const ending = rest.at(-1)!;
+const warning = /A known birth time is needed/u;
+const direct = (kind: string) => `/friends/social%3Adirectory-connected/natal/${kind}`;
+
+async function setupNatalReading(page: Page, period: "day" | "night" = "day") {
+  const natal = await seed(page, "light", "off", {}, period);
+  await authenticate(page, period);
+  const friend = {
+    friendship_id: "directory-friendship", user_id: "directory-connected", display_name: "Connected Fixture",
+    handle: "directory_fixture", natal_chart: friendSafeNatalChart(natal, true),
+    viewer_shares_chart: true, friend_shares_chart: true, accepted_at: now
+  };
+  const keys = [
+    "cms/natal-twelfth-ruler/they/introduction",
+    ...Array.from({ length: 12 }, (_, i) => `cms/natal-twelfth-ruler/they/ruler-house/${i + 1}`),
+    `cms/natal-chart-context/they/sect/${period}`
+  ];
+  const rows = keys.map((contentKey, index) => ({
+    id: `cccccccc-cccc-4ccc-bccc-${String(index).padStart(12, "0")}`, content_key: contentKey,
+    surface: "natal", mode: "article", status: "LIVE", lane: "serving", review_state: null, body: insightPreview, updated_at: now
+  }));
+  await page.route("**/api/content-reader", route => {
+    const requested = route.request().postDataJSON().keys;
+    return route.fulfill({ json: readerResponse(rows.filter(row => requested?.includes(row.content_key))) });
+  });
+  return { friend, natal };
+}
+
+for (const kind of ["twelfth-ruler", "sect"]) {
+  test(`Friends ${kind} loads its shared chart on direct entry and reload`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: kind === "sect" ? 1440 : 390, height: 1000 });
+    const period = kind === "sect" ? "night" : "day";
+    const { friend } = await setupNatalReading(page, period);
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    let requests = 0;
+    await page.route("**/rest/v1/rpc/list_social_friends", async route => {
+      requests++;
+      await pending;
+      await route.fulfill({ json: [{ ...friend, user_id: "other", display_name: "Fixture Friend" }, friend] });
+    });
+    await page.goto(direct(kind));
+    const article = page.locator(".natal-sect-article");
+    try {
+      await expect.poll(() => requests).toBeGreaterThan(0);
+      await expect(article.locator('[aria-busy="true"]').first()).toBeVisible();
+      await expect(page.getByText(warning)).toHaveCount(0);
+    } finally { release(); }
+    const check = async () => {
+      await expect(article).toContainText(friend.display_name);
+      await expect(article.locator("p")).toContainText([opening, ending]);
+      await expect(article.getByRole("heading", { level: kind === "sect" ? 1 : 2 })).toContainText(
+        kind === "sect" ? "Night chart" : "Twelfth-house ruler"
+      );
+      await expect(page.getByText(warning)).toHaveCount(0);
+    };
+    await check();
+    const beforeReload = requests;
+    await page.reload();
+    await check();
+    expect(requests).toBeGreaterThan(beforeReload);
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(page.getByRole("tab", { name: "Natal", exact: true })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("region", { name: kind === "sect" ? "Chart sect" : "Insights", exact: true }).getByRole("link").click();
+    await check();
+  });
+
+  test(`Friends ${kind} distinguishes unavailable sharing from unknown birth time`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const { friend, natal } = await setupNatalReading(page);
+    let shared = false;
+    await page.route("**/rest/v1/rpc/list_social_friends", route => route.fulfill({ json: [
+      shared ? { ...friend, natal_chart: friendSafeNatalChart(natal, false) } : { ...friend, friend_shares_chart: false }
+    ] }));
+    await page.goto(direct(kind));
+    await expect(page.getByRole("link", { name: "Go to Charts" })).toBeVisible();
+    await expect(page.getByText(warning)).toHaveCount(0);
+    await expect(page.getByText(friend.display_name, { exact: false })).toHaveCount(0);
+    shared = true;
+    await page.reload();
+    await expect(page.getByText(warning)).toBeVisible();
+    await expect(page.locator(".natal-sect-meta")).toContainText(friend.display_name);
+  });
+
+  test(`Friends ${kind} reloads a saved manual chart`, async ({ page }) => {
+    await setupNatalReading(page);
+    await page.goto(`/friends/fixture-friend/natal/${kind}`);
+    const article = page.locator(".natal-sect-article");
+    await expect(article.locator("p")).toContainText([opening, ending]);
+    await page.reload();
+    await expect(article.locator("p")).toContainText([opening, ending]);
+    await expect(article).toContainText("Fixture Friend");
+    await expect(page.getByText(warning)).toHaveCount(0);
+  });
+}
+
+test("Friends retries a failed shared chart request without reporting an unknown birth time", async ({ page }) => {
+  const { friend } = await setupNatalReading(page);
+  let fail = true;
+  await page.route("**/rest/v1/rpc/list_social_friends", route => fail
+    ? route.fulfill({ status: 503, json: {} })
+    : route.fulfill({ json: [friend] }));
+  await page.goto(direct("twelfth-ruler"));
+  const retry = page.getByRole("button", { name: "Try again", exact: true });
+  await expect(retry).toBeVisible();
+  await expect(page.getByText(warning)).toHaveCount(0);
+  fail = false;
+  await retry.click();
+  await expect(page.locator(".natal-sect-article p")).toContainText([opening, ending]);
+});
+
+test("Shared Friends profile tabs retain the selected chart after reload", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { friend } = await setupNatalReading(page);
+  await page.route("**/rest/v1/rpc/list_social_friends", route => route.fulfill({ json: [friend] }));
+  for (const view of ["Natal", "Transits", "Compatibility", "Synastry", "Composite"]) {
+    await test.step(view, async () => {
+      const tab = page.getByRole("tab", { name: view, exact: true });
+      await page.goto(`/${friend.handle}/${view.toLowerCase()}`);
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await page.reload();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByRole("heading", { name: friend.display_name, exact: true })).toBeVisible();
+      await expect(page.getByText(warning)).toHaveCount(0);
+    });
+  }
+});
