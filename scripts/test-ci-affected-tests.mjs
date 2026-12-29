@@ -320,31 +320,50 @@ assert.notEqual(oldReader,readerSource);assert.notEqual(oldPlanet,planetSource);
 const uiBase=new Map([[readerFile,oldReader],[planetFile,oldPlanet],[horoscopeCss,oldCss]]);
 const navigationSpecs=['horoscope-header-navigation','planetary-horoscope-navigation','dated-planetary-horoscopes']
   .map(name=>'tests/visual/'+name+'.spec.ts');
-const readerLayout=presentationPlan([...uiBase.keys(),...navigationSpecs],uiBase);
-assert.deepEqual(readerLayout.apiCommands,['npm run test:reader-copy-boundary']);
-assert.equal(readerLayout.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,3);
-for(const spec of [...navigationSpecs,'tests/visual/mobile-parity.spec.ts','tests/visual/reader-viewport-containment.spec.ts',
-  'tests/visual/empty-error-viewport.spec.ts','tests/visual/design-handoff-pages.spec.ts','tests/visual/horoscope-reader.spec.ts']) {
-  assert(readerLayout.browserSpecs.includes(spec),'Missing layout consumer '+spec);
+const wrapperSpecs=[navigationSpecs[0],'tests/visual/design-handoff-pages.spec.ts'];
+const planetSpecs=navigationSpecs.slice(1);
+function assertDirectUi(plan,specs) {
+  assert.deepEqual(plan.apiCommands,[]);
+  assert.deepEqual(plan.apiShards,[]);
+  assert.deepEqual(plan.browserSpecs,[...specs].sort());
+  assert(!plan.postgres&&!plan.weeklyPostgres&&!plan.variables);
 }
-assert(!readerLayout.browserSpecs.some(file=>/batch-editorial|horoscope-(?:recovery|seasonal|publication|writing|model-choice)|studio-|calendar-passage|sky-article/.test(file)));
+const readerLayout=presentationPlan([...uiBase.keys(),...navigationSpecs],uiBase);
+assertDirectUi(readerLayout,[...wrapperSpecs,...planetSpecs]);
+assert.equal(readerLayout.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,3);
 assert(!readerLayout.browserJobs.some(job=>job.includes('studio')));
-const layoutCss=presentationPlan([horoscopeCss],uiBase);
-assert.deepEqual(layoutCss.apiCommands,[]);
-for(const spec of [...navigationSpecs.slice(1),'tests/visual/mobile-parity.spec.ts'])assert(layoutCss.browserSpecs.includes(spec),spec);
-assert(!layoutCss.browserSpecs.includes(navigationSpecs[0]),'Changing a planet button does not affect the reader header');
-assert(!layoutCss.browserSpecs.includes('tests/visual/design-handoff-pages.spec.ts'),'The avatar loop only opens You and Account');
+// Neither edit needs a changed spec to find its own coverage.
+assertDirectUi(presentationPlan([readerFile],uiBase),wrapperSpecs);
+assertDirectUi(presentationPlan([planetFile],uiBase),planetSpecs);
+assertDirectUi(presentationPlan([horoscopeCss],uiBase),planetSpecs);
+const stylePlan=(file,pattern)=>presentationPlan([file],new Map([[file,previousStyle(file,pattern)]]));
+assertDirectUi(stylePlan(horoscopeCss,/(\.horoscope-page\s*\{[^}]*?gap:\s*)([^;}]+)/u),wrapperSpecs);
+// The mobile harness uses the sign grid from the same stylesheet.
+const signStyles=stylePlan(horoscopeCss,/(\.horoscope-signs\s*\{[^}]*?gap:\s*)([^;}]+)/u);
+assert(signStyles.browserSpecs.includes('tests/visual/mobile-parity.spec.ts'));
+assert(!signStyles.browserSpecs.some(spec=>planetSpecs.includes(spec)));
 const friendCss='apps/web/src/styles/friends-detail.css';
 const localStyles=presentationPlan([friendCss,readerFile,'tests/visual/sky-live-clock.spec.ts'],
   new Map([[friendCss,previousStyle(friendCss,/(\.friend-detail-page\s*\{[^}]*?padding:\s*)([^;}]+)/u)],[readerFile,oldReader]]));
-assert.deepEqual(localStyles.apiCommands,[]);
-for(const name of ['friends-pair-forecast','horoscope-header-navigation','sky-live-clock']) {
-  assert(localStyles.browserSpecs.includes('tests/visual/'+name+'.spec.ts'),name);
-}
-assert(!localStyles.browserSpecs.includes(navigationSpecs[1]));
+assertDirectUi(localStyles,[...wrapperSpecs,'tests/visual/friends-pair-forecast.spec.ts',
+  'tests/visual/friends-directory-handoff.spec.ts','tests/visual/sky-live-clock.spec.ts']);
 assert.equal(localStyles.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,2);
+const calendarStyles=stylePlan('apps/web/src/styles/calendar-subscribe.css',/(\.calendar-subscribe\s*\{[^}]*?gap:\s*)([^;}]+)/u);
+assertDirectUi(calendarStyles,['tests/visual/calendar-subscriptions.spec.ts']);
+for(const [file,token,checks] of [
+  ['apps/web/src/features/sky/SkyDatePicker.tsx','date-picker-header',['date-picker-confirmation']],
+  ['apps/admin/src/AdminFilterDisclosure.tsx','admin-filter-disclosure',['studio-filter-form-layout','content-dashboard-admin-user-flows']]
+]) {
+  const source=readFileSync(file,'utf8');
+  const previous=source.replace('className="'+token+'"','className="'+token+' compact"');
+  assert.notEqual(source,previous);
+  assertDirectUi(presentationPlan([file],new Map([[file,previous]])),checks.map(name=>'tests/visual/'+name+'.spec.ts'));
+}
 
 const classifyLayout=(before,after,file=planetFile)=>classifyUiPresentation('horoscopes',file,before,after);
+assert.deepEqual(classifyLayout(oldReader,readerSource,readerFile).changedClasses,new Set(),'The existing wrapper locator still works');
+assert.deepEqual(classifyLayout(oldPlanet,planetSource).changedClasses,new Set(['horoscope-all-planets']));
+assert(!classifyLayout(oldReader,readerSource.replace('role="group"','role="toolbar"'),readerFile));
 for(const source of [null,undefined,planetSource,oldPlanet+'<',oldPlanet.replace('onClick={onBack}','onClick={next}'),
   oldPlanet.replace('type="button"','type="submit"'),oldPlanet.replace('onClick={onBack}','onClick={onBack} disabled'),
   oldPlanet.replace('aria-hidden="true"','aria-hidden="true" size={next()}'),oldPlanet.replace('onClick={onBack}','{...props}')]) {
@@ -626,7 +645,7 @@ try {
   write('src/raw.ts',"import './shared.js';");
   write('tests/text.mts',"import{readFileSync}from'node:fs';readFileSync('../src/raw.ts','utf8');");
   write('apps/web/src/App.tsx',"import './features/friends/Card'; import './features/sky/Card';");
-  write('apps/web/src/features/friends/Card.tsx',"import './card.css'; export const Card=()=>null;");
+  write('apps/web/src/features/friends/Card.tsx',"import './card.css'; export const Card=()=> <div className='friend-detail-page'/>;");
   write('apps/web/src/features/friends/card.css',"@import './palette.css';");
   write('apps/web/src/features/friends/palette.css','');
   write('apps/web/src/features/sky/Card.tsx','export const Card=()=>null;');
@@ -638,6 +657,10 @@ try {
   write('tests/visual/mixed-hash.spec.ts',"const routes=['/admin/content#friends','/#friends'];");
   write('tests/helpers/locator.ts',"export const selector='.friend-detail-page > button';");
   write('tests/visual/selector.spec.ts',"import '../helpers/locator';");
+  write('tests/visual/stylesheet-only.spec.ts',"import '../../apps/web/src/features/friends/card.css';");
+  write('tests/visual/source-css.spec.ts',"readFileSync('apps/web/src/features/friends/palette.css');");
+  write('tests/visual/text-only.spec.ts',"expect(page.locator('.friend-detail-page h1')).toHaveText(expected);");
+  write('tests/visual/measure.spec.ts',"page.locator('.friend-detail-page').boundingBox();");
   write('tests/visual/unknown-route.spec.ts',"import '../../apps/web/src/App';");
   write('tests/visual/dynamic-route.spec.ts',"const route=`/#${name}`;");
   write('tests/ssr.mts',"server.ssrLoadModule('/src/features/friends/Card.tsx');");
@@ -665,10 +688,21 @@ try {
   assert(!uiGraph.reachesBrowser(['tests/visual/admin-hash.spec.ts'],friendCard,true));
   assert(uiGraph.reachesBrowser(['tests/visual/mixed-hash.spec.ts'],friendCard,true));
   const classes=new Set(['friend-detail-page']);
-  for(const file of ['selector','interpolated-renderer','dynamic-route']) {
-    assert(uiGraph.reachesStyle(['tests/visual/'+file+'.spec.ts'],friendCard,classes),file);
+  const layout={classes,changedClasses:new Set()},renamed={classes,changedClasses:classes};
+  const palette=new Set(['apps/web/src/features/friends/palette.css']);
+  for(const file of ['source-css','interpolated-renderer','measure','selector']) {
+    assert(uiGraph.reachesStyle(['tests/visual/'+file+'.spec.ts'],palette,layout),file);
   }
-  assert(!uiGraph.reachesStyle(['tests/visual/friends.spec.ts'],friendCard,classes),'Sharing a route alone is insufficient');
+  for(const file of ['stylesheet-only','text-only']) {
+    assert(!uiGraph.reachesStyle(['tests/visual/'+file+'.spec.ts'],palette,layout),file);
+  }
+  assert(!uiGraph.reachesStyle(['tests/visual/text-only.spec.ts'],friendCard,layout));
+  assert(uiGraph.reachesStyle(['tests/visual/text-only.spec.ts'],friendCard,renamed),'Class removal breaks text locators too');
+  assert(uiGraph.reaches(['tests/visual/stylesheet-only.spec.ts'],palette),'Unverified CSS keeps its transitive imports');
+  for(const file of ['selector','interpolated-renderer','dynamic-route','measure']) {
+    assert(uiGraph.reachesStyle(['tests/visual/'+file+'.spec.ts'],friendCard,layout),file);
+  }
+  assert(!uiGraph.reachesStyle(['tests/visual/friends.spec.ts'],friendCard,layout),'Sharing a route alone is insufficient');
   assert(uiGraph.reachesBrowser(['tests/visual/unknown-route.spec.ts'],friendCard,true),'Unknown App journeys retain broad coverage');
   assert(uiGraph.reachesBrowser(['tests/visual/dynamic-route.spec.ts'],friendCard,true),'Dynamic route selection retains all possible surfaces');
   assert(uiGraph.reachesBrowser(['tests/visual/friends.spec.ts'],new Set(['apps/web/src/features/friends/palette.css']),true),'Follow stylesheet imports');
