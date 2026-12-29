@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {browserContext,planBrowserEvidence} from './ci-browser-reuse.mjs';
 import {presentationJourneys,presentationOnly} from './ci-presentation-text.mjs';
+import {uiPresentation} from './ci-ui-presentation.mjs';
 import {calendarPresentation,phaseSource,hourSource,baseSource,hourEditionOnly,unchangedOutsideHourDetail} from './ci-calendar-presentation.mjs';
 import {apiCommandShards} from './run-content-studio-api-shard.mjs';
 import {expandMatrixValues, expandNpmScripts, specsSelectedByConfig} from './test-browser-suite-coverage.mjs';
@@ -212,8 +213,23 @@ export function browserJobCatalog(root, scripts, specs) {
   return jobs;
 }
 
+// An inline table of [route, selector] pairs already supplies concrete
+// locators. Keep an unresolved hash as a possible match on every surface.
+function hasRouteSelectors(template) {
+  const route=template.templateSpans[0].expression;
+  if(!ts.isIdentifier(route))return false;
+  const loop=ts.findAncestor(template,ts.isForOfStatement);
+  if(!loop||!ts.isArrayLiteralExpression(loop.expression)||!ts.isVariableDeclarationList(loop.initializer)||
+    !(loop.initializer.flags&ts.NodeFlags.Const))return false;
+  const pattern=loop.initializer.declarations[0].name;
+  if(!ts.isArrayBindingPattern(pattern)||pattern.elements[0]?.name?.getText()!==route.text)return false;
+  return loop.expression.elements.every(row=>ts.isArrayLiteralExpression(row)&&row.elements.length>=2&&
+    ts.isStringLiteralLike(row.elements[0])&&ts.isStringLiteralLike(row.elements[1])&&row.elements[1].text.startsWith('.'));
+}
+
 export function createDependencyGraph(root, files) {
   const known = new Set(files), cache = new Map(), referenceCache = new Map(), directoryCache = new Map(), browserCache = new Map(), browserRoutes = new Set();
+  const selectors=new Map(),dynamicRoutes=new Set();
   const surfaces = uiSurfaces.map(([routes,source])=>({
     route: new RegExp(`(?:#(?:${routes})|^(?:https?:\\/\\/[^/]+)?\\/(?:${routes}))(?=[/?&]|$)`,'u'),
     sources: files.filter(file=>file.startsWith('apps/web/src/')&&source.test(file.slice('apps/web/src/'.length)))
@@ -257,7 +273,15 @@ export function createDependencyGraph(root, files) {
     }
     if (!/\.[cm]?[jt]sx?$/u.test(file)) return dependencies;
     const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
+    const browserSource=/^tests\/(?:visual|helpers|studio-auth)\//u.test(file);
+    if(browserSource)selectors.set(file,new Set());
     function visit(node) {
+      if(browserSource) {
+        if(ts.isTemplateExpression(node)&&node.head.text.endsWith('/#')&&!hasRouteSelectors(node))dynamicRoutes.add(file);
+        if(ts.isStringLiteralLike(node)||ts.isTemplateLiteralToken(node)||ts.isRegularExpressionLiteral(node)) {
+          for(const match of node.text.matchAll(/(?:^|[.\s])([a-zA-Z_][\w-]*-[\w-]+)\b/gu))selectors.get(file).add(match[1]);
+        }
+      }
       // Browser component harnesses compile real imports in stdin.contents.
       // Parse that program, rather than treating its code as inert fixture text.
       const parent=node.parent;
@@ -317,7 +341,12 @@ export function createDependencyGraph(root, files) {
     if(!/^tests\/(?:visual|helpers)\/.*\.[cm]?[jt]sx?$/u.test(file)||!existsSync(path.join(root,file)))return result;
     const ast=ts.createSourceFile(file,readFileSync(path.join(root,file),'utf8'),ts.ScriptTarget.Latest,true);
     const addRoutes=value=>{
-      if(/^(?:https?:\/\/[^/]+)?\/admin(?:[/?#.]|$)/u.test(value))browserRoutes.add(file);
+      // Studio and the public app share hash names. Ignore only this URL:
+      // a later reader visit in the same journey still counts.
+      if(/^(?:https?:\/\/[^/]+)?\/admin(?:[/?#.]|$)/u.test(value)) {
+        browserRoutes.add(file);
+        return;
+      }
       for(const surface of surfaces)if(surface.route.test(value)||value.endsWith('/#')) {
         browserRoutes.add(file);
         for(const source of surface.sources)result.add(source);
@@ -334,7 +363,7 @@ export function createDependencyGraph(root, files) {
     visit(ast);
     return result;
   }
-  function reaches(roots, changed, browser=false, ui=false, presentation=false) {
+  function reaches(roots, changed, browser=false, ui=false, presentation=false, classes) {
     const routeKnown=browser&&roots.some(file=>{browserDependencies(file);return browserRoutes.has(file);});
     const seen = new Set(), pending=[...roots];
     while(pending.length) {
@@ -346,6 +375,8 @@ export function createDependencyGraph(root, files) {
       // does not mean a Sky journey renders every Friends and Calendar view.
       if((presentation||ui&&routeKnown)&&file==='apps/web/src/App.tsx')continue;
       pending.push(...dependencies(file));
+      if(classes&&(dynamicRoutes.has(file)||selectors.has(file)&&
+        [...classes].some(name=>selectors.get(file).has(name))))return true;
       if([...directoryCache.get(file)??[]].some(directory=>[...changed].some(entry=>entry.startsWith(`${directory}/`))))return true;
       if([...referenceCache.get(file)??[]].some(reference=>changed.has(reference)))return true;
       if(browser)pending.push(...browserDependencies(file));
@@ -356,6 +387,7 @@ export function createDependencyGraph(root, files) {
     // Importing an unrelated App export (e.g. a Friends renderer) does not
     // display these cards. The card journeys are pinned independently.
     reachesCard:(roots,changed)=>reaches(roots,changed,false,false,true),
+    reachesStyle:(roots,changed,classes)=>reaches(roots,changed,false,false,true,classes),
     reachesText:(roots,changed)=>reaches(roots,changed,false,false,'text'),
     reachesBrowser:(roots,changed,ui=false)=>reaches(roots,changed,true,ui),
     appImports:file=>dependencies('apps/web/src/App.tsx').has(file)};
@@ -465,6 +497,20 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       all=true;reasons.push('unverified Calendar reading structure: '+file);continue;
     }
     const styling=/^apps\/(?:admin|web)\/.*\.css$/u.test(file);
+    const surface=webUi.test(file)&&uiSurfaces.find(([,source])=>source.test(file.slice('apps/web/src/'.length)));
+    const layout=surface&&uiPresentation(root,base,file,surface[0],readBase);
+    if(layout) {
+      const copyCheck='npm run test:reader-copy-boundary';
+      if(!layout.specs.every(spec=>runnableSpecs.has(spec))||layout.copy&&!commands.includes(copyCheck)) {
+        all=true;reasons.push('missing UI presentation contract: '+file);continue;
+      }
+      if(layout.copy)api.add(copyCheck);
+      if(!styling)for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
+      for(const spec of layout.specs)selected.add(spec);
+      for(const spec of runnableSpecs)if(graph.reachesStyle([spec],changed,layout.classes))selected.add(spec);
+      reasons.push('verified UI presentation: '+file);
+      continue;
+    }
     let apiKnown=false;
     if(!styling)for(const command of commands)if(graph.reaches(commandSources(command,pkg.scripts),changed)){api.add(command);apiKnown=true;}
     let browserKnown=false;
@@ -499,8 +545,7 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       continue;
     }
     if(webUi.test(file)) {
-      const surfaceOwned=uiSurfaces.some(([,source])=>source.test(file.slice('apps/web/src/'.length)));
-      const shared=styling&&!surfaceOwned||!surfaceOwned&&graph.appImports(file);
+      const shared=!surface&&(styling||graph.appImports(file));
       if(shared||!browserKnown) {
         runnableSpecs.forEach(spec=>selected.add(spec));
         build=true;reasons.push(`shared or unmapped UI: ${file}`);
