@@ -426,6 +426,13 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       continue;
     }
     if(nonRuntime.test(file)||infrastructure.test(file))continue;
+    // A collective transit JSON file always reaches the full-catalog fallback.
+    // Keep each reason without walking the same dependency graph per passage.
+    if(/^packages\/astro-knowledge\/data\/transits\/[^/]+\.json$/u.test(file)) {
+      all=true;
+      reasons.push(`shared or unclassified dependency: ${file}`);
+      continue;
+    }
     if(budget.test(file)){
       build=true;
       for(const command of commands)if(graph.reaches(commandSources(command,pkg.scripts),new Set([file])))api.add(command);
