@@ -51,7 +51,7 @@ for(const width of [390,1440])for(const theme of ['light','dark'])test(`Dated pl
     expect(header).not.toBeNull();expect(periods).not.toBeNull();
     expect(header!.y+header!.height,'Header stays above the horoscope controls').toBeLessThanOrEqual(periods!.y);
     await page.screenshot({path:`test-results/dated-planetary-horoscopes-${width}-${theme}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.getByRole('button',{name:'All planets',exact:true}).click();const card=page.getByRole('link',{name:/^Mercury .*Scorpio .*Read horoscope/});await expect(card.locator('.planet-placement-row__description')).toContainText('Your synthetic pisces opening remains complete.');
+    await page.getByRole('button',{name:'Back',exact:true}).click();const card=page.getByRole('link',{name:/^Mercury .*Scorpio .*Read horoscope/});await expect(card.locator('.planet-placement-row__description')).toContainText('Your synthetic pisces opening remains complete.');
     // Another year's placement cannot acquire the published 2026 wording.
     await page.goto('/?date=2027-11-05#horoscopes?period=monthly&sign=aries&view=planets');await expect(page.locator('.horoscope-planet-grid')).toBeVisible({timeout:60000});await expect(page.locator('.horoscope-planet-grid')).not.toContainText('Your synthetic aries opening remains complete.');
     expect(errors).toEqual([]);await guard.finishStaticFonts();expect(guard.unhandledExternal).toEqual([]);
