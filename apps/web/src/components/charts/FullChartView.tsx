@@ -181,7 +181,7 @@ function AxisRowLabel({ point, compact, selected, gridOnly }: TransitLabelProps 
     <span style={{ ...compactTransitDegree, display: "grid", color: "var(--muted)" }}><TransitDegrees value={wheelDegree(point.degree)} /></span>
   </span>;
   return <span className="full-chart__transit-row" style={gridOnly ? undefined : transitRowLabel}>
-    <span className="full-chart__transit-position" style={gridOnly ? undefined : transitRowPosition}>
+    <span className="full-chart__transit-position" style={gridOnly ? { alignSelf: "stretch", alignItems: "center" } : transitRowPosition}>
       {!gridOnly && <span>{point.name}</span>}
       <span style={aspectLabelPosition} aria-hidden="true">
         <span className="full-chart__glyph" style={gridOnly ? gridSignSize : { fontSize: "var(--size-2)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
@@ -195,9 +195,13 @@ function AxisRowLabel({ point, compact, selected, gridOnly }: TransitLabelProps 
 function AxisColumnLabel({ point, compact, selected, inlineDegree, desktopGrid, row }: TransitLabelProps & {
   inlineDegree?: boolean; desktopGrid?: boolean; row?: boolean;
 }) {
+  // The centered sign and degree already use 38 of the phone tile's 44px.
+  const positionStyle = inlineDegree ? { ...transitColumnPosition, paddingBlock: 0 }
+    : compact ? { ...transitColumnPosition, ...compactTransitDegree, border: 0 }
+    : transitColumnPosition;
   return <span className={row ? "full-chart__transit-row" : "full-chart__column"}
     style={compact ? { display: "grid" } : transitColumnLabel} aria-hidden="true">
-    <span className={row ? "full-chart__column-position full-chart__transit-position" : "full-chart__column-position"} style={compact ? { ...transitColumnPosition, ...compactTransitDegree, border: 0, paddingBlock: "var(--space-1)" } : transitColumnPosition}>
+    <span className={row ? "full-chart__column-position full-chart__transit-position" : "full-chart__column-position"} style={positionStyle}>
       <span className="full-chart__glyph" style={{ ...(desktopGrid ? gridSignSize : compact ? compactTransitGlyph : transitGlyphSize), color: "var(--ink)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
       {inlineDegree ? <span>{wheelDegree(point.degree)}</span> : <TransitDegrees value={wheelDegree(point.degree)} />}
     </span>
