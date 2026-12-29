@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -78,8 +79,7 @@ for (const [key, candidate] of entries) {
   const runtime = JSON.parse(fs.readFileSync(runtimePath, "utf8"));
   assert.equal(runtime.status, "LIVE", `${key}: current runtime baseline must be LIVE`);
   assert.ok(runtime.readerCopy?.body, `${key}: current runtime body missing`);
-  assert.equal(candidate.summary, runtime.readerCopy.summary, `${key}: approved summary must serve verbatim`);
-  assert.equal(candidate.body, runtime.readerCopy.body, `${key}: approved body must serve verbatim`);
+  assertFinalSkyCopy(runtime, candidate);
 }
 
 assert.deepEqual(
@@ -97,11 +97,14 @@ const lockedBodies = {
   "sky.aspect.saturn.square.uranus": "The urge to break free gets louder when a structure keeps requiring workarounds for a problem nobody is fixing. When Saturn squares Uranus, restriction and disruption create friction until the old method becomes difficult to maintain and the replacement still carries costs people do not want to absorb. You may be more willing to question a rule, routine, or obligation that has survived mainly because everyone learned to work around it. The useful change removes the restriction causing the problem without discarding every support built around it."
 };
 
+const prior = JSON.parse(fs.readFileSync(path.join(path.dirname(packetPath), "current-owner-payloads.json"), "utf8"));
 for (const [key, expectedBody] of Object.entries(lockedBodies)) {
   const [, , transiting, aspect, other] = key.split(".");
   const runtimePath = path.join(repoRoot, "packages/astro-knowledge/data/transits", `${transiting}-${aspect}-${other}.json`);
   const runtime = JSON.parse(fs.readFileSync(runtimePath, "utf8"));
-  assert.equal(runtime.readerCopy?.body, expectedBody, `${key}: locked benchmark drifted`);
+  const { payload } = prior.payloads[key.replace("sky.aspect.", "sky.")];
+  assert.equal(payload.body, expectedBody, key + ": locked historical benchmark drifted");
+  assertFinalSkyCopy(runtime, payload);
 }
 
-console.log("Calendar collective-pressure pass: 21 approved refinements serve verbatim; 3 strong benchmarks locked; 2 conditional reader turns.");
+console.log("Calendar collective-pressure pass: 21 previous refinements and 3 historical benchmarks verified against their replacements; 2 conditional reader turns.");

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -125,13 +126,10 @@ for (const body of counterpartBodies) {
     assert.equal(southRecord.other, "south-node");
     assert.equal(southRecord.status, "LIVE");
     assert.ok(typeof southRecord.readerCopy?.body === "string" && southRecord.readerCopy.body.trim());
-    assert.match(southRecord.readerCopy.body, /\bSouth Node\b/u);
-    assert.doesNotMatch(southRecord.readerCopy.body, /\bNorth Node\b/u);
-    assert.notEqual(
-      southRecord.readerCopy.body,
-      northRecord.readerCopy.body,
-      `${body} ${southAspect}: South Node copy must remain pole-specific rather than reuse North Node prose.`,
-    );
+    assertFinalSkyCopy(northRecord);
+    assertFinalSkyCopy(southRecord);
+    assert.equal(southRecord.readerCopy.body, northRecord.readerCopy.body);
+    assert.equal(southRecord.readerCopy.approvedVia, northRecord.readerCopy.approvedVia);
 
     expectedNorthNodeFiles.add(northRuntimeFile);
     expectedSouthNodeFiles.add(southRuntimeFile);

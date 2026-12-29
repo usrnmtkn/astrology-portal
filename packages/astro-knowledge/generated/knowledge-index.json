@@ -94958,7 +94958,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-conjunction-lilith.json",
-          "sourceSha256": "9a70f6467f5d87ebd54cd08570cf19743dfd9cbae79979c3e8ceb9d0c7f10067"
+          "sourceSha256": "7506eca78b834ded7855a94701959d62eacd54d257a11fdffd4d985f3fa8d3e1"
         }
       ]
     },
@@ -94979,7 +94979,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-conjunction-north-node.json",
-          "sourceSha256": "db979fdd346530fd93bfdb4b1345afe0198e6ab17824dca95961a6605a623ebe"
+          "sourceSha256": "3d03c84a9d3ee73e1a4a852b75877915868204d2cb9c56bba65ef09cd127a70d"
         }
       ]
     },
@@ -95000,7 +95000,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-conjunction-south-node.json",
-          "sourceSha256": "214d5245f372cefc26631675c989bb6087f8aa0e6e03e8f6b3e0c9981e5b837b"
+          "sourceSha256": "eddfae50b154fdb550cd5811f8c70b54291e3c909e84a4ebcbbc381f91e8ceb4"
         }
       ]
     },
@@ -95105,7 +95105,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-opposition-lilith.json",
-          "sourceSha256": "34a903988e302e0f71bbf16d6f609d00112178162c97f61b0d022d82f095d732"
+          "sourceSha256": "07133aaefa248f134cd06461e6c838b661889d589764bc734427ca2f6b1e60e1"
         }
       ]
     },
@@ -95126,7 +95126,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-opposition-north-node.json",
-          "sourceSha256": "6960656dca6b97fc6bdbbee3814e1cbf2e669d9725f5c214f872436658db9d51"
+          "sourceSha256": "351cb38cf5867650bf0dcbf181a0a86f2bfc158ddf667e1030b3b49ef4356e63"
         }
       ]
     },
@@ -95147,7 +95147,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-opposition-south-node.json",
-          "sourceSha256": "2353d0e5a436ba4fe6d7b411b0dbc6dabb320030a1d903877dcdd1d835d5105e"
+          "sourceSha256": "382ac1834d046809be4277d0bdc4db714d5744e6a518b2747da55af64078dd30"
         }
       ]
     },
@@ -95168,7 +95168,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-sextile-lilith.json",
-          "sourceSha256": "5706ba2d0c0c45613253f9ad655645e3e137b1e6f324fdf285af8998f281642d"
+          "sourceSha256": "794732b7cc2ae07dc463ee4177da83d33b22ae10dca5edca0a06c9c65e60db7f"
         }
       ]
     },
@@ -95189,7 +95189,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-sextile-north-node.json",
-          "sourceSha256": "79200a7557a2ab200b40a82a11813c3fc61bcd408c7fa85b039cbe5ea4b86e72"
+          "sourceSha256": "19cd7d85feeeafef4fd37840c4ccd1a84400fab0aa66732bdcc6b6891991b5bc"
         }
       ]
     },
@@ -95210,7 +95210,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-sextile-south-node.json",
-          "sourceSha256": "83e0d76784cdd1adf02fb5769e02e809bf3137597ecbe68589c79111031250fc"
+          "sourceSha256": "4219fa118748ca67006b49939e63d3c34715c0d53bc8c33b58645688e24259a1"
         }
       ]
     },
@@ -95231,7 +95231,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-square-lilith.json",
-          "sourceSha256": "4cfc5e6de4577abd90f37f741d391c2acb38455aa2313af65a63b7e7e4e5f5f2"
+          "sourceSha256": "585be3959b3c27506f64e28a39a2066ee420506fdc9d4588c74cd993c9a04187"
         }
       ]
     },
@@ -95252,7 +95252,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-square-north-node.json",
-          "sourceSha256": "0b4ea6d35b873e1738b56cd547ca30e95b2b2ad5391b62581b2888c52be21c36"
+          "sourceSha256": "0b1691d9963ee45f0129c32340e54cacdc92bf9a26cfd5f78d78dfcc6638b38f"
         }
       ]
     },
@@ -95273,7 +95273,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-square-south-node.json",
-          "sourceSha256": "23ce823fc59d4c786c88ddd608083e84c6792dcb68939b7fb1e3c4e876395630"
+          "sourceSha256": "002eaa683ad6450ac5f2eabe27b99a086377b32ada202c8161fa386ebdd644a3"
         }
       ]
     },
@@ -95294,7 +95294,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-trine-lilith.json",
-          "sourceSha256": "c074c7266ea657a9a19607d722b09aed3f9ae00a467d182b66788cb2a25d3042"
+          "sourceSha256": "fe910093918d70726bb3a7a3a3e9f636ca8a5247711f8a01a037ae16ffa29814"
         }
       ]
     },
@@ -95315,7 +95315,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-trine-north-node.json",
-          "sourceSha256": "ca3ae879d7b13c2a6ae54c60436c1b28881df0707370dc3aafd64f5792719ed7"
+          "sourceSha256": "33a7f821a2f2045dfcb7b8f5dd3ffeed5b33fe97cab56e12d1bd5592ae90c2e1"
         }
       ]
     },
@@ -95336,7 +95336,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/chiron-trine-south-node.json",
-          "sourceSha256": "11adf46376f28a4ba6258e780827254b376b8445fc996a2652b1290201662c5d"
+          "sourceSha256": "0bde8e1a7196ce4a3d3c46d5555e4868e6bd58e822742db3458141923df6558a"
         }
       ]
     },
@@ -95785,7 +95785,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-chiron.json",
-          "sourceSha256": "e06bbf4085d68f0621d6ad59f4d99fe77928388030cf25529bed323be0f7591c"
+          "sourceSha256": "54d5f276b4d2e18925fbbf700809eb9620a9ef5bd2b2ef4e932d0733573d94db"
         }
       ]
     },
@@ -95806,7 +95806,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-lilith.json",
-          "sourceSha256": "f6b1141f67649a3e62cf4e274385afd789e2de8d211490b64668b9d983dc1481"
+          "sourceSha256": "6c443ee7404174a98953fabce1b7d9d4f0c49ebd2d847bf154dcaedd48d597a5"
         }
       ]
     },
@@ -95827,7 +95827,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-neptune.json",
-          "sourceSha256": "256787d405b52e5949c1b1702079f058d06875a8c711a39c91eaf12591074dae"
+          "sourceSha256": "613ebab1a02e973ac60b60fc8e9559733038e7573a17ba53b2a83e11cdb20aa3"
         }
       ]
     },
@@ -95848,7 +95848,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-north-node.json",
-          "sourceSha256": "7cb755a7995acbe9e0282e4bf65f7a9637bfd4ef697d5d80cc193eda812fdd69"
+          "sourceSha256": "7f2e79ad35a3846b96f9a08c92d1dd84d74abd96d0c576e26c72355038870e7e"
         }
       ]
     },
@@ -95869,7 +95869,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-pluto.json",
-          "sourceSha256": "ea897cda5490671ad9a40ae78638681f22f17c00e05c71c0404aeea3f6a028d1"
+          "sourceSha256": "79a83c5c24aa952f3327a86f1198cb26dd33b1cf60c332ba03acdf32ce9a45e3"
         }
       ]
     },
@@ -95890,7 +95890,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-saturn.json",
-          "sourceSha256": "b81944d260e72962cb32ff99969e1a61247a0eb0d2b84f8a033b419bf9975b44"
+          "sourceSha256": "22369f79600871c064f3eb0d671c15b283b76a9478cf027ae7ac5b2223a443fb"
         }
       ]
     },
@@ -95911,7 +95911,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-south-node.json",
-          "sourceSha256": "6761ac5c4a7b372f0eb6d6cfe3273a6f95ad141b6aa84956680f79e746639400"
+          "sourceSha256": "88052a0c7d50423298021b1073e2951b72d91c1a9a7c9630c56d61502e10e856"
         }
       ]
     },
@@ -95932,7 +95932,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-conjunction-uranus.json",
-          "sourceSha256": "7d6e315ece6d4fc705251418c3836772bfe591c863e1278948c6e123837b6317"
+          "sourceSha256": "fb80adbcc60218b495d992e7a8d9cfec3b05bb179dc483f6569e4168146fe52e"
         }
       ]
     },
@@ -96016,7 +96016,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-chiron.json",
-          "sourceSha256": "c0c8a32ed0c0ce862d85e044a44bfe56669106db70353733e438614b533bc5fd"
+          "sourceSha256": "83f5f760d72781a80ad64def3113ab4ac8cee03de3e6195446a16eace83adc75"
         }
       ]
     },
@@ -96037,7 +96037,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-lilith.json",
-          "sourceSha256": "ae030cec9c231b69db38abd92da3310f96ca54bef4fa866c703701d9b27f3e07"
+          "sourceSha256": "aa01eb1b9b09a281f15e1d2ac7c38fcec29938cf917a9df3c7f50495664dd8ee"
         }
       ]
     },
@@ -96058,7 +96058,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-neptune.json",
-          "sourceSha256": "58233c8cbb4afccc8eeb21a1e974fd76121f2c93b67a62b6ee728241d884bdbe"
+          "sourceSha256": "90e212a2cee4dedfcd4af58c65413c28f50299a503f63f4ef9e1f970078705c8"
         }
       ]
     },
@@ -96079,7 +96079,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-north-node.json",
-          "sourceSha256": "71b63bc6762d1f53abc63e058595e617d31c27b7b19a1b6e9c089cf0477d82e4"
+          "sourceSha256": "37fb2dd550b84fdd2fa2fe7310d26418ff22ed57b2a4b3c070a5ccd750dd3827"
         }
       ]
     },
@@ -96100,7 +96100,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-pluto.json",
-          "sourceSha256": "5b37687da692a9c8bbcaef46ee7e42e50da3049ba08e9f465aaacd9f080482c1"
+          "sourceSha256": "a5e958b5a88dc5338e1fb8f543f463c223484ce3b0d317e82e86c1e2f087b324"
         }
       ]
     },
@@ -96121,7 +96121,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-saturn.json",
-          "sourceSha256": "2fbac2c8bfcd694e63b11338622972eea4b3b22345f6ee86730c0e06f9c69478"
+          "sourceSha256": "8587c51cf1f53821f65754d76f654f71f1b52bdbb5de9c0dcb3944190cd5381c"
         }
       ]
     },
@@ -96142,7 +96142,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-south-node.json",
-          "sourceSha256": "ad3c179ceca61889f126ae036aa56e38ef3345ce5aec48e5a0a95bf778dbf79e"
+          "sourceSha256": "bd9056887044b69955e55f2ac3eca9ba6d552eb84ca68a695e60df7010ebc2fd"
         }
       ]
     },
@@ -96163,7 +96163,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-opposition-uranus.json",
-          "sourceSha256": "c8048a165a8d024ef5cc46e9d132832c72e955fc653a02ab85d490ddf5a5f68f"
+          "sourceSha256": "1bf3a21bc592bd5bc84c12f69497d726e41ebad33a5a75b83c7167df2933a927"
         }
       ]
     },
@@ -96247,7 +96247,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-chiron.json",
-          "sourceSha256": "b8b49d27dfafa050024c8707fc87a0c7827f71b020aa27b152d2a64657ce31b5"
+          "sourceSha256": "7f435d662fa22a1140ada1008ed303cbac0eb6f11d88df855b6942629b0e198d"
         }
       ]
     },
@@ -96268,7 +96268,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-lilith.json",
-          "sourceSha256": "29a37820e5c0eb99f06fbb0e19f2e69404096ea9b4560dd34c82a6f15b1d966c"
+          "sourceSha256": "9e42a9ba5a3fd6e0e0b2db62d9d00d7c94a409deb4293a65d6428b1a500ea46a"
         }
       ]
     },
@@ -96289,7 +96289,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-neptune.json",
-          "sourceSha256": "1650da863e597e7349b1b0a3890cbfc6701d854f66b8fe34983e5b20ee31b6bb"
+          "sourceSha256": "609f17252e47f473a33bfb1992d54eb0d0815d0a893dda801ef1dd072dbdc40a"
         }
       ]
     },
@@ -96310,7 +96310,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-north-node.json",
-          "sourceSha256": "121192952a5b532946bbf01cc67a7b4fd73aa837bfd692a85ad2275fdd454049"
+          "sourceSha256": "e1ab7b4a67df1ada15273b3485e93cb1d855dd9a1b76ddcd5dbc42986553a8a1"
         }
       ]
     },
@@ -96331,7 +96331,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-pluto.json",
-          "sourceSha256": "0d4c6f0d507386f79508a59b3c2569ec98c1cebe4725ecce3bfb5f71a73039c1"
+          "sourceSha256": "15215428abcf8aac04c628806e25cec2340529d881fa971d4512e175a45d1ef5"
         }
       ]
     },
@@ -96352,7 +96352,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-saturn.json",
-          "sourceSha256": "1e33287998c422119cec2af7ec8d01f3c4183b12dc5cfdcdd28808903edc7e0f"
+          "sourceSha256": "b826411209a26316d068744af014f5b396f28536190a14f24964eb58e04c3da9"
         }
       ]
     },
@@ -96373,7 +96373,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-south-node.json",
-          "sourceSha256": "b290f0675a5a2e43fcd8d298e97f530d4000ddadd82585507f17849b4d519872"
+          "sourceSha256": "fcb7830d231fe6c3a9f601bd04f4a5ba7496cce6a67ba7620c50436ee409b6a4"
         }
       ]
     },
@@ -96394,7 +96394,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-sextile-uranus.json",
-          "sourceSha256": "ac87b57c435bb88d91091c771ff1c06cf684baef3df910dec5083eeb6db26573"
+          "sourceSha256": "4086650b1c4cda8795e18b6a791c874063716bb07b10c719d98cf6464b1cec81"
         }
       ]
     },
@@ -96415,7 +96415,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-chiron.json",
-          "sourceSha256": "2d8561c53b2ea9f704c94fbbd05c065c45b1ef04dab12fa070d31eecc9864d96"
+          "sourceSha256": "e25e6101e6962610ffe1b0ffe5919e079f4381cf7e6878cde7b7e400c2a2bd46"
         }
       ]
     },
@@ -96436,7 +96436,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-lilith.json",
-          "sourceSha256": "8736c31307636cae9bcff92ed9e73b3be00303a405ded58df862297bf3e91983"
+          "sourceSha256": "1e77230d10a1ed33c9fc5c4e76a293a2d41f8c1daeabfc2037df9eaeeb695d52"
         }
       ]
     },
@@ -96457,7 +96457,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-neptune.json",
-          "sourceSha256": "2db2de8b790677ec15b6d54540fc8bbae7fdda15780473a64582ec39d5045791"
+          "sourceSha256": "b9fab0f7a51e819da2dc737ce28875fb3f802da289f7404bd5dce51248363a81"
         }
       ]
     },
@@ -96478,7 +96478,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-north-node.json",
-          "sourceSha256": "7eaf6ec63fe3b0a1143e42c71f85e84c10cf56306fedadf72482ebc5c5d68517"
+          "sourceSha256": "363f4081627204aa747b04eef34debf3fd88507c7c8f9195644ca438a5afc0fa"
         }
       ]
     },
@@ -96499,7 +96499,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-pluto.json",
-          "sourceSha256": "1d6d13c6807ee2c4817e74eaf7eb83db0520d740f8fea4eebe536ea1e8b1032c"
+          "sourceSha256": "6281226570314c3fa05a7756e42acfbefd6c2165644e7cec85ea6d1a09bf5150"
         }
       ]
     },
@@ -96520,7 +96520,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-saturn.json",
-          "sourceSha256": "a820c7de2a5e1daad6f54aea99e9b9021c1ee0c6b7b02caafe0238fe7459f5ee"
+          "sourceSha256": "330f24b1d7aa36ac4a91a6f8c376418268d9f00d18602adc856ae5efc0c47251"
         }
       ]
     },
@@ -96541,7 +96541,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-south-node.json",
-          "sourceSha256": "f89731d3a375bdbd531f4f0f7e349b718e10e3e27cf49edfe683adf65bab0cbe"
+          "sourceSha256": "b6da9fb2d99c0173a378d0b6ab606ade55468855a0afc0a842187f414c974b57"
         }
       ]
     },
@@ -96562,7 +96562,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-square-uranus.json",
-          "sourceSha256": "d832ffa76982c434f2cc8ec633023ac6c46debf1a4cf6680c6831469879b33d8"
+          "sourceSha256": "b6c17db68417d5c6f7242ad9777f6e2821ed899d3c65552bdc7caf0fb6bd3eb4"
         }
       ]
     },
@@ -96583,7 +96583,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-chiron.json",
-          "sourceSha256": "00a25f032798d0bf7e22c506e7bb2c611836bd716c00a84d10e162a0757e5bd8"
+          "sourceSha256": "c514ef3caf29fabbfddad5b75e5d2eb4feed6915994d00c7332cd7900a00f694"
         }
       ]
     },
@@ -96604,7 +96604,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-lilith.json",
-          "sourceSha256": "e2ebca0af27aa945f80a7dfeac23760fab14e6ffeca2559240c22e9640378718"
+          "sourceSha256": "91bb0c64de7a766d6a94498ace3200f80b1670b46893d95fc529bbda83b6724b"
         }
       ]
     },
@@ -96625,7 +96625,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-neptune.json",
-          "sourceSha256": "a65616247cf4a7af50c8ac8aa29883b93876afc8416abb8c82c3c5e072b7a17d"
+          "sourceSha256": "d896def7c259146f45ff8ad43dcbed4bc059dcee8c4e8942c1e15a76fac0545a"
         }
       ]
     },
@@ -96646,7 +96646,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-north-node.json",
-          "sourceSha256": "1fe0b998111a35aeb8b740d1f9d266d048444d0567bc732977b4b99023cd6664"
+          "sourceSha256": "5821d9c7fbc3ebfac9b25ef378e35ef2f132eb83cfc8df7cb1c116e5716c217a"
         }
       ]
     },
@@ -96667,7 +96667,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-pluto.json",
-          "sourceSha256": "0dcdc67051dd2846286908bcdeebed032041220aef4e9dc75e042a7c49a24b23"
+          "sourceSha256": "7a60261b47d5e0188c67a9eb17b8037aa5027ac7796f8d243a3f3651956ca102"
         }
       ]
     },
@@ -96688,7 +96688,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-saturn.json",
-          "sourceSha256": "571e178c7d22028db44377f685e71bbd297a4567bee62568f98dc759be1d73ec"
+          "sourceSha256": "07ea8c44bb945eabb7dd95ffbd7f28dd09f70351f928776dbd212073db9e81aa"
         }
       ]
     },
@@ -96709,7 +96709,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-south-node.json",
-          "sourceSha256": "4e050fed790b61ebb9dd9b87d00b32e6532319f107d45e06e13d172ebd892a3e"
+          "sourceSha256": "e38e0c11a1dad62cb6b71e661bc994e03559f5a3c56cca227923e45afc7e8e47"
         }
       ]
     },
@@ -96730,7 +96730,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/jupiter-trine-uranus.json",
-          "sourceSha256": "fd7dffaad3240300cef8f202455637a3047209e95188559638f87af3cee07225"
+          "sourceSha256": "4471b7e9b3aedf705a6eb567abcc14b7331d422d882a8680b40f8fac2348fd1e"
         }
       ]
     },
@@ -96793,7 +96793,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-conjunction-north-node.json",
-          "sourceSha256": "980d7bc463be8ff921a865bb18d4e93b48f12d6fcc63ad24f9bd36de9ca765fe"
+          "sourceSha256": "debedd01d21e534f5ca125ce6ac9e90de63c8576a77e816d46695cdf3626ed21"
         }
       ]
     },
@@ -96814,7 +96814,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-conjunction-south-node.json",
-          "sourceSha256": "31b6fe2ee9a784ac08a5e12243bcaee942fcbe90b1a55bdc5612145452266e92"
+          "sourceSha256": "38ae43d1afd64f342cc24fe8847ad930df68c3cd69efa841b1c461c792239e1e"
         }
       ]
     },
@@ -96856,7 +96856,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-opposition-north-node.json",
-          "sourceSha256": "e643f43b69445b941fa092505820eb895cdd83b843d55207830efe6347e7754f"
+          "sourceSha256": "1eaed2a1c49d67dca161ded5033fd9c9d2d6cd8185346e2c0ada6a84eb5a0b59"
         }
       ]
     },
@@ -96877,7 +96877,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-opposition-south-node.json",
-          "sourceSha256": "9d10a01f9610f6496fc0dbf500ccff9fe0f6c1fce085c531c4cce9e61a072738"
+          "sourceSha256": "114777c8ddcee6876b67b8b6fbf2a201dde8b9b2cc5f40f867bc8ba9fbb36a94"
         }
       ]
     },
@@ -96898,7 +96898,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-sextile-north-node.json",
-          "sourceSha256": "a91b9ed99ff98e1faba20cc38c698eaed957e2a175de8292c4ee1ca831583ffd"
+          "sourceSha256": "0f834f4a702d997c42e15fc6a26d614ef8236a9bfea5dec4fea28b7356c06437"
         }
       ]
     },
@@ -96919,7 +96919,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-sextile-south-node.json",
-          "sourceSha256": "4a46459d5ec297f5ccc3d260c7a881274415f0824aaf507721b3ada2c7394411"
+          "sourceSha256": "f4494cb4f2206e32874469e1d9414443572de1f481719e7fecfbab7110223640"
         }
       ]
     },
@@ -96940,7 +96940,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-square-north-node.json",
-          "sourceSha256": "f209a7b5827bbdc4ab7672dff8dc10c3c43aa805b9c5d9ab2212e5d84dd5eee9"
+          "sourceSha256": "8f0c808d4a0be17c60f7b26818a4fabbd2dafa82060d1a978665a1dd69db88c5"
         }
       ]
     },
@@ -96961,7 +96961,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-square-south-node.json",
-          "sourceSha256": "e0068fa69dede67f868cce8f0b95d24c6fc0927aa0d614fbec577986e6edd2ea"
+          "sourceSha256": "79a3cf17c3dbf8e56453b3d7565e5883ee884dfdf845e49fe72735b51e75a67d"
         }
       ]
     },
@@ -96982,7 +96982,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-trine-north-node.json",
-          "sourceSha256": "ba84de904dd77733588ebd928fa8adbda680cf927b681b5cb16c61f671693625"
+          "sourceSha256": "1c68218105a81774ef7b7f3db03f880335cac762652e698e6b9c5edadb099fa0"
         }
       ]
     },
@@ -97003,7 +97003,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/lilith-trine-south-node.json",
-          "sourceSha256": "56ba721cfacae792b569b7b6109c7e15f6f695a15a5e64a470a14a4707872110"
+          "sourceSha256": "a875b4cfb3812962f9a646759a8e4c4d6ff6ed87cefd2021d19b8fe7ccc93e6e"
         }
       ]
     },
@@ -97129,7 +97129,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-chiron.json",
-          "sourceSha256": "d42e122a6fc1fc45debb3540736e39b0707ee36a2c82bfe9f9bfa0e1993200be"
+          "sourceSha256": "8a9cb6cdb6c89624cf05a3d62abfe451fd56f2e9f7ad780e2f3f43b8aa83fc3a"
         }
       ]
     },
@@ -97150,7 +97150,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-jupiter.json",
-          "sourceSha256": "0ea4726548330c7db634cdf4eff2f7b94d6df96943905f714902b415729ea904"
+          "sourceSha256": "4a179b6c8b158c93f4be5e59ce64c7868f9e571b1dc232a73251a088047f953f"
         }
       ]
     },
@@ -97171,7 +97171,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-lilith.json",
-          "sourceSha256": "254da8f94e8ba1ad0279c48da2594d45a58a5ab7ef0f54eac46c18e97efc03cc"
+          "sourceSha256": "385fab1cf7b374bbbf9bd67f81612903bbe6863a3eb45342eda2ed159eb77cdc"
         }
       ]
     },
@@ -97192,7 +97192,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-neptune.json",
-          "sourceSha256": "f19577b0438a104ff3bae8212fe74504a360f9a10d189ed321a4eb4542b298da"
+          "sourceSha256": "569cf7177362c465d8af91f1956cb4aaec49bf6ab0f183414d115a8d729f94a6"
         }
       ]
     },
@@ -97213,7 +97213,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-north-node.json",
-          "sourceSha256": "2947a11e62ffc951f4c7b8b2f641e762ab23677c211b57acd841d799689c7132"
+          "sourceSha256": "33886eb84943715a31048336f1ea727905e7ee597e8da35699e8c4f889989c7f"
         }
       ]
     },
@@ -97234,7 +97234,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-pluto.json",
-          "sourceSha256": "9a784685a5aaa57d986b543ea31ea8578ae3714d8f4b5bf1272cf29bafcf3fb8"
+          "sourceSha256": "4ef958461f9affc08883e19fae2add926d26286a89b4ed7c1aa519af6bf3dc33"
         }
       ]
     },
@@ -97255,7 +97255,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-saturn.json",
-          "sourceSha256": "aa323a476f9e7bd285de6ce94459ad352fa61ad897f810ca6a8c03ab668d22d4"
+          "sourceSha256": "adc1246ae5ea04c840f29c8e8179f4fd8cdcc08e3475ebaa4f4499b069ca5b96"
         }
       ]
     },
@@ -97276,7 +97276,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-south-node.json",
-          "sourceSha256": "fddc577d96fff3cbdfb276e48332e8efd56e8d426e62f898d259e5f3f2df159d"
+          "sourceSha256": "7610c43e81f2d0c21092fc28023db77425aefd9b794d30465138db44593d0b7d"
         }
       ]
     },
@@ -97297,7 +97297,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-conjunction-uranus.json",
-          "sourceSha256": "c5d1434ca69ff33774af0d5b4c5133162d92aa9ca7ccd4ef559b3999560d8c96"
+          "sourceSha256": "5de004617c36e8c7e24074e67e76e69bf49dbbb3deed0286985b3475d16b71cb"
         }
       ]
     },
@@ -97402,7 +97402,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-chiron.json",
-          "sourceSha256": "2145a2aace0cfeafbd1e940d4c12c8c93bcae7ecd17a93f3a1061cafe34b971e"
+          "sourceSha256": "3c53dbc081853fb121eb24b8de45f82a351e1128d6c57c4bfef68b56859159bb"
         }
       ]
     },
@@ -97423,7 +97423,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-jupiter.json",
-          "sourceSha256": "df3437f8c52fc6ceede095bdefe39f1f62aa46874678450a84e8ed02c253d4c0"
+          "sourceSha256": "2567b0dd26069d42734bfa79beec98811253dc44eb6c953d57e8bdba7f599e1e"
         }
       ]
     },
@@ -97444,7 +97444,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-lilith.json",
-          "sourceSha256": "99d135522dc711e8703c78f7617640f99d13b66d0e5c8d1cf2dc7959afb7cf57"
+          "sourceSha256": "48e1c85e8900bc79979d46114a30252e0d80e1e79bf7f60f2729c88541d51181"
         }
       ]
     },
@@ -97465,7 +97465,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-neptune.json",
-          "sourceSha256": "0ab3d90c5ef9cf253c670d14926a3cc0dc216e59b77ecd1f8fad9ddeb43a75c1"
+          "sourceSha256": "773e66366618672d660d06cd9ae5e1780016af921a48549f115b1c8fc95e2992"
         }
       ]
     },
@@ -97486,7 +97486,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-north-node.json",
-          "sourceSha256": "cfb3e5c21561f7b3d0314268571b508c3381808b85b19a6a675cee36c1a478c9"
+          "sourceSha256": "edd34830567f947a2c0223f5e0d73d0209fa157e6c854850200b5783173a801c"
         }
       ]
     },
@@ -97507,7 +97507,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-pluto.json",
-          "sourceSha256": "1a90aeb8723a3996d18caa79e947da49804331805467277bd9346342fe69c82f"
+          "sourceSha256": "0191ca0720c48cb8fbf3eac9542a6a15a02424fd21056c820631919ef83deb0b"
         }
       ]
     },
@@ -97528,7 +97528,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-saturn.json",
-          "sourceSha256": "b1ed4cc462a2c3f3bf0a1fd1a91da83a230d046f83b1f90fb4733efbe12732d3"
+          "sourceSha256": "66316d70052f435d059747b7fc64c87f802dcb2b9b3bcd704d2cddac61272728"
         }
       ]
     },
@@ -97549,7 +97549,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-south-node.json",
-          "sourceSha256": "7ba4567af252261d609547e413b53fced5f6ec0fb7822727eba1fd95b950a3d4"
+          "sourceSha256": "bf3e4cd62ac16f4e2c910e9bbac3fdd3982830aef435628088456dfd5196556d"
         }
       ]
     },
@@ -97570,7 +97570,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-opposition-uranus.json",
-          "sourceSha256": "434ca7bd9db64add7a6c465cc0fc29ffab0dbc0ee2c337257eb081cb8f851eaf"
+          "sourceSha256": "0857f4919fc2554797845ccf87118cee81843e5ac24d876fe6094a24d626733b"
         }
       ]
     },
@@ -97633,7 +97633,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-chiron.json",
-          "sourceSha256": "b046801ab0deeda0ba352546a1eca6a23aef29a909e4f0d15046986a7a8fee00"
+          "sourceSha256": "e076d3b3447728e6dc4d305698e9dac33e51e5d24d98e5d0e402cf13c37918c3"
         }
       ]
     },
@@ -97654,7 +97654,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-jupiter.json",
-          "sourceSha256": "413be18f60efb2cafc0ce78c7143393a8897033c82d4ae66e94a4b8f3ec1d74c"
+          "sourceSha256": "99567e196cb71ba2dc18293e49d43dcfc22337f891dff12bfc81054cd6512f9e"
         }
       ]
     },
@@ -97675,7 +97675,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-lilith.json",
-          "sourceSha256": "61634efc7b39a3054838b77a8deacd3a2f7a1257ed1542564ad39f1aaa513270"
+          "sourceSha256": "f0d12d82fb207db294d3db2d5f6219e59a950d65da898005ebaa5e930736905d"
         }
       ]
     },
@@ -97696,7 +97696,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-neptune.json",
-          "sourceSha256": "02c10bfe5b5c34557b1e4ad8e322b3137d96db03171f0c0f630f7e92f58150ba"
+          "sourceSha256": "a76066c7918ae25450eb1383cf2132088a411d20250433791c29a5b64bb037cf"
         }
       ]
     },
@@ -97717,7 +97717,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-north-node.json",
-          "sourceSha256": "ce9a37fc83ca2d2f51de593085ce6baa041c2d3fffa4f968249f35a992621a65"
+          "sourceSha256": "45f637b37e047301a3657f68664c150c148aad8ae8d057bc3cd62b3f039dd8f9"
         }
       ]
     },
@@ -97738,7 +97738,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-pluto.json",
-          "sourceSha256": "c28211b0a507866b7b1ca1b7b4ba4366d50970b5df600dc3f74853b72da104fe"
+          "sourceSha256": "e87042c92ef4aa43bd522a208aed2fa56ab7194c476dcd194e17064a5db5d8b9"
         }
       ]
     },
@@ -97759,7 +97759,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-saturn.json",
-          "sourceSha256": "dcf8afa64d0772d34e433bc30cfc66072efe56dc805dbd270fe70f29e5a2ac3a"
+          "sourceSha256": "22922e60231cf555269550548f1ddf93a879dd1a38d04e70f9b6bc578b0eb2d9"
         }
       ]
     },
@@ -97780,7 +97780,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-south-node.json",
-          "sourceSha256": "2b26f30c2ecb26c047f75fb2a65d743e689c5dbf970aac5bd4015e30c4355540"
+          "sourceSha256": "a3d8edf1198c9c03fa5bf37d0c75e2ea31b2ab81d92cbc3622a67b5ddfb13ada"
         }
       ]
     },
@@ -97801,7 +97801,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-sextile-uranus.json",
-          "sourceSha256": "c380336f2304bbb2a5645734db802c7e89a5128c90d9e01b0877058a519c146f"
+          "sourceSha256": "ed98e1c7acdb7ec1685c51a7f78df75a32c0944f414a3b69a77c9ee02556589d"
         }
       ]
     },
@@ -97822,7 +97822,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-chiron.json",
-          "sourceSha256": "937b306e6be0a78708d3693190fee6823e33da26f4a04bf02385b4b588c6bee9"
+          "sourceSha256": "0e2db3675aa8c072403421e3570cfae7020050816b417a237e31233885bcbe46"
         }
       ]
     },
@@ -97843,7 +97843,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-jupiter.json",
-          "sourceSha256": "946378e722cd91d0dd50a413b317e3d7abfc9ec8f8b12bb032813f39b82bb02e"
+          "sourceSha256": "bcf96b1d5f94e5d5a29274553e0c875a32455f538e2b7390ea7166f60acedb9f"
         }
       ]
     },
@@ -97864,7 +97864,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-lilith.json",
-          "sourceSha256": "d558e3c9a53e7b7713c076731967e73489e08074a550b326499ba86827c7016d"
+          "sourceSha256": "3a59c8e82cbed579e98fc95eb086a064591844e85da1c4a9e7f15afdc76024d8"
         }
       ]
     },
@@ -97885,7 +97885,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-neptune.json",
-          "sourceSha256": "920b4a47c09607c73dc8bd008c2958bf9364b0fe19efb3f2b0fbd0d58958b053"
+          "sourceSha256": "c6c6c3674f8c7505d0b35d6ed9f6d87ddfe3625be248806d1db622caa69c267f"
         }
       ]
     },
@@ -97906,7 +97906,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-north-node.json",
-          "sourceSha256": "88860b8932af081f7240243ba7ff96a8aa13f38e7577e5a4a5080f794dc50514"
+          "sourceSha256": "ad770258575bdfbbcd3ca1349fcaae5f0dad2327ef3834b3650d740be0215518"
         }
       ]
     },
@@ -97927,7 +97927,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-pluto.json",
-          "sourceSha256": "a0055fb1fa26471524c8a6a9a957a2710db5b6873726458d63ea3463119729b4"
+          "sourceSha256": "ceb2d2956797aeafb82099bd60a3a173d35952159fe9fed5c11d9d198ad0425e"
         }
       ]
     },
@@ -97948,7 +97948,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-saturn.json",
-          "sourceSha256": "05b267e083e48e01a901c41ee6a74e0214b9e2aa7c4810ec190bd4716e49884c"
+          "sourceSha256": "ea60d1a4b93431ebfd782e0f79f719ce5b90281afcf97b5b1b34cf7fafabfcb0"
         }
       ]
     },
@@ -97969,7 +97969,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-south-node.json",
-          "sourceSha256": "17f944f0d3712502562d6f403be0d60eabc63792ddc2c7c5293f0c26a08b22d0"
+          "sourceSha256": "535ff43c55de0f23216a9b7339c9a05dd9fd67581987cf56775f9ff718b5840d"
         }
       ]
     },
@@ -97990,7 +97990,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-square-uranus.json",
-          "sourceSha256": "dfe419188fe171cedce10b7be0cb3d6b38215778ab68fdad57598d82bbc0ca1d"
+          "sourceSha256": "37229ee2070c9905b9fa3433afc772acbbe1443d6985f73ad35683b6f2096d20"
         }
       ]
     },
@@ -98011,7 +98011,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-chiron.json",
-          "sourceSha256": "29a02a12031e69a05e7562b3ee2a40c3f68b5fc63dc8f851e137f55f0db2a189"
+          "sourceSha256": "566b42ec674af917816d7b821ef2425f1422bbe7d4c134554213a439cfd03028"
         }
       ]
     },
@@ -98032,7 +98032,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-jupiter.json",
-          "sourceSha256": "00c50fd58f64a31dc9e6e7c3d47e94fbf9cd0dd3185911ee9f2c191724185c3e"
+          "sourceSha256": "6c7a4afad810b77c9bf2a853b1b81b7ac7f90a72b3a188e008f2bb595a4be102"
         }
       ]
     },
@@ -98053,7 +98053,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-lilith.json",
-          "sourceSha256": "97edcca0c4ae57ede1b2cf499de5dac178f9f3b4189a3c7a8e648b391daa8d60"
+          "sourceSha256": "273eaaf9db61ddf13ad74448b6b924f388c6fed5313020d5f91f4b548875a825"
         }
       ]
     },
@@ -98074,7 +98074,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-neptune.json",
-          "sourceSha256": "4ddef16231f12c7cd92f2ddd62c33681deecaa970e3c4e5135e913de0a90d4fe"
+          "sourceSha256": "6cd6e51a2c27dd6f3f96a071a0565f83d85301d6e02f6aa1fd2c9e41a9aea116"
         }
       ]
     },
@@ -98095,7 +98095,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-north-node.json",
-          "sourceSha256": "232a4809a4c02e7d1df665c2b9e14a3a1c7bc1e9dd1de5e61926d441d1241ef5"
+          "sourceSha256": "483c8675abb4f5222d1e0ae51464ba4041204b62986eecf73a832b11a289cf00"
         }
       ]
     },
@@ -98116,7 +98116,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-pluto.json",
-          "sourceSha256": "f37a83f684c7859f6bd8b14cd2b44e824eb941bfe28787d0ff3d9fdcb3f38854"
+          "sourceSha256": "a73a1dccd7a1e92f6e916060467303994bcf7c157c1761edd8d02953d0f15194"
         }
       ]
     },
@@ -98137,7 +98137,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-saturn.json",
-          "sourceSha256": "52301998af7dacfd342f659ac778b55901589c834090b1b2f5e8de02b3595eb1"
+          "sourceSha256": "aafedaeca9e20e5d8c249fa2cec1e9f5fb3fb35374b7012a09366b5a6e4bebd9"
         }
       ]
     },
@@ -98158,7 +98158,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-south-node.json",
-          "sourceSha256": "96b9418ec1bb5e3615ac712a2646598355a0dd4bd1fe47411b351caad08c8e50"
+          "sourceSha256": "4c9a83a41502e7fed9d3efc168f686616324c356cb64af3b3cd48d13b321f070"
         }
       ]
     },
@@ -98179,7 +98179,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mars-trine-uranus.json",
-          "sourceSha256": "a5302a338ed984f89283d5e6c1b6cf28feccab945e4a57e0e4d2ce57ed8c4c1c"
+          "sourceSha256": "e6a4ba6bcb099c24f569606ea7d4a4211473de7cb261bf9dfcfe0a4f966bea28"
         }
       ]
     },
@@ -98242,7 +98242,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-chiron.json",
-          "sourceSha256": "47ef11da529431f246b87e496f1ed54f060dc5bcf027bab56881e7f4a345b51a"
+          "sourceSha256": "35b9929d5c45c00f4078e7ac39c67b5f2ddd7afd24b39a74afc4308558b65950"
         }
       ]
     },
@@ -98263,7 +98263,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-jupiter.json",
-          "sourceSha256": "a8069da5eb06ef62f63ed05d45c7c847b1cecc038dba0db68fdc1e61d49c7726"
+          "sourceSha256": "208c5223e6b691e182c692dc871a245e3c7e2eef3dd22c0d43dee75614b02f44"
         }
       ]
     },
@@ -98284,7 +98284,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-lilith.json",
-          "sourceSha256": "35545c003fb666e4077ea668ec11dfeb6cd1baaad3feabe4f05908e8514b1569"
+          "sourceSha256": "0a19e307330a6ec8d106e7afb6c29725c9ac4f619ac7f26ba4b1614038ea3fc3"
         }
       ]
     },
@@ -98305,7 +98305,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-mars.json",
-          "sourceSha256": "23045dc033420e31a3ef25fc1143c309a8f79ebd5267c1906c8cdec44948f4ab"
+          "sourceSha256": "fb501b01bcea519a0c5f8708d3ebe2270cf33a16cc91e592313eb102515fb94b"
         }
       ]
     },
@@ -98326,7 +98326,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-neptune.json",
-          "sourceSha256": "6ebb2cc2bd69679e50f158b97a9696e93c85777d6ed0221bb21a4d52035e2b77"
+          "sourceSha256": "e76242958ac7a422cb770a891d4265e9672abc359fa2cddefd2f472555c4d09a"
         }
       ]
     },
@@ -98347,7 +98347,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-north-node.json",
-          "sourceSha256": "598f18d2a948a9702fd0bd295da28e1c561724a295b9ae64a87de1b07155d270"
+          "sourceSha256": "8f55563e16bdb713973ed452c7005d2aa2a3f658b3166e7d20833ad8f343640f"
         }
       ]
     },
@@ -98368,7 +98368,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-pluto.json",
-          "sourceSha256": "9076e656325c817fb5853a0f42c7091d76df84802599dd713392bf6e64fd71ed"
+          "sourceSha256": "0f2ea47cae022d774655ba7b405af5803f284e3982dbd8576fabc5473d55e3ce"
         }
       ]
     },
@@ -98389,7 +98389,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-saturn.json",
-          "sourceSha256": "6020c983d66c2c3873e927fd5a256648925a81f8d6e12e5add03fd9d9f15252d"
+          "sourceSha256": "5f6cab22d499acd15744002fbd86aa16fc5f1a3329e6a75767522249b88b4cfd"
         }
       ]
     },
@@ -98410,7 +98410,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-south-node.json",
-          "sourceSha256": "3e93c95bb36504d5e3018ea728c7f67f2b5918b5edfafca7f8c248cf98ebc71e"
+          "sourceSha256": "07a06459b2043b6af201446e7dfba7e0255f2bb3f0c973bb1f9a061cb5314403"
         }
       ]
     },
@@ -98431,7 +98431,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-uranus.json",
-          "sourceSha256": "b56605a146ae1f2973796de40e790a148a180ff215dd8d5bd0a1e97b6e762c2f"
+          "sourceSha256": "6c21ff4b1eace22b4cf4d58dad6b93879f0f852a8246811dcc6333d32cd90d77"
         }
       ]
     },
@@ -98452,7 +98452,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-conjunction-venus.json",
-          "sourceSha256": "30a2678e957346b82a3dccf97044144af858e41b777ee39f842d3ea7d3b8067b"
+          "sourceSha256": "3ae86ecb80bdea4e4dce9259ba65d157ef9dddae5fac673ca448dd39a8c8d9a5"
         }
       ]
     },
@@ -98578,7 +98578,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-chiron.json",
-          "sourceSha256": "9a526cffec0a62a21d274edcce56cf6670a2cacc18bdc6a92eeb26168cb648ec"
+          "sourceSha256": "b9e8f35dd060ae161dc4a009a70f30f1bfc7ca68220eb2e2fb6c53306d8a9799"
         }
       ]
     },
@@ -98599,7 +98599,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-jupiter.json",
-          "sourceSha256": "019b71ffe7245b39bec00627f78dee3c09d61bb29fa4be0b82e6f48eb97a67d8"
+          "sourceSha256": "717862b0247a07445f6fc638fceb25abdc06d9e818c5d0e4bf8338c475e12995"
         }
       ]
     },
@@ -98620,7 +98620,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-lilith.json",
-          "sourceSha256": "4ac275228cc2920c83efd238f4144ab89cfa6dc0d787307f0d03195a662653d4"
+          "sourceSha256": "9a21e9aba5699053bfb8aadbdbfd1bb1d551d95b6d479d8de05815ed63105c05"
         }
       ]
     },
@@ -98641,7 +98641,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-mars.json",
-          "sourceSha256": "b62ef3541276cdc69ab018c9f9babc588ef27ac4fcc456d6dc74c6ef26391e21"
+          "sourceSha256": "87e430612cf465fd6420f59cfc913272586b46bc94f15bcfcf19489ffde439d7"
         }
       ]
     },
@@ -98662,7 +98662,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-neptune.json",
-          "sourceSha256": "175ada26a426a803c3663ea787d8088688f799f9f1c68657fa9f452333d81a60"
+          "sourceSha256": "21c80164ab9f0cf953ef6ecec85ad685d30ca90ca095a7aac3fde4be1c0506a7"
         }
       ]
     },
@@ -98683,7 +98683,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-north-node.json",
-          "sourceSha256": "43864f9e02a4c1c01a32aa96ae352ffe098840dee7ccd6ecc05e1087e55a93aa"
+          "sourceSha256": "5227ec0bf725fd0f854fde3a14a47d780133fa9fdd81b563bce0f0603fd1a772"
         }
       ]
     },
@@ -98704,7 +98704,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-pluto.json",
-          "sourceSha256": "c9bd044fffd9265f051cd2938fff931ba39987b087d699f6cb1183f8b80bec82"
+          "sourceSha256": "c2a000cf8515c217f175cec2ca1c6a792468f263b712a05fa5c77c2b3a80f2e6"
         }
       ]
     },
@@ -98725,7 +98725,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-saturn.json",
-          "sourceSha256": "b3e6f96fb94d09255eea04b234016fa0923b45c0cd45139d2ea8629ad5b5b196"
+          "sourceSha256": "282374562bd2d4fa1980dabc5f11635d5a83f8ee51ca2fecc747e877df87fc75"
         }
       ]
     },
@@ -98746,7 +98746,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-south-node.json",
-          "sourceSha256": "a4e0c741df764eb7498222b06e7bf373adc86076ca672ae3f2a41da2a321f04d"
+          "sourceSha256": "51e3b2a79d1df2cbc5e2544006cfcae46912c7bdbd195754b3ba95cf5be675fe"
         }
       ]
     },
@@ -98767,7 +98767,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-opposition-uranus.json",
-          "sourceSha256": "6cade044fd3fc5fbd2e96c110c7111cf99ca4e68d248f28faf74e04f9a78a6ba"
+          "sourceSha256": "8ceeec168d368c68978328fe37ca5c002d064f03a2233f71207ec0b20cd963d4"
         }
       ]
     },
@@ -98830,7 +98830,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-chiron.json",
-          "sourceSha256": "6933ecfd06d5bfa4803db1bf1ae458382b958b7ae129b4964d192539ccf73604"
+          "sourceSha256": "19ed4c3f2f353ce00366f12e374ecbd3c5ed27ec938e8eb09aa0e2a144e94a0e"
         }
       ]
     },
@@ -98851,7 +98851,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-jupiter.json",
-          "sourceSha256": "832a9b103c45fbab374bdda870963c653326503690de084b8981a357dd4f80ca"
+          "sourceSha256": "eb89d9096fbefcf9b7bfa00b276b1771825bf48374712e44a72e40f4c9f2d6d1"
         }
       ]
     },
@@ -98872,7 +98872,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-lilith.json",
-          "sourceSha256": "28a7cb69fd9bc6cfbad736d0091dc02b2c3763a57a674a584e91add7ceb68ac8"
+          "sourceSha256": "bb7c3bb573ea43660b51db2965f73ac86050bfe44571aa27f9cb0b05d4876bf9"
         }
       ]
     },
@@ -98893,7 +98893,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-mars.json",
-          "sourceSha256": "21b1700bc1b275c60b3791d0ef85b611784b44d0220f146d212e40c629c8104f"
+          "sourceSha256": "63a938ec78986b9bcd6f837d42599ef7c37cc66f7f29b1cb62fe921cdf71dd3d"
         }
       ]
     },
@@ -98914,7 +98914,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-neptune.json",
-          "sourceSha256": "b87ecba0205bb0166103eb73c1b883633daa8d664141b2a87bcc29c3c4a08ad0"
+          "sourceSha256": "d5e3b37549e3b007a1cb3ada905f1386700331006355e73efc25d765187de298"
         }
       ]
     },
@@ -98935,7 +98935,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-north-node.json",
-          "sourceSha256": "75c13fedf92d4af0f8264e8df59e53ce905f1a3f9026f3d442ec1ed49cd76c66"
+          "sourceSha256": "927b3d9fcc0f1f1a1cc55e2dc0a18166fd9a77bc3058b032d45b83787a4d2977"
         }
       ]
     },
@@ -98956,7 +98956,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-pluto.json",
-          "sourceSha256": "b293a726ccb85cae1d4adeb7e8b2449a50380cf9598f04a6f46e19147d5fd649"
+          "sourceSha256": "2f94d97e50a15a7666707624f727296c8fd366cba59f524e6d14ccf3d18cd30f"
         }
       ]
     },
@@ -98977,7 +98977,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-saturn.json",
-          "sourceSha256": "81f80d7bf8ebac00858ea28a7a959398509254413ab17b7ccdcca0519cce411f"
+          "sourceSha256": "7add8749b8d4f68f008eecb03a9714575b48b397fc73ed84717282fd3734bb64"
         }
       ]
     },
@@ -98998,7 +98998,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-south-node.json",
-          "sourceSha256": "2682db22771c6ea92f595750cf2a2e5008b9bc9d66885f3cfdaf6260bf044ff3"
+          "sourceSha256": "552a79758343b64c00f81b85026ad0ee69fab4355c6c953ffc3ed004000248e7"
         }
       ]
     },
@@ -99019,7 +99019,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-uranus.json",
-          "sourceSha256": "ae406b9bfdce72f52d42ea090d08be2d526161c0b4ea89a8f9f0ee1f0deeae5a"
+          "sourceSha256": "970c125542eefe68df690dcf7c7a74f08aaa5332299630fd24fe6363f64b8a2a"
         }
       ]
     },
@@ -99040,7 +99040,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-sextile-venus.json",
-          "sourceSha256": "08e6d87694f44abb4621b35c30f06d083cb889b3206f56f23086cc1126f37828"
+          "sourceSha256": "507b451f06bf9e8d5c6a30c9e48a26b824a41167e04f36b38011006fc17175a4"
         }
       ]
     },
@@ -99061,7 +99061,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-chiron.json",
-          "sourceSha256": "2335d05b03d739dae56de615ad0fdef79db98dc327e82f638500dfc453450c92"
+          "sourceSha256": "6d51949365658619e73c0066bd67ca1573893460b397e703d288965f1af12a42"
         }
       ]
     },
@@ -99082,7 +99082,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-jupiter.json",
-          "sourceSha256": "9b177ba750682f73837aa658221bd2bb62fd44c4ecdbe102fdd09e2807dfd03f"
+          "sourceSha256": "a025922ddb471aa9cad1b5adaa91134944779d2ecea62b2aee9db5f35f0382ad"
         }
       ]
     },
@@ -99103,7 +99103,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-lilith.json",
-          "sourceSha256": "1cdfc08c093ed4178f0fc321b8efd1868c2d31c1af41a1bbcbe92c47af9585d8"
+          "sourceSha256": "cda7d8eb7a6e3aa5d4c04add4656a911f20cc880af0c50a31e2d9a4222041650"
         }
       ]
     },
@@ -99124,7 +99124,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-mars.json",
-          "sourceSha256": "b6642fb645364444d9bb1d0b5779bcf215eaef160da460c247386dc0d29525a6"
+          "sourceSha256": "709ff2da9bb31110784f503b238421964060fe0f021e2a621e9059d2ebe976e0"
         }
       ]
     },
@@ -99145,7 +99145,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-neptune.json",
-          "sourceSha256": "f2bfd4286367d28971dd67eaf4ed30422c7389632bc2ff7e4d31e5ffac79a802"
+          "sourceSha256": "041b16606fd08c3e6fbddf585d8584f1dbb6e8196ea6b6dcd34e90003c2baddf"
         }
       ]
     },
@@ -99166,7 +99166,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-north-node.json",
-          "sourceSha256": "44e2e923c14d3023cfef51f8f085020480a177ba0db29b18ed9c859a65c496d8"
+          "sourceSha256": "a53b41749be3db5f09380fda364f5d1c1a5a65bd2d5c52bd233cdffd90ad4e11"
         }
       ]
     },
@@ -99187,7 +99187,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-pluto.json",
-          "sourceSha256": "4524f643557abe3139234ab54e9e5f3c79852b0d6f28fd74521d1134120ff7d5"
+          "sourceSha256": "19f7f07fd088391af52788cc066c09783ca7b226051289e3ade58bfb34467fa2"
         }
       ]
     },
@@ -99208,7 +99208,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-saturn.json",
-          "sourceSha256": "ac1d756f7715a1fdee37f8744c248f3f42f0db8f9df4fe2378886b6586528547"
+          "sourceSha256": "ca2a1a720be39c4f146a778c81091e84fd101fdf694eeeecda832a17165e7c7b"
         }
       ]
     },
@@ -99229,7 +99229,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-south-node.json",
-          "sourceSha256": "17721949d50ef46e474ea68056488c9d3030417cdc22ef81f367a4d819720dec"
+          "sourceSha256": "8425504ec820da422b7f0e6e8dc8bcb1baa1e06929c84357924414ca78a8a1e2"
         }
       ]
     },
@@ -99250,7 +99250,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-square-uranus.json",
-          "sourceSha256": "e274857f9019e4044336a0f89a7a3fd991eca73184623621c48e803a8bea7906"
+          "sourceSha256": "782f952072b79946cf4ea0303a278b8291d3f3a713aeb2fe116a62fa08242657"
         }
       ]
     },
@@ -99271,7 +99271,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-chiron.json",
-          "sourceSha256": "98edbd891aaf9daf0cb961800d4c549c7fff9fed4658d5b0dfd3b8a4736f28a2"
+          "sourceSha256": "d9b214296fc0e35aaf2b074b91e7d617119c0948041cc4862a6240f60c3b4b78"
         }
       ]
     },
@@ -99292,7 +99292,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-jupiter.json",
-          "sourceSha256": "a470e03369d9649d95d456cc8a0fcd0f568feb2ea0a159e8d9b8cb7fa8b62f1c"
+          "sourceSha256": "cc163d2889583241702dcbc809e02b0e65fa241c105343dcc78df5b3b567aed9"
         }
       ]
     },
@@ -99313,7 +99313,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-lilith.json",
-          "sourceSha256": "034ecbaceb5d68992943f54709156ac93fa59d414818d89da16ebd3307c3d393"
+          "sourceSha256": "3c82f7add8973f637dd168a7c8a71228928ea98aa5f2e38b89ace0a8b6e9afc7"
         }
       ]
     },
@@ -99334,7 +99334,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-mars.json",
-          "sourceSha256": "0de140753884d229323e434c32fec56a7bd6430186d420e117073d08c5dd88bb"
+          "sourceSha256": "27d1c0ee3de054da31eed7c1f7a1a061b961e72181ace9c3d83623e2744bea4e"
         }
       ]
     },
@@ -99355,7 +99355,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-neptune.json",
-          "sourceSha256": "c718e539ac49850f9aae32aa5255e078fa79da5a4c97a41b313c622635258d59"
+          "sourceSha256": "684255ce1ffd0896167b7d7c7406ced944732639fc099f0e23d95272262d985b"
         }
       ]
     },
@@ -99376,7 +99376,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-north-node.json",
-          "sourceSha256": "2699a96da76f917d7d4af3b43973ee02978667a5ff9af95d9692437856e487ec"
+          "sourceSha256": "bebab73179f1c501ba26ed6b5df452c258d941c36cf4f060cb2a3e4f85eb484d"
         }
       ]
     },
@@ -99397,7 +99397,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-pluto.json",
-          "sourceSha256": "4a701d39efc9fe51f56f18a5c90523a7dad3fc36497891d9e560089e510ea0a0"
+          "sourceSha256": "d5d3a18a12f4cc85c029d2f6df2d417e1d02da12a67dedc13a1ee4e57635ce02"
         }
       ]
     },
@@ -99418,7 +99418,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-saturn.json",
-          "sourceSha256": "c9c63ba26acdd7109d82169d8fdc236dcd2fedfe2a85509d377e81b04ef00aba"
+          "sourceSha256": "21819197cf9671b407424418d5d7f3000164be18d5bc0f26992dd085bbed91cf"
         }
       ]
     },
@@ -99439,7 +99439,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-south-node.json",
-          "sourceSha256": "af1046ebb9cda553c43ecc45a9a3c5c27a41bd4f5c793778f851f733da1d2403"
+          "sourceSha256": "b82de296797bb42a913e0e3677141dca1ff676cc783eaa348a37724d5e54607b"
         }
       ]
     },
@@ -99460,7 +99460,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/mercury-trine-uranus.json",
-          "sourceSha256": "97e5a8e90a919325a89cfdc9cbf856911dfdc78c7347ef114d943abb4576f037"
+          "sourceSha256": "144da9083ada86826706d768debcdc8dea8fa1f8f1b2b253fa2532271fe788fb"
         }
       ]
     },
@@ -99586,7 +99586,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-chiron.json",
-          "sourceSha256": "befebb599c54e819380ed177d3d5c527355ac45235911d60b0e984ed44453733"
+          "sourceSha256": "134b60d4a7bb2234a3564f45fb9dc58b024d84edc69bb76609c6232c0314bcfa"
         }
       ]
     },
@@ -99607,7 +99607,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-jupiter.json",
-          "sourceSha256": "c012abd8893362d62a1836a6a891d68cf082f561392c3a09ae9da39af2c4e52d"
+          "sourceSha256": "e6d23ba34333fa52fa3a510ced599408d0eba412b947049f20d856bd09b02e29"
         }
       ]
     },
@@ -99628,7 +99628,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-lilith.json",
-          "sourceSha256": "1cd24f6cf513f391fdb0e7b6283fd8d8f352e2fc651d906871822f1861745e3b"
+          "sourceSha256": "1cd0a9cc5bfc9279670cb3cb44f87c6ad3a8d5904a094552487cc5b17ee7dbbe"
         }
       ]
     },
@@ -99649,7 +99649,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-mars.json",
-          "sourceSha256": "e8ccb41bf55bc03cdb11345be083772f4ab9f7f4a264c9f96da5b8bafb581791"
+          "sourceSha256": "746f65c8ee36ab8530841836000820fa6fae5fd7aa505182ffe3a4d93f436847"
         }
       ]
     },
@@ -99670,7 +99670,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-mercury.json",
-          "sourceSha256": "cac04362a9826263ff45fe255dffa60d819d280fa5d5801f687325fdc1b8d191"
+          "sourceSha256": "bde59ab98ab8b85469bf6904fbb1c15714c4d8f95c95309a2320e72a10bbc11f"
         }
       ]
     },
@@ -99691,7 +99691,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-neptune.json",
-          "sourceSha256": "92ab778d522b53925496ee2b7fd56c2bea9f4ed68165798a3d1dbcf2ec7f6990"
+          "sourceSha256": "0f0eb88c6b37c39046da2704f7b6858c1367c28a7f7b2eb81c61dede8efe0c68"
         }
       ]
     },
@@ -99712,7 +99712,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-north-node.json",
-          "sourceSha256": "694cda7305217aaf786415ec0fa7619658e2e76c630bd827aae09dd8eec2264d"
+          "sourceSha256": "8de6f592797d057d666c7e893f31ac7e64cee61ca833b72314c7d89957f81018"
         }
       ]
     },
@@ -99733,7 +99733,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-pluto.json",
-          "sourceSha256": "0d45c5a690384dc0b855a64591108c4fdd444ddb0aae2bc830aa70ccb73b96ae"
+          "sourceSha256": "b33a0ff4d938c4ffc54c86432a29b34a9bcfeb12e7fd1a8eaecc427e3caf4211"
         }
       ]
     },
@@ -99754,7 +99754,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-saturn.json",
-          "sourceSha256": "53373d06c093d5529fcd6b05a32579456010f3de25adad340839c51238c4c4a6"
+          "sourceSha256": "58ca3f9baf3696c675aabf43d08a1118ee2af18b2a86b814df47a24414a9b095"
         }
       ]
     },
@@ -99775,7 +99775,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-south-node.json",
-          "sourceSha256": "089f2b07dd3c7924f5d7c47e383dedd8e8bb5d1c75417d784731a2070374ed55"
+          "sourceSha256": "040205c891ba0297dc060211e9b295e443af6a0de8d8d4dc2dc43c916980f2cf"
         }
       ]
     },
@@ -99796,7 +99796,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-uranus.json",
-          "sourceSha256": "59c8cf8420beec96555c64df19944ac8ff2af0df378d97e0839c9a49f803fafb"
+          "sourceSha256": "68a38af988b39ad9259d4b6992a2d402aa09b8466b30cff065a0f9722eb2dcdf"
         }
       ]
     },
@@ -99817,7 +99817,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-conjunction-venus.json",
-          "sourceSha256": "c81b8214b0596de5ac58dc469389aa8cfecc327ec27d8afe15a6944832fb8743"
+          "sourceSha256": "aa46bfe83c9ba4409279741a1c299a6e42b6561a2d9d21bbaf9dd39aa3de255e"
         }
       ]
     },
@@ -99985,7 +99985,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-chiron.json",
-          "sourceSha256": "06d78cc1d3c3c97a010da50f404ab40a2194f89b37ca33aac8a55781f310667c"
+          "sourceSha256": "b71c62bb7c2b314b3699c1955df1ffc38d0fc3a268cc93257183938f5c13bc55"
         }
       ]
     },
@@ -100006,7 +100006,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-jupiter.json",
-          "sourceSha256": "f9732efed362c34b943e2802dae8a30eeae52b407d22962a38e569082e343783"
+          "sourceSha256": "50af49c2bf79c009c13ef9ca81612be90afd8bc123e5c84b8b0f8633ccf6e81a"
         }
       ]
     },
@@ -100027,7 +100027,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-lilith.json",
-          "sourceSha256": "e5ac99cf0c4ec038ac964039b51a6503f3c450c257fd0b5786ad0cd8eb437e83"
+          "sourceSha256": "d064a3647daa6f3cd57e611ad3907d87a310e4b506c015d345d8e61dd29c141e"
         }
       ]
     },
@@ -100048,7 +100048,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-mars.json",
-          "sourceSha256": "2eadb6b33c98d2e11d8ef0c3f59ff50ed24451e7fd19a458bfabaeddb601705d"
+          "sourceSha256": "a62e74282c27e6d448038236735f34eb3a95eef187def0e6c6cef77e8d45eab3"
         }
       ]
     },
@@ -100069,7 +100069,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-mercury.json",
-          "sourceSha256": "05d0b4948b56cdb336e2e3d9c6570acb797e06e11b0d5606b4c7f342f10bf16e"
+          "sourceSha256": "c0d39f4bc81d1e9f72719473098a04eb93577c459aff0e9a1c3073f1bb04ea76"
         }
       ]
     },
@@ -100090,7 +100090,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-neptune.json",
-          "sourceSha256": "b1cc11b66a79eb849220c42345b817acb1299b11e3c05a07d0ca450e11bf7b4c"
+          "sourceSha256": "6cb7dfd41a6f32a3dba2ddf84cd947f4a8a64b1a3d19d0ba4d0374e86feed2dd"
         }
       ]
     },
@@ -100111,7 +100111,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-north-node.json",
-          "sourceSha256": "382fb9676717b73115e32730daab365fce69e1b466874204e66b84ea342f53e7"
+          "sourceSha256": "ce9eeb1c1be417dfa601e699c9acccda95b52a14d37164cb9b36408153cbe404"
         }
       ]
     },
@@ -100132,7 +100132,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-pluto.json",
-          "sourceSha256": "e839de52c64ad106651e8de461f156c81e0214d0859260609b5a76a2485b911e"
+          "sourceSha256": "5c10e3c07e026548da983511eddebcfb5d681266059d3af643ad1d7ca7fe8f15"
         }
       ]
     },
@@ -100153,7 +100153,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-saturn.json",
-          "sourceSha256": "8ec43b64c5e5fc6a7d09752c23327f4ac1c7bcb6876797ae987014c8c23a4f3c"
+          "sourceSha256": "7d2bdbd9a5bd3a4c7ae064321e0d44e8db21a8e352521b15f3f814bc1e494ce5"
         }
       ]
     },
@@ -100174,7 +100174,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-south-node.json",
-          "sourceSha256": "5a76a835518b3208b5c5923469d10a5b06808ba3e20076afc198e93d34931fe0"
+          "sourceSha256": "50f5aa4f475f20356d6ef51f1b2a3f4316c2cfeb97b50e5866539f9c9f8e6670"
         }
       ]
     },
@@ -100195,7 +100195,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-uranus.json",
-          "sourceSha256": "8c9490fe45f5b119a7820cc566aaa6136a75f2bbaf39d5773274c72d9919f835"
+          "sourceSha256": "c01ec9254a37e1abf59f16cf8b2961723171af760d8ed33dcfdaee9b1afa4543"
         }
       ]
     },
@@ -100216,7 +100216,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-opposition-venus.json",
-          "sourceSha256": "e92a2ccd8f1c92a82eb9c531c95a6a6e14696fa18df58112002e098799442eab"
+          "sourceSha256": "6a2d393c3d3b20785abfa3a9c046195e332f019f7609f900b306c0418aad845c"
         }
       ]
     },
@@ -100300,7 +100300,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-chiron.json",
-          "sourceSha256": "699350aac859f17da9288d89e442c6e77b8a96f23b16e9ce6129becfe27091ab"
+          "sourceSha256": "0ff83ac464237132a9656662ae9bd116120dca42ab501b767a9cc8ed662c7612"
         }
       ]
     },
@@ -100321,7 +100321,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-jupiter.json",
-          "sourceSha256": "8d8bdaeb2994e830b72573deac38ffbe2db6c5245db7b37e0f2139c40885d35c"
+          "sourceSha256": "d439ac0ca5b2056ac6d638b90dc6dc079fd890deef50dd7bd34466b009267dc3"
         }
       ]
     },
@@ -100342,7 +100342,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-lilith.json",
-          "sourceSha256": "30b93603cd36c1a059f692802e7f4a59b9c4c5c80469f25d884297c4fd516ab1"
+          "sourceSha256": "8f6c2d109a66022ca1ac738848f4fe93006dba5bc41badb727dd963a07d11623"
         }
       ]
     },
@@ -100363,7 +100363,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-mars.json",
-          "sourceSha256": "cd6f29a6e262c79c3fdb1c2ef9c1a0a08302b58fc09a94ffff5e4252a42802c4"
+          "sourceSha256": "e8612de775ac8a84f0638070f6205597be93cbfcd810008d5507493cda8a3882"
         }
       ]
     },
@@ -100384,7 +100384,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-mercury.json",
-          "sourceSha256": "3b248db778c9255e3a77a9bc06beb03e8b282eac994c85a3d36861c47db9ebac"
+          "sourceSha256": "ee099113b89769187889e9a9a81e314ab8753307bf9bef9f4952e054ed3c7af1"
         }
       ]
     },
@@ -100405,7 +100405,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-neptune.json",
-          "sourceSha256": "d154c15fbdf68d6988cdd0ee8bd9880d95f27ae4f5c48e25dc1019cdb8fb8290"
+          "sourceSha256": "5116bc7dfd830190fd74ed76dd34e68029e70abb644f3506b25bef82342c4e39"
         }
       ]
     },
@@ -100426,7 +100426,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-north-node.json",
-          "sourceSha256": "547f3998edce0f10b72d8506605b4873f9228bd54d5821422b250eb3197fc686"
+          "sourceSha256": "c55d9a31c82cd49f82fc92b603d49b84a5c070a7333b5bbdb3529d3f9fc079f0"
         }
       ]
     },
@@ -100447,7 +100447,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-pluto.json",
-          "sourceSha256": "63b61c673395b0a738ff42e8df9921b2311b741fcc79d5a0ff5c92666aa84ff1"
+          "sourceSha256": "9de6186bcd13e40cda2bc24f741162d1ee25bfa44663455537fc68055df02bc5"
         }
       ]
     },
@@ -100468,7 +100468,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-saturn.json",
-          "sourceSha256": "8fb34ab1645382d6d216736049615bf2c5bfecda4c2f1cf12877af790c0dc4cf"
+          "sourceSha256": "9da0d562449131b6f5985cdabb5f23b2ca614d17010a9115dbceab2aa216d05a"
         }
       ]
     },
@@ -100489,7 +100489,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-south-node.json",
-          "sourceSha256": "4b28ff322f47627f21f812f69ca66e8ecd929f192d2a4111083c5b0e1f6d1368"
+          "sourceSha256": "0eb8b2e115827778bc6fa604d4bbcd233c5e7e1da63a11b1969bad1b667e1dc4"
         }
       ]
     },
@@ -100510,7 +100510,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-uranus.json",
-          "sourceSha256": "13018a94d79b2d3c6bd69d9bfc81382bd29e61cbda7fd7c5fb79917938164526"
+          "sourceSha256": "9b8c9731170d803d21a6ea9220b03b60329f50508a00ca25995e266352588e0f"
         }
       ]
     },
@@ -100531,7 +100531,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-sextile-venus.json",
-          "sourceSha256": "b92ae6f266d31393210e01d575c098650db8c2a42ad12b39800a76b935ecd508"
+          "sourceSha256": "25eb548a7cbdfac17446bc4a86d1bbd38f60a54ebf08cdbc4bc337644143c32d"
         }
       ]
     },
@@ -100552,7 +100552,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-chiron.json",
-          "sourceSha256": "28e4c5fc20dbe14a5f204e992900e6ebc66e525bfa57e8444b8de7c72ad5f1a2"
+          "sourceSha256": "4c9d4d9eb46bb7cafda5bdb65b2c8b1a311afdcc820dfa04240ed0a5148eba00"
         }
       ]
     },
@@ -100573,7 +100573,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-jupiter.json",
-          "sourceSha256": "f56ab51508361065818373adc4b8d28a4734b61b0175dbe34d1789da4ad208fb"
+          "sourceSha256": "cc4951592d20a2a737acbe764517718615885ae02ce85454446bd0c4ea286cd8"
         }
       ]
     },
@@ -100594,7 +100594,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-lilith.json",
-          "sourceSha256": "27ccd3a2e15d6437f08551a1c5349baff5af3e80a96b12f04dd2f5a4a11b90ae"
+          "sourceSha256": "d0012a7d2933853b15b5d4270f2059d0ebe68039de9ca9a66439433ad85fd3b3"
         }
       ]
     },
@@ -100615,7 +100615,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-mars.json",
-          "sourceSha256": "b872d05e50f7c49c9c97167d9c75db1052e27a6411ed10488079d96e4fe2014e"
+          "sourceSha256": "ccb27c69132fbf7f02dd00de431c080d8d84c1176ef3cd0c03e7d2829e6d3820"
         }
       ]
     },
@@ -100636,7 +100636,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-mercury.json",
-          "sourceSha256": "38bdc06f264e75fdf1a71e538ba0397b0e376ec39514b5782ee5631b7357be97"
+          "sourceSha256": "abcb70e24e7a817a159ee908cfd787948d0b370c87e2ce92dce75c0bb73429a2"
         }
       ]
     },
@@ -100657,7 +100657,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-neptune.json",
-          "sourceSha256": "70e5f0d981d5d2c0ddbc47e0b1bf50eb3eae7050cfa9d756672004c601d1d8b4"
+          "sourceSha256": "df64febaa0387984a4fd4b229af6b9e5a61517acd92b4cd6a5bf677a1fbcf65e"
         }
       ]
     },
@@ -100678,7 +100678,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-north-node.json",
-          "sourceSha256": "9ac847b8e23db6e6c44894be33c9431db3e4f43cf5fc1a92f916215e977021da"
+          "sourceSha256": "d00c05ad43b5d4a39d7a9d23997ae478c2d8b35a1d33bdf6b8cf738292316319"
         }
       ]
     },
@@ -100699,7 +100699,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-pluto.json",
-          "sourceSha256": "770443f32bcd15ccf823a7a31c12ee6581ac08a5bef888e051ab7f79919c23fb"
+          "sourceSha256": "02843b5b68887097569436bcb777b8e33da92c461389db2f005525d67e1489d8"
         }
       ]
     },
@@ -100720,7 +100720,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-saturn.json",
-          "sourceSha256": "52c7c351e0e66356c45e592d631c0058c984cc5a25368f72aaf87a2f045e45a0"
+          "sourceSha256": "1a29ea9f620e1452bd34c582c6330ac24549f888a764f3c7f60ba85522a561b1"
         }
       ]
     },
@@ -100741,7 +100741,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-south-node.json",
-          "sourceSha256": "04c134d95dcc0a563c12d1c079af244f686f5b1a213eaa60faa177ccb9875ac9"
+          "sourceSha256": "37f26a3ee35555eeffb0f463f050532e5bdb1878a146ed60ee2eb49f83835e0e"
         }
       ]
     },
@@ -100762,7 +100762,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-uranus.json",
-          "sourceSha256": "fe0abc2c712ae33e31ac82262b25f0a0b1e87e240486c1e2d17142c0329d343b"
+          "sourceSha256": "06a358d78fc5c0a7001b2e65b2e6421bbf1d71fd4e3780ab40c3b987e9f987d3"
         }
       ]
     },
@@ -100783,7 +100783,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-square-venus.json",
-          "sourceSha256": "8bb5159ff660a01928c56f2210170eb538741405fe4bcf6a1a1c79114e34931c"
+          "sourceSha256": "2a809070bf293b92e8d6e8a495c8b809e548000753dd7e675c29cd1f4c00acf8"
         }
       ]
     },
@@ -100804,7 +100804,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-chiron.json",
-          "sourceSha256": "39747e718605c537fc7c1780fa71ef942d68aea379bd6cdde7dabb7db1d58d8e"
+          "sourceSha256": "d6c2068f8adc7ce57197993bd0272b1bf1e0eff07d690818c75af7a442d3e0f1"
         }
       ]
     },
@@ -100825,7 +100825,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-jupiter.json",
-          "sourceSha256": "c8c3b3afb6f248cd908538de1c779438209330f4cca6913eefbcc30490dc6c0e"
+          "sourceSha256": "37267b96efc4f1c2d7068cee4615cbc512966ab0e9f51115f7f1b85964474d31"
         }
       ]
     },
@@ -100846,7 +100846,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-lilith.json",
-          "sourceSha256": "f277344dc4db1ac0560aedf2d94e01ec17dde95a463ca63a167f198a7f9f0aef"
+          "sourceSha256": "ac812e1041c807300618d3efd019812fd52cf4b63c055a5082a0807b090b3c11"
         }
       ]
     },
@@ -100867,7 +100867,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-mars.json",
-          "sourceSha256": "67f0d30ac2ba70e701585ab4d2d6453804d40e6c2cd25e7f85c7837de28c3ec4"
+          "sourceSha256": "3c2751f3ccffd3cf66178ab6deb35a51ab6690898a418991829bd1062adc1f99"
         }
       ]
     },
@@ -100888,7 +100888,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-mercury.json",
-          "sourceSha256": "30c2efae3810a09592540aeec1b0e01a1fd3ac5e2439be982e8255bc12aa908a"
+          "sourceSha256": "38e8b42ebf2bf1b3b10af04c86b1bc33c2ade350acef15ce5b0a81eba0a4c4f6"
         }
       ]
     },
@@ -100909,7 +100909,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-neptune.json",
-          "sourceSha256": "a5ea70732a3156701563044f52692821846c940a96dd0cbefa8adac77a149f3c"
+          "sourceSha256": "db3034048ac3fb714275eeee31f4237bea2e19fb108fbd02cd02bd3d3d92e4bb"
         }
       ]
     },
@@ -100930,7 +100930,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-north-node.json",
-          "sourceSha256": "9703d110d410bccd2faf6f3d670a7313609ee42d990d91441634730c26d6a68b"
+          "sourceSha256": "a825c133b3904df671ff5dda0698912d0c4af381d49842477de84dfd055d4e8b"
         }
       ]
     },
@@ -100951,7 +100951,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-pluto.json",
-          "sourceSha256": "6f06f4a8bf15a21dd9dd272d96ebce17b7d601a3e83db6ea76cf497285020d54"
+          "sourceSha256": "5effa4ceab38b852a691448e3af4e0776042c0d326bf45cfaba776e7ad7e4b78"
         }
       ]
     },
@@ -100972,7 +100972,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-saturn.json",
-          "sourceSha256": "897e3cdc4aad72ccc6eff2b83f085084e21a86b707cfd52b90ab7c8ac3d65140"
+          "sourceSha256": "60a9da5c9cab1b7a040d3c6682f4853fed578d87e88c05dbcbcf1888bb2e5d81"
         }
       ]
     },
@@ -100993,7 +100993,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-south-node.json",
-          "sourceSha256": "a488d54c906c29131d63c59475db4c937968d6705d1d331bacdfc6aed332e5a9"
+          "sourceSha256": "00a0c1649850bb03e6efa1b67956c226841caafd0192a8dc01ba324492d5e7d1"
         }
       ]
     },
@@ -101014,7 +101014,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-uranus.json",
-          "sourceSha256": "f9b534e74bfec0f87e3b92beb8137071cb35875829b67005ce794d2e07944bab"
+          "sourceSha256": "23de3af2e43ca4b8050df33c8d83b3620ce1fdf8511a8b5d88446fedb5f223e6"
         }
       ]
     },
@@ -101035,7 +101035,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/moon-trine-venus.json",
-          "sourceSha256": "821ea26a0d8a2efe30fd374438ea636f18f8af9f993437f51220f36f1c4675c0"
+          "sourceSha256": "9ede223b95745a1d5d3a85be82312c9997f8e5cd8f46d94ea4b99c2783acb01f"
         }
       ]
     },
@@ -101184,7 +101184,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-conjunction-chiron.json",
-          "sourceSha256": "f686e02f7b082743b3745c8ed2b6fd73c968367de5efc4846a669eae04275ef6"
+          "sourceSha256": "f6f8e9ca6ce19255115f5ac84e0853040f50c78dbc915ba5d1ce81e8cbf1a5a6"
         }
       ]
     },
@@ -101205,7 +101205,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-conjunction-lilith.json",
-          "sourceSha256": "276c112c01da65ded4ed3f914c20d0fc6336d33beeba62d2237c9908eeaf9089"
+          "sourceSha256": "5a75a0214f950c593602bf57b7b75f09f90b5d21591b07608865561803d4d0c5"
         }
       ]
     },
@@ -101226,7 +101226,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-conjunction-north-node.json",
-          "sourceSha256": "5209d41083571d5564d40fc166f6aa946d3a88dd06d3d6a3fb18464c452e5861"
+          "sourceSha256": "5a4a558116783a556bbb7536f81c37759fd86a0fff3db7c4788ede4df8a89128"
         }
       ]
     },
@@ -101247,7 +101247,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-conjunction-pluto.json",
-          "sourceSha256": "98768e4cba41c2ac007c060c0a52b4b90b4e8e38ad356513c83ef25a045c9621"
+          "sourceSha256": "7115cede1874600d11a12993f529c29c0182f2f01d74dd2ac0119e88653dd61b"
         }
       ]
     },
@@ -101268,7 +101268,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-conjunction-south-node.json",
-          "sourceSha256": "d901462ff479f61b338427dc8cebf2ec2f70c653cb2ccaf9f4e1a683d755b226"
+          "sourceSha256": "6e0d8dcd7591db6cecbbc60079a72765b79013fb12a3b0c8497d9f82ab1bbcf7"
         }
       ]
     },
@@ -101331,7 +101331,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-opposition-chiron.json",
-          "sourceSha256": "979ecc0b90d31570d1af74ff402fa3e83c62acf8e719a9206121e34cf8e47727"
+          "sourceSha256": "2e4f083921d1ae681fd938ba6e0e72be87c7838194d1352d3ad8026a1fd314ea"
         }
       ]
     },
@@ -101352,7 +101352,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-opposition-lilith.json",
-          "sourceSha256": "05b96a3012eed633529610945025b76b5d31df4fce23e19ec6effcb688daa841"
+          "sourceSha256": "68ac27fffc161d7a29a15f4b0fbef015a1e9e45606f3dede27601035a724f4b2"
         }
       ]
     },
@@ -101373,7 +101373,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-opposition-north-node.json",
-          "sourceSha256": "6bf028729069081a85d8631571b0304fc4e85ad5fc3bfa339e6cc30549e45e5f"
+          "sourceSha256": "44014228b5d1cd1e1b21b1cb2d842c84c8d7428db797cb830ae9156fb3977e80"
         }
       ]
     },
@@ -101394,7 +101394,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-opposition-pluto.json",
-          "sourceSha256": "1e2a152c9d0b5271417e8694d33cba6ad8ca005c07c801f29099b211d653ba20"
+          "sourceSha256": "299886b5666254dfeef5ff83772e7ffa86ac4bebf18c8980c87dac48257ed99a"
         }
       ]
     },
@@ -101415,7 +101415,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-opposition-south-node.json",
-          "sourceSha256": "4c389d11496ca78133a7315a726a6c4fc0b719684de5a7e0ab459fe7a454b913"
+          "sourceSha256": "80813684eb753d3c7a1e5b439bb61314caa6b77acb2a4aa1890ffb7b52d67a02"
         }
       ]
     },
@@ -101457,7 +101457,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-sextile-chiron.json",
-          "sourceSha256": "4e999b549c3c50faa33cacb6dd427ae0366f7f0065a8228eb5cd3a13b6920683"
+          "sourceSha256": "dea9cf7a438713276c52e8a417f3423c2fe5e38d27e43ceda996d92f63c42d7d"
         }
       ]
     },
@@ -101478,7 +101478,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-sextile-lilith.json",
-          "sourceSha256": "4740f426e00c8e023b94705492164b0b0beff6bc5c15ba085900a3f3449670e3"
+          "sourceSha256": "ba9d9d80a127a5af4ccb8b5075d0cbd9ee07a28b3c53f07299b6a3152d863c23"
         }
       ]
     },
@@ -101499,7 +101499,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-sextile-north-node.json",
-          "sourceSha256": "ccac76df398679c1b8e92fde55a7858b4878a718d9fa16fec34f5867a75689b1"
+          "sourceSha256": "ad91e9e361a7638017a2d0174f819d039bcfcc96bfdd103351ce81e5faa155d7"
         }
       ]
     },
@@ -101520,7 +101520,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-sextile-pluto.json",
-          "sourceSha256": "11d9dcb80d4c571d862e4c78b83a88634dbeba3b7a58e6cc0a7e39d9f3b05425"
+          "sourceSha256": "188f8581c6d9243db5ea9454f9e61efff2c8f63ab26c0d41c04c937477bfc553"
         }
       ]
     },
@@ -101541,7 +101541,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-sextile-south-node.json",
-          "sourceSha256": "f89f8966f74cc96aecc8afc022a14e3776371677e4a0724faef7fb37d3fdf1b9"
+          "sourceSha256": "b886e97dd79a75c35fb5b6f11950fcfa70899100c8fb5ef7c2702e03499e5ca3"
         }
       ]
     },
@@ -101562,7 +101562,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-square-chiron.json",
-          "sourceSha256": "873c2f0a04f6a55002b9e3c8049c4c2a76afa75ccd11ca53ae40ff1382cc48fd"
+          "sourceSha256": "bb31e451e4690ce5bf9b82680df5ebfd55e0c4a9c7a86bf25e9715d1230097db"
         }
       ]
     },
@@ -101583,7 +101583,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-square-lilith.json",
-          "sourceSha256": "fbb01c5ed21155550d3da6f0d975f2b2d8bcf10123a1af19420f9fb7991708f5"
+          "sourceSha256": "4e38fd64e6b5f400f0f511b04c1a9ce65547cdeeafa48538953a13fbc1a1be9a"
         }
       ]
     },
@@ -101604,7 +101604,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-square-north-node.json",
-          "sourceSha256": "b1e6f585311500c063531125c478ec73f2b4aefef88b0a170568edba1a42cfce"
+          "sourceSha256": "ebe93d903fd35f4fc447d5c11809fc14dbc50dfbe6569796f95b6452c6e754cf"
         }
       ]
     },
@@ -101625,7 +101625,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-square-pluto.json",
-          "sourceSha256": "d260420eb15e4634a20607630f4773a9b7c52955412554973ad8095f4591ceff"
+          "sourceSha256": "50807a68d8965264e999f09dd907e91b01e8f8201ff3af932c2281e3766123f9"
         }
       ]
     },
@@ -101646,7 +101646,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-square-south-node.json",
-          "sourceSha256": "733625b9fa8c95659ad8fa960c028472b04e50bab8333c9d636707ac694b9a7d"
+          "sourceSha256": "77a76cf7b493e92cd1d779d8c4813a80f9a07114de52e51ff65ab16ec9aab12e"
         }
       ]
     },
@@ -101667,7 +101667,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-trine-chiron.json",
-          "sourceSha256": "5c5ffd7202db835cb0602a6b050d922b4c421a939016f2da182b4d7cd193fbbf"
+          "sourceSha256": "b9671232e33fb8f5f3a5f311b5ef9032d6a49441e9bf9f63cc21b9569fb8ef35"
         }
       ]
     },
@@ -101688,7 +101688,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-trine-lilith.json",
-          "sourceSha256": "9cae9b8e3a147ffbdb3b0771be83dae5aa2a5b0c851350e741d2ab9cf38fad89"
+          "sourceSha256": "0dc12d6af207e2c981b47146946f0e85b4cbb3c1662f7d5f1494ebe4e3bf6e84"
         }
       ]
     },
@@ -101709,7 +101709,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-trine-north-node.json",
-          "sourceSha256": "b23374cb9c27004a3f80c85a9e3e46858d3760e590fd11ccf9bee4cb5f0d15a4"
+          "sourceSha256": "20838b4912b2609c75c8935560f295d419b4d0718785eaf0711fb2f6765d3f2c"
         }
       ]
     },
@@ -101730,7 +101730,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-trine-pluto.json",
-          "sourceSha256": "52e2611dbd5c1e31b024cfe607c0e27fbcc0e2c0e3a8130002a22f2c0ad97d78"
+          "sourceSha256": "d5aee6d8f7b835a021ce87fffa32b415707d97bca39c9aa34cc9a626fafe98ca"
         }
       ]
     },
@@ -101751,7 +101751,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/neptune-trine-south-node.json",
-          "sourceSha256": "c4602f85ae799c3debdc320689bed28d2949e1b489e86775a5ff2c33bcf7023c"
+          "sourceSha256": "4d97e802933ae01c79d50a7b214d3758a583ea91ea6024ed3f5ae10a84543896"
         }
       ]
     },
@@ -101982,7 +101982,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-conjunction-chiron.json",
-          "sourceSha256": "2258fca6cbab8de5cb5702a0f3658fc6fea3ba48441ae5c6eff756e443b90fd6"
+          "sourceSha256": "ce91864abcea92afb702563989e3131f7f343e53e1c7d555f969cee64dddbbfa"
         }
       ]
     },
@@ -102003,7 +102003,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-conjunction-lilith.json",
-          "sourceSha256": "0e35e30f7c601a6962e6f79536ee6476c629eea58106fe09342685aa94583117"
+          "sourceSha256": "60313ac9287055113a3e83ea24f12e7e99a9f911ff7847c026dce629980460c0"
         }
       ]
     },
@@ -102024,7 +102024,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-conjunction-north-node.json",
-          "sourceSha256": "014a0897ac078f60a377eec64eb626d88c5e6ad4465d3966cc97332e8c02b841"
+          "sourceSha256": "c99a508ef5c47bcba43ef8b93a40ee58c1cb1a024e824f81617831f7460b70b7"
         }
       ]
     },
@@ -102045,7 +102045,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-conjunction-south-node.json",
-          "sourceSha256": "d36ee70dad9f1130eea0941ab7581d38361f96e4103f08b6324247732052a730"
+          "sourceSha256": "f0364ea061475bb8ee57c909519ffca493cc96056ca5fd3cd35c67619f92c61d"
         }
       ]
     },
@@ -102108,7 +102108,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-opposition-chiron.json",
-          "sourceSha256": "b821dbb84a59c6da8b090db6e183321cb49e0ef2fed5a5219b07b09aebf6f9e5"
+          "sourceSha256": "543f1a82d46b1c4c4f4875c3e3de03e3d60323de95a9a6031af1e1100f13bde7"
         }
       ]
     },
@@ -102129,7 +102129,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-opposition-lilith.json",
-          "sourceSha256": "29dcc5afaee43e3c33b5dcd997926e094b7b21ee74ebafa294842c13a8d0a4c6"
+          "sourceSha256": "310dc65762d1e02a6e1a1edcedd433a83458d13c293409efbe4b569acc8ede52"
         }
       ]
     },
@@ -102150,7 +102150,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-opposition-north-node.json",
-          "sourceSha256": "7cd238e796eff778a27709776ef1fcde11117b4183199a5d842958549dad5f0c"
+          "sourceSha256": "c94a93644ea24c3d1f991530af4d8bb378ac447f7cbf7f5d8dda8cff3a9183ac"
         }
       ]
     },
@@ -102171,7 +102171,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-opposition-south-node.json",
-          "sourceSha256": "8be39b521b7f40c17ec51634d09f09d731e1ebfd1c8a269ff89eabbaf36b8e17"
+          "sourceSha256": "b1fef34917317d851e1bf922b74b04c700017705722123911cd1f7df8ec251b6"
         }
       ]
     },
@@ -102192,7 +102192,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-sextile-chiron.json",
-          "sourceSha256": "fc5f52e52daafc918639856b4a8c2d102ca5253913144b81139dd79e4e32e640"
+          "sourceSha256": "14811e5959533b4bfc90d1ff5292628b36d6c0ea5837f0739ad12c973d81e46a"
         }
       ]
     },
@@ -102213,7 +102213,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-sextile-lilith.json",
-          "sourceSha256": "9544d26b4cf3c3f79649e940a8f2007e7ada39e56a7aa9b1b0d78267298cafe1"
+          "sourceSha256": "f268e69bd6deb2f47fb1769d9a780373b4c68deab0e4fbde23aa63b92ba9c60b"
         }
       ]
     },
@@ -102234,7 +102234,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-sextile-north-node.json",
-          "sourceSha256": "2a859a3d37c95a7f5cd01131b6905bc269f8fe1ec265cbefde98fec91b3a9592"
+          "sourceSha256": "d48d27bef133fca86724443c35d55af86991cadd94bb545cfae3dd1f69e16166"
         }
       ]
     },
@@ -102255,7 +102255,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-sextile-south-node.json",
-          "sourceSha256": "2efcfcacff00418252eb59b3bf5c7ac900f34dd89e13e9ec2003a86839064b7e"
+          "sourceSha256": "73225abdf25a5fecfaf43345772417e2138ba52d9e626bb325dcab1e75cdc977"
         }
       ]
     },
@@ -102276,7 +102276,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-square-chiron.json",
-          "sourceSha256": "437ad6a1bafe279490ca9d60676419f498d8f5ae74814d83bd221b5b36553484"
+          "sourceSha256": "abb22e67c7bdb8747f83b7b48fee713fbbb235482097f8785be6ac6c2e6982c3"
         }
       ]
     },
@@ -102297,7 +102297,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-square-lilith.json",
-          "sourceSha256": "696370ddb6095e5af9752d07ac3c328a6d76eedb4469c3ce77454d6365cf432a"
+          "sourceSha256": "e9e7fcedb5e7db923db51d30e17cf994f6974b632f469bc35eca5e8736cb91b6"
         }
       ]
     },
@@ -102318,7 +102318,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-square-north-node.json",
-          "sourceSha256": "39ac438117c31ec48a08761c57790d5fcc4148eeaa4dccf51fea8dcb7986b593"
+          "sourceSha256": "8532866047227177ced8122a42dde5675396de3b89fd71c9d5a972931499753d"
         }
       ]
     },
@@ -102339,7 +102339,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-square-south-node.json",
-          "sourceSha256": "4ecf024e49a0806063c692c9fd1d1fb64906f0ae14566ecfae22fc897ca3c423"
+          "sourceSha256": "a93cf8f0a6eaf6a0ec1a5863a12116a3ea4fe53341abe6f1629a03113177857f"
         }
       ]
     },
@@ -102360,7 +102360,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-trine-chiron.json",
-          "sourceSha256": "50c36547df88c85a14353c25172d8568fd06566711ba3b6bc5a3034d852c331f"
+          "sourceSha256": "b2e25a32cfd9dcfd1a439d9ac44dd3f080e8401677bc5ecc8afcebe4c5237514"
         }
       ]
     },
@@ -102381,7 +102381,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-trine-lilith.json",
-          "sourceSha256": "51174a0aa6192dfa9e7989f4f9f7f7792d4b771fe923c877a4a983964bdc1807"
+          "sourceSha256": "5946cb023ce88362bba9dcd1ba0645c2b910a3466e662a152b656c1689f9fbbe"
         }
       ]
     },
@@ -102402,7 +102402,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-trine-north-node.json",
-          "sourceSha256": "59b654ab4322ff0b3bd5fe548ef36fcb8b9149757b51eed4165c09e51040913b"
+          "sourceSha256": "d4ba37de6e135d46fa6b99dfe61b2bbf54965184ee22b5fbfc1b415c81149171"
         }
       ]
     },
@@ -102423,7 +102423,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/pluto-trine-south-node.json",
-          "sourceSha256": "121219df6754dac5bcb405b1273f06b0c9733c36010f0bde5720d4228e97a4fa"
+          "sourceSha256": "34c361b331e1e739cf576005b7b3f16959d35fd04874870b7872ad852039bce8"
         }
       ]
     },
@@ -102696,7 +102696,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-chiron.json",
-          "sourceSha256": "4805171abe0f298f2ac596d8893a3053b5efb1664c020ba39e0b7585d8c9def7"
+          "sourceSha256": "0d301447a0aca29279035c7eafb9b97c2fbae2060366dda1e9ee934ff020716d"
         }
       ]
     },
@@ -102717,7 +102717,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-lilith.json",
-          "sourceSha256": "b91aa5fcd88a7ff6ebe65fd782769c2c1d7a5435998b33abd93fd34b8be11b71"
+          "sourceSha256": "f8f95c5946c7188fc501a2f0bba2b862f055ddf841c2e92983007257bc77b8aa"
         }
       ]
     },
@@ -102738,7 +102738,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-neptune.json",
-          "sourceSha256": "20e4d45caa367b54431e02cfc028ec5f0614d4bc6b3f3e8cb17e8bd767e95d88"
+          "sourceSha256": "402360fd472cbc99fc8016fed36e1166bb4c0e2b89308a4d1e52f012c18eb838"
         }
       ]
     },
@@ -102759,7 +102759,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-north-node.json",
-          "sourceSha256": "e5401d1591de3d4e097fcd03aa66a08c80abbfda398b47b903445c297787e752"
+          "sourceSha256": "0061006d9d0272476e4d5720bc0bd77b51c3b3bd1b33945dbe7db9f4d9898943"
         }
       ]
     },
@@ -102780,7 +102780,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-pluto.json",
-          "sourceSha256": "f0f9da3fa4430d35caa7237cf7a0da8b2d84808372524a3a311df254e210f199"
+          "sourceSha256": "ce1a8587c7bf54354196405c9bf1bc9a0ae68ef08506ff163fa21ee635044fd2"
         }
       ]
     },
@@ -102801,7 +102801,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-south-node.json",
-          "sourceSha256": "9752e886017a84a2d0edece5af9e65074d282b1ea47af4c13138ccc27bcab19a"
+          "sourceSha256": "a2914ac9e444dc47c0c7f86f9871e66bdc6ed04811dc3b5fde999418e4c4599f"
         }
       ]
     },
@@ -102822,7 +102822,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-conjunction-uranus.json",
-          "sourceSha256": "17f2df6bbe03bed389cea4836c18fae3fe07c3a4183253d954a6aff01f69f4c2"
+          "sourceSha256": "0c56693a8ca00c2f65c180b0a02ef22f628c5598fb70b3513276b851151ca2c8"
         }
       ]
     },
@@ -102906,7 +102906,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-chiron.json",
-          "sourceSha256": "c9965ffbc3ac8129b0ecbb33d3d345382bcff500065e2f574b63ccfacc27ea2f"
+          "sourceSha256": "f3c39d78c91827889675eec490e61fd243cbc5a717081a0472e694e96e7592f1"
         }
       ]
     },
@@ -102927,7 +102927,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-lilith.json",
-          "sourceSha256": "77067067c36342688c2192baaab6fb697ae56ca52625ad95a1643f6c5be89021"
+          "sourceSha256": "d2d16bf7c4ee2fb4af2021b039096696434babf22057fda1e99db68475b10270"
         }
       ]
     },
@@ -102948,7 +102948,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-neptune.json",
-          "sourceSha256": "0d90ce2d6e753d43b1b49c116b0314ead3c32e0121f4699a079e1f29ec135972"
+          "sourceSha256": "fff7068830b91dd07e6170d75fd362cc8a01d5988715c5dba87b4ed87bdb74e4"
         }
       ]
     },
@@ -102969,7 +102969,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-north-node.json",
-          "sourceSha256": "fbe73368c3f504c250bdeefe6463385b85cf0af13ead0626c41d6b4e51100505"
+          "sourceSha256": "d6159d4087355b0bb6f685fd978df4f0f66e8d88ab3b3bb138e97deda29f7c43"
         }
       ]
     },
@@ -102990,7 +102990,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-pluto.json",
-          "sourceSha256": "1386b37dc2c65aa7e285151b74b95cff04bca9e7bde3581cb23ddb92154e209c"
+          "sourceSha256": "f01a6bd41f0ff131349985759bd504b295c1f39aeaa2276b0d8f801ced16845a"
         }
       ]
     },
@@ -103011,7 +103011,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-south-node.json",
-          "sourceSha256": "e9acdbd62524b31aa36afc71a55aa16b533b622567e358ffd9101561b6db202e"
+          "sourceSha256": "185f96bd92ccea8be39b17df58ce080cb5ef1df0893d0d0cab8085fb220a27de"
         }
       ]
     },
@@ -103032,7 +103032,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-opposition-uranus.json",
-          "sourceSha256": "70d8f9af40663f329d26bada7f3b340f3bba36ad15bf258b1cadc06acafd185b"
+          "sourceSha256": "13188c430ed2e1511c767cedc45e494ff5954738a14187824497fcd8735b23d1"
         }
       ]
     },
@@ -103095,7 +103095,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-chiron.json",
-          "sourceSha256": "49fcbb920c5c12aa2c573106b5b4aba3f179ea3ec7b8bbf78187a0a0cb4c1824"
+          "sourceSha256": "5c65752c28319967d26a4f3530fab0bb2a681150f80a8b7582cc82bd7ddfb5f2"
         }
       ]
     },
@@ -103116,7 +103116,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-lilith.json",
-          "sourceSha256": "e44826c3537645f8256ec1066f6fd0de865125245f2280b6b268168824e645e1"
+          "sourceSha256": "170b9a6a0d386e2d9ec9f8a2073c9ff449d949aff6e734dd6537f6efc7a542c0"
         }
       ]
     },
@@ -103137,7 +103137,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-neptune.json",
-          "sourceSha256": "f1f7592ee68868d1a76f804397670d12895c66e9c05b22bb1875fbb97fa17619"
+          "sourceSha256": "d34685b3c121947cd4722cdfa1b156afcf406a25fcab1612bbf60bff7b75d955"
         }
       ]
     },
@@ -103158,7 +103158,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-north-node.json",
-          "sourceSha256": "3fd461a59526bbc8c914fa3c12a1547cefcebbeb9f3cf40af529d0a949f40ab3"
+          "sourceSha256": "94c611f1ac35ca27f93402f0e7e4f1661cc9944e2124d86a4e7b977b87faab64"
         }
       ]
     },
@@ -103179,7 +103179,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-pluto.json",
-          "sourceSha256": "93ac2279e1954d571a3df00c28b3db68c80c7960699bda202ae762c1cd87980f"
+          "sourceSha256": "16a67ca7a483416207f6eb2baaf2a5db12a533c0bde458ad5ec7e9f04e9e689d"
         }
       ]
     },
@@ -103200,7 +103200,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-south-node.json",
-          "sourceSha256": "99a6a98f2bd29ec0cd832c9873acc10fa68507974fc268ae1de3436a16afc0f3"
+          "sourceSha256": "8918943a16f812996ffa823e38f815f55fe905feddfafb7786f4b84ee5e2c6b3"
         }
       ]
     },
@@ -103221,7 +103221,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-sextile-uranus.json",
-          "sourceSha256": "b6182e55d054e7ff6c04f824bab467b5cd112bfdf37fc75512c5bb285cddfb46"
+          "sourceSha256": "7647559a3e44a10b739c6aae2505d0fca4a60888ec6a6f8dc72c229e8c8dd756"
         }
       ]
     },
@@ -103242,7 +103242,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-chiron.json",
-          "sourceSha256": "82b4b68bd5955395f8060a72ac18ba55218166d026d90ef423f622f984b5b117"
+          "sourceSha256": "ebb9629efd972abadb18cd5d19579649f7b66cf33549c401fe92f4c1881182a6"
         }
       ]
     },
@@ -103263,7 +103263,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-lilith.json",
-          "sourceSha256": "a9b4a53a07e1c1ef8996fbcca56e517bdad6ece25373e5798ed6e3538f3686d7"
+          "sourceSha256": "b2d63ebdc5381ec1dcf1a016980486b15bc425ea2bf1bfd18327ceda7feeed86"
         }
       ]
     },
@@ -103284,7 +103284,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-neptune.json",
-          "sourceSha256": "862d626211ac026cdc8307cc04fc233dc600fd546da2cc58430a1f7e9f4897cd"
+          "sourceSha256": "a8505ada5beab926b443f09c1000a19c15f93e1d6aa406a924d1c145d3206073"
         }
       ]
     },
@@ -103305,7 +103305,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-north-node.json",
-          "sourceSha256": "1fba95d9373140cbbfed5695a579a9583f1d3b3025db7cda2f97127558ab1736"
+          "sourceSha256": "2261134c8756f5c5264d5e31a1af1528dbf08c6875ad7e13fbfb17a6df84dbd7"
         }
       ]
     },
@@ -103326,7 +103326,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-pluto.json",
-          "sourceSha256": "bdb6cddc25a5178b5c8ea71fb9901b5b5b1b7442818faca5b512f452340215a5"
+          "sourceSha256": "0eee4fe2831289af6f990c868e650c7895b1fc3029428ec914c83f1ec448788b"
         }
       ]
     },
@@ -103347,7 +103347,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-south-node.json",
-          "sourceSha256": "595296a2009945a5231deaa3a5212f823483a155c80d10288aa0741aa06540be"
+          "sourceSha256": "ae0854b7589171fe7845185b0fe6d2abdeaa9e11f4acde48a11fd15347e8ac18"
         }
       ]
     },
@@ -103368,7 +103368,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-square-uranus.json",
-          "sourceSha256": "55b51da218645501e38a8e49a02747631d5d2967a3e82cfa074a7c0c00dcf32e"
+          "sourceSha256": "cf7e075daa64948eb8fb0d8f80a7d5791df54a0dd3df989c8ce7f994325cc5fe"
         }
       ]
     },
@@ -103389,7 +103389,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-chiron.json",
-          "sourceSha256": "ad31ec59993e257e5dc1b51b00fa41376d2273ad2cf9fd4b60fcd8e877ceb9b2"
+          "sourceSha256": "caaa32623682d637b2d6bcf9939c923bf3858b977de21dab6d18bfda6cad52e9"
         }
       ]
     },
@@ -103410,7 +103410,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-lilith.json",
-          "sourceSha256": "1b20441fc914048ea50ffa0ea065f2b25043ab33a302123cbc2c6461ddc59987"
+          "sourceSha256": "d68461951cbd19db30e5d981070af7e4bd0ae3dc7c3c9ec5fe0f855a9b5a8b58"
         }
       ]
     },
@@ -103431,7 +103431,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-neptune.json",
-          "sourceSha256": "34e75d946ce53222092adb039cef05a277f55cf1d6a28da258a9f3ecf71d2984"
+          "sourceSha256": "c8e79121e18f820cddcf85d2c4c4506278a41d61b8b767cb191fe4ed559d3b7a"
         }
       ]
     },
@@ -103452,7 +103452,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-north-node.json",
-          "sourceSha256": "1871cc98c655fd111d267f54cf7faa8ff3194d896521222c7dc0a2cbc4fb6f14"
+          "sourceSha256": "9da1ea43852b12e980c0fac51c5ed30b9cb204c8489ea77ee6a5fb9d1ffcbb88"
         }
       ]
     },
@@ -103473,7 +103473,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-pluto.json",
-          "sourceSha256": "8bc744419a5ff6278ed502e85a11fb1a939d36b271d9682a7351d1e41ce28538"
+          "sourceSha256": "542706a971f0c2398a0a9748eb928b48e89ee7abc87406014e9bfa272466e972"
         }
       ]
     },
@@ -103494,7 +103494,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-south-node.json",
-          "sourceSha256": "f0d93b1ffb6541a671cc861b66a5b30744aef4370c52835d333873738c0189fb"
+          "sourceSha256": "d9dd87796d4fd5213ccadf1507dac01aaf9a39681cc3c611aa456e4701ea7ae3"
         }
       ]
     },
@@ -103515,7 +103515,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/saturn-trine-uranus.json",
-          "sourceSha256": "df441360ca073445160461180c36fcf4da5ec9858529aaa144387717ea5f1844"
+          "sourceSha256": "8c62a0a5479e68253f57ba79fd783ccb249e87ba9f13958822572c735fd451b7"
         }
       ]
     },
@@ -104758,7 +104758,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-chiron.json",
-          "sourceSha256": "d648bd877038b0325016f8a8d0e66b32c845e1fd1c99aaec5a8739ee35438ccf"
+          "sourceSha256": "7fcd66b12a5d9bde0f39607b877d739bdc252510cab803ac7798cb0355fcb410"
         }
       ]
     },
@@ -104779,7 +104779,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-jupiter.json",
-          "sourceSha256": "d1fc0494eba9e2b85f120aa0ef3401650a523b1ab220ee0152a9881a5c2c77a3"
+          "sourceSha256": "f0a0e25db8db9dc384dedcd54b5b350642edd136a71b771963624957ed0b1fb8"
         }
       ]
     },
@@ -104800,7 +104800,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-lilith.json",
-          "sourceSha256": "8cd57246f01fb6e8603f69e3676b6039e0f6e7786940f28f86cef8e8bc0bdb11"
+          "sourceSha256": "0645acd116df83092dc3d183455c558d4976276b29f652145592b14103101b03"
         }
       ]
     },
@@ -104821,7 +104821,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-mars.json",
-          "sourceSha256": "b7cfadc0fbee0cddbdb635a65a322bb054e8efa3179220b99b819a4c87f4c607"
+          "sourceSha256": "a9e19b9f212c4d9b98dc91ebb879b445a1d6f7f402d8bc35316cbd1b52a3fe4a"
         }
       ]
     },
@@ -104842,7 +104842,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-mercury.json",
-          "sourceSha256": "53483b0f3ac4ee716a72f9bde97d52f32d0d4d0525aaeb1a9920e44e99657af2"
+          "sourceSha256": "1ad3dc83c6d40ae76dd96b4940ac14348bd485246f66c2bda798cbafec6b9e1b"
         }
       ]
     },
@@ -104863,7 +104863,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-moon.json",
-          "sourceSha256": "9a4e3f99cda5b31786bd02e5fe03d978bff31e873f8b302beee5c284ee50a0a7"
+          "sourceSha256": "9ea6f41cd61b97be93d12aed2fa87199f570c271af2e849fc110f64e5191c529"
         }
       ]
     },
@@ -104884,7 +104884,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-neptune.json",
-          "sourceSha256": "df8b66a330a2f1c2e6d648b0845670aaa29f5b7fb819fb5b0d3d295b13d67f1b"
+          "sourceSha256": "6cdbbc853945634d3a28d61676b43d327db6790ce2e668760126ecb650b96df3"
         }
       ]
     },
@@ -104905,7 +104905,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-north-node.json",
-          "sourceSha256": "7325b06f5bc7532289e229af5915431c78dc4b5212b7d414f324fe276c18a891"
+          "sourceSha256": "e0cfde6222d89693d0d3dd2d6bfb143b789243e88006bb2916461a8f4689d5b2"
         }
       ]
     },
@@ -104926,7 +104926,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-pluto.json",
-          "sourceSha256": "bac520c6c80f4c4211af6805def46a059034e634c7f06d1c0a190cf94813ea1c"
+          "sourceSha256": "a99442bb015447e46ef0d925a60fb290eaf06ef173b150e03f064335ec3c3265"
         }
       ]
     },
@@ -104947,7 +104947,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-saturn.json",
-          "sourceSha256": "239e52c1e1e817ca5e2fdf3446a96c2de949b4ce1d69d4c1a635becd50bc42a9"
+          "sourceSha256": "5a45e7b4cee5453a6ee2aee5728d11f0c756f966abff9e1e257d80700d70a59c"
         }
       ]
     },
@@ -104968,7 +104968,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-south-node.json",
-          "sourceSha256": "4009effb13a40b42b4c41a81d47b4dc58b67225cd232edd956d25bbc19493f10"
+          "sourceSha256": "78025c1482c82fc3e06028f244c941a029d9eb35e3f1392ad3e7ef39a3d59b18"
         }
       ]
     },
@@ -104989,7 +104989,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-uranus.json",
-          "sourceSha256": "14fa984bd71626348179867ccc25ac26fc279d2b394d11ec166d2097018704ff"
+          "sourceSha256": "06196d538e14f168f0b68a50d6e33ff4d92064ba63ff054b77004e0784b08027"
         }
       ]
     },
@@ -105010,7 +105010,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-conjunction-venus.json",
-          "sourceSha256": "dcf1bbed27795a67259d1dd99565beb13edc54797066bb3bef1f666ada035555"
+          "sourceSha256": "2f3c58770bc0b989747e3f952af4d19c475085e74283f139fa804eea6d10911f"
         }
       ]
     },
@@ -105178,7 +105178,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-chiron.json",
-          "sourceSha256": "7f9382dbb6a0c456a25828c097fa14ecff6d4ffc54a98aa0bf0ce1609b1cdbdf"
+          "sourceSha256": "8ddbe6e1a775de1a15dec341cd98c92131b2f424c34927f2b85bbfa9583af788"
         }
       ]
     },
@@ -105199,7 +105199,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-jupiter.json",
-          "sourceSha256": "aa67d16506e2f7499f18ad44f4ab0920f87b94b9d112fd1d563c237e33f4c970"
+          "sourceSha256": "f6d07f527c464225b8090a9235a127274d701a6b3ce643f3ca6b7648be3dccab"
         }
       ]
     },
@@ -105220,7 +105220,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-lilith.json",
-          "sourceSha256": "51b3ef56914ed195c7d950dbcfa9ae45670eea00ab26df0cde91cfb882fa36da"
+          "sourceSha256": "b2ed4c96b4676dded531098c198b0b0bc0eb33ef9d55c9236390ec6a10baeb39"
         }
       ]
     },
@@ -105241,7 +105241,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-mars.json",
-          "sourceSha256": "a6149d69dfa7ee431fc010833c3d1baf1bcaf1dc5722d1f72ca8bbc29e5ba2b6"
+          "sourceSha256": "264de33b8fb0d0aa79e492684f2df01be5551a85cbc580948b57bfc8b24e5017"
         }
       ]
     },
@@ -105262,7 +105262,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-moon.json",
-          "sourceSha256": "0feaeec5fcd6a3816326b50f95e39da0b20775ad074d2808355a91fc105b98b9"
+          "sourceSha256": "c85111e809831c01fdde1656a6ccb04899a1eebfe5b8be6a23151752ac9fe7b6"
         }
       ]
     },
@@ -105283,7 +105283,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-neptune.json",
-          "sourceSha256": "5f09c965a71c0a3674984d25d3170f0c099ae9e9350a9e490a8db27d92a9e4bc"
+          "sourceSha256": "7329805cfe2aedb831b51404adfcd87bfe3bc359f55b28bff0fe6b1b4b3506f6"
         }
       ]
     },
@@ -105304,7 +105304,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-north-node.json",
-          "sourceSha256": "e0b3bff400df91e98e9054dedf3e813f3adcf444477aa1957cf6eb8b0d6572cb"
+          "sourceSha256": "a869132da58e5f679cb48f75860f58f05a62a22e1ec684d8210f9d54a1ed7b73"
         }
       ]
     },
@@ -105325,7 +105325,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-pluto.json",
-          "sourceSha256": "040a94c51b7c8238e542e0b39aa0d121ec2c53060ce2ce58403e6123e76bd080"
+          "sourceSha256": "ceeef238abf3c67e328bc91c5a66e496a0ee32f9ccd4583480fa781309fa3dcb"
         }
       ]
     },
@@ -105346,7 +105346,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-saturn.json",
-          "sourceSha256": "1162081cd6c0a982aaf86b43a1e3208ec84252f3b4459f3cda11b94a766b4e03"
+          "sourceSha256": "91b801cf665f8bc0b8503c1e316159d7726709299e106a0bbedfd4f282634183"
         }
       ]
     },
@@ -105367,7 +105367,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-south-node.json",
-          "sourceSha256": "b5a729ba54eafbed9de7dd257c6fa8f498a8ff7fc027a295d950914760430da7"
+          "sourceSha256": "a0b036ceee119251fcadd488f81113478b17d061f2e19d6b74d3f5ac3d824f31"
         }
       ]
     },
@@ -105388,7 +105388,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-opposition-uranus.json",
-          "sourceSha256": "48079dfdfa5aef23a8d198c9f8af4cc766057709bfe8d8252e56b0cf9b305309"
+          "sourceSha256": "96c7a41b913460e2edd638bd4200b2d7aaea9aa84adbdefe7cbac7d31508c3f0"
         }
       ]
     },
@@ -105451,7 +105451,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-chiron.json",
-          "sourceSha256": "5b60583352ada43259f2d90d7744d71ed0c7c630f16fe6ff7c530b37dd15e67e"
+          "sourceSha256": "fa5e90670153152db937c493e93acf16bfa13a9d2809ad486f706b7a1b66eccb"
         }
       ]
     },
@@ -105472,7 +105472,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-jupiter.json",
-          "sourceSha256": "46dea55d676a05953595e6df1dcb733f1b9492bc6d65feb0507e96d89fa6cc03"
+          "sourceSha256": "3ed418f93d79a2804ecec12918a18d5c3a318d15f9aa4f4e90a564e91e6c3dfa"
         }
       ]
     },
@@ -105493,7 +105493,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-lilith.json",
-          "sourceSha256": "72b3fe887ddfb241f9db08b834840e9b8eb5c39e6d992b8b6599372ecb7df7f4"
+          "sourceSha256": "fd8d5db78b73fc7b6b3239ed062f348d803da10e41f5e638a434e285da5f63a0"
         }
       ]
     },
@@ -105514,7 +105514,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-mars.json",
-          "sourceSha256": "bd1746324a0963d8626a50ccd4efc86c2bea0ece7da287487d068945ba20f6b8"
+          "sourceSha256": "d8c41dca00c7ca76e3d00c96a43ac38f969af1ffb24654b4d7fabf62bab96fab"
         }
       ]
     },
@@ -105535,7 +105535,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-moon.json",
-          "sourceSha256": "7b7d48d5a06cac105cb45bb8e897acff1824dfd404f2769714b05aa5cbedc4e6"
+          "sourceSha256": "03a998ea930cf26c23523d13b984e48d3c296b203fdcc00f46333fe10981be71"
         }
       ]
     },
@@ -105556,7 +105556,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-neptune.json",
-          "sourceSha256": "2faf25d124ebe084baa2b324ee7d167cc45644747521e1de7bfbb0f05aeec904"
+          "sourceSha256": "33df14f848e7898474b4d97736b0b7e600c8fefa4527fc08ec7ebaf5d0e168ba"
         }
       ]
     },
@@ -105577,7 +105577,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-north-node.json",
-          "sourceSha256": "27fc16f462329df2442cbf910419d7652a0cc67deb01d10c021e1e9f038a8a45"
+          "sourceSha256": "7247d13ae06c03d5a0617a420f61e6e47a44f8c67c59b26ea3bc5a00129a3a76"
         }
       ]
     },
@@ -105598,7 +105598,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-pluto.json",
-          "sourceSha256": "1a85aa1a44fc638790cbb5c2aa65870acc842f163ba82983723dd89f339d70a6"
+          "sourceSha256": "3ed4e333341d26ffcbc2b9c252e36338ef3b7f1e6a654a50e8ae9795ee3aa3f1"
         }
       ]
     },
@@ -105619,7 +105619,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-saturn.json",
-          "sourceSha256": "cebfe86299bf8cbe7cc81593fbed906b7576adcdead7820c670355d57db5f716"
+          "sourceSha256": "66baa652922cd6403130d185754cb53aee4902e1945d727c7eacbd39e638cb8e"
         }
       ]
     },
@@ -105640,7 +105640,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-south-node.json",
-          "sourceSha256": "1a5be975b95520a2702ef433c8b6892f442f820625aa452dac635ed4251d2c8c"
+          "sourceSha256": "d0ad54e5c324d0a0c5df423074a8e5f17bbba61df85d26b0651fbc597b241337"
         }
       ]
     },
@@ -105661,7 +105661,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-sextile-uranus.json",
-          "sourceSha256": "4c080500427bdaea931ec37287f42755c497861325873e3bf1e4b3ad1f97ca6b"
+          "sourceSha256": "ab6c4d0629d6fa56ed4e75937ff034b512237557e6d096d6f4edba654afb62a0"
         }
       ]
     },
@@ -105682,7 +105682,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-chiron.json",
-          "sourceSha256": "657cdf983c180f210fc6b777fcedced1f1e2c8eb9092a6925d30bde5888426eb"
+          "sourceSha256": "4f37ca7ba03c9991a14cb115b529c31b237caf13ab7c30940001f0c802917ca6"
         }
       ]
     },
@@ -105703,7 +105703,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-jupiter.json",
-          "sourceSha256": "af738ed11736112e41980fc39f1e78af504fb2c5bbb630b151626662f47f6c8f"
+          "sourceSha256": "23f1fe605e2e49d9cd838273b951019342bf52d7c292f92c9031bb20b50a8a8d"
         }
       ]
     },
@@ -105724,7 +105724,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-lilith.json",
-          "sourceSha256": "124be586377b0a12999ddce964a149d63c09f4d212d5dfeffa239ffb86a5eaa4"
+          "sourceSha256": "55338f4b952ad37d24bb4f8b85c4b6f40894aa2e8ea9c59ca0f53fb2404275ca"
         }
       ]
     },
@@ -105745,7 +105745,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-mars.json",
-          "sourceSha256": "8b9792ba418211d378ab28bd20178e34f7174c5271efc5ad1a0396d94b3fb355"
+          "sourceSha256": "cb9b2f70a5883258c3491b4c0e9e73927820246dca08aeed6e4240a1bec3ae0d"
         }
       ]
     },
@@ -105766,7 +105766,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-moon.json",
-          "sourceSha256": "a094c316cef7b93bd3e5e50acc9e91fc65e426241c8388e550f0151f87affcce"
+          "sourceSha256": "586f0489f839c6a227eaa5d1070d89f0001f3e8128fb490d5a09bb612fa7e87b"
         }
       ]
     },
@@ -105787,7 +105787,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-neptune.json",
-          "sourceSha256": "3f01ec4075228a489201dd608d3e62eb9bfff97935799fbf412e2d45063dd23a"
+          "sourceSha256": "92d66f439aa2c8c63266b04a3d696a34e539472bf0c61fe7d60e360854cfd65c"
         }
       ]
     },
@@ -105808,7 +105808,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-north-node.json",
-          "sourceSha256": "8d87c0cdfe80a2d9b9cebcb46b5e1358c9a091403d3bbfb45e07572283482f9b"
+          "sourceSha256": "5201e40aae8f9cd46aeb477bbe7a71eed7987945cf0f33a70fb8c52cfa2d0e7b"
         }
       ]
     },
@@ -105829,7 +105829,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-pluto.json",
-          "sourceSha256": "e165bfc05edf7ddf8857987b72bb4ff961842d7e23a346092267a982d1ad60d5"
+          "sourceSha256": "f54783829f53c8f2536a1560b98711c785969a5175af7da92036947b27866766"
         }
       ]
     },
@@ -105850,7 +105850,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-saturn.json",
-          "sourceSha256": "9e77ed6546a75c37184fe919eaaff619a136f05529c722f7d4d7ec20f2c27870"
+          "sourceSha256": "7c3a41f6177ebb64acd2730be4bdccb3be7dc31e90870d87d4c45b9acd5b1370"
         }
       ]
     },
@@ -105871,7 +105871,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-south-node.json",
-          "sourceSha256": "190f90e554048a91808553c0c0bc45cf7f4d966fdca254eca63ae99025f9b6bc"
+          "sourceSha256": "729a8c2698440d3c0cf3c51aa22bfee4f7124a74a16e47a54cc93e565ce42102"
         }
       ]
     },
@@ -105892,7 +105892,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-square-uranus.json",
-          "sourceSha256": "9f009aafc53cc86251262949ff3778a928ceae09872e75c525d0a2778133d4aa"
+          "sourceSha256": "89f2339f85bbffca2abec8e607164c58671bebf286b25cd72ea876d6e26d6c1a"
         }
       ]
     },
@@ -105913,7 +105913,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-chiron.json",
-          "sourceSha256": "9dfd1abbf614ee422e82043f21a151fa0efbcc19311ee10855dceb2aea8ca7ef"
+          "sourceSha256": "2c481037336a01d3bd0bf9120b7ca5a636765310565c4540d5a819e24049a8de"
         }
       ]
     },
@@ -105934,7 +105934,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-jupiter.json",
-          "sourceSha256": "af707c51590f7ff1d70d41fd6963f39709aba53eb1705af477f5023f93aff849"
+          "sourceSha256": "e9991a2698a0d59b0a134e345cdff1ca7a238455244eae3bc8d626d580367a93"
         }
       ]
     },
@@ -105955,7 +105955,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-lilith.json",
-          "sourceSha256": "d33a021138a51bd633c8e5d342d2ec7a73a550455245b30f89f283c8aac08c02"
+          "sourceSha256": "fe3ffa6f3fffb5b91be877584faf5cb67b9db71855a63d9e9cd906fa461521f4"
         }
       ]
     },
@@ -105976,7 +105976,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-mars.json",
-          "sourceSha256": "05641f6bdb0c07fd4ce622541f115f3f7b2eb5435959814b31359448493dabcb"
+          "sourceSha256": "672418a5e0222eaa315a709b03f79f2da42737cb57b363fd2fd7c7899261b19a"
         }
       ]
     },
@@ -105997,7 +105997,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-moon.json",
-          "sourceSha256": "ddc695ca76f84e0d91b9582e53f5fe94b75011181660756380b90b5a38ac206d"
+          "sourceSha256": "0f585c425f973fe4776f27b1d0035f813e3fb89094747cc6ef87400d3b63a2dd"
         }
       ]
     },
@@ -106018,7 +106018,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-neptune.json",
-          "sourceSha256": "7ac491ade1dbaf5670bb8ba4fa8ef2a98d10ca71fd7ed1c1582342734e7eed0b"
+          "sourceSha256": "31b243a6e5a30cb496d344c6c920911a46a151ae4035a17a2b82004b1b1415e5"
         }
       ]
     },
@@ -106039,7 +106039,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-north-node.json",
-          "sourceSha256": "5288cd11bfdc4e108d2681334d91ce66a233b4d8904db779b3c79ce3ce386765"
+          "sourceSha256": "1ccfe04fa377a8b88388003447df685623b2d06790820c476817df323d23b5e8"
         }
       ]
     },
@@ -106060,7 +106060,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-pluto.json",
-          "sourceSha256": "27510aa09ec0b330829519f11092e9d23facc11f937f9d19d8cfb65eaa5c91d1"
+          "sourceSha256": "771c49f44f74f64bb566349d03f07fcc6e4e08a13cbf6a6f601a345b001469ce"
         }
       ]
     },
@@ -106081,7 +106081,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-saturn.json",
-          "sourceSha256": "a63cafb8af5a99a08c0fbd7226a7b0bed6607fe35ecf4871579795a8d857b5bb"
+          "sourceSha256": "48794f90217bb1a3b1e0f868750e586f0baf7e7f248afec2d5b662b6ab197501"
         }
       ]
     },
@@ -106102,7 +106102,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-south-node.json",
-          "sourceSha256": "7ef3ae9b278e6f485205cc0e74a7fe26dd18582f8be2562c644e9ed698cd57ea"
+          "sourceSha256": "b7bbd0b6a1683ba688ecd77472a342d36ab354ec466779eec8959a1a91c76283"
         }
       ]
     },
@@ -106123,7 +106123,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/sun-trine-uranus.json",
-          "sourceSha256": "e385b86b36e8af7cfaaf2cbb511be87c479db901f7d02069fa58be048a7195c4"
+          "sourceSha256": "452fa4f4246f211111aeb989facf9700700b6bc9dfac2bd1179766a7b883c8f3"
         }
       ]
     },
@@ -106610,7 +106610,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-conjunction-chiron.json",
-          "sourceSha256": "01d118eabda127ccd49cbceb11908a98ca78458eeae5ddae79310b0306920d5b"
+          "sourceSha256": "0acaf3280e7788cdaed65db672cabf49cdbe5fc601909057907598ec0af7c43e"
         }
       ]
     },
@@ -106631,7 +106631,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-conjunction-lilith.json",
-          "sourceSha256": "e4082fd3bb30318f04024d25ef9104657f52c6ce0c4f250e61ff4e76bf643228"
+          "sourceSha256": "d4c755b8190127f3380d5c83d8128f6e076894905393b9d7b116548dbc8b5dd8"
         }
       ]
     },
@@ -106652,7 +106652,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-conjunction-neptune.json",
-          "sourceSha256": "3c63f68aeb3186ae251a6c183f6fa126cbac864f49143f01b62864cb8641df44"
+          "sourceSha256": "a03c4877f657f1b98b07aa288c88046ba7d3ca4f510d902df3d7c94aacc34d1e"
         }
       ]
     },
@@ -106673,7 +106673,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-conjunction-north-node.json",
-          "sourceSha256": "28409c8659f1afe0bbbc105365bbb375c59906a52860e178c3e686dc69e2f174"
+          "sourceSha256": "fe5135a8e52d993823cb071f7a0db0fdeeea5b14283cff5bf2860f9aea6cb96d"
         }
       ]
     },
@@ -106694,7 +106694,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-conjunction-pluto.json",
-          "sourceSha256": "ff5d2509b2f5c7c25da25d5ee3a81331abf1644477de542de1ef2f586e8accec"
+          "sourceSha256": "12e42c56d842370d2ed77167a87c2e7858b71e426f4e8dee41f8deeb10c622dc"
         }
       ]
     },
@@ -106715,7 +106715,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-conjunction-south-node.json",
-          "sourceSha256": "7338b12b39cfddca0715affc6f9427488ff7291fb559369880070d28ed5628b5"
+          "sourceSha256": "45ec795581a0be43ef628efa25af86eea46a9341f4126c994c4c2bd162a12145"
         }
       ]
     },
@@ -106820,7 +106820,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-opposition-chiron.json",
-          "sourceSha256": "de1af17e0fbc26c10ecb5bb72725c65c140e42b59b5f7bcfaf9c8417ca62af54"
+          "sourceSha256": "43b080cb0dfdb5752782d87596fa042336cdb0f5778dbf64c9cf3de5204d1ff7"
         }
       ]
     },
@@ -106841,7 +106841,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-opposition-lilith.json",
-          "sourceSha256": "c22eabf03cbdc4f269a6620a9c4a9ff0f9a3fe479e8d99df149aeb694688e455"
+          "sourceSha256": "ebd2b2c95216646accbeaca87846673926d4cb0b67975e28bf377fc3a58f793a"
         }
       ]
     },
@@ -106862,7 +106862,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-opposition-neptune.json",
-          "sourceSha256": "f7e68c92cff33d4924c44708bd840e19823a3abfb852369f4ee71e87a35a3344"
+          "sourceSha256": "1f994ad23cef9bfa96491c9fb932758f119b7a7087ff1709d369a59dcfb6ef55"
         }
       ]
     },
@@ -106883,7 +106883,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-opposition-north-node.json",
-          "sourceSha256": "56700a7cc3beabc1b0dbedccde6a98e39c1b1edf39cdae862bf3c31ff13f909f"
+          "sourceSha256": "dcf6f64f265d35f0f4c4ff433f1e41615a74ad9ac3b8f2dedc3dfdba1de04f38"
         }
       ]
     },
@@ -106904,7 +106904,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-opposition-pluto.json",
-          "sourceSha256": "fa6a798563e4e3d4c65f1636041083869239c642b96c9797cf5f704693d0e807"
+          "sourceSha256": "9174695b61be441df1fb74af0e6c0933c18e77b99e5fd724955cea58e24019c1"
         }
       ]
     },
@@ -106925,7 +106925,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-opposition-south-node.json",
-          "sourceSha256": "7f61047384e687fcc99afdd4576c6a005009ff9017e3b9bf2826a092b65d0385"
+          "sourceSha256": "9f066c3f7d9e1418d77bd719c20d2ef3186900b5c68168b17f2ec6a71d4b5cc8"
         }
       ]
     },
@@ -106967,7 +106967,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-sextile-chiron.json",
-          "sourceSha256": "e01ffec098ced03847ba4f0cdcc271fcbb59d6f5ec54ee3413255e9b59da9f4b"
+          "sourceSha256": "893fd2859d86eeab22c9555a52d57d33aa32575b927a8c1052403c214c8bfd00"
         }
       ]
     },
@@ -106988,7 +106988,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-sextile-lilith.json",
-          "sourceSha256": "a018be75189bc12a4b716ee816f657ac4f5a064c2b5dd5ef6dc59074e0f2ff16"
+          "sourceSha256": "6108f6263d64ee92351faac4aa0bcd7898f1b78fd5ad3b6b5011de3a60ea76f8"
         }
       ]
     },
@@ -107009,7 +107009,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-sextile-neptune.json",
-          "sourceSha256": "475d7b73019559c22781f10da26952adf83790575e1b34739a957b569fcb7791"
+          "sourceSha256": "f1a2884404c85c2cffe9891821668e007d856338036d1367ea0ec6cd13b920e0"
         }
       ]
     },
@@ -107030,7 +107030,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-sextile-north-node.json",
-          "sourceSha256": "4f37ce62b143b56cd9c2d2100703272a00f2166d2c725beaf8b2094bcfb1ddfe"
+          "sourceSha256": "f800c4f59a722470013d252b39153672627c8120ef53f18defca842ec1fc959c"
         }
       ]
     },
@@ -107051,7 +107051,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-sextile-pluto.json",
-          "sourceSha256": "6573239763f0c7b88566a5eb3adf060022c53e93d42695a5eb68c102b7a071d5"
+          "sourceSha256": "84114208088e64e191f6acf38401a99d915f0708e77c4b9e9b7d472eeb664c61"
         }
       ]
     },
@@ -107072,7 +107072,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-sextile-south-node.json",
-          "sourceSha256": "869062785d49022b14da1ffb18e93192d2c1fd38fd114a751e1b535fc7dfa521"
+          "sourceSha256": "cd7deeb786b4c6d3db1348b98eaa8b9cdd378b469a64da724df56d9a32ef9cd8"
         }
       ]
     },
@@ -107093,7 +107093,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-square-chiron.json",
-          "sourceSha256": "31d008f3813e22ba0e2fae2649d0963eed003be5569c6d4df1b1d69dd55c303c"
+          "sourceSha256": "9bce43bfa8037bcd98842f33d40a35fb71da0f473d7631790a617916bb83ba45"
         }
       ]
     },
@@ -107114,7 +107114,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-square-lilith.json",
-          "sourceSha256": "70ae44e33cf21bd4214f92e5dec8890fa9a00ae19a9398da738ee349204d37d8"
+          "sourceSha256": "e77793a8aa77e46c836ef5b236816b738fb804339085ecc0ba2643998ae0865b"
         }
       ]
     },
@@ -107135,7 +107135,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-square-neptune.json",
-          "sourceSha256": "1869f58a45439bc5716400b6d0aa1733e84084f0abf27576389c388c9a1162f3"
+          "sourceSha256": "4962d1feafa25c49a07be3af3f7536ea83c7ebc31d536677730b0649a85dc492"
         }
       ]
     },
@@ -107156,7 +107156,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-square-north-node.json",
-          "sourceSha256": "7f8b3700abece5099be5f914fd6e0b54e3011363b8b5926865b680c816bcbc2e"
+          "sourceSha256": "44533ba6cfb9816426437153fb3a6b20f125983b24711c1bc573b736570b0d79"
         }
       ]
     },
@@ -107177,7 +107177,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-square-pluto.json",
-          "sourceSha256": "732a803e3aa6766c77db94f0b84628c6942ea799c0b8bd78b0fb1b6df2cc72c3"
+          "sourceSha256": "37372152a8edf726542c2d38f4118c02c761af2d4ba2a6e6d9b9c8c052164517"
         }
       ]
     },
@@ -107198,7 +107198,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-square-south-node.json",
-          "sourceSha256": "543681ccdae687d1b147ce8a19ca51bd1d184555b9e244d210d1d2e0132917ff"
+          "sourceSha256": "7272c587472be5e99f538d68ff1cb2142400390904009c58627c4f8313c54c62"
         }
       ]
     },
@@ -107219,7 +107219,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-trine-chiron.json",
-          "sourceSha256": "721ece0b29811b1c886694a9121b29fefa4b49a604c7ca9be7c3f8ec92ec948f"
+          "sourceSha256": "5014ace30aa9f0d7fafdeb94881ddd255f8e3658ea1d8ff49ec0370dfd5e8ff5"
         }
       ]
     },
@@ -107240,7 +107240,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-trine-lilith.json",
-          "sourceSha256": "748bdbee855dc0c6954706cf90e90ff426bb25017f5c592c61cf785ff8a18c0b"
+          "sourceSha256": "896fb9fd80059cc9fb9f8203c218478718c7cbf9f2ee81ee2b3e3c975fab16d8"
         }
       ]
     },
@@ -107261,7 +107261,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-trine-neptune.json",
-          "sourceSha256": "38aa7e7d42a84cfb85865a3c8078d44e7ac32b08342823d98b2ce96678913b68"
+          "sourceSha256": "2581ca52d5a71714ded1f98e4a8df05893e632a586c299361c370e41590ff9a3"
         }
       ]
     },
@@ -107282,7 +107282,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-trine-north-node.json",
-          "sourceSha256": "a1bff71f26f38f60d7247043347b01ba57d53c86168388a66e0cb3779ed34211"
+          "sourceSha256": "00fd4f2043f09928761075f324f8556e78a87be9d4f4d621f5d088b07fe8bbbb"
         }
       ]
     },
@@ -107303,7 +107303,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-trine-pluto.json",
-          "sourceSha256": "70a808cd0d0827ac0cd171c16242668c5d453f99a685f5b044d69ee6e1aa35d5"
+          "sourceSha256": "267a8ee90888b41fe9a177a78ff82ac14c4c5d6ffa73ca5998ff7d5c26e2cff6"
         }
       ]
     },
@@ -107324,7 +107324,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/uranus-trine-south-node.json",
-          "sourceSha256": "55a023a6534e2d352cf0027f8604b8744371df9f2e280685315a3386a61bd0c5"
+          "sourceSha256": "2d8fac5dde54394cd1a79de266eb258d84e79df955e5cc89a6e9ffa9f1294102"
         }
       ]
     },
@@ -107366,7 +107366,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-chiron.json",
-          "sourceSha256": "892cc2c8bb4cd49e2059cf54702efeb24c540be7fd1757a31316fc687a33b56a"
+          "sourceSha256": "111ba532173bcdec31b5662421f8993a39e324bc5dae93c9d2c8b1c0b6be4a21"
         }
       ]
     },
@@ -107387,7 +107387,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-jupiter.json",
-          "sourceSha256": "10c460d8d11a4b836926a3cd7b49be6b079e90f57ca9e23bbdbb0f6638686f81"
+          "sourceSha256": "c7bd6897e40ac89c75341eb899d4ad5c9ada6b8daf7108d45c2603786eec38b9"
         }
       ]
     },
@@ -107408,7 +107408,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-lilith.json",
-          "sourceSha256": "6a0c5d9b5373adba24c70493e75c726b3ed4965f93529bc460a087c077c320b8"
+          "sourceSha256": "c423ec90acd67a7e71c9a90a26afd91559dd7c5c9292245e6e84c4eb41e9ecd3"
         }
       ]
     },
@@ -107429,7 +107429,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-mars.json",
-          "sourceSha256": "35f722e226ffba116a7d5eb18b090134487a063c23094b983eda6e6e119f3af9"
+          "sourceSha256": "b5be23a61a1e1f4e89df4d5248c87e2abee783575a96f022c4fdeac2a7986dfa"
         }
       ]
     },
@@ -107450,7 +107450,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-neptune.json",
-          "sourceSha256": "f3b08e72bc13608013fbbd1f6f2da6d11da0214a98080ac0423642e4d889f1a7"
+          "sourceSha256": "3cc9dcfec75a09eef58733908d404f2b2abcdb607c997c4cbb75da3d7271fc46"
         }
       ]
     },
@@ -107471,7 +107471,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-north-node.json",
-          "sourceSha256": "353cfc4604f0323f40ae2a88574b27162c02a6afe8c365c75192590afee4a4d4"
+          "sourceSha256": "b7fac63677b41ff8a309b56194454ee9a34a6aff3da23a9840a6090c7d39b00d"
         }
       ]
     },
@@ -107492,7 +107492,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-pluto.json",
-          "sourceSha256": "93e48df6044994bb797264690457d170bca3ed9efaa3c9a47709e05074792a4b"
+          "sourceSha256": "74da11b6443e83cb94059a04202b62a9948a7018dd6712656e530c033fa9d238"
         }
       ]
     },
@@ -107513,7 +107513,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-saturn.json",
-          "sourceSha256": "f52bf5b7e0ac5c6002c5b657076ea87020ff7b6460639522058dff0e846b5b35"
+          "sourceSha256": "b93f23e549ad8a7c9448b43d1bfc521008e503dfd1da630132cfe0ca8f61dc07"
         }
       ]
     },
@@ -107534,7 +107534,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-south-node.json",
-          "sourceSha256": "04043a9b4623aaab1317d8687c072df22b9feb8ab8b1767d5edd26b39624556a"
+          "sourceSha256": "b5df7e24f5fa25483f2debd000f9e3a1cdd121378027aa84333f139c36d0e44a"
         }
       ]
     },
@@ -107555,7 +107555,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-conjunction-uranus.json",
-          "sourceSha256": "fd28bde355125dc904bfe8536567a0078c6cdc77a6e36f191bf31b6ef7be4fe1"
+          "sourceSha256": "32d1f157a4a3d5ee462413120e22c506bd51151504e0610d8034ced52af7a15a"
         }
       ]
     },
@@ -107681,7 +107681,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-chiron.json",
-          "sourceSha256": "221d4b85860b1bd0e45323716ca547f3fefc9a14408e8e2b7f884d19e50862b1"
+          "sourceSha256": "f31a31797bf17eced3a0fc688786a961448ac0f179b1575a0ef43578e4de82d5"
         }
       ]
     },
@@ -107702,7 +107702,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-jupiter.json",
-          "sourceSha256": "15ae6b7409bc03b3e8d05bee6d1c7c3d9426ae24c6baabe24e92f2ffb1ea8378"
+          "sourceSha256": "c74e7dac36b7c3e2ba33b755816731b58b51ec21774557866fe8713d61a6eaf6"
         }
       ]
     },
@@ -107723,7 +107723,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-lilith.json",
-          "sourceSha256": "505e893ba92c67be3647201f8440c10d64bce99326fbca96e1f5d60e6f333aad"
+          "sourceSha256": "e72a29a4fc958acc86aed0a98abe6a3e63a7a1c35930b6f0adbd862a8cd65ddf"
         }
       ]
     },
@@ -107744,7 +107744,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-mars.json",
-          "sourceSha256": "51ed892979253e5863078dcf34dc44cada79b24e8b5908ebbb20e6fc5c048f67"
+          "sourceSha256": "27daeab95e45834cde3b87a86c2c629fcba12f5ba1b1ade9bccf04fae67348a6"
         }
       ]
     },
@@ -107765,7 +107765,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-neptune.json",
-          "sourceSha256": "01e26ccdeccdd6d31efeeebe93c908449d7c2bd9242371be5f600045d0f08929"
+          "sourceSha256": "2878a326e2f9b2f19df7175b177e01b2fb2ebff1d62983c5e99760737212cc32"
         }
       ]
     },
@@ -107786,7 +107786,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-north-node.json",
-          "sourceSha256": "3c0d361aec5024e068b7047bddc50dabdb58ec864555f47e08ece0f1c5554e58"
+          "sourceSha256": "f4a25863ded1f472283f984837a5bbc87f239fbb340365342801f06627f2becf"
         }
       ]
     },
@@ -107807,7 +107807,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-pluto.json",
-          "sourceSha256": "319ed60472eed1210761d09fb825fbadd82e7190afdf0f7bf6a38ec9234269b1"
+          "sourceSha256": "96d7b2d691b11951f2b5c0aa348175fc6c0f6cee62ab2f74ca5826138b414076"
         }
       ]
     },
@@ -107828,7 +107828,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-saturn.json",
-          "sourceSha256": "0f15becc255c53f6edd45e7d40c006cd758bffde9a4dd15abd4d4608648ca82c"
+          "sourceSha256": "9157d9505bbafe12c5ce4ec900449923de96ff0224d5f65b00ca45067e3f8462"
         }
       ]
     },
@@ -107849,7 +107849,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-south-node.json",
-          "sourceSha256": "0df38997aceadb25fa87d19efbc87b3f4c5faa40b960c816a8ca8d93a5c56cfc"
+          "sourceSha256": "0c8f249b18ad3e2c8cbe40052aad1a670525e44f97ea5293ad4b23c481c53afe"
         }
       ]
     },
@@ -107870,7 +107870,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-opposition-uranus.json",
-          "sourceSha256": "a27d6606968c1058bac6ace7d01d44b112df30f9ce2b857bffbc81fa59d58510"
+          "sourceSha256": "405719fc43c4fdcc4da06d088c7db0b31633584b73c07c46835725a8347ffa14"
         }
       ]
     },
@@ -107933,7 +107933,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-chiron.json",
-          "sourceSha256": "14b0c21c397eada0d090657420fc4861d15b0f237fa74462268a55b98fb9eb65"
+          "sourceSha256": "b705826b0f86cac0c3b46d0f57bebdc3f44e5b8393b0f9ed094128fdb7f2ea82"
         }
       ]
     },
@@ -107954,7 +107954,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-jupiter.json",
-          "sourceSha256": "5512e1a5eba46a7c2337f56261a0a6d7ceee9f7c703e986ff20c4bcbe1a1b969"
+          "sourceSha256": "3efdc72def36bbbe8932d8e8590f0d994e0bf2b5b99d619819e136d7acc9e540"
         }
       ]
     },
@@ -107975,7 +107975,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-lilith.json",
-          "sourceSha256": "c340358f2ebe31b0e42d685d25526dc5e74773f1543eb0dcb45dd5e5f28baed3"
+          "sourceSha256": "435974975c74b8386235975e4f6694c2169c8563b517c245e39c72b415d993d7"
         }
       ]
     },
@@ -107996,7 +107996,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-mars.json",
-          "sourceSha256": "fc2afb55e62f9f93b194722969ac7f3999ef9006798a236cc49f9a0da142d2e1"
+          "sourceSha256": "1261fed8eda1657d7f972d7b7bfb603198ca385b0d0ecbc27606103062bebaa3"
         }
       ]
     },
@@ -108017,7 +108017,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-neptune.json",
-          "sourceSha256": "587bde6cc58a84dfbda5b8c5791e7a4c512d9ddb18ba72f61d8f10c74309308c"
+          "sourceSha256": "8e779a9fbd8ca4f5bfa00c84ff1ed822eb58ecf5407677ea542241c541b49a9e"
         }
       ]
     },
@@ -108038,7 +108038,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-north-node.json",
-          "sourceSha256": "6b636b5bb7e8cf993fe28edcd7f59ac69710f7cbcdccc3ddb30560b553d39391"
+          "sourceSha256": "fec22cfe5f00cc5aad657f16722cea7249a8d8664d54d56856160e9da2a83119"
         }
       ]
     },
@@ -108059,7 +108059,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-pluto.json",
-          "sourceSha256": "618964e2ce8d2162a6142f1599ad6e12372285f3b5b18d186346a9da2dec5b9f"
+          "sourceSha256": "63ecd203aba23a93316e0e6e0d533c993f2a5c184003478753aa29ef114bb161"
         }
       ]
     },
@@ -108080,7 +108080,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-saturn.json",
-          "sourceSha256": "7925c2de1c54eb3098158152492daff3f72f8f28e1a735df8e085b1ec0755cf5"
+          "sourceSha256": "7e244d19906b023571042f1859e424619233310ddc3cdf36162bcf9ff85f140d"
         }
       ]
     },
@@ -108101,7 +108101,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-south-node.json",
-          "sourceSha256": "384cdbb9abe74beb3d213a67c4d3ac9efdb7e0b5e773ba75c57faecd0907b1ba"
+          "sourceSha256": "5d5ce2f947a2e2ac1f386dbccc5fc04bdf021d5fed787da27eba2411992f674b"
         }
       ]
     },
@@ -108122,7 +108122,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-sextile-uranus.json",
-          "sourceSha256": "2309e64e0928151fa6b5f6d3ca0ab65b242622b1d542fe785f0764b21665fc13"
+          "sourceSha256": "8be8fbdfb2dfc5a096b9d8bf8e9368f46138278eef9b65d587e585e6adc12d18"
         }
       ]
     },
@@ -108143,7 +108143,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-chiron.json",
-          "sourceSha256": "3328752a0a474b8105f228bec99cd2a3c84ab3422408b0a36e5c1eb5fe64db35"
+          "sourceSha256": "78655770998b8c4627ca20cad8178724313b06248caa73d6215ebaa8228724c3"
         }
       ]
     },
@@ -108164,7 +108164,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-jupiter.json",
-          "sourceSha256": "d3f06b92376a7df7783f2af88468accc788d7edebdb6e8a3e4c71c681c848a6a"
+          "sourceSha256": "4762e214734744bdc9b45c976ed023fccbf08a1112472c0ab8aead7aab80eb73"
         }
       ]
     },
@@ -108185,7 +108185,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-lilith.json",
-          "sourceSha256": "9d2df30c47e2fa481a0e9870e4cdf86d60143f15560af807895ddda3b9e0d03c"
+          "sourceSha256": "861b98779567a7e269ccdb1bcf453e9c2284527784ca58280984dcf2f21ce0b9"
         }
       ]
     },
@@ -108206,7 +108206,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-mars.json",
-          "sourceSha256": "d5f6c59cf13d5dea9b12cf924598f7e3a51078bc3e828049cd4c62ceecd5e7e9"
+          "sourceSha256": "da3e2b204631d5516b1b0236921aacf50ef81d906e80aefd58953a88624fdca8"
         }
       ]
     },
@@ -108227,7 +108227,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-neptune.json",
-          "sourceSha256": "891486377d4fef775945ca20c53e50c538fc841b25523a316df2e7c6c3ceaccf"
+          "sourceSha256": "f741298b774c22b4ead90695d107ba471c7eed9f944d10aa340de9367018ca9d"
         }
       ]
     },
@@ -108248,7 +108248,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-north-node.json",
-          "sourceSha256": "890c9edb3041d51fae937484a53c982f65fdb4fb04d62171c08f761efaa19b57"
+          "sourceSha256": "0df712b845825da8878bfb1c8e369c56785afb2a5ffd07c752df70dfc710d233"
         }
       ]
     },
@@ -108269,7 +108269,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-pluto.json",
-          "sourceSha256": "ad397bd7f22a5b5338b6b52b9359003e02f602946400d95a0c2fbaa3e3990ffb"
+          "sourceSha256": "53af1b3cc54ede653b27fd28606ef733ae0e4d8472d08139184049e0917fc1c5"
         }
       ]
     },
@@ -108290,7 +108290,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-saturn.json",
-          "sourceSha256": "5dcd78e1add102cea044e9d5604fa3dc2947382026e8835d6e77aae1238a641d"
+          "sourceSha256": "7abc88395a396d5d634378bf3d7e55b8b1e898bb55b7ff93fc8e6eb98ac4b5a4"
         }
       ]
     },
@@ -108311,7 +108311,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-south-node.json",
-          "sourceSha256": "e85e28a61bf3fe05a0068897c72442f44583a610495f81686043eac90c273443"
+          "sourceSha256": "736c3ca3ab0fa34e23c456c13a724c7fd0d9ebbcda551979cf5de150c79ce28d"
         }
       ]
     },
@@ -108332,7 +108332,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-square-uranus.json",
-          "sourceSha256": "d83111d1f7957be71b9c7d5e079c048cf8d760d4446e69d76c0811b83431f9dc"
+          "sourceSha256": "7f3dd328f8b7643a5886b3e090c05f3d2b67008f6c6fe86f50ae41c22bbf1534"
         }
       ]
     },
@@ -108353,7 +108353,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-chiron.json",
-          "sourceSha256": "2131f28b8a0655c7c0bd4dff55cfafcff4a1625b3521df269e2cf362d85e8a69"
+          "sourceSha256": "07d0e140b9017523802357f18db3d60ac88d62941093ca8e345259e9e4e11222"
         }
       ]
     },
@@ -108374,7 +108374,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-jupiter.json",
-          "sourceSha256": "3bd0919889c7761af81880d50bde6826ad8289d5538782b0ded0f88e4e38145e"
+          "sourceSha256": "596b105e149bb7ec975be6def9b9ae0be586451ee034e138fe6b67ca1c5985cf"
         }
       ]
     },
@@ -108395,7 +108395,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-lilith.json",
-          "sourceSha256": "bfe579320e69cd29e5eb723773ddb2fb46a69c68d0a46ba44ae8af77717e1f10"
+          "sourceSha256": "42a5706a405c828df187ad64adfac3cbbf7ed93d1cc260c9479576bc069b40c7"
         }
       ]
     },
@@ -108416,7 +108416,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-mars.json",
-          "sourceSha256": "2ed3f9c7afd0a5be77fea4dc42c3f2974377b43b880d4513c203ff81e6eba21a"
+          "sourceSha256": "84ec51842561515532767e18a46c3820c322c80902c385894fbbdc91558d8a27"
         }
       ]
     },
@@ -108437,7 +108437,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-neptune.json",
-          "sourceSha256": "02cea213323cae0bb6e13e92552b98ed4e2617f096dd54d6b674aefa925f7169"
+          "sourceSha256": "94ffe207bbf1657d37b9b330dabf642e5edf9d69e8ac7aecf171b6a57b27e39e"
         }
       ]
     },
@@ -108458,7 +108458,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-north-node.json",
-          "sourceSha256": "0ef2bc73daca784a90ae4a677bece454a4ccd7037fe345e467ecf35ec028d718"
+          "sourceSha256": "d5e9b06ee78b370d3fd6c1df63ce54aeb773853dda012a1238366b86351420bc"
         }
       ]
     },
@@ -108479,7 +108479,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-pluto.json",
-          "sourceSha256": "d657beabc8904280110ab77dbee3d47b8a235d518d43f7b575cee6212d5abc55"
+          "sourceSha256": "2dd2013cb17785bb69f68733a4c184c73a607068ed6a7fea082b7bb8001c14c2"
         }
       ]
     },
@@ -108500,7 +108500,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-saturn.json",
-          "sourceSha256": "3add3ea56904b2ce1b246a2a147c9a9f9d3cc16939eb3e2ea2fce1853cfd54a5"
+          "sourceSha256": "883361ff03db54792b7eb8267c4740b70791ecb150cbb08c0f7637bbbf39aa4f"
         }
       ]
     },
@@ -108521,7 +108521,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-south-node.json",
-          "sourceSha256": "061c279aec234e6719a7ff54912da6b67d51c013c2dc702ab9acb64297adabb6"
+          "sourceSha256": "9674d31deb4c96064dea4f10faf69215b9d02113250601fd8028d2bde951e77d"
         }
       ]
     },
@@ -108542,7 +108542,7 @@
             "document": true
           },
           "path": "packages/astro-knowledge/data/transits/venus-trine-uranus.json",
-          "sourceSha256": "70ef1e1b7aed6f3c12fb545d4b3adb6ea3ee3fdf2fb785a9555b01f2788fcc7e"
+          "sourceSha256": "cc94e3234a38eb0aaee7a63795223314a349671cf9da6be818163e4e709d7a25"
         }
       ]
     },
@@ -543989,7 +543989,7 @@
     }
   ],
   "integrity": {
-    "contentSha256": "7df09f6d03e53233fff5d2d41feb8d744f573b140c50426e1643d61dc371d24b",
+    "contentSha256": "d53416ac1a162bacb084cdbf0b51294246ed4b711e5ad7677595ae5e06fcf42b",
     "distinctSourceFiles": 3459
   }
 }

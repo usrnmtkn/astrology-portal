@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 
+const { assertFinalSkyCopy, records: finalSkyRecords } = require("./collective-sky-copy.js");
 const root = path.resolve(__dirname, "..");
 const dataRoot = path.join(root, "data");
 const voiceRoot = path.join(root, "voice");
@@ -359,9 +360,17 @@ function validateEntryFile(filePath, kind, errors) {
       }
     }
   }
+  const finalSky = kind === "transit" && finalSkyRecords.has(json.id);
+  if (finalSky) {
+    try {
+      assertFinalSkyCopy(json);
+    } catch {
+      errors.push(`${rel(filePath)}: final Sky interpretation or import receipt mismatch`);
+    }
+  }
   if (kind === "transit" && json.readerCopy) {
     const readerCopy = json.readerCopy;
-    for (const field of ["summary", "body", "approvedVia"]) {
+    for (const field of finalSky ? ["body", "approvedVia"] : ["summary", "body", "approvedVia"]) {
       if (typeof readerCopy[field] !== "string" || readerCopy[field].trim() === "") {
         errors.push(`${rel(filePath)}: field readerCopy.${field} must be a non-empty string`);
       }
@@ -712,9 +721,12 @@ function validateAll() {
   for (const filePath of listJsonFiles(path.join(dataRoot, "pairs"))) {
     validateEntryFile(filePath, "pair", errors);
   }
+  const missingSkyIds = new Set(finalSkyRecords.keys());
   for (const filePath of listDirectJsonFiles(path.join(dataRoot, "transits"))) {
     validateEntryFile(filePath, "transit", errors);
+    missingSkyIds.delete(path.basename(filePath, ".json"));
   }
+  for (const id of missingSkyIds) errors.push("Missing final Sky interpretation: " + id);
   for (const filePath of listJsonFiles(path.join(dataRoot, "transits", "natal"))) {
     validateEntryFile(filePath, "transitNatal", errors);
   }

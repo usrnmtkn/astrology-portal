@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,7 +10,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const transitRoot = path.join(repoRoot, "packages/astro-knowledge/data/transits");
 const apply = process.argv.includes("--apply");
 const verifyRemote = process.argv.includes("--verify-remote");
-const packageVersion = "EXACT-SKY-ASPECT-CONTENT-STUDIO-2026-09-07-COLLECTIVE";
+const packageVersion = "EXACT-SKY-ASPECT-CONTENT-STUDIO-2026-12-29-COLLECTIVE";
 const defaultSupabaseUrl = "https://hdmdufozrgrajkfhydit.supabase.co";
 const defaultSupabasePublishableKey = "sb_publishable_iX90KdzcQzw8a8OydBHHXA_COnEMcns";
 
@@ -105,6 +106,7 @@ export function buildRows() {
   const rows = [];
   for (const file of files) {
     const transit = readJson(path.join(transitRoot, file));
+    assertFinalSkyCopy(transit);
     const body = text(transit.readerCopy?.body);
     if (transit.status !== "LIVE" || !body) continue;
     const first = text(transit.transiting).toLowerCase();
@@ -123,6 +125,11 @@ export function buildRows() {
       Headline: headline,
       Summary: summary,
       Body: body,
+      body_you: body,
+      body_they: body,
+      body_you_authorship: "owner_authored",
+      body_they_authorship: "owner_authored",
+      owner_authored: true,
       BodyA: a,
       AspectType: aspect,
       BodyB: b,

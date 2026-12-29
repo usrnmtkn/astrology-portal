@@ -362,6 +362,12 @@ function humanMomentFromAspectSources(normalized) {
     ?? ""
   ).trim();
   if (exactHumanMoment) return exactHumanMoment;
+  // The collective import has only a full reading. Match the existing corpus
+  // against that intact source without manufacturing a reader summary.
+  const source = normalized.exactAspect;
+  if (source?.status === "LIVE" && source.readerCopy?.approvedVia?.startsWith(
+    "packages/astro-knowledge/review/collective-sky-aspects-2026-12-29/manifest.json#row-"
+  )) return String(source.readerCopy.body ?? "").trim();
   const stagedMatch = String(normalized.pair?.sourceText || "").match(/\bLooks like:\s*([\s\S]*?)(?=\s+Check:|$)/iu);
   return String(stagedMatch?.[1] || normalized.pair?.humanMoment || normalized.pair?.human_moment || "").trim();
 }

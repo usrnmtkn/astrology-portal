@@ -1,3 +1,4 @@
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -50,7 +51,7 @@ assert.equal(Object.keys(ownerAspectSource).length, 225);
 // The catalog now includes the later complete Sky aspect expansion.
 assert.equal(exactTransitRecords.length, 439);
 assert.ok(exactTransitRecords.every((record) => record.status === "LIVE"));
-assert.ok(exactTransitRecords.every((record) => record.readerCopy?.summary && record.readerCopy?.body));
+for (const record of exactTransitRecords) assertFinalSkyCopy(record);
 assert.equal(
   skyAspectVoice.lockedPrinciple,
   "The astrology should explain why the event unfolds the way it does, while the prose shows what that looks like in ordinary life. The best version does both."
@@ -71,12 +72,7 @@ for (const [id, approval] of exactSkyApprovals) {
   const later = collectiveRelease.payloads[key];
   assert.ok(later, `${id}: later collective approval required`);
   assert.equal(sha256(JSON.stringify(later.payload)), later.sha256);
-  assert.match(live.readerCopy.approvedVia, /sky-calendar-collective-approved-2026-09-07/);
-  assert.equal(
-    live.readerCopy.body,
-    later.payload.body,
-    `${id}: live transit body must equal exact owner-approved body`
-  );
+  assertFinalSkyCopy(live, later.payload);
 }
 
 const cases = [
