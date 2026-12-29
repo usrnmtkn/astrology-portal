@@ -2005,7 +2005,10 @@ for(const width of [320,390,768,1440]) for(const theme of ['light','dark']) for(
     const cards=section.locator('.natal-insight-card');
     await expect(cards).toHaveCount(2,{timeout:60_000});await expect(cards.last()).toBeVisible();
     await page.evaluate(async()=>{await document.fonts.ready;});
-    await expect(section.getByRole('heading',{name:'Patterns & Insights',exact:true})).toHaveCount(1);
+    await expect(section.getByRole('heading',{name:'Patterns & Insights',level:2,exact:true})).toBeVisible();
+    const deeper=page.locator('.natal-patterns-insights + .natal-insights-section');
+    await expect(deeper.getByRole('heading',{name:'Deeper insights',level:2,exact:true})).toBeVisible();
+    expect(await deeper.evaluate(node=>node.getBoundingClientRect().top>=node.previousElementSibling!.getBoundingClientRect().bottom)).toBe(true);
     await expect(section.getByRole('heading',{name:'Insights',exact:true})).toHaveCount(0);
     await expect(cards.first().locator('.natal-insight-card__meta')).toContainText('Yod: Pluto, Neptune, and the Moon');
     await expect(cards.last().locator('.natal-insight-card__meta')).toHaveText(/12th house ruler in the \d+(st|nd|rd|th) house/);
@@ -2073,6 +2076,7 @@ for(const audience of ['you','they']) test(`combined Patterns Insights missing p
   await expect(page.locator('.natal-patterns-insights')).toHaveCount(1);
   await expect(page.locator('.natal-patterns-insights .app-loading')).toHaveCount(0,{timeout:60_000});
   await expect(page.locator('.natal-patterns-insights')).toBeHidden();
+  await expect(page.getByRole('region',{name:'Deeper insights',exact:true})).toBeVisible();
 });
 
 for(const audience of ['you','they']) test(`combined Patterns Insights pattern-only ${audience}`,async({page})=>{
