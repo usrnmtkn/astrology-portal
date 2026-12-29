@@ -367,8 +367,11 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       await expectLegendBelowGrid(grid, symbols);
       await expect(helpIcon).toBeHidden();
       await expect(closeIcon).toBeVisible();
-      await expect(symbols.locator(":scope > span")).toHaveCount(6);
-      await expect(symbols.locator(".full-chart__swatch")).toHaveCount(6);
+      const expectedTypes = mode === "sky" ? 5 : 6;
+      await expect(symbols.locator(":scope > span")).toHaveCount(expectedTypes);
+      await expect(symbols.locator(".full-chart__swatch")).toHaveCount(expectedTypes);
+      await expect(symbols.locator('[data-aspect="quincunx"]')).toHaveCount(mode === "sky" ? 0 : 1);
+      if (mode === "sky") await expect(grid.locator('[data-aspect="quincunx"]')).toHaveCount(0);
       expect(await report.evaluate(root => [...root.querySelectorAll("td[data-aspect] button[aria-pressed=false]")].every(button => {
         const type = button.parentElement!.getAttribute("data-aspect");
         const key = root.querySelector(`.full-chart__legend [data-aspect="${type}"] .full-chart__swatch`)!;
@@ -745,6 +748,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       await expect(report.locator(".full-chart__grid-point").first()).toHaveCSS("border-radius", "8px");
       await expect(report.locator(".full-chart__positions")).toHaveCount(0);
       await expect(report.locator(".full-chart__legend")).toContainText("Trine · Sextile");
+      await expect(report.locator(".full-chart__legend")).toContainText("Quincunx");
     }
     await page.screenshot({ path: info.outputPath("full-chart.png") });
 
@@ -804,6 +808,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       const panel = page.locator(".full-chart-panel");
       const geometry = await panel.evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
       expect(geometry.scroll).toBeLessThanOrEqual(geometry.client + 1);
+      if (kind === "sky") {
+        await expect(report.locator('[data-aspect="quincunx"]')).toHaveCount(0);
+        if (viewport.width === 1440) await expect(report.locator(".full-chart__legend")).not.toContainText("Quincunx");
+      }
       if (kind === "natal" || kind === "sky") {
         const aspects = report.locator(".full-chart__aspects");
         await expect(aspects.locator("header")).toHaveText("Aspects");
