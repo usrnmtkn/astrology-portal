@@ -5,11 +5,11 @@ import ts from 'typescript';
 import {baseSource} from './ci-calendar-presentation.mjs';
 
 // A class needs both a matching source surface and a known rendered journey.
-// Pin menu navigation, role-based assertions and layout checks that don't
-// mention the CSS selector. Literal selectors and real imports are added too.
+// Pin the journeys that exercise each control, including role-based tests.
+// Selector and renderer evidence is added separately for changed classes.
 const contracts = {
   horoscopes: [
-    [/^horoscope-page$/u, ['horoscope-header-navigation','reader-viewport-containment','empty-error-viewport']],
+    [/^horoscope-page$/u, ['horoscope-header-navigation','design-handoff-pages']],
     [/^horoscope-(?:all-planets$|planet-)/u, ['planetary-horoscope-navigation','dated-planetary-horoscopes']],
     [/^horoscope-periods$/u, ['horoscope-header-navigation','horoscope-reader','design-handoff-pages']],
     [/^horoscope-edition-/u, ['horoscope-header-navigation','horoscope-reader','planetary-horoscope-navigation']],
@@ -29,10 +29,20 @@ const contracts = {
     [/^date-picker-/u, ['date-picker-confirmation']],
     [/^sky-(?:daily-summary|today-ledger|lunar-pills)/u, ['sky-daily-summary','sky-summary-paragraphs']]
   ],
-  'learn|guide': [[/^learn-(?:page|content-column|article-|chapter-)/u, ['astro-101-learn','learn-article-discovery','reader-viewport-containment']]],
+  calendar: [[/^calendar-subscribe(?:__|$)/u, ['calendar-subscriptions']]],
+  'you|profile': [
+    [/^you-transit-flow$/u, ['you-transit-card-flow']],
+    [/^you-transit-group(?:__|$)/u, ['design-handoff-pages']]
+  ],
+  'signup|login|auth': [[/^auth-flow-/u, ['signup-auth-continuity','design-handoff-pages']]],
+  'learn|guide': [[/^learn-(?:page|content-column|article-|chapter-)/u, ['astro-101-learn','learn-article-discovery']]],
   'reports?': [[/^report-library/u, ['report-library-ui','reports-handoff']]],
-  account: [[/^account-(?:page|overview)/u, ['reader-viewport-containment','empty-error-viewport']]],
-  settings: [[/^settings-(?:page|group)/u, ['reader-viewport-containment','empty-error-viewport']]]
+  account: [[/^account-(?:page|overview)/u, ['design-handoff-pages']]],
+  settings: [[/^settings-(?:page|group)/u, ['design-handoff-pages']]],
+  studio: [
+    [/^admin-filter-disclosure(?:-|$)/u, ['studio-filter-form-layout','content-dashboard-admin-user-flows']],
+    [/^admin-access-gate(?:-|$)/u, ['studio-startup','content-studio-needs-attention']]
+  ]
 };
 
 // Compare the full cascade in order, including media boundaries. A rule
@@ -83,25 +93,23 @@ function buttonSlot(node,icons) {
   const attrs=node.openingElement.attributes.properties;
   if(!attrs.some(a=>name(a)==='type'&&literal(a)&&a.initializer.text==='button')||
     attrs.some(ts.isJsxSpreadAttribute))return;
-  const fixed=[],labels=[];
+  const fixed=[];
   for(const attr of attrs) {
-    if(literal(attr)&&['aria-label','aria-description'].includes(name(attr)))labels.push(attr.getText());
-    else if(name(attr)!=='className')fixed.push(attr.getText());
+    if(literal(attr)&&['aria-label','aria-description'].includes(name(attr)))continue;
+    if(name(attr)!=='className')fixed.push(attr.getText());
   }
   for(const child of node.children) {
-    if(ts.isJsxText(child)) {
-      if(child.text.trim())labels.push(child.text.trim());
-    } else if(ts.isJsxElement(child)&&child.openingElement.tagName.getText()==='span'&&
-      !child.openingElement.attributes.properties.length&&child.children.every(ts.isJsxText)) {
-      labels.push(child.children.map(n=>n.text).join('').trim());
-    } else if(ts.isJsxSelfClosingElement(child)&&icons.has(child.tagName.getText())&&
+    if(ts.isJsxText(child))continue;
+    if(ts.isJsxElement(child)&&child.openingElement.tagName.getText()==='span'&&
+      !child.openingElement.attributes.properties.length&&child.children.every(ts.isJsxText))continue;
+    if(ts.isJsxSelfClosingElement(child)&&icons.has(child.tagName.getText())&&
       child.attributes.properties.some(a=>name(a)==='aria-hidden'&&literal(a)&&a.initializer.text==='true')) {
       fixed.push(child.tagName.getText(),child.attributes.properties.filter(a=>
         !(name(a)==='size'&&a.initializer&&ts.isJsxExpression(a.initializer)&&
           a.initializer.expression&&ts.isNumericLiteral(a.initializer.expression))).map(a=>a.getText()));
     } else return;
   }
-  return {fixed,labels};
+  return fixed;
 }
 
 function jsxShape(file,source) {
@@ -110,8 +118,8 @@ function jsxShape(file,source) {
   const icons=new Set(),parts=[],slots=[];
   let cursor=0;
   function record(slot,attr,button) {
-    parts.push(source.slice(cursor,slot.getStart()),button?.fixed??null);
-    slots.push({classes:attr.initializer.text.split(/\s+/u),labels:button?.labels,text:slot.getText()});
+    parts.push(source.slice(cursor,slot.getStart()),button??null);
+    slots.push({classes:attr.initializer.text.split(/\s+/u),text:slot.getText()});
     cursor=slot.end;
   }
   function visit(node) {
@@ -136,15 +144,17 @@ function jsxShape(file,source) {
 function jsxChanges(file,before,after) {
   const a=jsxShape(file,before),b=jsxShape(file,after);
   if(!a||!b||a.code!==b.code)return;
-  const groups=[];
-  let copy=false;
+  const groups=[],changedClasses=new Set();
   for(const [i,slot] of a.slots.entries()) {
     const next=b.slots[i];
     if(slot.text===next.text)continue;
-    groups.push([...slot.classes,...next.classes]);
-    if(JSON.stringify(slot.labels)!==JSON.stringify(next.labels))copy=true;
+    // A retained class identifies the rendered control, but locators using it
+    // as an ancestor still work. Only added/removed tokens change membership.
+    const group=new Set([...slot.classes,...next.classes]);
+    groups.push(group);
+    for(const value of group)if(slot.classes.includes(value)!==next.classes.includes(value))changedClasses.add(value);
   }
-  return {groups,copy};
+  return {groups,changedClasses};
 }
 
 export function classifyUiPresentation(surface,file,before,after) {
@@ -154,17 +164,18 @@ export function classifyUiPresentation(surface,file,before,after) {
     changes=file.endsWith('.css')?cssChanges(before,after):jsxChanges(file,before,after);
   } catch {return;}
   if(!changes?.groups.length)return;
-  const classes=new Set(),specs=new Set();
+  const classes=new Set(),changedClasses=new Set(),specs=new Set();
   for(const group of changes.groups) {
     let matched=false;
     for(const value of group)for(const [pattern,names] of contracts[surface])if(pattern.test(value)) {
       matched=true;
       classes.add(value);
+      if(changes.changedClasses?.has(value))changedClasses.add(value);
       for(const name of names)specs.add('tests/visual/'+name+'.spec.ts');
     }
     if(!matched)return;
   }
-  return {classes,specs:[...specs],copy:!!changes.copy};
+  return {classes,changedClasses,specs:[...specs]};
 }
 
 export function uiPresentation(root,base,file,surface,readBase=baseSource) {
