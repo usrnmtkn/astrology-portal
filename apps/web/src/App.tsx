@@ -127,6 +127,7 @@ import { clearSharedGeneratedContentCache, loadSharedGeneratedContent } from "./
 import { subscribeToContentUpdates, subscribeToContentRevalidation, type ContentUpdateNotice } from "./services/contentUpdateSignal";
 import { cmsSurfaceKeys, resolveCmsSurfaceOverride } from "./content/cmsSurfaceOverrides";
 import { eligibleSkyDetailContent, loadSkyDetailContent, prefetchSkyPlacementAspectContent, skyDetailRequiredAspectKeys, skySnapshotAspectContentKeys, type ColdSkyAspectRead } from "./services/skyDetailContent";
+import { isMajorSkyAspect, skyDisplayAspects } from "./services/skyDisplayAspects";
 import { skyAspectReadingDateLine, skyAspectPackageCandidates } from "./services/skyAspectReaderFacts";
 import { createCalendarDateFormatter, localDateParts as eventCalendarParts, sameLocalDate, skyAspectDateRange, skyAspectNarrativeTimingLines, timingGroupLabel } from "./services/skyAspectTiming";
 import { transitArticleDescription } from "./services/transitArticleDescription";
@@ -4666,8 +4667,8 @@ function normalizeSkyPlacementSurface(
 }
 
 function currentSkyPlacementDetailArticle({
-  aspectFacts,
-  aspects,
+  aspectFacts: calculatedFacts,
+  aspects: calculatedAspects,
   articleKey,
   articleMode = "current",
   generatedAt,
@@ -4694,6 +4695,12 @@ function currentSkyPlacementDetailArticle({
   locationTimeZone?: string | null;
   moonEvent?: SkySnapshot["moonEvent"] | null;
 }): SkyDetail {
+  const aspects = skyDisplayAspects(calculatedAspects);
+  const aspectFacts = calculatedFacts && {
+    ...calculatedFacts,
+    inSign: calculatedFacts.inSign.filter(event => isMajorSkyAspect(event.aspect)),
+    retrograde: calculatedFacts.retrograde?.filter(event => isMajorSkyAspect(event.aspect))
+  };
   const activeAspects = skyAspectsForPlacement(position.planet, aspects);
   const fallbackTitle = articleMode === "archive" ? skyPlacementDisplayTitle(position) : placementDetailTitle(position, activeAspects);
   const isRetrograde = articleMode === "archive" ? false : isDisplayRetrograde(position);
@@ -5073,14 +5080,14 @@ function skyDetailFromRoutePath(
         sign: event.sign,
         eclipseType: event.eclipseType
       },
-      sky,
+      sky: { ...sky, aspects: skyDisplayAspects(sky.aspects) },
       generatedContent
     });
   }
 
   if (detailType === "aspect" && firstPart && secondPart && thirdPart) {
     const aspect = sky.aspects.find((candidate) => (
-      skyRoutePartMatches(candidate.type, secondPart)
+      isMajorSkyAspect(candidate.type) && skyRoutePartMatches(candidate.type, secondPart)
       && ((skyRoutePartMatches(candidate.from, firstPart) && skyRoutePartMatches(candidate.to, thirdPart))
         || (skyRoutePartMatches(candidate.from, thirdPart) && skyRoutePartMatches(candidate.to, firstPart)))
     ));
@@ -7641,15 +7648,16 @@ function normalizedSurfacePreview(article: NormalizedSurfaceArticle<string, stri
 
 /** Shared by the live list and its server transport. Preserve the complete
  * current list text and exactly the same facts, publication and source rules. */
-export function skyListPlacementPreview({ position, displayPositions, aspects, generatedAt, generatedContent, locationLatitude, moonEvent }: {
+export function skyListPlacementPreview({ position, displayPositions, aspects: calculatedAspects, generatedAt, generatedContent, locationLatitude, moonEvent }: {
   position: PlanetPosition; displayPositions: PlanetPosition[]; aspects: SkySnapshot["aspects"];
   generatedAt: string; generatedContent: GeneratedContentMap; locationLatitude?: number | null;
   moonEvent?: SkySnapshot["moonEvent"] | null;
 }) {
   if (!isFallbackOnlySkyPlacementPreview()) {
-    const prepared = initialSkyReaderPreview(position.planet, { displayPositions, aspects, generatedAt, locationLatitude, moonEvent });
+    const prepared = initialSkyReaderPreview(position.planet, { displayPositions, aspects: calculatedAspects, generatedAt, locationLatitude, moonEvent });
     if (prepared !== null) return prepared;
   }
+  const aspects = skyDisplayAspects(calculatedAspects);
   const transitRange = isDisplayRetrograde(position)
     ? retrogradeRangeText(position) : placementTransitRangeLabel(position, generatedAt);
   return normalizedSurfacePreview(normalizeSkyPlacementSurface(
@@ -11831,6 +11839,10 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     };
     setSkyDetailReadError(null);
     setSkyDetailUnavailableRoute(null);
+    if (!calendarEvent && routeType === "aspect" && routeSign && !isMajorSkyAspect(routeSign)) {
+      commitUnavailableSkyDetail();
+      return;
+    }
     // Start the article astronomy immediately. Overlay rows still have to
     // resolve before a first paint that would otherwise show bundled copy
     // and then replace it. In-sign Studio keys join that same commit so the
@@ -11894,7 +11906,10 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
         selectedSkyDetailRefreshKeyRef.current=refreshKey;
         selectedSkyDetailRefreshContentRef.current=skyGeneratedContent;
         selectedSkyDetailRefreshSkyKeyRef.current=skyArticleIdentityKey;
-        commitResolvedSkyDetail({...currentSkyV4LunationDetailArticle({event,sky:eventSky,generatedContent:content}),routePath:skyDetailRoutePath});
+        const detail = currentSkyV4LunationDetailArticle({
+          event, sky: { ...eventSky, aspects: skyDisplayAspects(eventSky.aspects) }, generatedContent: content
+        });
+        commitResolvedSkyDetail({ ...detail, routePath: skyDetailRoutePath });
       }).catch(error=>{if(!cancelled&&skyDetailRoutePath===skyDetailRoutePathFromUrl()){console.warn('Dated lunar article failed to load.',error);setSkyDetailReadError(skyDetailRoutePath);}});
       return ()=>{cancelled=true;};
     }

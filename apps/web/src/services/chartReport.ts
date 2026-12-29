@@ -1,3 +1,4 @@
+import { skyDisplayAspects } from "./skyDisplayAspects";
 import { angularSeparation, calculateNatalAspects, calculateSkyAspects, normalizeDegrees } from "@tldr/astro-knowledge/sky-aspect-engine";
 import { transitAspectDefinitions, transitToNatalOrbLimit } from "../astrologyConfig";
 import { synastryWheelAspectOrbLimit } from "./chartMath";
@@ -78,7 +79,7 @@ export function buildChartReport(source: ChartReportSource, includePoints = fals
       }));
     } else {
       const calculated = (source.kind === "sky" ? calculateSkyAspects : calculateNatalAspects)(rows.map(point => ({ planet: point.name, longitude: point.longitude, speed: point.speed })));
-      aspects = calculated.map(aspect => {
+      aspects = (source.kind === "sky" ? skyDisplayAspects(calculated) : calculated).map(aspect => {
         const fromIndex = rows.findIndex(point => point.name === aspect.from), toIndex = rows.findIndex(point => point.name === aspect.to);
         const row = rows[Math.max(fromIndex, toIndex)], column = rows[Math.min(fromIndex, toIndex)];
         return { id: `${row.name}|${column.name}`, row: row.name, column: column.name, type: aspect.type,

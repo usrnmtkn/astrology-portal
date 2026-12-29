@@ -25,6 +25,18 @@ try {
   await runtime.loadSkyPlacementFallbackArchitectureV3Bundle();
   await app.loadContentRegistry("sky");
   const location = { label: "Test", latitude: 40.7, longitude: -74, timeZone: "America/New_York" };
+  // The raw ephemeris still carries the contact. Neither a Sky article nor
+  // a saved direct link should display it, even when it is the closest aspect.
+  const december = await ephemeris.getAstrodienstSky(location, new Date("2026-12-09T00:51:34Z"), { includeDailyEvents: false });
+  const venus = december.positions.find((point: any) => point.planet === "Venus");
+  const venusArticle = app.currentSkyPlacementDetailArticle({
+    position: venus, positions: december.positions, aspects: december.aspects,
+    generatedAt: december.generatedAt, generatedContent: new Map()
+  });
+  assert(december.aspects.some((a: any) => a.from === "Venus" && a.type === "quincunx" && a.to === "Uranus"));
+  assert(venusArticle.relatedAspects.rows.every((row: any) => row.aspectType !== "quincunx"));
+  assert.equal(app.skyDetailFromRoutePath("sky/aspect/venus/quincunx/uranus", december, new Map()), null);
+  assert.equal(app.skyDetailFromRoutePath("sky/aspect/uranus/quincunx/venus", december, new Map()), null);
   const date = new Date("2026-09-12T12:00:00Z");
   const current = await ephemeris.getAstrodienstSky(location, date);
   const bodies = new Set(["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Chiron", "Lilith", "North Node", "South Node"]);

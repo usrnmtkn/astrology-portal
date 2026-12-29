@@ -581,7 +581,7 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
             <span><span className="full-chart__glyph">☌</span> Conjunction</span>
             <span><span className="full-chart__glyph" data-tone="flow">△ ⚹</span> Trine · Sextile</span>
             <span><span className="full-chart__glyph" data-tone="hard">□ ☍</span> Square · Opposition</span>
-            <span><span className="full-chart__glyph" data-tone="adjust">⚻</span> Quincunx</span>
+            {!sky && <span><span className="full-chart__glyph" data-tone="adjust">⚻</span> Quincunx</span>}
           </div>}
           <div className="full-chart__selection" role="status" style={compactTransit ? {
             position: "sticky",

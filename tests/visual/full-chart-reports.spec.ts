@@ -368,7 +368,9 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       expect(outlined).toEqual([]);
       await expect(hint).toHaveCount(0);
       await expectLegendBelowGrid(grid, symbols);
-      await expect(symbols.locator(":scope > span")).toHaveCount(4);
+      await expect(symbols.locator(":scope > span")).toHaveCount(sky ? 3 : 4);
+      await expect(symbols.getByText("Quincunx")).toHaveCount(sky ? 0 : 1);
+      if (sky) await expect(grid.locator('[data-aspect="quincunx"]')).toHaveCount(0);
       await expect(grid.locator("button[aria-pressed=true] > span")).toHaveCount(2);
       await expect(reading).toHaveCSS("border-radius", "20px");
       await expect(reading.locator("div.aspect-reading__meta")).toContainText("Orb");
@@ -751,6 +753,7 @@ for (const width of [390, 1440]) for (const theme of ["light", "dark"]) {
       await expect(report.locator(".full-chart__grid-point").first()).toHaveCSS("border-radius", "8px");
       await expect(report.locator(".full-chart__positions")).toHaveCount(0);
       await expect(report.locator(".full-chart__legend")).toContainText("Trine · Sextile");
+      await expect(report.locator(".full-chart__legend")).toContainText("Quincunx");
     }
     await page.screenshot({ path: info.outputPath("full-chart.png") });
 
@@ -810,6 +813,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
       const panel = page.locator(".full-chart-panel");
       const geometry = await panel.evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
       expect(geometry.scroll).toBeLessThanOrEqual(geometry.client + 1);
+      if (kind === "sky") {
+        await expect(report.locator('[data-aspect="quincunx"]')).toHaveCount(0);
+        if (viewport.width === 1440) await expect(report.locator(".full-chart__legend")).not.toContainText("Quincunx");
+      }
       if (kind === "natal" || kind === "sky") {
         const aspects = report.locator(".full-chart__aspects");
         await expect(aspects.locator("header")).toHaveText("Aspects");
