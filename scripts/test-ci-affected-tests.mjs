@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {onlyPresentationText,presentationJourneys} from './ci-presentation-text.mjs';
+import {classifyUiPresentation} from './ci-ui-presentation.mjs';
 import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
 import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
@@ -304,6 +305,72 @@ assert(!friendsUi.reasons.some(reason=>reason.startsWith('shared or unclassified
 const friendsStyle=planFor(['apps/web/src/styles/friends-detail.css']);
 assert.equal(friendsStyle.apiCommands.length,0);assert(friendsStyle.browserSpecs.includes('tests/visual/friends-pair-forecast.spec.ts'));
 assert(!friendsStyle.browserSpecs.includes('tests/visual/sky-live-clock.spec.ts'));
+
+// Replay the reader wrapper and Back button release against the current job
+// catalog. Supply the old source directly so shallow checkouts work too.
+const readerFile='apps/web/src/features/horoscopes/HoroscopeReader.tsx';
+const planetFile='apps/web/src/features/horoscopes/PlanetaryHoroscope.tsx';
+const horoscopeCss='apps/web/src/styles/horoscopes.css';
+const readerSource=readFileSync(readerFile,'utf8'),planetSource=readFileSync(planetFile,'utf8');
+const oldReader=readerSource.replace('className="horoscope-page"','className="learn-page horoscope-page"');
+const oldPlanet=planetSource.replace(/<button className="sky-detail-back floating-back-button"[^>]*aria-description="([^"]+)"[^>]*>[\s\S]*?<\/button>/u,
+  '<button className="horoscope-all-planets" type="button" onClick={onBack}><ChevronLeft aria-hidden="true"/>$1</button>');
+const oldCss=readFileSync(horoscopeCss,'utf8')+'\n.horoscope-all-planets { display: inline-flex; }\n.horoscope-all-planets svg { width: var(--size-2); }';
+assert.notEqual(oldReader,readerSource);assert.notEqual(oldPlanet,planetSource);
+const uiBase=new Map([[readerFile,oldReader],[planetFile,oldPlanet],[horoscopeCss,oldCss]]);
+const navigationSpecs=['horoscope-header-navigation','planetary-horoscope-navigation','dated-planetary-horoscopes']
+  .map(name=>'tests/visual/'+name+'.spec.ts');
+const readerLayout=presentationPlan([...uiBase.keys(),...navigationSpecs],uiBase);
+assert.deepEqual(readerLayout.apiCommands,['npm run test:reader-copy-boundary']);
+assert.equal(readerLayout.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,3);
+for(const spec of [...navigationSpecs,'tests/visual/mobile-parity.spec.ts','tests/visual/reader-viewport-containment.spec.ts',
+  'tests/visual/empty-error-viewport.spec.ts','tests/visual/design-handoff-pages.spec.ts','tests/visual/horoscope-reader.spec.ts']) {
+  assert(readerLayout.browserSpecs.includes(spec),'Missing layout consumer '+spec);
+}
+assert(!readerLayout.browserSpecs.some(file=>/batch-editorial|horoscope-(?:recovery|seasonal|publication|writing|model-choice)|studio-|calendar-passage|sky-article/.test(file)));
+assert(!readerLayout.browserJobs.some(job=>job.includes('studio')));
+const layoutCss=presentationPlan([horoscopeCss],uiBase);
+assert.deepEqual(layoutCss.apiCommands,[]);
+for(const spec of [...navigationSpecs.slice(1),'tests/visual/mobile-parity.spec.ts'])assert(layoutCss.browserSpecs.includes(spec),spec);
+assert(!layoutCss.browserSpecs.includes(navigationSpecs[0]),'Changing a planet button does not affect the reader header');
+assert(!layoutCss.browserSpecs.includes('tests/visual/design-handoff-pages.spec.ts'),'The avatar loop only opens You and Account');
+const friendCss='apps/web/src/styles/friends-detail.css';
+const localStyles=presentationPlan([friendCss,readerFile,'tests/visual/sky-live-clock.spec.ts'],
+  new Map([[friendCss,previousStyle(friendCss,/(\.friend-detail-page\s*\{[^}]*?padding:\s*)([^;}]+)/u)],[readerFile,oldReader]]));
+assert.deepEqual(localStyles.apiCommands,[]);
+for(const name of ['friends-pair-forecast','horoscope-header-navigation','sky-live-clock']) {
+  assert(localStyles.browserSpecs.includes('tests/visual/'+name+'.spec.ts'),name);
+}
+assert(!localStyles.browserSpecs.includes(navigationSpecs[1]));
+assert.equal(localStyles.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,2);
+
+const classifyLayout=(before,after,file=planetFile)=>classifyUiPresentation('horoscopes',file,before,after);
+for(const source of [null,undefined,planetSource,oldPlanet+'<',oldPlanet.replace('onClick={onBack}','onClick={next}'),
+  oldPlanet.replace('type="button"','type="submit"'),oldPlanet.replace('onClick={onBack}','onClick={onBack} disabled'),
+  oldPlanet.replace('aria-hidden="true"','aria-hidden="true" size={next()}'),oldPlanet.replace('onClick={onBack}','{...props}')]) {
+  assert.equal(classifyLayout(source,planetSource),undefined,'Missing or executable edits require ordinary selection');
+}
+const localRule='.horoscope-page { color: red; }';
+for(const rule of ['body',':root','.shared','.horoscope-page, body','.horoscope-page + main','.horoscope-page:has(+ div)']) {
+  assert.equal(classifyLayout(localRule,rule+' { color: red; }',horoscopeCss),undefined,rule);
+}
+for(const source of ['.horoscope-page {','@import "shared.css";'+localRule,'.horoscope-page { --ink: red; }',
+  '@media (min-width: 600px) { '+localRule+' }'])assert.equal(classifyLayout(localRule,source,horoscopeCss),undefined);
+assert(classifyLayout(localRule,localRule.replace('red','blue'),horoscopeCss));
+const separateRules=localRule+' body { margin: 0; } .horoscope-periods { padding: 1px; }';
+assert.deepEqual(classifyLayout(separateRules,separateRules.replace('red','blue').replace('1px','2px'),horoscopeCss).classes,
+  new Set(['horoscope-page','horoscope-periods']));
+assert(!classifyLayout(separateRules,separateRules.replace('margin: 0','margin: 1px'),horoscopeCss));
+const jsxClass='<div className="horoscope-page" />';
+assert(!classifyLayout(jsxClass,jsxClass.replace('"horoscope-page"','{compute()}'),readerFile));
+assert(!classifyLayout(jsxClass.replace('div','Panel'),jsxClass.replace('div','Panel').replace('horoscope-page',''),readerFile));
+assert(classifyLayout(oldCss,readFileSync(horoscopeCss,'utf8'),horoscopeCss).classes.has('horoscope-all-planets'));
+const mixedBehavior=presentationPlan([horoscopeCss,planetFile],new Map([[horoscopeCss,oldCss],[planetFile,oldPlanet.replace('onClick={onBack}','onClick={next}')]]));
+assert(mixedBehavior.apiCommands.some(command=>command.includes('test-composite-writeups-render')));
+assert(mixedBehavior.browserSpecs.includes('tests/visual/horoscope-model-choice.spec.ts'),'Keep mixed Studio to reader behavior');
+assert(!mixedBehavior.browserSpecs.includes('tests/visual/horoscope-deletion.spec.ts'),'Studio-only navigation is a different application');
+console.log('PASS scoped CSS and JSX, style removals, cross-screen unions and behavior fallback');
+
 // Test literal changes against both parsed versions, without importing UI code.
 const view='apps/web/src/features/friends/Example.tsx';
 function edits(source,from,to,file=view) {
@@ -567,6 +634,10 @@ try {
   write('tests/visual/friends.spec.ts',"const route=`/#friends?chart=${'fixture'}`;");
   write('tests/visual/sky.spec.ts',"import '../../apps/web/src/App'; const route='/#sky';");
   write('tests/visual/admin.spec.ts',"import '../../apps/web/src/App'; const route='/admin/index.html';");
+  write('tests/visual/admin-hash.spec.ts',"const route='/admin/content#friends';");
+  write('tests/visual/mixed-hash.spec.ts',"const routes=['/admin/content#friends','/#friends'];");
+  write('tests/helpers/locator.ts',"export const selector='.friend-detail-page > button';");
+  write('tests/visual/selector.spec.ts',"import '../helpers/locator';");
   write('tests/visual/unknown-route.spec.ts',"import '../../apps/web/src/App';");
   write('tests/visual/dynamic-route.spec.ts',"const route=`/#${name}`;");
   write('tests/ssr.mts',"server.ssrLoadModule('/src/features/friends/Card.tsx');");
@@ -591,6 +662,13 @@ try {
   assert(uiGraph.reachesBrowser(['tests/visual/friends.spec.ts'],friendCard,true),'A route journey covers its composed UI');
   assert(!uiGraph.reachesBrowser(['tests/visual/sky.spec.ts'],friendCard,true),'An App helper import must not render unrelated views');
   assert(!uiGraph.reachesBrowser(['tests/visual/admin.spec.ts'],friendCard,true),'Studio navigation must not render the public App');
+  assert(!uiGraph.reachesBrowser(['tests/visual/admin-hash.spec.ts'],friendCard,true));
+  assert(uiGraph.reachesBrowser(['tests/visual/mixed-hash.spec.ts'],friendCard,true));
+  const classes=new Set(['friend-detail-page']);
+  for(const file of ['selector','interpolated-renderer','dynamic-route']) {
+    assert(uiGraph.reachesStyle(['tests/visual/'+file+'.spec.ts'],friendCard,classes),file);
+  }
+  assert(!uiGraph.reachesStyle(['tests/visual/friends.spec.ts'],friendCard,classes),'Sharing a route alone is insufficient');
   assert(uiGraph.reachesBrowser(['tests/visual/unknown-route.spec.ts'],friendCard,true),'Unknown App journeys retain broad coverage');
   assert(uiGraph.reachesBrowser(['tests/visual/dynamic-route.spec.ts'],friendCard,true),'Dynamic route selection retains all possible surfaces');
   assert(uiGraph.reachesBrowser(['tests/visual/friends.spec.ts'],new Set(['apps/web/src/features/friends/palette.css']),true),'Follow stylesheet imports');
