@@ -962,6 +962,33 @@ for (const revision of [1, 2]) {
   // publication; the real target retains its original feed identity.
   row.mode = "feed";
 }
+// Exercise the authenticated package path with the final owner CSV. A saved
+// proposal cannot transfer authorship to the previous published version.
+{
+  const previous = structuredClone(row);
+  const { buildRows } = await import("./seed-published-calendar-aspect-content-studio.mjs");
+  const source = buildRows().find(r => r.content_key === previous.content_key);
+  const record = { ...previous.sections.packageRecord, BodyA: "mercury", BodyB: "mars",
+    AspectType: "sextile", owner_approved: true, studio_provenance: source.sections.packageRecord.studio_provenance };
+  row.sections.packageRecord = record;
+  const saved = await invokeApi("PATCH", "/api/admin/generated-content", {
+    id: row.id, expectedUpdatedAt: row.updated_at, ownerAuthoredWording: true, reviewStatus: "needs_review",
+    sections: { ...row.sections, packageDraft: { ...record, Body: source.body, Summary: "" } }
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(row.body, previous.body);
+  assert.equal(row.sections.packageRecord.owner_authored, undefined);
+  const published = await approveSavedPackage(saved.payload.rows[0]);
+  assert.equal(published.status, 200);
+  assert.equal(row.body, source.body);
+  assert.equal(row.summary, "");
+  assert.equal(row.sections.packageRecord.owner_authored, true);
+  for (const field of ["body_you", "body_they"]) {
+    assert.equal(row.sections[field], source.body);
+    assert.equal(row.sections.packageRecord[field + "_authorship"], "owner_authored");
+  }
+  row = previous;
+}
 // A retained Calendar source can contain a banned word the editor is replacing.
 // Draft validation must check the proposal, then publication must promote it.
 {
