@@ -175,7 +175,7 @@ const uiSurfaces = [
   ['calendar', /(?:features\/calendar\/|routes\/CalendarRoute\.|styles\/(?:lunar-calendar|calendar-))/u],
   ['horoscopes', /(?:features\/horoscopes\/|styles\/(?:horoscopes|weekly-horoscope)\.)/u],
   ['account', /(?:features\/account\/|styles\/account-)/u],
-  ['settings', /(?:routes\/SettingsRoute\.|styles\/settings(?:-|\.))/u],
+  ['settings', /(?:features\/settings\/|routes\/SettingsRoute\.|styles\/settings(?:-|\.))/u],
   ['learn|guide', /(?:features\/learn\/|styles\/learn\.)/u],
   ['signup|login|auth', /(?:features\/auth\/|styles\/auth\.)/u],
   ['reports?', /(?:features\/reports\/|components\/reports\/|routes\/ReportRoute\.|styles\/(?:reports?-|you-reports\.))/u]
@@ -227,9 +227,25 @@ function hasRouteSelectors(template) {
     ts.isStringLiteralLike(row.elements[0])&&ts.isStringLiteralLike(row.elements[1])&&row.elements[1].text.startsWith('.'));
 }
 
+// A text-only assertion still depends on a renamed DOM class. Changing the
+// stylesheet cannot change textContent. Keep visibility, innerText, geometry
+// and locators saved for later use as potential style consumers.
+function readsOnlyText(node) {
+  const call=node.parent;
+  if(!ts.isCallExpression(call)||!ts.isPropertyAccessExpression(call.expression)||call.expression.name.text!=='locator')return false;
+  for(let p=call.parent;ts.isPropertyAccessExpression(p)||ts.isCallExpression(p);p=p.parent) {
+    if(!ts.isCallExpression(p)||!ts.isPropertyAccessExpression(p.expression))continue;
+    const method=p.expression.name.text;
+    if(method==='textContent'||method==='allTextContents')return true;
+    if(method==='toHaveText'||method==='toContainText')return p.arguments.length===1;
+    if(!/^getBy|^locator$/u.test(method))return false;
+  }
+  return false;
+}
+
 export function createDependencyGraph(root, files) {
   const known = new Set(files), cache = new Map(), referenceCache = new Map(), directoryCache = new Map(), browserCache = new Map(), browserRoutes = new Set();
-  const selectors=new Map(),dynamicRoutes=new Set();
+  const selectors=new Map(),textSelectors=new Map(),renderedClasses=new Map(),dynamicRoutes=new Set();
   const surfaces = uiSurfaces.map(([routes,source])=>({
     route: new RegExp(`(?:#(?:${routes})|^(?:https?:\\/\\/[^/]+)?\\/(?:${routes}))(?=[/?&]|$)`,'u'),
     sources: files.filter(file=>file.startsWith('apps/web/src/')&&source.test(file.slice('apps/web/src/'.length)))
@@ -274,12 +290,22 @@ export function createDependencyGraph(root, files) {
     if (!/\.[cm]?[jt]sx?$/u.test(file)) return dependencies;
     const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
     const browserSource=/^tests\/(?:visual|helpers|studio-auth)\//u.test(file);
-    if(browserSource)selectors.set(file,new Set());
+    if(browserSource) {
+      selectors.set(file,new Set());
+      textSelectors.set(file,new Set());
+    }
+    function recordMarkup(node) {
+      if(!ts.isJsxAttribute(node)||node.name.getText()!=='className'||!node.initializer)return;
+      if(!renderedClasses.has(file))renderedClasses.set(file,new Set());
+      for(const token of node.initializer.getText().matchAll(/[a-zA-Z_][\w-]*/gu))renderedClasses.get(file).add(token[0]);
+    }
     function visit(node) {
+      recordMarkup(node);
       if(browserSource) {
         if(ts.isTemplateExpression(node)&&node.head.text.endsWith('/#')&&!hasRouteSelectors(node))dynamicRoutes.add(file);
         if(ts.isStringLiteralLike(node)||ts.isTemplateLiteralToken(node)||ts.isRegularExpressionLiteral(node)) {
-          for(const match of node.text.matchAll(/(?:^|[.\s])([a-zA-Z_][\w-]*-[\w-]+)\b/gu))selectors.get(file).add(match[1]);
+          const tokens=(readsOnlyText(node)?textSelectors:selectors).get(file);
+          for(const match of node.text.matchAll(/(?:^|[.\s])([a-zA-Z_][\w-]*-[\w-]+)\b/gu))tokens.add(match[1]);
         }
       }
       // Browser component harnesses compile real imports in stdin.contents.
@@ -292,6 +318,7 @@ export function createDependencyGraph(root, files) {
         const program=ts.isTemplateExpression(node)?node.head.text+node.templateSpans.map(span=>'__interpolated__'+span.literal.text).join(''):node.text;
         const inline=ts.createSourceFile('stdin.tsx',program,ts.ScriptTarget.Latest,true);
         const imports=node=>{
+          recordMarkup(node);
           if(ts.isStringLiteralLike(node)&&(ts.isImportDeclaration(node.parent)||ts.isExportDeclaration(node.parent)
             ||ts.isCallExpression(node.parent)&&node.parent.expression.kind===ts.SyntaxKind.ImportKeyword)) {
             for(const dependency of resolveReferences('stdin.tsx',node.text))dependencies.add(dependency);
@@ -363,11 +390,16 @@ export function createDependencyGraph(root, files) {
     visit(ast);
     return result;
   }
-  function reaches(roots, changed, browser=false, ui=false, presentation=false, classes) {
+  function reaches(roots, changed, browser=false, ui=false, presentation=false, layout) {
     const routeKnown=browser&&roots.some(file=>{browserDependencies(file);return browserRoutes.has(file);});
+    const scopedCss=layout&&[...changed].some(file=>file.endsWith('.css'));
     const seen = new Set(), pending=[...roots];
     while(pending.length) {
       const file=pending.pop();
+      // A harness can bundle an entire stylesheet for a single widget. Match
+      // verified rules to selectors and rendered markup. Explicit source reads
+      // below still depend on the whole file.
+      if(scopedCss&&file.endsWith('.css'))continue;
       if(changed.has(file))return true;
       if(seen.has(file))continue;seen.add(file);
       if(presentation==='text'&&contentRegistries.includes(file))continue;
@@ -375,8 +407,9 @@ export function createDependencyGraph(root, files) {
       // does not mean a Sky journey renders every Friends and Calendar view.
       if((presentation||ui&&routeKnown)&&file==='apps/web/src/App.tsx')continue;
       pending.push(...dependencies(file));
-      if(classes&&(dynamicRoutes.has(file)||selectors.has(file)&&
-        [...classes].some(name=>selectors.get(file).has(name))))return true;
+      if(layout&&(dynamicRoutes.has(file)||
+        [...layout.classes].some(name=>selectors.get(file)?.has(name)||scopedCss&&renderedClasses.get(file)?.has(name))||
+        [...layout.changedClasses].some(name=>textSelectors.get(file)?.has(name))))return true;
       if([...directoryCache.get(file)??[]].some(directory=>[...changed].some(entry=>entry.startsWith(`${directory}/`))))return true;
       if([...referenceCache.get(file)??[]].some(reference=>changed.has(reference)))return true;
       if(browser)pending.push(...browserDependencies(file));
@@ -387,7 +420,7 @@ export function createDependencyGraph(root, files) {
     // Importing an unrelated App export (e.g. a Friends renderer) does not
     // display these cards. The card journeys are pinned independently.
     reachesCard:(roots,changed)=>reaches(roots,changed,false,false,true),
-    reachesStyle:(roots,changed,classes)=>reaches(roots,changed,false,false,true,classes),
+    reachesStyle:(roots,changed,layout)=>reaches(roots,changed,false,false,true,layout),
     reachesText:(roots,changed)=>reaches(roots,changed,false,false,'text'),
     reachesBrowser:(roots,changed,ui=false)=>reaches(roots,changed,true,ui),
     appImports:file=>dependencies('apps/web/src/App.tsx').has(file)};
@@ -451,6 +484,22 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
       (file!==cmsKeysFile||onlySkyDignityKeys((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8')));
     const labelsOnly=dignity&&file===topicSource&&lstatSync(path.join(root,file)).isFile()&&
       onlySkyTopicLabels((readBase??baseSource)(root,base,file),readFileSync(path.join(root,file),'utf8'));
+    const styling=/^apps\/(?:admin|web)\/.*\.css$/u.test(file);
+    const surface=webUi.test(file)&&uiSurfaces.find(([,source])=>source.test(file.slice('apps/web/src/'.length)));
+    const owner=/^apps\/admin\/src\/.*\.(?:[jt]sx|css)$/u.test(file)?'studio':surface?.[0];
+    // A verified static button caption belongs to its control. Other display
+    // text still goes through the editorial checks, including mixed changes.
+    const layout=!dignity&&owner&&uiPresentation(root,base,file,owner,readBase);
+    if(layout) {
+      if(!layout.specs.every(spec=>runnableSpecs.has(spec))) {
+        all=true;reasons.push('missing UI presentation contract: '+file);continue;
+      }
+      if(!styling)for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
+      for(const spec of layout.specs)selected.add(spec);
+      for(const spec of runnableSpecs)if(graph.reachesStyle([spec],changed,layout))selected.add(spec);
+      reasons.push('verified UI presentation: '+file);
+      continue;
+    }
     const textOnly=!labelsOnly&&presentationOnly(root,base,file,readBase);
     if(dignity||textOnly) {
       if(textOnly&&sharedCalendarFiles.has(file))sharedCalendar=true;
@@ -495,21 +544,6 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
     }
     if(file===phaseSource||file===hourSource) {
       all=true;reasons.push('unverified Calendar reading structure: '+file);continue;
-    }
-    const styling=/^apps\/(?:admin|web)\/.*\.css$/u.test(file);
-    const surface=webUi.test(file)&&uiSurfaces.find(([,source])=>source.test(file.slice('apps/web/src/'.length)));
-    const layout=surface&&uiPresentation(root,base,file,surface[0],readBase);
-    if(layout) {
-      const copyCheck='npm run test:reader-copy-boundary';
-      if(!layout.specs.every(spec=>runnableSpecs.has(spec))||layout.copy&&!commands.includes(copyCheck)) {
-        all=true;reasons.push('missing UI presentation contract: '+file);continue;
-      }
-      if(layout.copy)api.add(copyCheck);
-      if(!styling)for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
-      for(const spec of layout.specs)selected.add(spec);
-      for(const spec of runnableSpecs)if(graph.reachesStyle([spec],changed,layout.classes))selected.add(spec);
-      reasons.push('verified UI presentation: '+file);
-      continue;
     }
     let apiKnown=false;
     if(!styling)for(const command of commands)if(graph.reaches(commandSources(command,pkg.scripts),changed)){api.add(command);apiKnown=true;}
