@@ -19,7 +19,10 @@ export default function PlanetaryHoroscope({position,generatedAt,sign,timeZone,p
   const dateLine=window?dateFormat.formatRange(window.start,window.end):null;
   const signName=horoscopeSignLabel(sign);
   return <>
-    <button className="horoscope-all-planets" type="button" onClick={onBack}><ChevronLeft aria-hidden="true"/>All planets</button>
+    <button className="sky-detail-back floating-back-button" type="button" aria-label="Back" aria-description="All planets" onClick={onBack}>
+      <ChevronLeft size={18} aria-hidden="true" />
+      <span>Back</span>
+    </button>
     <article className="learn-sheet horoscope-reading" aria-label={`${skyPointDisplayName(position.planet)} in ${position.sign} horoscope`}>
       <header className="horoscope-reading-header">
         <span className="horoscope-planet-card__glyph" aria-hidden="true">{pointGlyph(position.planet)}</span>

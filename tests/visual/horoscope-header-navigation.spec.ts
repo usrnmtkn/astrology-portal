@@ -70,6 +70,17 @@ for (const width of [390, 519, 800, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: `test-results/horoscope-header-${width}-${theme}.png` });
 
+      // Load the Guide stylesheet after Horoscopes, then return without a reload.
+      await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Guide', exact: true }).click();
+      await expect(page.locator('.articles-page')).toBeVisible();
+      await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Horoscopes', exact: true }).click();
+      const reader = page.locator('.horoscope-page');
+      await expect(reader.locator('.horoscope-edition-nav')).toBeVisible();
+      await expect(reader).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(reader).toHaveCSS('padding-top', '0px');
+
       failed = true;
       await page.reload();
       await expect(page.getByRole('alert')).toContainText('could not load');
