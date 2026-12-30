@@ -146,13 +146,14 @@ for (const scenario of scenarios) {
           ? route.abort() : route.continue();
       });
       await page.route('**/rest/v1/**', route => route.fulfill({json: []}));
-      await page.route('**/api/sky?**', async route => {
-        const response = {statusCode: 200, setHeader() {}, end(body: string) {
-          void route.fulfill({status: this.statusCode, contentType: 'application/json', body});
-        }};
-        await skyHandler({method: 'GET', url: route.request().url()} as IncomingMessage, response as unknown as ServerResponse);
-      });
-      await page.route('**/api/calendar?**', route => route.fulfill({json: {ok: true, calendar: {days: []}}}));
+      for (const [pattern, handler] of [['**/api/sky?**', skyHandler], ['**/api/calendar?**', calendarHandler]] as const) {
+        await page.route(pattern, async route => {
+          const response = {statusCode: 200, setHeader() {}, end(body: string) {
+            void route.fulfill({status: this.statusCode, contentType: 'application/json', body});
+          }};
+          await handler({method: 'GET', url: route.request().url()} as IncomingMessage, response as unknown as ServerResponse);
+        });
+      }
       await page.route('**/content-studio-last-known-good.json', route => route.fulfill({json: {
         schema: 'content-studio-last-known-good-v2', rows: [], publications: [], rowCount: 0
       }}));
