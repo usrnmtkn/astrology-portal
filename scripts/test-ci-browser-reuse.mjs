@@ -24,12 +24,14 @@ const fixture=(file=hourFile,conflict=false)=>(cmd,...args)=>{
 const prior={checkout:before,repo,event:{number:12,action:'opened',pull_request:{
   head:{repo:repoData,sha:before},base:{repo:repoData,ref:'main',sha:oldBase}}}};
 const {marker}=planBrowserEvidence({...plan,head:before,base:oldBase},prior,matrices,null,null,fixture());
-assert(marker?.startsWith('v1 12 '+oldBase+' '+before+' '));
+assert(marker?.startsWith('v2 12 '+oldBase+' '+before+' '));
 const run={id:87,event:'pull_request',path:'.github/workflows/visual-smoke.yml',head_sha:before,
   head_repository:repoData,repository:repoData,status:'completed',run_attempt:1,conclusion:'success',updated_at:new Date().toISOString()};
 const jobs=['scope','build-preflight','visual-smoke','studio-admin-flows (1)','studio-admin-flows (2)',
   'reader-surface-suites (1)','browser-release-gate'].map(name=>({
-    name,run_id:87,status:'completed',conclusion:'success',steps:[{name:'Browser evidence '+marker,conclusion:'success'}]}));
+    name,run_id:87,status:'completed',conclusion:'success',steps:['Browser evidence '+marker,
+      'Require every applicable browser job to pass','Verify the production predecessor before merge']
+      .map(name=>({name,conclusion:'success'}))}));
 const api=(record=run,results=jobs)=>path=>{
   if(path==='workflows/visual-smoke.yml/runs?event=pull_request&head_sha='+before+'&per_page=10')
     return {total_count:1,workflow_runs:[record]};
@@ -42,7 +44,10 @@ const {receipt,marker:chained}=attempt();
 assert.equal(chained,undefined);
 assert.deepEqual(receipt.specs,plan.browserSpecs.slice(2));
 const verified=validateTestPlan({...plan,browserReuse:receipt});
-checkReuse(verified,context,api(),fixture());
+checkReuse(verified,context,api(),fixture(),select);
+assert.throws(()=>checkReuse({...verified,browserReuse:{...receipt,specs:[hourDetailSpecs[0]]}},context,api(),fixture(),select),/Changed browser dependencies/u);
+assert.throws(()=>checkReuse(verified,context,api(),fixture(),()=>({...select(),browserSpecs:plan.browserSpecs})));
+assert.deepEqual(planBrowserEvidence(verified,prior,matrices,select,api(),fixture()),{});
 assert.deepEqual(freshBrowserSpecs(verified),hourDetailSpecs);
 const cases=plan.browserSpecs.map(f=>f+' › exercise');
 assert.deepEqual(affectedBrowserIdentities(cases,verified),cases.slice(0,2));
@@ -71,10 +76,57 @@ for(const results of [jobs.slice(1),jobs.filter(j=>j.name!=='studio-admin-flows 
     jobs.map(j=>j.name==='browser-release-gate'?{...j,steps:[]}:j),
     ...['skipped','failure','cancelled'].map(conclusion=>jobs.map(j=>j.name==='visual-smoke'?{...j,conclusion}:j))]){
   assert(!attempt(api(run,results)).receipt);
-  assert.throws(()=>checkReuse(verified,context,api(run,results),fixture()));
+  assert.throws(()=>checkReuse(verified,context,api(run,results),fixture(),select));
 }
-assert.throws(()=>checkReuse({...verified,browserReuse:{...receipt,run:99}},context,api(),fixture()));
+assert.throws(()=>checkReuse({...verified,browserReuse:{...receipt,run:99}},context,api(),fixture(),select));
 assert.throws(()=>validateTestPlan({...plan,browserReuse:{...receipt,specs:['unselected']}}));
 assert.throws(()=>affectedTestPlan({CI_AFFECTED_TEST_PLAN:JSON.stringify(verified),GITHUB_EVENT_NAME:'push'}));
 for(const event of ['schedule','push','workflow_dispatch'])assert.equal(browserContext({GITHUB_EVENT_NAME:event}),undefined);
+const stale={...run,conclusion:'failure'};
+const staleJobs=structuredClone(jobs);
+const gate=staleJobs.at(-1);
+gate.conclusion='failure';
+gate.steps.at(-1).conclusion='failure';
+gate.steps.push({name:'Main advanced after browser verification',conclusion:'success'});
+assert.deepEqual(attempt(api(stale,staleJobs)).receipt,receipt);
+checkReuse(verified,context,api(stale,staleJobs),fixture(),select);
+for(const change of [
+  entries=>entries.at(-1).steps.pop(),
+  entries=>entries.at(-1).steps[1].conclusion='skipped',
+  entries=>entries.at(-1).steps[2].conclusion='cancelled',
+  entries=>entries.at(-1).steps[3].conclusion='skipped',
+  entries=>entries.at(-1).steps.push({name:'cleanup',conclusion:'failure'}),
+  entries=>entries[2].conclusion='failure',
+  entries=>entries[1].conclusion='skipped',
+  entries=>entries[3].status='in_progress'
+]){
+  const altered=structuredClone(staleJobs);
+  change(altered);
+  assert(!attempt(api(stale,altered)).receipt);
+  assert.throws(()=>checkReuse(verified,context,api(stale,altered),fixture(),select));
+}
+
+const uiFile='apps/web/src/styles/horoscopes.css';
+const uiSelect=()=>({browserSpecs:[plan.browserSpecs[2]],reasons:['verified UI presentation: '+uiFile]});
+const incoming={incoming:[uiFile],oldBase};
+assert.deepEqual(unaffectedSpecs(plan,incoming,uiSelect),plan.browserSpecs.filter((_,i)=>i!==2));
+for(const patch of [{postgres:true},{variables:true},{weeklyPostgres:true},{reasons:[]},{browserSpecs:[]},
+  {reasons:['shared or unmapped UI: '+uiFile]}]){
+  assert.deepEqual(unaffectedSpecs(plan,incoming,()=>({...uiSelect(),...patch})),[]);
+}
+const mixed={...plan,files:['apps/web/src/styles/full-chart.css','tests/visual/full-chart-reports.spec.ts'],
+  browserCases:{[plan.browserSpecs[0]]:[2,5]},reasons:['shared or unmapped UI: apps/web/src/styles/full-chart.css']};
+const uiMarker=planBrowserEvidence({...mixed,head:before,base:oldBase},prior,matrices,null,null,fixture()).marker;
+assert(uiMarker && uiMarker!==marker);
+const uiJobs=structuredClone(staleJobs);
+uiJobs.at(-1).steps[0].name='Browser evidence '+uiMarker;
+const uiGet=api(stale,uiJobs);
+const uiReceipt=planBrowserEvidence(mixed,context,matrices,uiSelect,uiGet,fixture(uiFile)).receipt;
+assert.deepEqual(uiReceipt.specs,[plan.browserSpecs[1],plan.browserSpecs[3]]);
+const proven=validateTestPlan({...mixed,browserReuse:uiReceipt});
+checkReuse(proven,context,uiGet,fixture(uiFile),uiSelect);
+assert.deepEqual(freshBrowserSpecs(proven),[plan.browserSpecs[0],plan.browserSpecs[2]]);
+assert.throws(()=>validateTestPlan({...mixed,browserReuse:{...uiReceipt,specs:[plan.browserSpecs[0]]}}));
+assert(!planBrowserEvidence({...mixed,browserCases:{[plan.browserSpecs[0]]:[8]}},context,matrices,uiSelect,uiGet,fixture(uiFile)).receipt);
+assert(!planBrowserEvidence({...mixed,browserJobs:['unregistered']},prior,matrices,uiSelect,uiGet,fixture()).marker);
 console.log('PASS browser evidence, complete shards, disjoint merges, stale inputs and gate rejection');

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {releaseAdmissionCondition, releaseAdmitted, requireReleaseAdmission} from './ci-release-admission.mjs';
+import {evidenceJobs} from './ci-browser-reuse.mjs';
 
 const context = {eventName:'pull_request',ref:'refs/pull/42/merge',refType:'branch',prNumber:42};
 const cases = [
@@ -74,14 +75,47 @@ for(const [file,workflow] of Object.entries(workflows)) {
   assert.notEqual(groupFor(null,'a','push'),groupFor(null,'a','workflow_dispatch'));
 }
 const finalGate=workflows['.github/workflows/visual-smoke.yml'].jobs['browser-release-gate'];
-const handoff=finalGate.steps.at(-1);
+const handoff=finalGate.steps.at(-2);
+assert.equal(handoff.id,'handoff');
 assert.equal(handoff.run,'node scripts/ci-production-handoff.mjs');
 assert.equal(handoff.if,"github.event_name == 'pull_request' && github.base_ref == 'main'");
 assert.equal(handoff.env.EXPECTED_MAIN,'${{ github.event.pull_request.base.sha }}');
 assert.equal(handoff.env.GH_TOKEN,'${{ github.token }}');
 assert(!handoff['continue-on-error']);
 assert.deepEqual(finalGate.permissions,{contents:'read',actions:'read',deployments:'read'});
-assert.equal(finalGate.steps.at(-2).run,'node scripts/check-browser-release-gate.mjs');
+const aggregate=finalGate.steps.at(-3);
+assert.equal(aggregate.run,'node scripts/check-browser-release-gate.mjs');
+assert.equal(aggregate.name,'Require every applicable browser job to pass');
+assert(!aggregate.if && !aggregate['continue-on-error']);
+assert.equal(handoff.name,'Verify the production predecessor before merge');
+assert.equal(finalGate.steps.at(-1).if,"failure() && steps.handoff.outcome == 'failure' && steps.handoff.outputs.main_advanced == 'true'");
+assert.equal(finalGate.steps.at(-1).name,'Main advanced after browser verification');
+const queue=workflows['.github/workflows/release-queue.yml'];
+assert.deepEqual(Object.keys(queue.on??queue.true),['workflow_dispatch']);
+assert.deepEqual(queue.concurrency,{group:'production-release-main',queue:'max','cancel-in-progress':false});
+assert(Object.values(queue.permissions).every(value=>value==='read'));
+assert.deepEqual(Object.keys(queue.jobs),['release']);
+const release=queue.jobs.release;
+assert(!release.permissions);
+assert.equal(release.if,"github.ref == 'refs/heads/main' && github.ref_type == 'branch' && github.run_attempt == 1");
+assert.deepEqual(release.steps.slice(-2).map(step=>[step.name,step.run,!!step.if,!!step['continue-on-error']]),[
+  ['Verify release candidate','node scripts/ci-release-queue.mjs verify',false,false],
+  ['Await owner merge','node scripts/ci-release-queue.mjs observe',false,false]
+]);
+assert(release.steps[0].with['persist-credentials']===false && !release.steps[0].with.ref);
+for(const [name,job] of Object.entries(workflows['.github/workflows/visual-smoke.yml'].jobs)){
+  if(['scope','browser-release-gate','build-preflight'].includes(name))continue;
+  const matrix=job.strategy?.matrix;
+  const labels=evidenceJobs({browserJobs:[name]},{studio_admin_shards:'[1,2,3]',reader_surface_shards:'[1,2]'});
+  if(!matrix){assert.deepEqual(labels,[name]);continue;}
+  const keys=Object.keys(matrix).filter(k=>k!=='include');
+  assert.equal(keys.length,1);
+  const axis=matrix[keys[0]];
+  const expected=Array.isArray(axis)?axis.slice():name==='studio-admin-flows'?[1,2,3]:[1,2];
+  for(const item of matrix.include??[]) expected.push(Object.values(item).join(', '));
+  assert.deepEqual(labels,expected.map(v=>name+' ('+v+')'));
+}
+await import('./test-ci-release-queue.mjs');
 const archive=workflows['.github/workflows/personal-transit-writer-verify.yml'];
 assert(Object.hasOwn(archive.on ?? archive.true,'workflow_dispatch'),'Legacy source snapshots remain available on explicit dispatch');
 assert.equal(archive.jobs['source-snapshot'].if,"${{ github.ref_type == 'branch' && github.ref == 'refs/heads/feat/personal-transit-ai-writer-20260917' }}",'Manual archival must preserve its original branch scope');

@@ -34,7 +34,7 @@ export function validateTestPlan(plan, {head, commands} = {}) {
   if(plan.browserCases!==undefined) {
     assert(plan.browserCases&&typeof plan.browserCases==='object'&&!Array.isArray(plan.browserCases)&&
       Object.keys(plan.browserCases).length,'Empty browser case selection');
-    assert(!plan.browserReuse&&!plan.hourDetailOnly,'Whole-file evidence cannot cover a case selection');
+    assert(!plan.hourDetailOnly,'Hour detail checks require whole files');
     for(const [file,lines] of Object.entries(plan.browserCases)) {
       assert(plan.browserSpecs.includes(file),'Case selection outside the affected files');
       assert(Array.isArray(lines)&&lines.length&&lines.every((line,i)=>Number.isSafeInteger(line)&&
@@ -54,6 +54,7 @@ export function validateTestPlan(plan, {head, commands} = {}) {
     assert(Number.isSafeInteger(run) && run>0 && Array.isArray(jobs) && jobs.every(job=>typeof job==='string'));
     assert(Array.isArray(specs) && specs.length && new Set(specs).size===specs.length);
     assert(specs.every(spec=>plan.browserSpecs.includes(spec)),'Unselected browser evidence');
+    assert(specs.every(spec=>!plan.browserCases?.[spec]),'Whole-file evidence cannot cover a case selection');
   }
   return plan;
 }
