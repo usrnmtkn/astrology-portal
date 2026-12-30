@@ -125,6 +125,26 @@ function DailyOverview({ paragraphs, sun, moonKey, lunation, hasActions, childre
   );
 }
 
+export function CalendarEntryButton({ label, hint, compact = false, onClick }: {
+  label: string;
+  hint?: string;
+  compact?: boolean;
+  onClick: () => void;
+}) {
+  const hintId = useId();
+  return (
+    <button className={`calendar-checkin-card is-empty${compact ? " calendar-entry-button" : ""}`}
+      aria-label={label} aria-describedby={hint ? hintId : undefined} onClick={onClick} type="button">
+      <CalendarMoodStar className="calendar-checkin-card__star" filled={false} mood={2} />
+      <span className="calendar-checkin-card__copy">
+        <strong>{label}</strong>
+        {hint && <small id={hintId} className="calendar-checkin-card__hint">{hint}</small>}
+      </span>
+      <ChevronRight size={16} aria-hidden="true" />
+    </button>
+  );
+}
+
 function CheckInCard({
   entry,
   onCheckIn,
@@ -134,22 +154,18 @@ function CheckInCard({
   onCheckIn: () => void;
   compact?: boolean;
 }) {
-  const hintId = useId();
   const mood = calendarMoodOf(entry);
 
   // The main Calendar keeps saved notes and ratings inside the editor.
   if (!entry || compact) {
     const label = entry ? "Edit Daily Entry" : "Check in";
     return (
-      <button className={`calendar-checkin-card is-empty${compact ? " calendar-entry-button" : ""}`}
-        aria-label={label} aria-describedby={hintId} onClick={onCheckIn} type="button">
-        <CalendarMoodStar className="calendar-checkin-card__star" filled={false} mood={2} />
-        <span className="calendar-checkin-card__copy">
-          <strong>{label}</strong>
-          <small id={hintId} className="calendar-checkin-card__hint">Record your mood and sleep for this day</small>
-        </span>
-        <ChevronRight size={16} aria-hidden="true" />
-      </button>
+      <CalendarEntryButton
+        label={label}
+        hint="Record your mood and sleep for this day"
+        compact={compact}
+        onClick={onCheckIn}
+      />
     );
   }
 

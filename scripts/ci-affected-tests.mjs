@@ -195,7 +195,7 @@ export function configuredBrowserSpecs(source, specs) {
   });
 }
 
-export function browserJobCatalog(root, scripts, specs) {
+export function browserJobCatalog(root, scripts, specs, titleFilters) {
   const workflow = readFileSync(path.join(root,'.github/workflows/visual-smoke.yml'),'utf8');
   const source = workflow.slice(workflow.indexOf('jobs:\n')+6);
   const configs = readdirSync(root).filter(file => /^playwright\..*\.config\.ts$/u.test(file));
@@ -209,6 +209,12 @@ export function browserJobCatalog(root, scripts, specs) {
       for (const spec of configuredBrowserSpecs(readFileSync(path.join(root,config),'utf8'),specs)) selected.add(spec);
     }
     jobs[name] = [...selected].sort();
+    // A secondary profile can select a few named journeys in a shared
+    // spec. Only prune simple literal alternatives on a single command.
+    const commands=text.match(/node scripts\/run-affected-playwright\.mjs\b/gu);
+    const include=text.match(/-c playwright\.[\w-]+\.config\.ts\s+--grep '([\w :|-]+)'/u);
+    if(titleFilters&&commands?.length===1&&include&&name==='mobile-parity')
+      titleFilters.set(name,include[1].split('|'));
   }
   assert(Object.keys(jobs).length >= 10,'Browser workflow catalog is incomplete');
   return jobs;
@@ -436,7 +442,7 @@ export function commandSources(command,scripts,seen=new Set()) {
   return [...result];
 }
 
-export function createAffectedPlan({root=process.cwd(),files,head,base,previousPackage,nightly=false},readBase) {
+export function createAffectedPlan({root=process.cwd(),files,head,base,previousPackage,nightly=false},readBase,graphFor=createDependencyGraph) {
   assert(Array.isArray(files),'Changed files must be resolved before test selection');
   files=[...new Set(files)].sort();
   const pkg=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
@@ -445,9 +451,10 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
   const universe=[...new Set([...tracked,...files])];
   const specs=tracked.filter(file=>/^tests\/(?:visual|studio-auth)\/[^/]+\.spec\.ts$/u.test(file)&&existsSync(path.join(root,file)));
-  const jobs=browserJobCatalog(root,pkg.scripts,specs);
+  const titleFilters=new Map();
+  const jobs=browserJobCatalog(root,pkg.scripts,specs,titleFilters);
   const runnableSpecs=new Set(Object.values(jobs).flat());
-  const graph=createDependencyGraph(root,universe);
+  const graph=graphFor(root,universe);
   const cases=createCasePlanner(root,file=>(readBase??baseSource)(root,base,file));
   const selected=cases.whole,api=new Set(),reasons=[];
   assert.equal(typeof nightly,'boolean');
@@ -641,7 +648,14 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   const apiShards=shards.flatMap((commands,index)=>commands.length||index===0&&(postgres||weeklyPostgres||variables)?[index+1]:[]);
   const caseScope=cases.finish();
   const browserSpecs=[...selected].sort();
-  const browserJobs=hourDetailOnly?['build-preflight']:Object.entries(jobs).filter(([job,specs])=>job==='visual-smoke'&&build||specs.some(spec=>selected.has(spec))).map(([job])=>job);
+  const needed=(job,file)=>{
+    if(!selected.has(file))return false;
+    const filter=titleFilters.get(job),variants=caseScope.browserVariants?.[file];
+    if(!filter||!variants||!Object.keys(jobs).some(other=>!titleFilters.has(other)&&jobs[other].includes(file)))return true;
+    return caseScope.browserCases[file].some(line=>!variants[line]||
+      variants[line].some(title=>filter.some(part=>title.includes(part))));
+  };
+  const browserJobs=hourDetailOnly?['build-preflight']:Object.entries(jobs).filter(([job,specs])=>job==='visual-smoke'&&build||specs.some(spec=>needed(job,spec))).map(([job])=>job);
   const plan={schema:'affected-tests/v1',base,head,files,apiCommands,apiShards,postgres,weeklyPostgres,variables,browserSpecs,...caseScope,browserJobs,reasons,hourDetailOnly};
   return validateTestPlan(plan,{head,commands});
 }
@@ -687,7 +701,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
     const preview=createAffectedPlan(workingRange());
     console.log(JSON.stringify({mode:'local estimate only',base:preview.base,head:preview.head,files:preview.files,
       reasons:preview.reasons,apiCount:preview.apiCommands.length,browserCount:preview.browserSpecs.length,browserCases:preview.browserCases,
-      browserJobs:preview.browserJobs,postgres:preview.postgres,weeklyPostgres:preview.weeklyPostgres,variables:preview.variables},null,2));
+      browserVariants:preview.browserVariants,browserJobs:preview.browserJobs,postgres:preview.postgres,weeklyPostgres:preview.weeklyPostgres,variables:preview.variables},null,2));
     process.exit(0);
   }
   assert(process.argv.length===2||process.argv.length===3&&process.argv[2]==='--json'||process.argv.length===4&&process.argv[2]==='--preflight-report','Usage: node scripts/ci-affected-tests.mjs [--worktree | --json | --preflight-report receipts.json]');

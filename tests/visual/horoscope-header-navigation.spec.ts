@@ -70,17 +70,6 @@ for (const width of [390, 519, 800, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: `test-results/horoscope-header-${width}-${theme}.png` });
 
-      // Load the Guide stylesheet after Horoscopes, then return without a reload.
-      await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Guide', exact: true }).click();
-      await expect(page.locator('.articles-page')).toBeVisible();
-      await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Horoscopes', exact: true }).click();
-      const reader = page.locator('.horoscope-page');
-      await expect(reader.locator('.horoscope-edition-nav')).toBeVisible();
-      await expect(reader).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      await expect(reader).toHaveCSS('padding-top', '0px');
-
       failed = true;
       await page.reload();
       await expect(page.getByRole('alert')).toContainText('could not load');
@@ -102,4 +91,26 @@ for (const width of [390, 519, 800, 1440]) {
       await expect(page.getByRole('heading', { name: 'Horoscopes', exact: true })).toBeVisible();
     });
   }
+}
+
+for (const width of [390, 519, 800, 1440]) for (const theme of ['light', 'dark']) {
+  test(`Horoscope container after Guide ${width} ${theme}`, { tag: '@ui-focus' }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.addInitScript(theme => localStorage.setItem('tldrastro:theme', theme), theme);
+    await page.route('**/api/content-reader', route => route.fulfill({
+      json: { schema: READER_ROW_SCHEMA, rows: [], publications: [], nextCursor: null }
+    }));
+    await page.goto('/#horoscopes');
+    await page.locator('.horoscope-edition-nav').waitFor();
+    // Load the Guide stylesheet after Horoscopes, then return without a reload.
+    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Guide', exact: true }).click();
+    await expect(page.locator('.articles-page')).toBeVisible();
+    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Horoscopes', exact: true }).click();
+    const reader = page.locator('.horoscope-page');
+    await expect(reader.locator('.horoscope-edition-nav')).toBeVisible();
+    await expect(reader).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(reader).toHaveCSS('padding-top', '0px');
+  });
 }
