@@ -311,10 +311,10 @@ export function CalendarDayPanel({
         </>}
         {phase && <>
           <button className="calendar-phase-open" type="button" aria-label={"Read " + title} aria-haspopup="dialog"
-            aria-describedby={phaseId} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
+            aria-describedby={phasePreview ? phaseId : undefined} onClick={phase.onOpen ?? (() => setOpenPhaseDate(dateKey))}>
             <ChevronRight size={16} aria-hidden="true" />
           </button>
-          <p id={phaseId} className="calendar-phase-preview">{phasePreview}</p>
+          {phasePreview && <p id={phaseId} className="calendar-phase-preview">{phasePreview}</p>}
         </>}
       </div>
       {sign && <div className="calendar-moon-section calendar-moon-sign">
