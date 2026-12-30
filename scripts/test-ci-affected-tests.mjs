@@ -9,12 +9,19 @@ import {classifyUiPresentation} from './ci-ui-presentation.mjs';
 import {createCasePlanner} from './ci-browser-cases.mjs';
 import {planBrowserEvidence} from './ci-browser-reuse.mjs';
 import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
-import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
+import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan as planCheckout,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory,affectedBrowserIdentities} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
 
 const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+// All scenarios below read the same frozen checkout. Parse its dependencies
+// once, while keeping synthetic file universes and all plan state separate.
+const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
+const checkoutGraph=createDependencyGraph(process.cwd(),tracked);
+const createAffectedPlan=(options,readBase)=>planCheckout(options,readBase,(root,files)=>
+  root===process.cwd()&&files.length===tracked.length&&files.every((f,i)=>f===tracked[i])
+    ?checkoutGraph:createDependencyGraph(root,files));
 const pkg=JSON.parse(readFileSync('package.json','utf8'));
 const planFor=files=>createAffectedPlan({files,head,base:head,previousPackage:JSON.parse(execFileSync('git',['show','HEAD:package.json'],{encoding:'utf8'}))});
 const authSources=['tests/studio-auth/studio-owner-login.spec.ts','tests/studio-auth/unsaved-ingress-preview.spec.ts'];
@@ -332,8 +339,7 @@ assert.notEqual(oldReader,readerSource);assert.notEqual(oldPlanet,planetSource);
 const uiBase=new Map([[readerFile,oldReader],[planetFile,oldPlanet],[horoscopeCss,oldCss]]);
 const navigationSpecs=['horoscope-header-navigation','planetary-horoscope-navigation','dated-planetary-horoscopes']
   .map(name=>'tests/visual/'+name+'.spec.ts');
-const wrapperSpecs=[navigationSpecs[0],'tests/visual/design-handoff-pages.spec.ts'];
-const planetSpecs=navigationSpecs.slice(1);
+const wrapperSpecs=[navigationSpecs[0]],planetSpecs=[navigationSpecs[1]];
 function assertDirectUi(plan,specs) {
   assert.deepEqual(plan.apiCommands,[]);
   assert.deepEqual(plan.apiShards,[]);
@@ -341,34 +347,49 @@ function assertDirectUi(plan,specs) {
   assert(!plan.postgres&&!plan.weeklyPostgres&&!plan.variables);
 }
 const previousUi=new Map(uiBase);
-for(const file of navigationSpecs)previousUi.set(file,readFileSync(file,'utf8')
-  .replaceAll("name:'Back',exact:true","name:'Back',exact:false").replace("'.horoscope-page'","'.learn-page'"));
+for(const file of navigationSpecs) {
+  const current=readFileSync(file,'utf8');
+  const prefix=current.includes("tag: '@ui-focus'")?current.slice(0,current.lastIndexOf('\nfor (const width')):current;
+  previousUi.set(file,prefix.replaceAll("name:'Back',exact:true","name:'All planets',exact:true"));
+}
 const readerLayout=presentationPlan([...previousUi.keys()],previousUi);
 assertDirectUi(readerLayout,[...wrapperSpecs,...planetSpecs]);
 const declarationLines=(file,pattern)=>readFileSync(file,'utf8').split('\n').flatMap((line,i)=>pattern.test(line)?[i+1]:[]);
-const handoffLines=declarationLines(wrapperSpecs[1],/test\(.+(?:Shared navigation clearance|horoscope handoff fidelity)/u);
-const planetLines=declarationLines(planetSpecs[0],/test\(.+(?:loads the exact publication|returns to planets|share remaining countdowns)/u);
-assert.equal(handoffLines.length,2);assert.equal(planetLines.length,3);
-assert.deepEqual(readerLayout.browserCases,{[wrapperSpecs[1]]:handoffLines,[planetSpecs[0]]:planetLines});
+const wrapperLines=declarationLines(wrapperSpecs[0],/tag: '@ui-focus'/u);
+const planetLines=declarationLines(planetSpecs[0],/tag: '@ui-focus'/u);
+assert.equal(wrapperLines.length,1);assert.equal(planetLines.length,1);
+assert.deepEqual(readerLayout.browserCases,{[wrapperSpecs[0]]:wrapperLines,[planetSpecs[0]]:planetLines});
+assert.deepEqual(readerLayout.browserJobs,['horoscope-reader','design-handoff']);
+const wrapperPair=['Horoscope container after Guide 390 light','Horoscope container after Guide 1440 dark'];
+const backPair=['Planet detail Back button 390 dark','Planet detail Back button 1440 light'];
+assert.deepEqual(readerLayout.browserVariants,{
+  [wrapperSpecs[0]]:{[wrapperLines[0]]:wrapperPair},[planetSpecs[0]]:{[planetLines[0]]:backPair}
+});
+assert.throws(()=>validateTestPlan({...readerLayout,browserVariants:{[planetSpecs[0]]:{0:backPair}}}),/Invalid affected variants/);
+assert.throws(()=>validateTestPlan({...readerLayout,browserVariants:{[planetSpecs[0]]:{[planetLines[0]]:['A','A']}}}),/Invalid affected variants/);
 assert.deepEqual(planBrowserEvidence(readerLayout,{},{}),{});
-const caseReceipt={...baselineReceipt,name:wrapperSpecs[1],caseLines:handoffLines};
+const caseReceipt={...baselineReceipt,name:wrapperSpecs[0],caseLines:wrapperLines,variants:readerLayout.browserVariants[wrapperSpecs[0]]};
 assert.equal(preflightInventory(readerLayout,[caseReceipt]).counts.PASS,1);
 assert.throws(()=>preflightInventory(readerLayout,[{...caseReceipt,caseLines:undefined}]),/selected cases/u);
-assert.throws(()=>preflightInventory({...readerLayout,browserCases:undefined},[caseReceipt]),/selected cases/u);
+assert.throws(()=>preflightInventory(readerLayout,[{...caseReceipt,variants:undefined}]),/selected variations/u);
+assert.throws(()=>preflightInventory({...readerLayout,browserCases:undefined,browserVariants:undefined},[caseReceipt]),/selected cases/u);
 assert.throws(()=>preflightInventory(readerLayout,[{...caseReceipt,revision:oldLocal.revision,relevantInputsUnchanged:true}]),/tested revision/u);
 assert.equal(readerLayout.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,3);
 assert(!readerLayout.browserJobs.some(job=>job.includes('studio')));
 // Neither edit needs a changed spec to find its own coverage.
 const wrapperOnly=presentationPlan([readerFile],uiBase);
 assertDirectUi(wrapperOnly,wrapperSpecs);
-assert.deepEqual(wrapperOnly.browserCases,{[wrapperSpecs[1]]:handoffLines});
+assert.deepEqual(wrapperOnly.browserCases,{[wrapperSpecs[0]]:wrapperLines});
+assert.deepEqual(wrapperOnly.browserVariants[wrapperSpecs[0]][wrapperLines[0]],wrapperPair);
 for(const file of [planetFile,horoscopeCss]) {
   const backOnly=presentationPlan([file],uiBase);
   assertDirectUi(backOnly,planetSpecs);
   assert.deepEqual(backOnly.browserCases,{[planetSpecs[0]]:planetLines});
+  assert.deepEqual(backOnly.browserVariants[planetSpecs[0]][planetLines[0]],backPair);
 }
 const stylePlan=(file,pattern)=>presentationPlan([file],new Map([[file,previousStyle(file,pattern)]]));
-assertDirectUi(stylePlan(horoscopeCss,/(\.horoscope-page\s*\{[^}]*?gap:\s*)([^;}]+)/u),wrapperSpecs);
+assertDirectUi(stylePlan(horoscopeCss,/(\.horoscope-page\s*\{[^}]*?gap:\s*)([^;}]+)/u),
+  [...wrapperSpecs,'tests/visual/design-handoff-pages.spec.ts']);
 // The mobile harness uses the sign grid from the same stylesheet.
 const signStyles=stylePlan(horoscopeCss,/(\.horoscope-signs\s*\{[^}]*?gap:\s*)([^;}]+)/u);
 assert(signStyles.browserSpecs.includes('tests/visual/mobile-parity.spec.ts'));
@@ -773,7 +794,7 @@ try {
   assert.deepEqual(affectedBrowserIdentities(names.slice(1),selected,locations,{filtered:true}),[]);
   for(const browserCases of [{},{[aFile]:[]},{[aFile]:[0]},{[aFile]:[1,1]},{[aFile]:[2,1]},{[collision[1]]:[1]}])
     assert.throws(()=>validateTestPlan({...selected,browserCases}));
-  const fixture='fixtures/control.spec.ts';
+  const fixture='tests/studio-auth/control.spec.ts';
   const controls=[
     "const find = p => p.locator('.admin-filter-disclosure');",
     "test('A', async ({page})=>find(page));",
@@ -805,6 +826,35 @@ try {
   const hooks=createCasePlanner(directory,()=>null);
   hooks.ui(fixture,control);
   assert.deepEqual(hooks.finish(),{browserCases:{[fixture]:[3]}});
+  const studioMatrix=[
+    "const target = p => p.locator('.admin-filter-disclosure');",
+    "test('A', async ({page})=>{ await target(page).click(); await expect(page.locator('.admin-access-gate')).toBeVisible(); });",
+    "for (const width of [375, 768, 1280]) for (const theme of ['light','dark']) {",
+    "test("+'`B ${width} ${theme}`'+", async ({page})=>{ const view=target(page); await expect(view).toHaveCSS('position','fixed'); });",
+    "}",
+    "test('C', async ({page})=>{ await page.getByRole('button',{name:'A'}).click(); });"
+  ].join('\n');
+  write(fixture,studioMatrix);
+  const studioPlan=(layout,prior)=>{
+    const planner=createCasePlanner(directory,()=>prior);
+    planner.ui(fixture,layout);
+    if(prior)planner.edited(fixture);
+    return planner.finish();
+  };
+  const scoped=studioPlan(control);
+  assert.deepEqual(scoped,{browserCases:{[fixture]:[4]},browserVariants:{[fixture]:{4:['B 375 light','B 1280 dark']}}});
+  assert.deepEqual(studioPlan({...control,keepMatrix:true}),{browserCases:{[fixture]:[4]}});
+  assert.deepEqual(studioPlan(control,studioMatrix.replace("'C'","'C1'")).browserCases[fixture],[4,6]);
+  const variantPlan={...selected,browserSpecs:[fixture],...scoped};
+  validateTestPlan(variantPlan);
+  const rows=[375,768,1280].flatMap(w=>['light','dark'].map(t=>fixture+' › B '+w+' '+t));
+  const rowLines=new Map(rows.map(name=>[name,4]));
+  assert.deepEqual(affectedBrowserIdentities(rows,variantPlan,rowLines),[rows[0],rows[5]]);
+  assert.throws(()=>affectedBrowserIdentities(rows.slice(1),variantPlan,rowLines),/Missing affected browser variation/);
+  rmSync(path.join(directory,fixture));
+  const mixed=structuredClone(previousUi);
+  mixed.set(navigationSpecs[2],mixed.get(navigationSpecs[2]).replace('exact:true','exact:false'));
+  assert(presentationPlan([...mixed.keys()],mixed).browserSpecs.includes(navigationSpecs[2]),'Retain independent locator option edits');
   for(const shard of ['1/2','2/2'])assert.equal(runAffectedPlaywright(['-c',path.join(directory,'playwright.config.ts'),`--shard=${shard}`],{plan:selected}),0);
   assert.equal(readFileSync(log,'utf8'),'A','Actual CLI shards run A once and omit both A2 in the same file and B');
   write('playwright.studio-admin-flows.config.ts',readFileSync(path.join(directory,'playwright.config.ts'),'utf8'));
