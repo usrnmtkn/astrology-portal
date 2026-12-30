@@ -109,6 +109,28 @@ for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
   });
 }
 
+test("Calendar day slide-out opens the selected date's planetary hours and planning", async ({ page }, info) => {
+  await page.clock.setFixedTime(new Date("2026-12-29T22:04:00Z"));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("tldrastro:theme", "light"));
+  await page.goto("/?date=2027-01-08#calendar?view=month&date=2027-01-08");
+  await page.locator('.lunar-calendar-day[data-calendar-date="2027-01-07"]').click();
+  const day = page.getByRole("dialog", { name: "Day slideout", exact: true });
+  const planning = day.getByRole("region", { name: "Daily planning", exact: true });
+  const opener = planning.getByRole("button", { name: /Planetary Hours$/ });
+  await expect(opener).toBeVisible();
+  await expect(day.getByRole("button", { name: / journal$/ })).toHaveText(["New Moon in Capricorn journal"]);
+  await opener.evaluate(node => node.scrollIntoView({ block: "center" }));
+  await day.screenshot({ path: info.outputPath("capricorn-slideout.png") });
+  await opener.click();
+  const hours = page.getByRole("dialog", { name: "Planetary Hours", exact: true });
+  await expect(hours.locator(".planetary-row")).toHaveCount(24);
+  await hours.getByRole("button", { name: "Daily planning", exact: true }).click();
+  await expect(hours.locator(".lunar-month-overview h3")).toHaveText("Daily planning · Jan 7");
+  await expect(hours.locator(".lunar-month-overview")).toContainText("Courtship · Venus hours");
+  await hours.screenshot({ path: info.outputPath("capricorn-planning.png") });
+});
+
 test("daily planning retries a temporary outage and handles an unavailable day", async ({ page }) => {
   const daily = "**Love**\n\nCourtship · Venus hours";
   let status = 503;

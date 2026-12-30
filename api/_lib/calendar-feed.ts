@@ -10,6 +10,7 @@ import { zonedDateTimeToUtc } from "../../apps/web/src/services/timezones.js";
 import type { CalendarFeedCategory, CalendarFeedEvent, CalendarFeedEventRecord, CalendarSubscriptionOptions } from "../../apps/web/src/features/calendar/calendarSubscription.js";
 import { calendarFeedCopyReader, calendarWeekCopyKeys } from "./calendar-feed-copy.js";
 import { calendarFeedDescription, calendarReadingUrl } from "../../apps/web/src/features/calendar/calendarFeedPreview.js";
+import { AdminHttpError } from "./admin-http.js";
 import { allCalendarRows } from "./calendar-subscriptions.js";
 import { isGovernedReaderEligible } from "../../apps/web/src/content/fallbackArchitectureV3/resolver/readerEligibility.browser.js";
 import { calendarActivityGuidance, calendarActivityBody } from "../../src/shared/features/calendar/calendarActivityGuidance.js";
@@ -152,8 +153,14 @@ export async function buildCalendarFeedEntries(options: CalendarSubscriptionOpti
     ? allFacts.filter(event => event.dateKey === dailyDate ||
       (event.type === "aspect" && (event.dateKey === previous || event.dateKey === following)))
     : allFacts.filter(event => event.dateKey >= firstDate && event.dateKey < untilDate);
+  const readPublished = () => publishedCopy(planningLocation ? planningFacts : facts);
   const [copy, custom] = await Promise.all([
-    publishedCopy(planningLocation ? planningFacts : facts),
+    readPublished().catch(async error => {
+      // Restart the entire read once so a failed page cannot leave a mixed ledger.
+      if (!dailyDate || !(error instanceof AdminHttpError) || ![502, 503, 504].includes(error.statusCode)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 250));
+      return readPublished();
+    }),
     dailyDate ? [] : allCalendarRows<CalendarFeedEventRecord>("calendar_feed_events", { select: "id,published,cancelled,revision,published_at", published: "not.is.null", order: "id.asc" })
   ]);
   const reader = calendarFeedCopyReader(copy.publications, copy.rows);

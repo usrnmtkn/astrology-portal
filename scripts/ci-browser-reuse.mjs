@@ -23,7 +23,7 @@ export function browserContext(env=process.env) {
 // Bind the full selection and matrix, including the jobs that own each file.
 function evidence(plan,number,base,head,jobs) {
   const key=createHash('sha256').update(JSON.stringify([plan.files,plan.browserSpecs,plan.browserJobs,
-    plan.browserCases,plan.hourDetailOnly,jobs])).digest('hex');
+    plan.browserCases,plan.browserVariants,plan.hourDetailOnly,jobs])).digest('hex');
   return ['v2',number,base,head,key].join(' ');
 }
 

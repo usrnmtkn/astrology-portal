@@ -9,7 +9,7 @@ import {baseSource} from './ci-calendar-presentation.mjs';
 // Selector and renderer evidence is added separately for changed classes.
 const contracts = {
   horoscopes: [
-    [/^horoscope-page$/u, ['horoscope-header-navigation','design-handoff-pages'],
+    [/^horoscope-page$/u, ['horoscope-header-navigation','design-handoff-pages'], undefined,
       ({selectors,methods})=>selectors.has('horoscope-edition-arrow')||
         selectors.has('horoscope-periods')&&methods.has('boundingBox')],
     [/^horoscope-all-planets$/u, ['planetary-horoscope-navigation','dated-planetary-horoscopes'],
@@ -69,12 +69,14 @@ function cssChanges(before,after) {
   let start=0;
   while(start<a.length&&start<b.length&&a[start].text===b[start].text)start++;
   while(a.length>start&&b.length>start&&a.at(-1).text===b.at(-1).text){a.pop();b.pop();}
-  const groups=new Set();
+  const groups=new Set(),properties=new Map(),specific=new Set();
   // Disjoint declaration edits can surround unchanged shared rules. Compare
   // by position when aligned, and keep both sides of insertions/removals.
-  const changed=(entries,other)=>entries.slice(start).filter((entry,i)=>
-    entries.length!==other.length||entry.text!==other[start+i].text);
-  for(const {node} of [...changed(a,b),...changed(b,a)]) {
+  const changed=(entries,other)=>entries.slice(start).flatMap((entry,i)=>{
+    const opposite=entries.length===other.length?other[start+i]:undefined;
+    return entry.text===opposite?.text?[]:[{node:entry.node,other:opposite?.node}];
+  });
+  for(const {node,other} of [...changed(a,b),...changed(b,a)]) {
     if(node?.type!=='rule'||node.nodes.some(n=>n.type!=='decl'||n.prop.startsWith('--')||/url\(/iu.test(n.value)))return;
     for(const selector of node.selectors) {
       // Descendants stay inside the owned element. Siblings, nesting,
@@ -82,9 +84,15 @@ function cssChanges(before,after) {
       const match=/^\.([\w-]+)[ .>:#\w-]*$/u.exec(selector);
       if(!match)return;
       groups.add(match[1]);
+      if(node.parent.type==='atrule'||selector.includes(':'))specific.add(match[1]);
+      if(!properties.has(match[1]))properties.set(match[1],new Set());
+      for(const [i,decl] of node.nodes.entries()) {
+        if(other?.selector===node.selector&&other.nodes?.[i]?.toString()===decl.toString())continue;
+        properties.get(match[1]).add(decl.prop);
+      }
     }
   }
-  return {groups:[...groups].map(name=>[name])};
+  return {groups:[...groups].map(name=>[name]),properties,specific};
 }
 
 const literal=attr=>ts.isJsxAttribute(attr)&&attr.initializer&&ts.isStringLiteral(attr.initializer);
@@ -174,11 +182,17 @@ export function classifyUiPresentation(surface,file,before,after) {
   if(!changes?.groups.length)return;
   const classes=new Set(),changedClasses=new Set(),specs=new Set(),controls=[];
   for(const group of changes.groups) {
-    const control={classes:new Set(),changedClasses:new Set(),specs:new Set(),indirect:[]};
+    const control={classes:new Set(),changedClasses:new Set(),specs:new Set(),indirect:[],related:[]};
     const labels=changes.buttonNames?.get(group);
-    if(labels?.length)control.indirect.push(({buttons})=>labels.some(label=>buttons.has(label)));
-    for(const value of group)for(const [pattern,names,matchCase] of contracts[surface])if(pattern.test(value)) {
+    if(labels?.length) {
+      control.labels=labels;
+      control.indirect.push(({buttons})=>labels.some(label=>buttons.has(label)));
+    }
+    for(const value of group)for(const [pattern,names,matchCase,related] of contracts[surface])if(pattern.test(value)) {
       if(matchCase)control.indirect.push(matchCase);
+      if(related)control.related.push(related);
+      if(changes.specific?.has(value))control.keepMatrix=true;
+      if(changes.properties&&!matchCase)control.properties=changes.properties.get(value);
       control.classes.add(value);
       classes.add(value);
       if(changes.changedClasses?.has(value)){control.changedClasses.add(value);changedClasses.add(value);}

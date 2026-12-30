@@ -41,6 +41,19 @@ export function validateTestPlan(plan, {head, commands} = {}) {
         line>0&&(!i||line>lines[i-1])),'Invalid browser case locations');
     }
   }
+  if(plan.browserVariants!==undefined) {
+    const variants=plan.browserVariants;
+    assert(variants&&typeof variants==='object'&&!Array.isArray(variants)&&Object.keys(variants).length,'Empty variant selection');
+    for(const [file,entries] of Object.entries(variants)) {
+      assert(plan.browserCases?.[file]&&entries&&typeof entries==='object'&&!Array.isArray(entries)&&Object.keys(entries).length,
+        'Variant selection outside affected cases');
+      for(const [line,titles] of Object.entries(entries)) {
+        assert(plan.browserCases[file].some(n=>String(n)===line)&&Array.isArray(titles)&&titles.length===2&&
+          titles.every(title=>typeof title==='string'&&title.length&&!/[\r\n›]/u.test(title))&&new Set(titles).size===2,
+          'Invalid affected variants');
+      }
+    }
+  }
   if (plan.hourDetailOnly !== undefined) assert.equal(typeof plan.hourDetailOnly,'boolean');
   if (plan.hourDetailOnly) {
     assert.deepEqual(plan.files,['api/_lib/calendar-planetary-hour-readings.ts',...(plan.files.length===2?[hourEditionFile]:[])]);
@@ -81,7 +94,7 @@ export function freshBrowserSpecs(plan) {
 export function affectedBrowserIdentities(identities, plan, locations, {filtered=false}={}) {
   if (!plan) return identities;
   const selected = new Set(freshBrowserSpecs(plan));
-  const discovered=new Map();
+  const discovered=new Map(),resolved=new Map();
   const result=identities.filter(identity=>{
     const file=identity.match(/tests\/(?:visual|studio-auth)\/[^›]+\.spec\.ts/u)?.[0];
     if(!selected.has(file))return false;
@@ -91,11 +104,21 @@ export function affectedBrowserIdentities(identities, plan, locations, {filtered
     assert(Number.isSafeInteger(line)&&line>0,'Missing Playwright case location: '+identity);
     if(!discovered.has(file))discovered.set(file,new Set());
     discovered.get(file).add(line);
-    return lines.includes(line);
+    if(!lines.includes(line))return false;
+    const variants=plan.browserVariants?.[file]?.[line];
+    if(!variants)return true;
+    const title=identity.split(' › ').at(-1);
+    if(!resolved.has(variants))resolved.set(variants,new Set());
+    if(!variants.includes(title))return false;
+    resolved.get(variants).add(title);
+    return true;
   });
   // Configured grep commands can intentionally cover only part of a file.
   if(!filtered)for(const [file,lines] of discovered) {
     assert(plan.browserCases[file].every(line=>lines.has(line)),'Missing affected test declaration in '+file);
+  }
+  if(!filtered)for(const [variants,seen] of resolved) {
+    assert(variants.every(title=>seen.has(title)),'Missing affected browser variation');
   }
   return result;
 }
@@ -104,7 +127,8 @@ export function affectedBrowserIdentities(identities, plan, locations, {filtered
 export function preflightInventory(plan, receipts = []) {
   validateTestPlan(plan);
   const selected=[...plan.apiCommands.map(name=>({kind:'api',name})),...plan.browserSpecs.map(name=>
-    ({kind:'browser',name,...(plan.browserCases?.[name]?{caseLines:plan.browserCases[name]}:{})}))];
+    ({kind:'browser',name,...(plan.browserCases?.[name]?{caseLines:plan.browserCases[name]}:{}),
+      ...(plan.browserVariants?.[name]?{variants:plan.browserVariants[name]}:{})}))];
   const keys=new Set(selected.map(item=>`${item.kind}:${item.name}`)),evidence=new Map();
   for(const receipt of receipts) {
     const key=`${receipt.kind}:${receipt.name}`;
@@ -115,6 +139,8 @@ export function preflightInventory(plan, receipts = []) {
       assert(receipt.complete===true,'A partial spec or command cannot be counted as PASS');
       if(receipt.kind==='browser')assert.deepEqual(receipt.caseLines,plan.browserCases?.[receipt.name],
         'Browser receipt must cover exactly the selected cases and profiles');
+      if(receipt.kind==='browser')assert.deepEqual(receipt.variants,plan.browserVariants?.[receipt.name],
+        'Browser receipt must cover exactly the selected variations');
       if(receipt.caseLines)assert.equal(receipt.revision,plan.head,'Case locations belong to the tested revision');
       assert(['local','sanctioned-private','hosted-unchanged'].includes(receipt.origin)&&receipt.source,'PASS needs actual evidence provenance');
       assert(/^[a-f0-9]{40}$/u.test(receipt.revision),'PASS needs its tested revision');
