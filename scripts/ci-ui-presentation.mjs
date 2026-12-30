@@ -9,8 +9,12 @@ import {baseSource} from './ci-calendar-presentation.mjs';
 // Selector and renderer evidence is added separately for changed classes.
 const contracts = {
   horoscopes: [
-    [/^horoscope-page$/u, ['horoscope-header-navigation','design-handoff-pages']],
-    [/^horoscope-(?:all-planets$|planet-)/u, ['planetary-horoscope-navigation','dated-planetary-horoscopes']],
+    [/^horoscope-page$/u, ['horoscope-header-navigation','design-handoff-pages'],
+      ({selectors,methods})=>selectors.has('horoscope-edition-arrow')||
+        selectors.has('horoscope-periods')&&methods.has('boundingBox')],
+    [/^horoscope-all-planets$/u, ['planetary-horoscope-navigation','dated-planetary-horoscopes'],
+      ({buttons})=>buttons.has('Back')||buttons.has('All planets')],
+    [/^horoscope-planet-/u, ['planetary-horoscope-navigation','dated-planetary-horoscopes']],
     [/^horoscope-periods$/u, ['horoscope-header-navigation','horoscope-reader','design-handoff-pages']],
     [/^horoscope-edition-/u, ['horoscope-header-navigation','horoscope-reader','planetary-horoscope-navigation']],
     [/^horoscope-context\b/u, ['design-handoff-pages']],
@@ -65,7 +69,7 @@ function cssChanges(before,after) {
   let start=0;
   while(start<a.length&&start<b.length&&a[start].text===b[start].text)start++;
   while(a.length>start&&b.length>start&&a.at(-1).text===b.at(-1).text){a.pop();b.pop();}
-  const groups=[];
+  const groups=new Set();
   // Disjoint declaration edits can surround unchanged shared rules. Compare
   // by position when aligned, and keep both sides of insertions/removals.
   const changed=(entries,other)=>entries.slice(start).filter((entry,i)=>
@@ -77,10 +81,10 @@ function cssChanges(before,after) {
       // functional selectors and unscoped branches require normal selection.
       const match=/^\.([\w-]+)[ .>:#\w-]*$/u.exec(selector);
       if(!match)return;
-      groups.push([match[1]]);
+      groups.add(match[1]);
     }
   }
-  return {groups};
+  return {groups:[...groups].map(name=>[name])};
 }
 
 const literal=attr=>ts.isJsxAttribute(attr)&&attr.initializer&&ts.isStringLiteral(attr.initializer);
@@ -109,7 +113,10 @@ function buttonSlot(node,icons) {
           a.initializer.expression&&ts.isNumericLiteral(a.initializer.expression))).map(a=>a.getText()));
     } else return;
   }
-  return fixed;
+  const label=attrs.find(a=>name(a)==='aria-label'&&literal(a))?.initializer.text;
+  const caption=node.children.map(child=>ts.isJsxText(child)?child.text:
+    ts.isJsxElement(child)?child.children.map(part=>part.text).join(''):'').join('');
+  return {fixed,label:(label??caption).trim().replace(/\s+/gu,' ')};
 }
 
 function jsxShape(file,source) {
@@ -118,8 +125,8 @@ function jsxShape(file,source) {
   const icons=new Set(),parts=[],slots=[];
   let cursor=0;
   function record(slot,attr,button) {
-    parts.push(source.slice(cursor,slot.getStart()),button??null);
-    slots.push({classes:attr.initializer.text.split(/\s+/u),text:slot.getText()});
+    parts.push(source.slice(cursor,slot.getStart()),button?.fixed??null);
+    slots.push({classes:attr.initializer.text.split(/\s+/u),text:slot.getText(),label:button?.label});
     cursor=slot.end;
   }
   function visit(node) {
@@ -144,7 +151,7 @@ function jsxShape(file,source) {
 function jsxChanges(file,before,after) {
   const a=jsxShape(file,before),b=jsxShape(file,after);
   if(!a||!b||a.code!==b.code)return;
-  const groups=[],changedClasses=new Set();
+  const groups=[],changedClasses=new Set(),buttonNames=new Map();
   for(const [i,slot] of a.slots.entries()) {
     const next=b.slots[i];
     if(slot.text===next.text)continue;
@@ -152,9 +159,10 @@ function jsxChanges(file,before,after) {
     // as an ancestor still work. Only added/removed tokens change membership.
     const group=new Set([...slot.classes,...next.classes]);
     groups.push(group);
+    buttonNames.set(group,[slot.label,next.label].filter(Boolean));
     for(const value of group)if(slot.classes.includes(value)!==next.classes.includes(value))changedClasses.add(value);
   }
-  return {groups,changedClasses};
+  return {groups,changedClasses,buttonNames};
 }
 
 export function classifyUiPresentation(surface,file,before,after) {
@@ -164,18 +172,23 @@ export function classifyUiPresentation(surface,file,before,after) {
     changes=file.endsWith('.css')?cssChanges(before,after):jsxChanges(file,before,after);
   } catch {return;}
   if(!changes?.groups.length)return;
-  const classes=new Set(),changedClasses=new Set(),specs=new Set();
+  const classes=new Set(),changedClasses=new Set(),specs=new Set(),controls=[];
   for(const group of changes.groups) {
-    let matched=false;
-    for(const value of group)for(const [pattern,names] of contracts[surface])if(pattern.test(value)) {
-      matched=true;
+    const control={classes:new Set(),changedClasses:new Set(),specs:new Set(),indirect:[]};
+    const labels=changes.buttonNames?.get(group);
+    if(labels?.length)control.indirect.push(({buttons})=>labels.some(label=>buttons.has(label)));
+    for(const value of group)for(const [pattern,names,matchCase] of contracts[surface])if(pattern.test(value)) {
+      if(matchCase)control.indirect.push(matchCase);
+      control.classes.add(value);
       classes.add(value);
-      if(changes.changedClasses?.has(value))changedClasses.add(value);
-      for(const name of names)specs.add('tests/visual/'+name+'.spec.ts');
+      if(changes.changedClasses?.has(value)){control.changedClasses.add(value);changedClasses.add(value);}
+      for(const name of names)control.specs.add('tests/visual/'+name+'.spec.ts');
     }
-    if(!matched)return;
+    if(!control.classes.size)return;
+    for(const file of control.specs)specs.add(file);
+    controls.push(control);
   }
-  return {classes,changedClasses,specs:[...specs]};
+  return {classes,changedClasses,specs:[...specs],controls};
 }
 
 export function uiPresentation(root,base,file,surface,readBase=baseSource) {

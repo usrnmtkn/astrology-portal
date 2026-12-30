@@ -7,6 +7,7 @@ import ts from 'typescript';
 import {browserContext,planBrowserEvidence} from './ci-browser-reuse.mjs';
 import {presentationJourneys,presentationOnly} from './ci-presentation-text.mjs';
 import {uiPresentation} from './ci-ui-presentation.mjs';
+import {createCasePlanner} from './ci-browser-cases.mjs';
 import {calendarPresentation,phaseSource,hourSource,baseSource,hourEditionOnly,unchangedOutsideHourDetail} from './ci-calendar-presentation.mjs';
 import {apiCommandShards} from './run-content-studio-api-shard.mjs';
 import {expandMatrixValues, expandNpmScripts, specsSelectedByConfig} from './test-browser-suite-coverage.mjs';
@@ -447,7 +448,8 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   const jobs=browserJobCatalog(root,pkg.scripts,specs);
   const runnableSpecs=new Set(Object.values(jobs).flat());
   const graph=createDependencyGraph(root,universe);
-  const selected=new Set(),api=new Set(),reasons=[];
+  const cases=createCasePlanner(root,file=>(readBase??baseSource)(root,base,file));
+  const selected=cases.whole,api=new Set(),reasons=[];
   assert.equal(typeof nightly,'boolean');
   let all=nightly,build=nightly,sharedCalendar=false,hourDetailOnly=false;
   if(nightly)reasons.push('scheduled full regression on main');
@@ -473,7 +475,8 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
     }
     if(/^tests\/(?:visual|studio-auth)\//u.test(file)) {
       const snapshot=file.match(/^(tests\/(?:visual|studio-auth)\/[\w.-]+\.spec\.ts)-snapshots\//u)?.[1];
-      if(runnableSpecs.has(snapshot??file))selected.add(snapshot??file);
+      if(snapshot&&runnableSpecs.has(snapshot))selected.add(snapshot);
+      else if(runnableSpecs.has(file))cases.edited(file);
       continue;
     }
     if(file==='package.json') {
@@ -502,8 +505,11 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
         all=true;reasons.push('missing UI presentation contract: '+file);continue;
       }
       if(!styling)for(const command of commands)if(graph.reachesCard(commandSources(command,pkg.scripts),changed))api.add(command);
-      for(const spec of layout.specs)selected.add(spec);
-      for(const spec of runnableSpecs)if(graph.reachesStyle([spec],changed,layout))selected.add(spec);
+      // Resolve each control independently. An unmatched control must not
+      // disappear just because another edit matched a case in the same file.
+      for(const control of layout.controls)for(const spec of runnableSpecs) {
+        if(control.specs.has(spec)||graph.reachesStyle([spec],changed,control))cases.ui(spec,control);
+      }
       reasons.push('verified UI presentation: '+file);
       continue;
     }
@@ -633,9 +639,10 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
   const variables=all||sharedCalendar||files.some(file=>/studio[-/]variable|studioVariable/u.test(file));
   const shards=apiCommands.length?apiCommandShards(apiCommands.join(' && ')): [[],[],[]];
   const apiShards=shards.flatMap((commands,index)=>commands.length||index===0&&(postgres||weeklyPostgres||variables)?[index+1]:[]);
+  const caseScope=cases.finish();
   const browserSpecs=[...selected].sort();
   const browserJobs=hourDetailOnly?['build-preflight']:Object.entries(jobs).filter(([job,specs])=>job==='visual-smoke'&&build||specs.some(spec=>selected.has(spec))).map(([job])=>job);
-  const plan={schema:'affected-tests/v1',base,head,files,apiCommands,apiShards,postgres,weeklyPostgres,variables,browserSpecs,browserJobs,reasons,hourDetailOnly};
+  const plan={schema:'affected-tests/v1',base,head,files,apiCommands,apiShards,postgres,weeklyPostgres,variables,browserSpecs,...caseScope,browserJobs,reasons,hourDetailOnly};
   return validateTestPlan(plan,{head,commands});
 }
 
@@ -679,7 +686,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
     assert(process.argv.length===3&&!process.env.GITHUB_OUTPUT,'A working copy can only be used for local planning');
     const preview=createAffectedPlan(workingRange());
     console.log(JSON.stringify({mode:'local estimate only',base:preview.base,head:preview.head,files:preview.files,
-      reasons:preview.reasons,apiCount:preview.apiCommands.length,browserCount:preview.browserSpecs.length,
+      reasons:preview.reasons,apiCount:preview.apiCommands.length,browserCount:preview.browserSpecs.length,browserCases:preview.browserCases,
       browserJobs:preview.browserJobs,postgres:preview.postgres,weeklyPostgres:preview.weeklyPostgres,variables:preview.variables},null,2));
     process.exit(0);
   }

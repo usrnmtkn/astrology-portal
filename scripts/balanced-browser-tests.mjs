@@ -52,7 +52,7 @@ export function assertIndependentBrowserFile(source, file) {
   visit(ast);
 }
 
-export function identities(report,{testListFiles=false}={}) {
+export function identities(report,{testListFiles=false,locations}={}) {
   const names = [];
   function visit(suite, parents = []) {
     const nested = suite.file && suite.title === suite.file ? parents : [...parents, suite.title].filter(Boolean);
@@ -63,6 +63,7 @@ export function identities(report,{testListFiles=false}={}) {
         const reported=spec.file.replaceAll('\\','/');
         const file=testListFiles?spec.file:reported.match(/(?:^|\/)(tests\/(?:visual|studio-auth)\/[^/]+\.spec\.ts)$/u)?.[1]??`${directory}/${reported}`;
         names.push(project + `${file} › ${[...nested, spec.title].join(' › ')}`);
+        locations?.set(names.at(-1),spec.line);
       }
     }
     for (const child of suite.suites ?? []) visit(child, nested);
@@ -107,7 +108,8 @@ export function main(args,{cli='node_modules/@playwright/test/cli.js'}={}) {
   const report = JSON.parse(execFileSync(process.execPath, [cli, ...base, '--list', '--reporter=json'], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
   assert.equal(report.errors.length, 0, 'Test discovery failed');
   const plan=affectedTestPlan();
-  const tests = affectedBrowserIdentities(identities(report),plan);
+  const locations=new Map();
+  const tests = affectedBrowserIdentities(identities(report,{locations}),plan,locations);
   if(!tests.length) {
     assert(plan,'No tests discovered');
     console.log('No affected browser cases in this suite.');return 0;
