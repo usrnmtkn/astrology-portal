@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import { assertSkyStudioAuthority } from "./lib/assert-sky-studio-authority.mjs";
 import crypto from "node:crypto";
@@ -71,9 +72,8 @@ for (const [legacyKey, entry] of Object.entries(projection.payloads)) {
   const runtime = JSON.parse(fs.readFileSync(path.join(repoRoot, manifestRow.runtimeFile), "utf8"));
   assert.equal(runtime.status, "LIVE", `${legacyKey}: runtime row is not LIVE.`);
   assert.equal(runtime.voiceNeutral, true, `${legacyKey}: runtime row lost collective voice metadata.`);
-  assert.equal(runtime.readerCopy.summary, laterRewriteByKey.get(legacyKey)?.summary ?? refinementByKey.get(legacyKey)?.summary ?? payload.summary, `${legacyKey}: runtime summary drifted.`);
-  assert.equal(runtime.readerCopy.body, laterRewriteByKey.get(legacyKey)?.body ?? refinementByKey.get(legacyKey)?.body ?? payload.body, `${legacyKey}: runtime body drifted.`);
-  assert.match(runtime.readerCopy.approvedVia, /sky-calendar-collective-approved-2026-09-07|moon-sextile-lilith-owner-rewrite-2026-09-20/u, `${legacyKey}: runtime approval provenance missing.`);
+  const previous = laterRewriteByKey.get(legacyKey) ?? refinementByKey.get(legacyKey) ?? payload;
+  assertFinalSkyCopy(runtime, previous);
 }
 assert.equal(readerAddressRows, 40, "Exactly the 40 selectively authored rows should contain direct second person.");
 
@@ -86,8 +86,8 @@ assert.equal(projection.payloadSetSha256, canonicalMemberHash);
 assert.equal(manifest.payloadSetSha256, canonicalMemberHash);
 
 const southNodeFiles = fs.readdirSync(transitRoot).filter((name) => name.endsWith("-south-node.json"));
-assert.equal(southNodeFiles.length, 60, "The pre-existing 60 South Node exact rows must remain present and outside the 379-row rewrite.");
-assert.equal(manifest.rows.filter((row) => row.runtimeFile.endsWith("-south-node.json")).length, 0, "The collective rewrite must not replace South Node pole-specific copy.");
+assert.equal(southNodeFiles.length, 60, "All 60 South Node keys must remain present.");
+assert.equal(manifest.rows.filter((row) => row.runtimeFile.endsWith("-south-node.json")).length, 0, "The historical September batch excluded the South Node records.");
 
 const seedRun = spawnSync(process.execPath, [path.join(repoRoot, "scripts/seed-published-calendar-aspect-content-studio.mjs")], {
   cwd: repoRoot,
@@ -108,10 +108,11 @@ const surfaceContract = fs.readFileSync(path.join(repoRoot, "docs/content-manage
 assertSkyStudioAuthority(app, lunar);
 assert.doesNotMatch(app, /!loadedExactRegistry\.approvedExactSkyAspectCopy/u, "Studio exact authority must not be limited to canonical source gaps.");
 assert.match(skyContent, /const southContent = withCalendarAspectRetrograde\(south\.content, \{[\s\S]*?first: "south-node", second: expected\.b,/u, "South Node keeps its pole and selected motion overlay before rendering.");
-assert.match(skyContent, /South Node \(\$\{southAspect\}\): \$\{southContent === south\.content \? south\.body : southContent\.body\}/u, "Studio exact North Node rendering must preserve the paired South Node interpretation.");
+assert.match(skyContent, /const southBody = southContent === south\.content \? south\.body : southContent\.body;/u);
+assert.match(skyContent, /South Node \(\$\{southAspect\}\): \$\{southBody\}/u, "Distinct South Node interpretations must retain their label.");
 assert.match(skyContent, /sky\.aspect\.south-node\.\$\{southAspect\}/u, "Calendar hydration must request the editable South Node counterpart for node-axis events.");
 assert.match(seedSource, /studio_editable_fields:[\s\S]*Summary[\s\S]*Body/u, "All exact aspect baselines must keep Summary and Body editable in Content Studio.");
-assert.match(seedSource, /EXACT-SKY-ASPECT-CONTENT-STUDIO-2026-09-07-COLLECTIVE/u, "Content Studio exact package version was not advanced with this release.");
+assert.match(seedSource, /EXACT-SKY-ASPECT-CONTENT-STUDIO-2026-12-29-COLLECTIVE/u, "Content Studio exact package version was not advanced with this release.");
 const documentedAuthority = surfaceContract.match(/Resolve each calculated Sky aspect in this order:\n\n```text\n([\s\S]*?)\n```/u)?.[1].split("\n");
 assert.deepEqual(documentedAuthority, [
   "1. The identity-specific owner-selected PA-092 master",

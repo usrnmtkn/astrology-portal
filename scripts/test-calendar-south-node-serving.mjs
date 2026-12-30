@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -45,14 +46,14 @@ for (const body of expectedBodies) {
     assert.equal(runtime.transiting, body);
     assert.equal(runtime.aspect, candidate.aspect);
     assert.equal(runtime.other, "south-node");
-    assert.equal(runtime.readerCopy.summary, candidate.summary, `${candidate.contentKey}: summary drifted during release.`);
-    assert.equal(runtime.readerCopy.body, candidate.body, `${candidate.contentKey}: body drifted during release.`);
-    assert.match(runtime.readerCopy.approvedVia, /owner-serving-authorization\.json/u);
+    assertFinalSkyCopy(runtime, candidate);
 
     const northPath = path.join(transitRoot, `${body}-${mirror[candidate.aspect]}-north-node.json`);
     assert.ok(fs.existsSync(northPath), `${candidate.contentKey}: mirrored North Node runtime source is missing.`);
     const north = JSON.parse(fs.readFileSync(northPath, "utf8"));
-    assert.notEqual(runtime.readerCopy.body, north.readerCopy.body, `${candidate.contentKey}: South Node copy reused North Node prose.`);
+    assertFinalSkyCopy(north);
+    assert.equal(runtime.readerCopy.body, north.readerCopy.body);
+    assert.equal(runtime.readerCopy.approvedVia, north.readerCopy.approvedVia);
     runtimeCount += 1;
   }
 }
@@ -127,10 +128,8 @@ for (const { body, northAspect, southAspect } of [
     slots: { planetA: body, planetB: "North Node", signA: "Aries", signB: "Libra", dateLine: "Today" }
   });
   assert.ok(resolved);
-  assert.ok(resolved.body.includes(north.body), `${body}: North Node approved body missing from one-event dual-pole output.`);
-  assert.ok(resolved.body.includes(south.body), `${body}: South Node approved body missing from one-event dual-pole output.`);
-  assert.match(resolved.body, new RegExp(`North Node \\(${northAspect}\\):`, "u"));
-  assert.match(resolved.body, new RegExp(`South Node \\(${southAspect}\\):`, "u"));
+  assert.equal(resolved.body, north.body, body + ": shared node contact duplicated or truncated.");
+  assert.equal(south.body, north.body);
   assert.ok(resolved.sourceKeys.includes(`packages/astro-knowledge/data/transits/${south.sourceId}.json`));
 }
 
@@ -178,11 +177,27 @@ const studioSouth = resolveSkyAspectContentStudioExact({
 assert.equal(studioNorth?.content.contentKey, "sky.aspect.north-node.square.mars");
 assert.equal(studioSouth?.content.contentKey, "sky.aspect.south-node.square.mars");
 assert.notEqual(studioNorth?.content.contentKey, studioSouth?.content.contentKey, "Content Studio exact resolver collapsed the two node poles.");
-assert.ok(studioNorth?.body.includes(marsNorth.body));
-assert.ok(studioNorth?.body.includes(marsSouth.body));
-assert.match(studioNorth?.body ?? "", /North Node \(square\):/u);
-assert.match(studioNorth?.body ?? "", /South Node \(square\):/u);
+assert.equal(studioNorth?.body, marsNorth.body);
 assert.equal(studioSouth?.body, marsSouth.body);
+
+// Different independently edited pole readings must still appear together.
+// Reuse the original, distinct approved material as a fixture.
+const oldSouth = JSON.parse(fs.readFileSync(path.join(recordsRoot, "mars.json"), "utf8"))
+  .records.find(record => record.aspect === "square");
+assert.notEqual(oldSouth.body, marsNorth.body);
+const southRow = studioContent.get("sky.aspect.south-node.square.mars");
+southRow.body = oldSouth.body;
+const distinct = resolveSkyAspectContentStudioExact({
+  generatedContent: studioContent, first: "Mars", second: "North Node", aspect: "square",
+  firstSign: "Aries", secondSign: "Libra"
+});
+assert.equal(distinct.body, "North Node (square): " + marsNorth.body + "\n\nSouth Node (square): " + oldSouth.body);
+const distinctRegistry = resolveApprovedExactSkyAspectCopy({
+  aspect: "square", first: "Mars", second: "North Node", heading: "Mars Square North Node",
+  lookup: (a, aspect, b) => b === "South Node" ? { ...marsSouth, body: oldSouth.body } : exactLookup(a, aspect, b),
+  slots: { planetA: "Mars", planetB: "North Node", signA: "Aries", signB: "Libra" }
+});
+assert.equal(distinctRegistry.body, distinct.body);
 
 const skyDetailSource = fs.readFileSync(path.join(repoRoot, "apps/web/src/features/sky/SkyDetailArticle.tsx"), "utf8");
 assert.match(

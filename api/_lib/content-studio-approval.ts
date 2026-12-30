@@ -3,8 +3,33 @@ import { createHash } from "node:crypto";
 import { isDynamicNatalPlacementExactKey } from "../../apps/web/src/content/fallbackArchitectureV3/dashboardExtensions.js";
 import { isNatalRetrogradeModifierKey } from '../../apps/web/src/content/natalRetrogradeModifier.js';
 
+import collectiveSky from '../../packages/astro-knowledge/review/collective-sky-aspects-2026-12-29/manifest.json' with { type: 'json' };
+
+const skyPassages = new Map(collectiveSky.contacts.flatMap(contact =>
+  contact.targets.map(({ id }) => [id, contact.bodySha256] as const)
+));
+
+// Publication alone is not evidence of authorship. Match the exact owner source,
+// including its transit identity and both reader mirrors, before signing the row.
+function markCollectiveSkyAuthorship(record: Record<string, unknown>, contentKey: string) {
+  if (record.render_policy !== 'content-studio-exact-sky-aspect-v1'
+    || record.contentKey !== contentKey || record.review_status !== 'approved'
+    || record.owner_approved !== true || record.Summary !== ''
+    || typeof record.Body !== 'string' || record.Body !== record.body_you || record.Body !== record.body_they
+    || collectiveSky.authorship !== 'owner_authored') return;
+  const { BodyA: a, AspectType: angle, BodyB: b } = record;
+  if (contentKey !== `sky.aspect.${a}.${angle}.${b}`) return;
+  const id = a === 'north-node' || a === 'south-node' ? `${b}-${angle}-${a}` : `${a}-${angle}-${b}`;
+  const provenance = record.studio_provenance as { transitId?: string } | undefined;
+  if (provenance?.transitId !== id || skyPassages.get(id) !== createHash('sha256').update(record.Body).digest('hex')) return;
+  record.owner_authored = true;
+  record.body_you_authorship = 'owner_authored';
+  record.body_they_authorship = 'owner_authored';
+}
+
 /** Called only after an authenticated owner publishes the exact package revision. */
 export function approveStudioPackageWording(record: Record<string, unknown>, contentKey: string, approvedAt: string) {
+  markCollectiveSkyAuthorship(record, contentKey);
   const boundary = record.content_boundary && typeof record.content_boundary === 'object' ? record.content_boundary : {};
   record.content_boundary = { ...boundary, ownerPublishedWording: true, ownerPublication: {
     action: 'content-studio-publish', approvedAt,

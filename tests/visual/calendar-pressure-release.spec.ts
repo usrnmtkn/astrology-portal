@@ -1,4 +1,5 @@
 import { expectSkyAspectBody } from "../helpers/sky-aspect-reading";
+import { assertFinalSkyCopy } from '../../packages/astro-knowledge/scripts/collective-sky-copy.js';
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { bundledPublications } from '../helpers/bundled-publications';
@@ -8,8 +9,13 @@ import { bundledPublications } from '../helpers/bundled-publications';
 const packet = JSON.parse(fs.readFileSync('packages/astro-knowledge/review/calendar-collective-pressure-pass-2026-09-07/candidate-payloads.json', 'utf8'));
 const entries = Object.entries(packet.entries) as [string, { summary: string; body: string }][];
 
-for (const [contentKey, copy] of entries) test(`Calendar renders approved ${contentKey} in full and after reload`, async ({ page }) => {
+for (const [contentKey, previous] of entries) test(`Calendar renders approved ${contentKey} in full and after reload`, async ({ page }) => {
   test.setTimeout(120_000);
+  // Keep the signed September inventory and verify its exact successor.
+  const identity = contentKey.split('.').slice(2).join('-');
+  const record = JSON.parse(fs.readFileSync(`packages/astro-knowledge/data/transits/${identity}.json`, 'utf8'));
+  expect(record.id).toBe(identity);
+  const copy = assertFinalSkyCopy(record, previous);
   // This corpus fixture needs an explicitly resolved publication plane, just
   // like other bundled-reader tests; an unavailable service is not an empty one.
   await bundledPublications(page);

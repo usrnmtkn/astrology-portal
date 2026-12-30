@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -86,16 +87,15 @@ const eventFor = (first, aspect, second, needsFactSlots) => ({
   toSign: needsFactSlots ? "Taurus" : undefined,
 });
 
+const septemberReplacement = JSON.parse(fs.readFileSync(path.join(repoRoot,
+  "packages/astro-knowledge/review/sky-calendar-moon-sextile-lilith-2026-09-20/owner-authorization.json"), "utf8"));
+assert.equal(sha256(JSON.stringify(septemberReplacement.payload)), septemberReplacement.payloadSha256);
 let routedDirections = 0;
 for (const record of exactRecords) {
   const ownerKey = `sky.${record.transiting}.${record.aspect}.${record.other}`;
   const expected = ownerProjection.payloads[ownerKey]?.payload;
   assert.ok(expected, `${ownerKey}: missing from complete owner projection.`);
-  assert.deepEqual(
-    { summary: record.readerCopy.summary, body: record.readerCopy.body },
-    expected,
-    `${ownerKey}: stored reader copy drifted from complete owner projection.`,
-  );
+  assertFinalSkyCopy(record, ownerKey === septemberReplacement.legacyProjectionKey ? septemberReplacement.payload : expected);
 
   for (const [first, second] of [
     [record.transiting, record.other],
@@ -118,8 +118,7 @@ for (const record of exactRecords) {
     assert.ok(selected, `${record.id} (${first} first) returned no Calendar copy.`);
     assert.equal(selected.tier, "approved-exact-sky-aspect-v1", `${record.id} (${first} first) bypassed exact owner copy.`);
     if (record.other === "north-node" && southNodePoleRecords.length === 60) {
-      assert.ok(selected.body.includes(record.readerCopy.body), `${record.id}: North Node exact owner body disappeared.`);
-      assert.match(selected.body, /South Node \([a-z]+\):/u, `${record.id}: South Node interpretation is missing from the canonical event.`);
+      assert.equal(selected.body, record.readerCopy.body, record.id + ": duplicate node interpretation.");
       assert.ok(selected.sourceKeys.some((key) => key.endsWith("-south-node.json")), `${record.id}: South Node provenance missing.`);
     } else {
       assert.equal(selected.body, record.readerCopy.body, `${record.id} (${first} first) Calendar body drifted.`);

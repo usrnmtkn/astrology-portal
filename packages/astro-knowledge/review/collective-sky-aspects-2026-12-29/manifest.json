@@ -1,0 +1,4420 @@
+{
+  "schema": "collective-sky-aspects/v1",
+  "date": "2026-12-29",
+  "scope": "knowledge-base",
+  "authorship": "owner_authored",
+  "previousRevision": "0a3b483088b89c249d2a0897ab04d7f466088249",
+  "sourceRows": 379,
+  "recordCount": 439,
+  "contacts": [
+    {
+      "sourceRow": 2,
+      "bodySha256": "5a75175648e32e466d7349d38f59b05ab366cc8df15b5e1c4f3866d9fff82902",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "sun-conjunction-moon",
+          "previousPayloadSha256": "9064ec33c3dcc54094e7b23e2b4e2805fa2f4661141ce921c1f324b72b0e1d70"
+        }
+      ]
+    },
+    {
+      "sourceRow": 3,
+      "bodySha256": "49564e367ac3c2594a149707ac328189d736b1ec783d2d58b5dfc453b87a404b",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "sun-sextile-moon",
+          "previousPayloadSha256": "42e5a734a3956a11960252c32ed5af8b683faf1fdb1bc77735d517775fa5b06d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 4,
+      "bodySha256": "eed023a209df88ea8ae7312e8f0f765557f347e589722ac01a86bcfde2e27bb5",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "sun-square-moon",
+          "previousPayloadSha256": "46918fd1ba25a0c3750948607c543c51eaeae0b03e0336296c7b1ff247ae6c8b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 5,
+      "bodySha256": "ce23e969a48febc5ba3b7f4701534e10149d4fcf5eaf796d8fc9599490764dde",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "sun-trine-moon",
+          "previousPayloadSha256": "8e3f1c5745ad1ac1da886ed59a21e1bec342c748c5680ef8e64cd4107228e213"
+        }
+      ]
+    },
+    {
+      "sourceRow": 6,
+      "bodySha256": "abf73f79e4a4c35dd6a3a269f28feb735787818b7419a3847b20fc453353eb2f",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "sun-opposition-moon",
+          "previousPayloadSha256": "7faa9bfa35f1a9dbee8bf7dc63f058d60b2f3bc5008c5a00a0b5c52904dc7f9b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 7,
+      "bodySha256": "aa1e46b7e49c6f68e80d04123225410263156c709a7394e2b5c6e5e0203b28fe",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "sun-conjunction-mercury",
+          "previousPayloadSha256": "d3e5a4eaed413042f7624945adc0d7d06fc9a97acae5987c6f898075fa2bad41"
+        }
+      ]
+    },
+    {
+      "sourceRow": 8,
+      "bodySha256": "796ba7d5f972abd1dfc9fec1eb329a175a7395e1407a4abee7b32fb86e946178",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "sun-conjunction-venus",
+          "previousPayloadSha256": "e7ba9740179a3437da2862fda4c8c798f9fb14734957b5f5132ccbad5ba37dd5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 9,
+      "bodySha256": "97f6b819e57ea681cbb6cb0f25d9ccc9fada111e1ef7d1aa3d1ee81db8fd95c7",
+      "wordCount": 72,
+      "targets": [
+        {
+          "id": "sun-conjunction-mars",
+          "previousPayloadSha256": "ebd2258cbf09c087646eb4a46101b8394bff5db59015c9a5d588b642ce60e9eb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 10,
+      "bodySha256": "2ae49ea3505d6bf4a07c62cdb06d3fc46c995ea31fa70b4ea25b1b32235c02cb",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "sun-sextile-mars",
+          "previousPayloadSha256": "41b1c2c32ef80e58298f75ed1da8a6b6cdcb788dfcbb7e65e0249bd9e880000f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 11,
+      "bodySha256": "a24548cb7d3f83da8ec1680bdd00597b34134f772d0adc6004ab57379774952f",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "sun-square-mars",
+          "previousPayloadSha256": "d03fc24862f12880a6e0f32f4d4ab3f43f869f8112b37d6cf580619ed61a031e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 12,
+      "bodySha256": "b41a466f2c3c04b58d397fa7bebafd9bbc474883d187df53c179519fc01145ca",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "sun-trine-mars",
+          "previousPayloadSha256": "efdb977e7d313cd289d36d5678cc31134cce39b904e2f6851268bb8c2cb9d664"
+        }
+      ]
+    },
+    {
+      "sourceRow": 13,
+      "bodySha256": "c4d3654f8d7937b5a3c68a62cf8ae9a0233ee0578c32ad646e3342b139d6b12c",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "sun-opposition-mars",
+          "previousPayloadSha256": "96b10889db684290ddc073b45928f67eaeb5091020c040c0cd1546e7eb435105"
+        }
+      ]
+    },
+    {
+      "sourceRow": 14,
+      "bodySha256": "e41e2762b41c41fbec46e2b09ac42df4478cf883890604c64e6dc5390a910335",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "sun-conjunction-jupiter",
+          "previousPayloadSha256": "b5289bdf432b37eb8bc6f6a288a258a4f91aea6a4e69cdadcde303b085c99900"
+        }
+      ]
+    },
+    {
+      "sourceRow": 15,
+      "bodySha256": "68ded7ca49efff166721c80ad11dd811ee963663ffffa7984d0998b3acdd70b6",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "sun-sextile-jupiter",
+          "previousPayloadSha256": "9821b6587aa1370780d056e877ae48f86351fd609096709022307ae0ee50c3ce"
+        }
+      ]
+    },
+    {
+      "sourceRow": 16,
+      "bodySha256": "fb5d484b64d469fdccbc780f808967a721455c29fd224a29719a5cd4bfad0a02",
+      "wordCount": 47,
+      "targets": [
+        {
+          "id": "sun-square-jupiter",
+          "previousPayloadSha256": "8ae1599b756a2865394ddf758feeb4a32a4b56c77536550686b21a63dbf5eda0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 17,
+      "bodySha256": "9b913d48bfccdc6d4e66dd2d426731a20cf4490b409ef05ff0ce832a370018d1",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "sun-trine-jupiter",
+          "previousPayloadSha256": "c65821395f8a4656a066d30d0bb36699c8f9bc7b536c66a6ff5dde717a3baf43"
+        }
+      ]
+    },
+    {
+      "sourceRow": 18,
+      "bodySha256": "104b3a8cf8a99ac73b5f573f8d0cf54f6080d2ae0bddc3811925079f6cad687a",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "sun-opposition-jupiter",
+          "previousPayloadSha256": "886ff4c447834c02640185cff98f5bff8a58e043d92abec08efc5b087e5a8538"
+        }
+      ]
+    },
+    {
+      "sourceRow": 19,
+      "bodySha256": "a6ae3c469906b7b16decb513c33539bdeff9355215422395af984e5aafbfd739",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "sun-conjunction-saturn",
+          "previousPayloadSha256": "c041724fab09d44704eb3b03c44e814d5bec55abf5d8becf4e3b2ccaa1f9ee94"
+        }
+      ]
+    },
+    {
+      "sourceRow": 20,
+      "bodySha256": "8efe6c0021858f2ebff96d33b0ae83bc3cdeb5df3bde6c25e2bd522b0bed8794",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "sun-sextile-saturn",
+          "previousPayloadSha256": "774bee282e254f927ffb3a442df8c867d84be90399efac799cbfd2edefd46020"
+        }
+      ]
+    },
+    {
+      "sourceRow": 21,
+      "bodySha256": "e510518e43b56d9d047db0b79944ac36e25aef9e7cd00f705f91af86e63242ec",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "sun-square-saturn",
+          "previousPayloadSha256": "e941f94b6f351010791f21c827bcd09f8ffd9fc6da79b35cc58b44b8824562c1"
+        }
+      ]
+    },
+    {
+      "sourceRow": 22,
+      "bodySha256": "c5feced1434e3788d030d77430fee26270012f57d30bf86144760e197b389d97",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "sun-trine-saturn",
+          "previousPayloadSha256": "0a29dbb4a790397f222a1c326e8148f9371d18ab50ab6a23f2d7324e1c8b03de"
+        }
+      ]
+    },
+    {
+      "sourceRow": 23,
+      "bodySha256": "69761ed4d277546ddf86dc47162afa87f64657a4f6dde87ab19a4ab5eb7f4b43",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "sun-opposition-saturn",
+          "previousPayloadSha256": "ac0ef846f71c77b8bae84fd06fa1d0cfdecf11d28209f712c85d80bd5eecb92b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 24,
+      "bodySha256": "88341dd505a652d137412b6a9927daf324fdbfeca71ac5c59a051085b1575364",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "sun-conjunction-uranus",
+          "previousPayloadSha256": "0918a2bcd9e7e477fe712f289c4130f955aa6a4965bb4b09412ef69e70a0a7a1"
+        }
+      ]
+    },
+    {
+      "sourceRow": 25,
+      "bodySha256": "151dfc10791a03faa757fd6e6da6d39d6ec02202c309e61a5f9afec54b1a4dd4",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "sun-sextile-uranus",
+          "previousPayloadSha256": "da429f1c6247faa20811b0053f05c8892918d9a9f2f91286e5620764ba06eb61"
+        }
+      ]
+    },
+    {
+      "sourceRow": 26,
+      "bodySha256": "fcd87c305d59c7e91bef26d9058e1bfbb564d22be35e749128fbcca3b6d5473c",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "sun-square-uranus",
+          "previousPayloadSha256": "058dfb94869bc615899853e8a6bd6b69e32bb3b8544759f6c6fb52a9932e48af"
+        }
+      ]
+    },
+    {
+      "sourceRow": 27,
+      "bodySha256": "17b26c519363e0f638913aa02bd10c53fd77c411df1dc758ae00ecdc83f9fdca",
+      "wordCount": 46,
+      "targets": [
+        {
+          "id": "sun-trine-uranus",
+          "previousPayloadSha256": "7f3f97005fc66c2e9f68eb13ee3f84bfa8f7145fe4d9f258fa50ad60ef77bcd3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 28,
+      "bodySha256": "143eb23078e691b2ce45b49b02e296ac90c65dc55f0d4b4bb637e5ae07787925",
+      "wordCount": 46,
+      "targets": [
+        {
+          "id": "sun-opposition-uranus",
+          "previousPayloadSha256": "c9c7626c506899f022814a76a00000e5505edf4fea5ff066fcdd42629169c296"
+        }
+      ]
+    },
+    {
+      "sourceRow": 29,
+      "bodySha256": "2b79360ceec9612549deeaa6a38a7e6f2a1460230f2b78413ae2c93342b79cc0",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "sun-conjunction-neptune",
+          "previousPayloadSha256": "a5f494acabeca4267543f8cf62d0a41fba1958ef43fa58f735cf93e658496b57"
+        }
+      ]
+    },
+    {
+      "sourceRow": 30,
+      "bodySha256": "40e2b8e4df0a0774d3a46be74531bec43604d5d534d756fd89148e9fe78d2d2b",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "sun-sextile-neptune",
+          "previousPayloadSha256": "744ffe0ab358a86ba94aadbbc410f890284ecf5f289f1043485a08de47357e10"
+        }
+      ]
+    },
+    {
+      "sourceRow": 31,
+      "bodySha256": "3a18cd3625b43d66396b50e0cec12458ea03cb17141ee9c825e0e246b773df94",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "sun-square-neptune",
+          "previousPayloadSha256": "fdc9adb7dc933ddc6c8830b503bc58563deee888f9a59b9a06977cb570f7c268"
+        }
+      ]
+    },
+    {
+      "sourceRow": 32,
+      "bodySha256": "4a6a963dd78fc10120fe8f35f6185d9e87f3eab80abb8fe8603f9b2d81a3d91e",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "sun-trine-neptune",
+          "previousPayloadSha256": "b4080c79e4c6c23f54d8a95d112d72795cf186275257791bfb5fa1813b274663"
+        }
+      ]
+    },
+    {
+      "sourceRow": 33,
+      "bodySha256": "fec92c00ec7c2583c8086ff4485ab0d021b1b57048f813cc3dde5346f8c9fbe0",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "sun-opposition-neptune",
+          "previousPayloadSha256": "0b49bd660dfad650803704e4bd4bfb2fea5523f85ab7928da13064088a4e2f3b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 34,
+      "bodySha256": "2cfcd4ba724d6628325d390b11916267f6e09d3ee44d9d42baca68ed7615031e",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "sun-conjunction-pluto",
+          "previousPayloadSha256": "b90f36bdebb4f7a681783969056441e9bdbb206246ac1d0c79d581cc95fc0cbc"
+        }
+      ]
+    },
+    {
+      "sourceRow": 35,
+      "bodySha256": "88c4289dc87e2b4e52e29e5b7f3570d6801359206c2288f9e7d9fbc56a3dd38e",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "sun-sextile-pluto",
+          "previousPayloadSha256": "613a56aa5b815ad8b8272f96067dc3e932e7b4f67508b648319e765a6c620748"
+        }
+      ]
+    },
+    {
+      "sourceRow": 36,
+      "bodySha256": "ff8410e11cf861a7946518167e270c1fc61de44073db652c4f518988d81fcd9f",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "sun-square-pluto",
+          "previousPayloadSha256": "6faddbbb7f4d73475e694d493a2e8f5af9ae9fc069248b3de2d7a63faedcc064"
+        }
+      ]
+    },
+    {
+      "sourceRow": 37,
+      "bodySha256": "95e99ccfaaea058537061df263d9f396a4b0c006c78a7e22098069fd7b3c34be",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "sun-trine-pluto",
+          "previousPayloadSha256": "8601bfff3f68cf9ce6b0c01ea681113a4ef528de0f317b25514eac959e97a47a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 38,
+      "bodySha256": "ee6e365b28cee48a3efd746e40139b320af4d524d3c740228cd3477ae4438735",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "sun-opposition-pluto",
+          "previousPayloadSha256": "a7900945bf5e84fe2fb39f103bcf9ff855f86c3b0b747ff07bf1df5fc6cba9f9"
+        }
+      ]
+    },
+    {
+      "sourceRow": 39,
+      "bodySha256": "f4d0af7d8ce1d8aabf6f864c3c207a1be990182f46754a7e0bbd99a6cc50b41d",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "moon-conjunction-mercury",
+          "previousPayloadSha256": "b18087ebda619e31c829f525daa3641a4b98c8c6c9b3f48ba7cf814a295569d5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 40,
+      "bodySha256": "f654240ea778ef8809cd80b575490ac216daa99a4726f3fbbee6a45dee0e0f1b",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "moon-sextile-mercury",
+          "previousPayloadSha256": "b83756d4939c07ae25a56ffec1452adfc3bcb0c1c15e995f870c611de8ac7717"
+        }
+      ]
+    },
+    {
+      "sourceRow": 41,
+      "bodySha256": "1cf25cf7b088e9cb9110d0dcf48891c98e107a8f1d321614b8eb740908ac5ac8",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "moon-square-mercury",
+          "previousPayloadSha256": "a669922f641c00dc41656326cbd910f8fdaeafc8ed511338ef6d0a48e70a684a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 42,
+      "bodySha256": "a688858fddb08f012c17960e2b567f1e4374cd87fa6b4aa9df93faf424d24c09",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "moon-trine-mercury",
+          "previousPayloadSha256": "7aef7ccf33168c8e26f2c8a33a884aa14e7f6849f43f77bae32bba9f1e83307d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 43,
+      "bodySha256": "67d1ddd26ce2b42fdeb0993c8d55b05c7091d2109360d17933d3cbe916506c2e",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "moon-opposition-mercury",
+          "previousPayloadSha256": "b979c78111fda3589f35c40ce6a21a03f6e8c65b3040091f9678a0c410ddc1ed"
+        }
+      ]
+    },
+    {
+      "sourceRow": 44,
+      "bodySha256": "4a372529014e6a30292d4284c35eb44700cb459a0f6dd537a087a9136dfdff90",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "moon-conjunction-venus",
+          "previousPayloadSha256": "bffe7319b4b5719e1670c4181e2ad099717041d0cfe3411476db4e2096cb012f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 45,
+      "bodySha256": "8f077d44c61d66eca728fcd07a6810c81d5c334e8f2c6c769d1781ed6e01081e",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "moon-sextile-venus",
+          "previousPayloadSha256": "0053953f3db7d39daee08e7caf366474c84de8b9393025387a15dac511852eb3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 46,
+      "bodySha256": "34a8e6ea606b5a822b8a0d18acb1ef63d2900460f114fef4a3e1c3665315220f",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "moon-square-venus",
+          "previousPayloadSha256": "68e7a799a0ab74a077a6a84d45beb24d0e3b26b3609d38b24543ad837b8f893f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 47,
+      "bodySha256": "4c48c872f79f4297e37c089f613a591819ed82678d500e2e8f39c4f43fa83ae7",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "moon-trine-venus",
+          "previousPayloadSha256": "4b138a737e0e79dfcda9846bd7d66f76ba4795bb05cb1ab2ad95f0b03b71c073"
+        }
+      ]
+    },
+    {
+      "sourceRow": 48,
+      "bodySha256": "c502774e381eaea61578f42b41d0a94993f1160d537fab39b0d028b7eeea9d23",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "moon-opposition-venus",
+          "previousPayloadSha256": "8e8c29be4556e30cbcdaa45e2f2b8b40f8da2c3bd98f68337d3f3fba6e721742"
+        }
+      ]
+    },
+    {
+      "sourceRow": 49,
+      "bodySha256": "5d99d001d1150053249c1495852df770ed8a1d243220f59d9d5906076a873d95",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "moon-conjunction-mars",
+          "previousPayloadSha256": "09d31c4b55a347dc677fefed8ef76e490768f86cd40a36c23348b9c89094a3b4"
+        }
+      ]
+    },
+    {
+      "sourceRow": 50,
+      "bodySha256": "d1b9aff30457db995262a63517d72b17cc344d9dca5e075f889978c8a214d76d",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "moon-sextile-mars",
+          "previousPayloadSha256": "e75d797b94ea6e935096c302b675fc3216a4a0235cfee13d913d5f178a0ef90c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 51,
+      "bodySha256": "aef108e5372f04ba6992cfa92f357188c436058d64fb190605d90976b724b599",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "moon-square-mars",
+          "previousPayloadSha256": "11b6c7c986f3a9117edf3e2caa10752c35f22dda3e58840c06d476ff6bbe2648"
+        }
+      ]
+    },
+    {
+      "sourceRow": 52,
+      "bodySha256": "0a523cf67ef1b5a884946a961c0ecb7a54a2590881f57cf7dc76ba1dcd36d578",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "moon-trine-mars",
+          "previousPayloadSha256": "a5352d35ff38b7304ebb1b16df4bbc25d94027c63e9457d170ea05c408801428"
+        }
+      ]
+    },
+    {
+      "sourceRow": 53,
+      "bodySha256": "22b533d1fdfec77d698b7b911d66839476fccd08c7221c7b8d9541d966f29e25",
+      "wordCount": 47,
+      "targets": [
+        {
+          "id": "moon-opposition-mars",
+          "previousPayloadSha256": "2930d0624e470667203e395fc8ad3bf690c2fc21a90f97ca8f260763e56b6516"
+        }
+      ]
+    },
+    {
+      "sourceRow": 54,
+      "bodySha256": "0472704aa8d3785efb8da2bf4816b7e4ecfaa0b7627160edc1b6ad6a54212f44",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "moon-conjunction-jupiter",
+          "previousPayloadSha256": "908ff1fdbcdebab2a7f781bc689c15649b1b8be489c77d637d1a6be9c2d051ab"
+        }
+      ]
+    },
+    {
+      "sourceRow": 55,
+      "bodySha256": "1ed8c1cd3cd8e2e23045295e09137be9a6db32a2044a86a81b7a69249f844505",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "moon-sextile-jupiter",
+          "previousPayloadSha256": "453dfa7e63af241b4875ea12b7a4e8726dd32699c5b8ef8bd623c698f04ecdf4"
+        }
+      ]
+    },
+    {
+      "sourceRow": 56,
+      "bodySha256": "f596562f511ac6e0a66f9e54f70ea5ded24f12c6677624f6bad1647dfb677f20",
+      "wordCount": 42,
+      "targets": [
+        {
+          "id": "moon-square-jupiter",
+          "previousPayloadSha256": "1307afe361a47b4282c57a6206bb1fe63ab26f41a778f100d890775b1f9cc63f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 57,
+      "bodySha256": "445c28ba6480671927afae5330b020d02d072eb0c6d568a8da07da37b5ae5a31",
+      "wordCount": 46,
+      "targets": [
+        {
+          "id": "moon-trine-jupiter",
+          "previousPayloadSha256": "1d409943f7faee7e78756ea0bd8109a3225cfc34e6682a51ec2556ace7dcff09"
+        }
+      ]
+    },
+    {
+      "sourceRow": 58,
+      "bodySha256": "942aa9c84e2ad05dfd84e0264d6e61f7856e5603e7f594b8f272c3bb733f0389",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "moon-opposition-jupiter",
+          "previousPayloadSha256": "a43be0543ecc05975d263ebc073cfaf779ffb91d17ac0de944e918cf4ea2f416"
+        }
+      ]
+    },
+    {
+      "sourceRow": 59,
+      "bodySha256": "4f2e6bc98c8edc367607a787c89d5e5317592ea9894986f5210fad3cc1f59e0b",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "moon-conjunction-saturn",
+          "previousPayloadSha256": "6f0c4bb24aa160c9c09b132ff88297a9434f7aaaf39ecda58181077e78048518"
+        }
+      ]
+    },
+    {
+      "sourceRow": 60,
+      "bodySha256": "39dfa5fd6f78b8938209d2767ae92715acf1575087486a195f7311794638ba7a",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "moon-sextile-saturn",
+          "previousPayloadSha256": "79be68a6c1ffa92f51c23a98928e03d60e50c7e2c3b4524b930dfcc0f43ca26c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 61,
+      "bodySha256": "94784f16d19114f748aae9717e8b991307f612dee6417f66ae3296d72853f518",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "moon-square-saturn",
+          "previousPayloadSha256": "6f9d8280cc7cb3e00a1df12df37574ec68ef940c92be1d33a4a3e8f4bec76f99"
+        }
+      ]
+    },
+    {
+      "sourceRow": 62,
+      "bodySha256": "4b3756d19c07ec03579594e70dfd6d9ba553a41f14dbd44467b67d54e4766b38",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "moon-trine-saturn",
+          "previousPayloadSha256": "d2ab8eba02a2c6ea68697582b16e87038767c558fc01cfaa51b7e1d207f613c7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 63,
+      "bodySha256": "611abbc9c5ed041d28c6fdbeb4f90086580ace4251b685703a63e0a362ec1866",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "moon-opposition-saturn",
+          "previousPayloadSha256": "8c1440cce1db7e9fdb389d9f241aec0f41aa418f210c50d6ad4c8cfa55ca666b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 64,
+      "bodySha256": "f080d38ceca612223ec207a5ab68426e57ae3049b2b6a753a7dbb6de8af5832f",
+      "wordCount": 43,
+      "targets": [
+        {
+          "id": "moon-conjunction-uranus",
+          "previousPayloadSha256": "8fe4368c5ee4c385d699836212bed3352a8fef768962b045be2c503ffeb8de5a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 65,
+      "bodySha256": "7c90aa7416b6fa198a6a553710b6e54f35d84705a0bf628774f32a5e266ad91e",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "moon-sextile-uranus",
+          "previousPayloadSha256": "3325906a1818e020578dcf4a92efeb649cbf88d471dddd983be8ed57017e2eeb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 66,
+      "bodySha256": "12e1ef6c6fb975b757953a0fcf48aeeff8acb7f932af44b00ca745d47f2ebf68",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "moon-square-uranus",
+          "previousPayloadSha256": "0012eb0c01ff4aca26d539d865eeada7e0c02a4ef970ea1fd7fe89a1a3860c67"
+        }
+      ]
+    },
+    {
+      "sourceRow": 67,
+      "bodySha256": "e665c964d221f3a71394c0f73d47e278f5242c4f6d23c7aa7e2a5bffe878b3fa",
+      "wordCount": 46,
+      "targets": [
+        {
+          "id": "moon-trine-uranus",
+          "previousPayloadSha256": "f1e888fcf165fd2b8ccb67d48b865c3f1fa03e7a55d75b209e51692259c21f2a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 68,
+      "bodySha256": "43ea86b1206897d3f78f30b9c7548b18a2221d89fec1fda5466924a56821df40",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "moon-opposition-uranus",
+          "previousPayloadSha256": "dddc9d4376bdc86fd985e3e5a0b0ed8b8c480bc5385253a1cd0f2bce913514a5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 69,
+      "bodySha256": "1509ae2bc6d9c31db9fa4b9af876e525b35bcf022cd128d037093fe1728c42e3",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "moon-conjunction-neptune",
+          "previousPayloadSha256": "3fab5ac0da449003f2aa35a66b3ed01b4e2aa2551c8f8e5bbbdf4d0b3348e5c4"
+        }
+      ]
+    },
+    {
+      "sourceRow": 70,
+      "bodySha256": "e70441d4f29965c51fc3e4a19caa730c8ff7a574dfaac91205b9c0552096eb8b",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "moon-sextile-neptune",
+          "previousPayloadSha256": "9faf2ec47b722fe8bf79e275d5d67a072cf8b8d9513524958d05c802179cf25c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 71,
+      "bodySha256": "7cec6240e04e5957a09fe795543158eb74e304e6c11161106aff4dfb8e5d593d",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "moon-square-neptune",
+          "previousPayloadSha256": "89e1b1fe90dd43525ffe632786130656d2e13dd4f6a143c9efe134cfdd7e344d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 72,
+      "bodySha256": "d04c36e610f5f734fd7a620a4a89fc04b5343f2c9f01ceac6a4d8b992b433510",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "moon-trine-neptune",
+          "previousPayloadSha256": "559465a46f407c8bdae3a37942771d07236bb684d582c62e3c6151a4ee7172e3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 73,
+      "bodySha256": "22610e91f445411cb5188540b29636abfe9f7c6a7896130f7b62bf9b08a9c903",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "moon-opposition-neptune",
+          "previousPayloadSha256": "d1879cd85e8f5fa3b11f02cecd48fe9e923c2c1bf23d0b4a31f6bd1b7834eeb7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 74,
+      "bodySha256": "7b4167375b467ccf39e2faf767d4709bd4c73404cb37df984389578a5ee014c6",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "moon-conjunction-pluto",
+          "previousPayloadSha256": "7ce63edc96a11c8e3634832501769e723d9ab21a40e2b92aa2291080a864b65f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 75,
+      "bodySha256": "188729f4ca63d09eecdef7d8d27d271823ce67e002d860ea88b3795d730b9058",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "moon-sextile-pluto",
+          "previousPayloadSha256": "b56d816c0de4d1b517aa62819de582c59be95a430dd65e2df705e1711f797fd5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 76,
+      "bodySha256": "47c3d58fe16acbdb7347e406dfcbecd590d9dd7052a84987aff5ba93f0ee8a0f",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "moon-square-pluto",
+          "previousPayloadSha256": "bf534074a03a8d9dfd4d2436ea6080c56303f8044bd940c94d6ac7a169de755b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 77,
+      "bodySha256": "4ed384f9dc1fc298055d0bb6e3d1e446f970a8b6bd742319c94b8ca075dc3204",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "moon-trine-pluto",
+          "previousPayloadSha256": "c838085a930641e08dfbe220b448e07b0cd18ecd45556ce102947b265aca5bae"
+        }
+      ]
+    },
+    {
+      "sourceRow": 78,
+      "bodySha256": "14e1f45648587aeed862a5ff1d0da145aa4f39eca64bf7bc2904f4c84e4995b1",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "moon-opposition-pluto",
+          "previousPayloadSha256": "a5ff56346ad0d4e265edc750fdd271068996a41817c9505712a26e73ebcb0007"
+        }
+      ]
+    },
+    {
+      "sourceRow": 79,
+      "bodySha256": "b37f580edeceaf173384e5eccca140571850d26f660043659d51670ffc53abeb",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mercury-conjunction-venus",
+          "previousPayloadSha256": "332cd6dcf47f55664ab8d7c48aa6313ce7db2eeb46ccbc9d968eb517493e984d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 80,
+      "bodySha256": "141a583d2addd5f312261c7ec924f529dba4c8e258d13d5e561601259e0e71be",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "mercury-sextile-venus",
+          "previousPayloadSha256": "5db5e38bac9de381c6b86cd0952ea4df992adc835b44f24c690bf6a9b18e5586"
+        }
+      ]
+    },
+    {
+      "sourceRow": 81,
+      "bodySha256": "0fc9327eaf0aacd9d2ac139e7a4d409f66cb9f16fb1d34987a66daa3e1d51b49",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "mercury-conjunction-mars",
+          "previousPayloadSha256": "9e5e26c8139c87006cda635f0e7f927773f6cdd32a55338c1eadbc3e765fea2a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 82,
+      "bodySha256": "33e158ed6ea25c7f877095a545268c26bc09df1a2274aa348b0b488ac0ba76e5",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mercury-sextile-mars",
+          "previousPayloadSha256": "48a3a615edca0f563e42516df0ab82008c3062b9cfe3db501b81a06b6c675f5e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 83,
+      "bodySha256": "e3f85dc874cc131c7bcbefc8ad1208d974e6f5537a93f36a378406cb72da29a3",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "mercury-square-mars",
+          "previousPayloadSha256": "22c662893888bb5956d6896fe9a7b54d40d0d5fec591325cfb2b0ad6f3aeffa2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 84,
+      "bodySha256": "147d8124ba285b852049a730927210106fec1463f70ca9469e37d17a6fd24c2c",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mercury-trine-mars",
+          "previousPayloadSha256": "b87252f789744606362c4b7657f6ca9dc23bd43f8730ab9aa917bf5793cd6d7a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 85,
+      "bodySha256": "1bbf6b66169a4fef895ff3e6a1908484c23057ae04640fcbb3dc23381cdb7e50",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "mercury-opposition-mars",
+          "previousPayloadSha256": "a807dd1eec3656549343ba06226a30aca6354b25855e0acdd66b0aece84434cd"
+        }
+      ]
+    },
+    {
+      "sourceRow": 86,
+      "bodySha256": "b9f6ee12c0274d151c0470b9357641428efe0682ed8e97c5479c8f6a150acc21",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "mercury-conjunction-jupiter",
+          "previousPayloadSha256": "c03bfb1e92e7b828f3bdc8d62b194615c6837c29cbafb309862746e42f0d5fb8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 87,
+      "bodySha256": "bfb39b03a9290a783710fa8776931924645a41f0793c93e45c7b0cba46c8501a",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "mercury-sextile-jupiter",
+          "previousPayloadSha256": "64d5dc66dcb142390cf198a59fa4456cd56bb496ef0c52da8b6b9bc1d0ab740c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 88,
+      "bodySha256": "436af70329c803492e4f9f7aca10fb238f40facd70d0dc088f2891b30599bcb0",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "mercury-square-jupiter",
+          "previousPayloadSha256": "9a0d2197652dbe38253903f1b1da3e24136a2c501b9faf70641d3d6ffc165144"
+        }
+      ]
+    },
+    {
+      "sourceRow": 89,
+      "bodySha256": "28cd854330a968d707285cca0c910a019be709490d9f026f7617344b520ef2de",
+      "wordCount": 47,
+      "targets": [
+        {
+          "id": "mercury-trine-jupiter",
+          "previousPayloadSha256": "9412f7c7528388bd2112a6a98df06b2abcc0042d8b4194e4bc80bf66e8af43eb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 90,
+      "bodySha256": "e83cbeba387a94000bfbcfea050294e6dd3092b98ef4be48169abbcd40c4e9c0",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "mercury-opposition-jupiter",
+          "previousPayloadSha256": "081718c0b7ed70419a19e3a434eef2a21d2075bfc7d76cac3d44dcea9b938676"
+        }
+      ]
+    },
+    {
+      "sourceRow": 91,
+      "bodySha256": "059d422fc190e45c26b3115db9db06c7e1a30a7ccbe954334940957594f19160",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mercury-conjunction-saturn",
+          "previousPayloadSha256": "6f18bdaf77c7bccf574e5ea3d6138c66d83cd407bc693bb5c22dc2d418c3fede"
+        }
+      ]
+    },
+    {
+      "sourceRow": 92,
+      "bodySha256": "eeb3e7633ff6ae8e1d21416f51210b8dfee467660a16e51d76dd9c4d071bbf61",
+      "wordCount": 46,
+      "targets": [
+        {
+          "id": "mercury-sextile-saturn",
+          "previousPayloadSha256": "e717390f05ee2111a8dda7bb0f597d31c66252bb03fbc6a6ddf5e55ae4ebb9ca"
+        }
+      ]
+    },
+    {
+      "sourceRow": 93,
+      "bodySha256": "f80213e6e4f4c68ec584ee5bd6fde6a2bc0f066379808769b4786953fe94d675",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mercury-square-saturn",
+          "previousPayloadSha256": "7b265878e6ab93738b5a0777f0b49c026eeee572276dcc3ec39088d578d74f90"
+        }
+      ]
+    },
+    {
+      "sourceRow": 94,
+      "bodySha256": "2524dd1f4c9ddb1240775a3800f9ca6ec44476943ab251754c1bf5f2683773f9",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "mercury-trine-saturn",
+          "previousPayloadSha256": "f5288d44ed417a4f889e1b9c0de1b8bd4e48e712111a59663457b7d588b47593"
+        }
+      ]
+    },
+    {
+      "sourceRow": 95,
+      "bodySha256": "aaa12f5f858b852a3c7ad8ef78536ef888f06e604ab86add704fbc75af0918c4",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "mercury-opposition-saturn",
+          "previousPayloadSha256": "f9e9b030ce5fc9ec88eed26be76986e82ad5f935408046bea2174627d0cc4568"
+        }
+      ]
+    },
+    {
+      "sourceRow": 96,
+      "bodySha256": "cce637ca6735617c32bdb9c94175cf0ce7b58c6721fc51dee3fa6d4b3408df7f",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "mercury-conjunction-uranus",
+          "previousPayloadSha256": "6b7b9b967dcc096060a7d9582ee6b1e5edc13f0e6e01349e1ee890151f141b27"
+        }
+      ]
+    },
+    {
+      "sourceRow": 97,
+      "bodySha256": "274a093fc1a7039300af056f0c2ed6c0ed03bb984fd24da98e8079982305ba2d",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "mercury-sextile-uranus",
+          "previousPayloadSha256": "b87af9d5d1cab4fa15b82ebb6f758cb660d6aeb0d4840ea0b25ba2960bf38637"
+        }
+      ]
+    },
+    {
+      "sourceRow": 98,
+      "bodySha256": "1fab41a830ad8305dce57ac498682e428a2495cf7eb0d703c1ea1c6314975007",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "mercury-square-uranus",
+          "previousPayloadSha256": "10a4ad850873682048a9302c9bff07f6a3ee4dd8f48ea161997e7ffa68f862f9"
+        }
+      ]
+    },
+    {
+      "sourceRow": 99,
+      "bodySha256": "479d8e4f865307173d72637eb208b6924a113b23565db18e29c57839963e1833",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "mercury-trine-uranus",
+          "previousPayloadSha256": "9c3c4f013a5713f2a45eea95bf79b161399ed9e355aac2b1bbf602de62a989a2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 100,
+      "bodySha256": "e7be6b51c4891338072f22caa546a4f0b5ea5085ff65ef2d59dbdf42ddf59454",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "mercury-opposition-uranus",
+          "previousPayloadSha256": "846971762208312f4f4717379c89978f9e9960e0a6efa0348fe4d883f65e4ee7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 101,
+      "bodySha256": "ea6bde20e2b00aa12bb6854b423bbf2cf4477a406b8bd5207ceaca795105fe79",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "mercury-conjunction-neptune",
+          "previousPayloadSha256": "ffa8bf51a361d6ac0cb1868d61124d94b5419fcb45063f8c420ba44a147d9666"
+        }
+      ]
+    },
+    {
+      "sourceRow": 102,
+      "bodySha256": "c1cca61ca8406b647621872ff981af1245a69894333bd36ef9bf72ee9f993f04",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "mercury-sextile-neptune",
+          "previousPayloadSha256": "20e2125145db4049c690436a55f998752832a4b3d121ac50be4fbc978beb5e6b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 103,
+      "bodySha256": "2bb650209fc76837beb574f67a2cb7362ce159330bc81da003bb7652f51672f2",
+      "wordCount": 74,
+      "targets": [
+        {
+          "id": "mercury-square-neptune",
+          "previousPayloadSha256": "477993f7bf80e4d6949af227c7310402fd536d7d0c39662245d80328ad01bfb5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 104,
+      "bodySha256": "3295f9b72d5e596c05c275bb338b513f159a1420debe2b87f6e1ffba8b645b0b",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "mercury-trine-neptune",
+          "previousPayloadSha256": "46a9710313e14635282db684f912e1795950ff129f78799cb525c1b3a9fda83f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 105,
+      "bodySha256": "6738d131c57639d43addb13082054aa48d192d5755ff561e934fac8a95c1897e",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "mercury-opposition-neptune",
+          "previousPayloadSha256": "3afa89b82b1925e06e548dfdb07e6d4ae896daf42ae0d24ab87236598a600318"
+        }
+      ]
+    },
+    {
+      "sourceRow": 106,
+      "bodySha256": "d31e27033d4f15812d42c9ba9362a97f80d5319d62f2abd229ec263224f514fd",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mercury-conjunction-pluto",
+          "previousPayloadSha256": "ba87d82118dda399dc0d880742f6195d603bbcd3a8c575eb7a8ea58d3f38d68e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 107,
+      "bodySha256": "a33307763afb477e35a65c09de0309c9d33a14c745a7c48fd859330fb23fc007",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mercury-sextile-pluto",
+          "previousPayloadSha256": "02194b3fca34c8688d00ae14ff1971981d9cad7ad9d1cc7613864bd652d2acaf"
+        }
+      ]
+    },
+    {
+      "sourceRow": 108,
+      "bodySha256": "e78ed8f88c7f38e968533429fa2501f3a4f532359b1120d1b49a94e88d440250",
+      "wordCount": 78,
+      "targets": [
+        {
+          "id": "mercury-square-pluto",
+          "previousPayloadSha256": "cb504677cab71eee18819f3acda0de3e934bc8e32214a8636eb09bdab570f3b7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 109,
+      "bodySha256": "168f1a6949577cebb73284663f02c4d287751157dee326607fa0cc1970291ed0",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "mercury-trine-pluto",
+          "previousPayloadSha256": "eda9328c072582b7a13be753a637267a7b7a09b6518f14abb840b04ebc5ff64d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 110,
+      "bodySha256": "4c6efdbc41c60b71fce9cff6be73c23d8d8bf8b561216e27a4ef92546d595167",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "mercury-opposition-pluto",
+          "previousPayloadSha256": "c02751760860229c55f4efeb6af7f90ada3997ff24baada47d4aef1d7c829923"
+        }
+      ]
+    },
+    {
+      "sourceRow": 111,
+      "bodySha256": "b672ccb0307e882f622c907f4daa4a2590245f6d4c88c07beb056e401aeab9d2",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "venus-conjunction-mars",
+          "previousPayloadSha256": "1193a7f93fa76fda31d2fe8c499d1b9b9de907bb53ef529588194732f8baccb2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 112,
+      "bodySha256": "60221a63edcd0023df22bbceec1cef2e253023b8cd890b7fc13bde14c60d8a9d",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "venus-sextile-mars",
+          "previousPayloadSha256": "6d7edf655a5a1b34d9d41124d993ce095c9cedee67ee7d057c9305a5ecdb05b3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 113,
+      "bodySha256": "629b0143b14a45ed1bed223ff24af36a3900280f516eebdccd99bc20c3730f90",
+      "wordCount": 45,
+      "targets": [
+        {
+          "id": "venus-square-mars",
+          "previousPayloadSha256": "7c801f4ed12c9002b2278ac12cf7a25f2a3ed2104ec0f8d2ccd1ac258c452bba"
+        }
+      ]
+    },
+    {
+      "sourceRow": 114,
+      "bodySha256": "20d8880316baefa62edbead7748d56a1dee3565bf6a1450fa386ef45d6180390",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "venus-trine-mars",
+          "previousPayloadSha256": "a5d9a95b63e4ddede6ab43734627d3f510afcc7766c60444e36e1bf9492ee86a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 115,
+      "bodySha256": "731cce7860e5b9455e70224ab196f7c196d151498591924e724c0ca393c5d8f8",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "venus-opposition-mars",
+          "previousPayloadSha256": "c50fb6ddb360704d80392eee2b85102b351313f2a3a8a6082f48c57f6fa668e0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 116,
+      "bodySha256": "16d86fdac8c01c7271fa2863b843bf40eb6d7b7154b90159cbcbb73d1665f8e5",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "venus-conjunction-jupiter",
+          "previousPayloadSha256": "508f9214e81f9ed5fbfe65cb98b63c0778584b36ff86bfe63b7e209bf4f29713"
+        }
+      ]
+    },
+    {
+      "sourceRow": 117,
+      "bodySha256": "02520ed52f07e8c82e105e3999d68cb02f3540ffde1f64e7f5e68542f5100a48",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "venus-sextile-jupiter",
+          "previousPayloadSha256": "fb192f008c2d8c2a27102640558bc3bb1354db568b6b52f7c45a6f4597f246f8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 118,
+      "bodySha256": "7cd2177e11f801fce5a0f29e2251fc3d7ce0e04cad1e4ad8e2b0a1903d64e675",
+      "wordCount": 46,
+      "targets": [
+        {
+          "id": "venus-square-jupiter",
+          "previousPayloadSha256": "cbf371e8e787558eb107bc220d5143ebf09e743ae6685d59e9f0870f4fdbe54f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 119,
+      "bodySha256": "efa3d294049b3cfa5485a08c55797704ecfb58ca1fb521918dca9be67c9037e7",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "venus-trine-jupiter",
+          "previousPayloadSha256": "ab7956b4a54da8488535871c51aa72edc54653b638b7a76d8dfb84b402254144"
+        }
+      ]
+    },
+    {
+      "sourceRow": 120,
+      "bodySha256": "f5d18f728f7b19c699b39018a279bc9fd5af9b1cca7d652718fd903d7cea7232",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "venus-opposition-jupiter",
+          "previousPayloadSha256": "0a2f6f74c5a7ada04c442a473c4a7300373702dbcfc8fd5683fe5cd2f5b83ae2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 121,
+      "bodySha256": "f6416c7d1f275b0fec2142dd118d4e8690f680cc9f39178bf6d057a03d637f5d",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "venus-conjunction-saturn",
+          "previousPayloadSha256": "805d10a0c0bd68963a957bd19eeba4e026ae6c0c141be7c773a539a6e5449536"
+        }
+      ]
+    },
+    {
+      "sourceRow": 122,
+      "bodySha256": "7fda7b1a82b3cc74032345bd6783883e8c8f23087a5cdd165b6c12232743e770",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "venus-sextile-saturn",
+          "previousPayloadSha256": "bd14348f579da5a8b6ca90273c7adf285bd46c5832b2f9d06dd03e832c393d03"
+        }
+      ]
+    },
+    {
+      "sourceRow": 123,
+      "bodySha256": "6f06e0b3bfd6ad64911be91b9010f10f7e6a26f7437ec23b742879fd0de6039a",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "venus-square-saturn",
+          "previousPayloadSha256": "e92233ca0a27ed7e57d64b459b8e75e01046dffce62fce5529e76c9c3efff617"
+        }
+      ]
+    },
+    {
+      "sourceRow": 124,
+      "bodySha256": "303f190908c73f41f2332c99f0fad2e84ecea4e1b6e8796035165775d2c71485",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "venus-trine-saturn",
+          "previousPayloadSha256": "7d78e92164ebf618f15f8ba8a6872cc5f2aeefdccba22bae699bc8bfa6c3ea15"
+        }
+      ]
+    },
+    {
+      "sourceRow": 125,
+      "bodySha256": "6b61e5d19da053b01845e649f749834e8f4c500cbaca9cb87237fffb0d3a3aaa",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "venus-opposition-saturn",
+          "previousPayloadSha256": "00648d9211658eee6ed153b4082e22080568ef002e3ee79044ea9a8bcf4c03eb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 126,
+      "bodySha256": "21de62c14886ea273137182570b73ec91ee9ac83f37a16fc53e41d6aa4fb6992",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "venus-conjunction-uranus",
+          "previousPayloadSha256": "828536846afe4273ac8011e82bf092ddb7a37676b248abd846ac41936edfb057"
+        }
+      ]
+    },
+    {
+      "sourceRow": 127,
+      "bodySha256": "8de5f1f2fc02a4c342e0e493e65ca7ff2180244bd51a500d2e02d41cdeba91da",
+      "wordCount": 45,
+      "targets": [
+        {
+          "id": "venus-sextile-uranus",
+          "previousPayloadSha256": "14ee253622f7a9fff880dfc73da13956eea9ddf06dac341e09935654dbe48276"
+        }
+      ]
+    },
+    {
+      "sourceRow": 128,
+      "bodySha256": "20ea982e2ea6ba9bfaa7797c7685869bf1db5feb71bb848a6292153ac0467ff4",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "venus-square-uranus",
+          "previousPayloadSha256": "12b9850820aa5aaa3157ae4f7fdb92c63a4cb25ee1890f78aacea9941212c281"
+        }
+      ]
+    },
+    {
+      "sourceRow": 129,
+      "bodySha256": "f22715bb515dfe2165cf7ad68ac5fa43e71cd4b340c7976e6ad1f7b3140016fa",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "venus-trine-uranus",
+          "previousPayloadSha256": "ad2975ac300f77453505d5dd375550b5400876edc60f246f5de548465cb60b75"
+        }
+      ]
+    },
+    {
+      "sourceRow": 130,
+      "bodySha256": "7e7a2aa67699ccecda188c75721f209d6ddd203646a972429ba8d7bb0a065075",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "venus-opposition-uranus",
+          "previousPayloadSha256": "5db9d4872f36fdb4a43f6e4cdf4173b084f97e6a540f3cf4a1b16c12f8f21714"
+        }
+      ]
+    },
+    {
+      "sourceRow": 131,
+      "bodySha256": "630e23e500669724ea03a51b66785e25e6b4e96e943f692680eef5fc4d0cc4e0",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "venus-conjunction-neptune",
+          "previousPayloadSha256": "1a7d27499e2c8e81f916db143e3f3ffafbb6ea29addc6e08e7c48816cee848b6"
+        }
+      ]
+    },
+    {
+      "sourceRow": 132,
+      "bodySha256": "725deeb55f5e7cf4a7538910beaf94d4d239c140ad0e5349a4dac139b4dfcd01",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "venus-sextile-neptune",
+          "previousPayloadSha256": "cf6390608aa03139fa7c871b528b890ceeb67b833ebe64e9054c227ccf0170bf"
+        }
+      ]
+    },
+    {
+      "sourceRow": 133,
+      "bodySha256": "61ba96590a8c9b6e0fa07fa115cb8d8f665be2fd9190cfc476c96467d1d10561",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "venus-square-neptune",
+          "previousPayloadSha256": "817675b36bf03061b14822227e6327de4c7344b33c7dec5133ba0cdc1d658625"
+        }
+      ]
+    },
+    {
+      "sourceRow": 134,
+      "bodySha256": "1077aec48d93bd7370bcbd74dace2e5d3e2d04493327460485bf36ba1b7dbf5e",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "venus-trine-neptune",
+          "previousPayloadSha256": "6ab31c8f6703a4fe9ffa87d7830fba05d8ecb04de553af0914a92b7f35dd56f2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 135,
+      "bodySha256": "0e4d7adecb3119fe6e56fbeef6354e400cc3e55d8decda3b90aa22a9958d281d",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "venus-opposition-neptune",
+          "previousPayloadSha256": "1440ee1c071f07ee20cbbce4db46d5bda88b66fe25aa28df825575162adcb4eb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 136,
+      "bodySha256": "da8f0265adb2a1e28d24cea8a2e51768cd1130a0da43c62c92a802b743035621",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "venus-conjunction-pluto",
+          "previousPayloadSha256": "2f0dcdef1cfeff9e5b0c082d196abf6909a1be88b5d57c945a2ecbd76fcb54f8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 137,
+      "bodySha256": "3815b3bb2894591ee43e8b092952731eef48ff4908fe34c8c6188633736e444c",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "venus-sextile-pluto",
+          "previousPayloadSha256": "df514c8a9ca789df9979b3f9be50149479cf01740fde6f464f75839e8841a211"
+        }
+      ]
+    },
+    {
+      "sourceRow": 138,
+      "bodySha256": "b791c510bc65c09042125f576de6838712ab24ac9ae7a6e2fd61b3ea435bd356",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "venus-square-pluto",
+          "previousPayloadSha256": "2e1077913b69f895cec820690b967f2da7456b25e3252aef04aebd3e44476732"
+        }
+      ]
+    },
+    {
+      "sourceRow": 139,
+      "bodySha256": "f298f8732094aa701c02b2f6ccbafde39b68c868ff55c48745dc5d33747f3c34",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "venus-trine-pluto",
+          "previousPayloadSha256": "7d9c967619dafa038c9b3e45d40762a9122036256b858c55752fbb34eae32274"
+        }
+      ]
+    },
+    {
+      "sourceRow": 140,
+      "bodySha256": "31fcba96cadf1e19d7e094a6260c6f79026494c5c836bdd758dd45cd9ed002bf",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "venus-opposition-pluto",
+          "previousPayloadSha256": "3790b4c797523d3f353a5b9b2991dc9c457b641fdedabd2d14a77eadee8acacc"
+        }
+      ]
+    },
+    {
+      "sourceRow": 141,
+      "bodySha256": "9f6af14b9778fa21d0bb9c7cb524d00d4486c38737b8dd9c4b9574e397e1d63b",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "mars-conjunction-jupiter",
+          "previousPayloadSha256": "9921ec386d4db285e98f2806a2f86f72c4ab5bae0633f0db0238032bc8d254c3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 142,
+      "bodySha256": "8d868739378a62c2bb75c27f94813b562de3eab36df9b09ef5823b4fda0783d3",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "mars-sextile-jupiter",
+          "previousPayloadSha256": "b0b47831d6106b8c76ebb3682ab8734633016f93ff5d145eac6f4259841c732b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 143,
+      "bodySha256": "5712b7549813ab96a23e76c9c59b8e99bf1e0dc5d6f7ae6a9c347f99487cbffa",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "mars-square-jupiter",
+          "previousPayloadSha256": "6a27235ebb0988a5b1b5a8b9987c951ad2067051dd593b7444317b4083112bd6"
+        }
+      ]
+    },
+    {
+      "sourceRow": 144,
+      "bodySha256": "ddfae886c48b173b33a0fa95b8ef394a3f26a5679e2a35422b402adcee5e51f5",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "mars-trine-jupiter",
+          "previousPayloadSha256": "f34eea0ff0ebc9b0d1f88a180a43ac2cea1cfcbd9c3d3f053f33ea931016bb8a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 145,
+      "bodySha256": "88a75e338266a2fe468baa647f04c0f1d971921334ec3606f051de536cdfc69d",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "mars-opposition-jupiter",
+          "previousPayloadSha256": "70b18f8839ce965ba6816278a7c7bb1a13fae2e9f3d47f8a6733be7c25699f22"
+        }
+      ]
+    },
+    {
+      "sourceRow": 146,
+      "bodySha256": "c4eb55748f833f492615b8d58647b0eb646485f09d33f9e54cd24fc833e82101",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "mars-conjunction-saturn",
+          "previousPayloadSha256": "4684e9959eb35118b7584f01dbc7a115b0fa427c9e4712e3a2270fad95a894cd"
+        }
+      ]
+    },
+    {
+      "sourceRow": 147,
+      "bodySha256": "6f7e11a5eb18ab49473a7f44eda230838b00a97d7bb765ee7e1b532fa5a2058d",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "mars-sextile-saturn",
+          "previousPayloadSha256": "d7956562e246a6bfd3c71cd27327e335876aa5ede3af255e99c04bc3803f7222"
+        }
+      ]
+    },
+    {
+      "sourceRow": 148,
+      "bodySha256": "39b3394814ad4e9a19da8e929c5984af60538e167fccfa2d3d887f83d6af4572",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "mars-square-saturn",
+          "previousPayloadSha256": "23e1afc0dba643ae7aad8dd590c96aa091f268c9f61385794b9f7d3794b2d7bb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 149,
+      "bodySha256": "085a9782643c9380bdd08e039f04f853cad9c0adac560ba6f2a55fa3196c7145",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "mars-trine-saturn",
+          "previousPayloadSha256": "0978da6fcb402653fdec658705a712db72f4f968eed76770ed3fe198cddbfeb7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 150,
+      "bodySha256": "64a4464d387292583f85d34cf6e6b5836516039ab07e7d54a59225e2fb44cbd9",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "mars-opposition-saturn",
+          "previousPayloadSha256": "196802905ce597edc368c1f4efe23840e475921b336c66673b5e20983df01d6e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 151,
+      "bodySha256": "5a6fe389e86d0e778218bf646869c91aa6244b2ec39c1e1df0832572ee62d384",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "mars-conjunction-uranus",
+          "previousPayloadSha256": "46a8eca95b1f47129975e5bd3ae82f5023898f456a38040052dda90bb5cf90d7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 152,
+      "bodySha256": "f2589d95ad5bf36f967ab1958cd2b6882dfeaaf0d83bccc99db007aa24495c97",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "mars-sextile-uranus",
+          "previousPayloadSha256": "69b85e89721191944126f0fa7cf60df5318bb7b2be532ed5195e2cd41ad5138b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 153,
+      "bodySha256": "f604cf5a58c653377e5ad4502e0756dbe7866cce3e05ee37e9e065beef9f217c",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "mars-square-uranus",
+          "previousPayloadSha256": "93f215d3081558c0c57c5dd76606722e391d7279f49108bef417af564cfb0e40"
+        }
+      ]
+    },
+    {
+      "sourceRow": 154,
+      "bodySha256": "78c6824f883a39cd020854075c0e436eaf30798b480a7440871e74ac0d7f0d3a",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mars-trine-uranus",
+          "previousPayloadSha256": "b7f0d95a2f9c216504a6e8eac587ad0277199bddd61948d242019741b608a14d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 155,
+      "bodySha256": "3a7d5bf103fc4866776aa38122007193d2684a9a84a9872608730e282012e9d1",
+      "wordCount": 47,
+      "targets": [
+        {
+          "id": "mars-opposition-uranus",
+          "previousPayloadSha256": "bc192890d95c7912c8e3908a08602209e70f0ecdb77dfc14213036ecfc576474"
+        }
+      ]
+    },
+    {
+      "sourceRow": 156,
+      "bodySha256": "1ec9dee4848a8cf6d2569063d7b554876b8430b57d2e5f9988c121eb64020014",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mars-conjunction-neptune",
+          "previousPayloadSha256": "3a2949d121abc6ba27b1c06575be3f21e3e0b9a7c9652f0e778784b096269d28"
+        }
+      ]
+    },
+    {
+      "sourceRow": 157,
+      "bodySha256": "0270a566ca8b46b2e3559e3fa26affd1accb2fdbaf23c4cfd8a586a4c747d805",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "mars-sextile-neptune",
+          "previousPayloadSha256": "0f24e40af169f9639934d5b216cc0d03be8592d50cb3c7af18e422299ef3037c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 158,
+      "bodySha256": "31e116864ea6b5db1ad2611ff7eed98aae74fc907e6410f843ba2c767278dd70",
+      "wordCount": 74,
+      "targets": [
+        {
+          "id": "mars-square-neptune",
+          "previousPayloadSha256": "249661f8cdaa6fb499bc125864850a1bc1694f5a2d77724e530b84a4521f3633"
+        }
+      ]
+    },
+    {
+      "sourceRow": 159,
+      "bodySha256": "4a57f7565defe8f38fd958e7d087794bc34a33f26772f38d2b21497068b4374a",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "mars-trine-neptune",
+          "previousPayloadSha256": "2e9ac70aaf6343b8383ba53b187a42ebb766312c8df5480a54192c002c7c07e7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 160,
+      "bodySha256": "403a9ceb3aa1718b46a48287cd61d8c2889ad7106d8a797885a9342a2856cfe8",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "mars-opposition-neptune",
+          "previousPayloadSha256": "e69340ab41fc58029c2e10296c9727686c5354dbbf48a9ca0c969c6a1977bb3f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 161,
+      "bodySha256": "422d08d4d0e2624278b87d346bb5a1475bfbf3afcf17743a079fb73354e9bb06",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "mars-conjunction-pluto",
+          "previousPayloadSha256": "02213af0a590f62615d3f68b461fb11c415fb27a527e19e5045dc6cbbc82d4d0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 162,
+      "bodySha256": "e963a92dc10911dfb05c1c3c2197e67408bebb536ea1dd70524bc4e5ad18589d",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "mars-sextile-pluto",
+          "previousPayloadSha256": "6d11a9858e2d89fe317c02dbd0d2adf4f65385f5f94ec23530d8d449429545d8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 163,
+      "bodySha256": "458b02acb4d86304a22ad53afe6136d5cca9936ff4ce5932b3bbe9af2caa10b6",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mars-square-pluto",
+          "previousPayloadSha256": "23c628571dfbe9935970c72fa01b2f26ce88aaf4bccd5a151309fe09df4f4fac"
+        }
+      ]
+    },
+    {
+      "sourceRow": 164,
+      "bodySha256": "5fc8035dd8622942331a8c7f638eda112541182cd3d7f8fd39a16ada384b5ecd",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mars-trine-pluto",
+          "previousPayloadSha256": "1908df4f47c2d9e04d021e24b07bec9760c14cb147f6e246f5b4e3bc76e2e742"
+        }
+      ]
+    },
+    {
+      "sourceRow": 165,
+      "bodySha256": "10f5f8ffb1763b4b75ad8ccdf2207dc0574be17186ec3e1912206e1b4683dba4",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "mars-opposition-pluto",
+          "previousPayloadSha256": "256fa21b9157f28c2b267f5ac4dc4dbd8e318a8de2fcbcd7ebbab6823887447c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 166,
+      "bodySha256": "8ad0dd685acb4c3eadc602baf3c6aeab61860b2c9122de1ae164818ad8d9738b",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-saturn",
+          "previousPayloadSha256": "1c49fbd0badff4bc469f226acea7626262061b389f636ce89729431816a0a2b9"
+        }
+      ]
+    },
+    {
+      "sourceRow": 167,
+      "bodySha256": "1c7df4af3600c15f08e8c3869648a233f79dc6a80d94a751e0680a0b8d93c960",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "jupiter-sextile-saturn",
+          "previousPayloadSha256": "dfe5221db6480273fa3fad3ff195cca6a06098f558dd2cd4643f03c9a1acf097"
+        }
+      ]
+    },
+    {
+      "sourceRow": 168,
+      "bodySha256": "3b27291ca92c97a115b811d44cce50db33cfbb229db39ebe44ce82fca97cd758",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "jupiter-square-saturn",
+          "previousPayloadSha256": "ebd00993b64ff1c7a4b3ece5365243d445ce7d974fba9eb547a89d928d32e0ba"
+        }
+      ]
+    },
+    {
+      "sourceRow": 169,
+      "bodySha256": "1b4401de4ef135c92ff04b867722342b0160cb0b94bbb95dc6c9436c69d13150",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "jupiter-trine-saturn",
+          "previousPayloadSha256": "d7fb7403d11d619443f71d9f1eded76b96c5aa43dd628f46e6ed4a88561342e3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 170,
+      "bodySha256": "fd6fa1a84dd0b996df355b45dfa4e7b16d803d4529a6c4c5802996b299d50732",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "jupiter-opposition-saturn",
+          "previousPayloadSha256": "346ea99d16b7760adf69a78490ffdc88c720ce047981c10213ea6cb939a648c0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 171,
+      "bodySha256": "dffb56aec27098c570e6ef96d815973ed402709d51a94aa386429eab995d3111",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-uranus",
+          "previousPayloadSha256": "df0a173a9cab87d77e7d2ea11968511efe97f1007a1b54fa89fe105c792fa1bf"
+        }
+      ]
+    },
+    {
+      "sourceRow": 172,
+      "bodySha256": "e6588f6afabcd8d40870d70970a29cdf9523fb05caff4890bfe2931403c7f935",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "jupiter-sextile-uranus",
+          "previousPayloadSha256": "79d53c41f048217397ce06724b1eabaad53514f0d8d4b3d3aea0702a85a6c3e3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 173,
+      "bodySha256": "b6d96896b4315594f5fadba079f80616d3ae2c1e54de1a95d8553935ec046826",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "jupiter-square-uranus",
+          "previousPayloadSha256": "0aecbc343c58e7aba49135ac09693f34399171ced009408e83556643a107e74c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 174,
+      "bodySha256": "d2839fe2d16d9d94a4eeeacf45744ed99b542d442b8380424fd393143afbeab4",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "jupiter-trine-uranus",
+          "previousPayloadSha256": "b823c13554689602e08bb2fab53e9314db1ac018de4bce5edfe64343cc3e3d63"
+        }
+      ]
+    },
+    {
+      "sourceRow": 175,
+      "bodySha256": "c946f9de1eb65aedae12a46e443dbb8975560fb6ac35ddc42dd26e3804d809f5",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "jupiter-opposition-uranus",
+          "previousPayloadSha256": "c4734c5cca80b96a7ba390b2d8edfc8856123d6668b8c96e94667940645f5903"
+        }
+      ]
+    },
+    {
+      "sourceRow": 176,
+      "bodySha256": "b6071993d4a3902341e6abf62b07f9568b7c0b325c18a1bd1540a078f2c42f66",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-neptune",
+          "previousPayloadSha256": "71d8128898ff5b33b2807f1e318554a477c1ffa8da3dfd3a49e571800b75da20"
+        }
+      ]
+    },
+    {
+      "sourceRow": 177,
+      "bodySha256": "691efc780481d5e3809c8ebb435a17531c16604c8bf2a677b393c53706701c64",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "jupiter-sextile-neptune",
+          "previousPayloadSha256": "cc114ac0f7f04b57cfaaa45da3b153d14702acccfe182a01857fae9d6954ca96"
+        }
+      ]
+    },
+    {
+      "sourceRow": 178,
+      "bodySha256": "d805ea040499b418a87b582c81a8d6ac5f093960049775953d68f470842d22d6",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "jupiter-square-neptune",
+          "previousPayloadSha256": "ff7bc585eccc74d16b825eb40ed7d80cf328f0f804aba557fb876974de27eac2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 179,
+      "bodySha256": "bc50722a86882764fe0f92b9d528369b3317215768e9bcfebac1fce935b1d206",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "jupiter-trine-neptune",
+          "previousPayloadSha256": "5f01032f9f3a9c67367f9cea4a878561a88965c58f610a89b7116771013e4be7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 180,
+      "bodySha256": "dc8efa5dd8c84de666214b23bce59bb21c37915174ec544ec945dd89886f80b6",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "jupiter-opposition-neptune",
+          "previousPayloadSha256": "badcb16e4ab08847729797a2e608ec31062f3208237cbc1a51a3aa2c71e08282"
+        }
+      ]
+    },
+    {
+      "sourceRow": 181,
+      "bodySha256": "3d9c235732cd58cf4a916698bb232ef2dab05d838b8f875fc161b1e83bb68331",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-pluto",
+          "previousPayloadSha256": "8920832421314eee9a5eb7b7776716194c7581c61c69446c7a8d4e02136d12c6"
+        }
+      ]
+    },
+    {
+      "sourceRow": 182,
+      "bodySha256": "86da34ea0b0678a8ccf2bfa3076b0b9062f2cf4c20492e82b4cbb08680ebfbfb",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "jupiter-sextile-pluto",
+          "previousPayloadSha256": "a6e9faec89d631dcb27b3e8533b61e419d9afd5bbc73d087aac573daf4bbc508"
+        }
+      ]
+    },
+    {
+      "sourceRow": 183,
+      "bodySha256": "f25087e924659ab755a6cdb4d9cb7b49f8dd8a073a631d9927f7296ad858123d",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "jupiter-square-pluto",
+          "previousPayloadSha256": "7b43970e1f1c76330000316cc774d652d81252263065bd76d6d64be2a7fd97f0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 184,
+      "bodySha256": "fa170721cb3789898fd5180081b67b54d9be4805905e4048e037394533f5f375",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "jupiter-trine-pluto",
+          "previousPayloadSha256": "fe5a31a526bbb444bc689e4dd93c72617aefd25c58557cba904c0b50e1f14460"
+        }
+      ]
+    },
+    {
+      "sourceRow": 185,
+      "bodySha256": "03dc11a6e4d7f0d251a398f066159c6efcf7ed8b347db18432282c82179a7305",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "jupiter-opposition-pluto",
+          "previousPayloadSha256": "a52a400e8d80ca39c43b9f7d47338bb97edfb6339d0625f1955a8c0cccc40737"
+        }
+      ]
+    },
+    {
+      "sourceRow": 186,
+      "bodySha256": "9dae758bdbca838cc4c6b89255bc7f0c8f419767f18271b2f7a5a8a20f90aa4b",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "saturn-conjunction-uranus",
+          "previousPayloadSha256": "8fd4b8a5b7deed5d345b768a17869e724863876c3ed7d41a0d52e659df25ff57"
+        }
+      ]
+    },
+    {
+      "sourceRow": 187,
+      "bodySha256": "c62ee4af38c043ca5fd190b823d558b99192ac370f5cbe1758bbe5672e3c887c",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "saturn-sextile-uranus",
+          "previousPayloadSha256": "87a18e439a72731705637f711773f236457154d8389fcc427968d6fb78e9b0a6"
+        }
+      ]
+    },
+    {
+      "sourceRow": 188,
+      "bodySha256": "4c713ff0ad2ebac8753b1bad42a946e1e7320110cb31c238c6e2b2fa521002ec",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "saturn-square-uranus",
+          "previousPayloadSha256": "58f4ba594d50eb76121b02174115999e5db8ee9791c4cf5b45f5bcbc8935aeee"
+        }
+      ]
+    },
+    {
+      "sourceRow": 189,
+      "bodySha256": "1876a370418cfa36db2972b68d441a111580c562d2f882c889fd075ac437d269",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "saturn-trine-uranus",
+          "previousPayloadSha256": "7d1a537cee549ace65286017d075fcec994d3fed0b8bffc1e3d115163cad662a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 190,
+      "bodySha256": "0c2ec05fa12f8479005d1bb42b1056449afe3030cafe494fedda309b65c01cfb",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "saturn-opposition-uranus",
+          "previousPayloadSha256": "b7aee3cf694fa5494d97f3dcb275a87b1e895aa6e249d04678dad890b8043e4a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 191,
+      "bodySha256": "505958135991c9cb9837b907c40debb54ecede8147b3858d9c05bb0ff9550115",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "saturn-conjunction-neptune",
+          "previousPayloadSha256": "507ca493d2c1fbe0ac64d2d4b105261a6bf1ac85dc041dca7a16f0fdd9179554"
+        }
+      ]
+    },
+    {
+      "sourceRow": 192,
+      "bodySha256": "227b2a66371e17e1689949c283eeeb43769e5a1088e44d433b26ab41585ff256",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "saturn-sextile-neptune",
+          "previousPayloadSha256": "39e057dd32098a02bd70814ddde0a799146405da49424cb7f9fce09decf0066c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 193,
+      "bodySha256": "9f643105553188654aa04efc9422b725d99875eb79bddea0b3aa18400c2d7c84",
+      "wordCount": 75,
+      "targets": [
+        {
+          "id": "saturn-square-neptune",
+          "previousPayloadSha256": "66a043832567db898c9e0ed8ef3472e9349b94a8daf18267943eafb2805bb355"
+        }
+      ]
+    },
+    {
+      "sourceRow": 194,
+      "bodySha256": "b4a78b50c707acabf80e643f0ae1d51a5f03cabd16005dbccd6bc40f77dc4b51",
+      "wordCount": 44,
+      "targets": [
+        {
+          "id": "saturn-trine-neptune",
+          "previousPayloadSha256": "10149bbc610baeb7f551dfb876dfcb8de6ee7bb4d328ede9fb67449728aaec76"
+        }
+      ]
+    },
+    {
+      "sourceRow": 195,
+      "bodySha256": "9870ebabfbe99651a3e1713cd7f5b830e9fba23174bbfa6b8c46da0a5a6d1a16",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "saturn-opposition-neptune",
+          "previousPayloadSha256": "b40f7e50c5f7bdcb6a58fa27e86b180830e247698fdfde54946c092cb62a4673"
+        }
+      ]
+    },
+    {
+      "sourceRow": 196,
+      "bodySha256": "838fd12e89ff9e037c060c1c410fe64ce58993c8c20d2c737faaf13d762c252e",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "saturn-conjunction-pluto",
+          "previousPayloadSha256": "30f1e15dc23dff3df685534ffd19d3fb36737fe4a01480767ae653c14f9add6d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 197,
+      "bodySha256": "4aa27f084e68b0cd44665dce9af7a77f71166c4c2cce931b6311c170b14e45c2",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "saturn-sextile-pluto",
+          "previousPayloadSha256": "ddeddb04f11e6c011fafe05e1dc352c2b1757692d9a80be346d9282376955d98"
+        }
+      ]
+    },
+    {
+      "sourceRow": 198,
+      "bodySha256": "e5c46e9adfa595345ccd1b853a10e86e4d3fb45c6a10b49e5454bc58b6793235",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "saturn-square-pluto",
+          "previousPayloadSha256": "19478542374844db6f5eab7821d606cde577938709311fb743e9b050ba394592"
+        }
+      ]
+    },
+    {
+      "sourceRow": 199,
+      "bodySha256": "4c79816345b38d92b160d78cc24dcfa02a841b6f6057e43a2da99beb7865c6cc",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "saturn-trine-pluto",
+          "previousPayloadSha256": "aa1a707105bfc742c8bf2ed4b749ff402c53521b4226b9ad02f7657d344a0c2c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 200,
+      "bodySha256": "0133f35e6203a5890531c1e277941ea1a9e2cecf14ec00b5a108caf911fe4aaa",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "saturn-opposition-pluto",
+          "previousPayloadSha256": "290d411cf74ba99a89789f8d7367f847d1a40ce801b2cc8b7cb108494de5446e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 201,
+      "bodySha256": "33b4a4cf7a8d8a9bb9145e3fc78b6e08d7c001e0dcf704a6c3d32a5452130c67",
+      "wordCount": 76,
+      "targets": [
+        {
+          "id": "uranus-conjunction-neptune",
+          "previousPayloadSha256": "8a7cf2ee7c5e95afafd2154a3d198026ea9514a4b2830b23ce878d340d2242ad"
+        }
+      ]
+    },
+    {
+      "sourceRow": 202,
+      "bodySha256": "b743284aa02eb9dc3ee226b6471f5a84df795b6e78e7180fa1031d8eaed57ca2",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "uranus-sextile-neptune",
+          "previousPayloadSha256": "2af02bcdc528a9f2a4783ffce3fd830252503272cde929a9418e5061c850e43c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 203,
+      "bodySha256": "c634149ec25e49f6c9f59cc651b1e8a80aabc4a9f1ad804529581b5cc4a5e3bd",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "uranus-square-neptune",
+          "previousPayloadSha256": "02d594a153a7f6dc9bfda65cbb7ea2dd3593325b5506302a7bba812482159fad"
+        }
+      ]
+    },
+    {
+      "sourceRow": 204,
+      "bodySha256": "2e8d6a5d62705bbd43d31d199fea4eb5d59eb0b277c84c29d4722cb7683235b1",
+      "wordCount": 76,
+      "targets": [
+        {
+          "id": "uranus-trine-neptune",
+          "previousPayloadSha256": "8b2b1a0774e878efc8c58facb07a2a706d918f2726816b76d2753591e68c302e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 205,
+      "bodySha256": "5a99dc0b2f2804510db5f7a967cc4038bac8e1fa9baa08b6ecd555d16324eb08",
+      "wordCount": 74,
+      "targets": [
+        {
+          "id": "uranus-opposition-neptune",
+          "previousPayloadSha256": "a0a0450fcce78f76b2bf3b7db93f26cc8f8eaa9f6891f3a32df55cbae884e45f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 206,
+      "bodySha256": "22f1e0003546393e04d502dc3a2188bc6838c6689370cff1228d50f732e264f2",
+      "wordCount": 75,
+      "targets": [
+        {
+          "id": "uranus-conjunction-pluto",
+          "previousPayloadSha256": "634935e799b277aea3fe7c83e71f20ed47e80b189a57a1ad12abd3ee150cd419"
+        }
+      ]
+    },
+    {
+      "sourceRow": 207,
+      "bodySha256": "765cb21671deff6e4b3bbff2e7959cf21c2ffe2b047e71732309b6302893ec71",
+      "wordCount": 81,
+      "targets": [
+        {
+          "id": "uranus-sextile-pluto",
+          "previousPayloadSha256": "c85ce80fe60b093bcdd02398ea7c9c4508f060040f845ffe6f4b5705e17a72f3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 208,
+      "bodySha256": "a608cdddc511db657af51686e05b5854e3551f8e4406c3deea54d78df48f1749",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "uranus-square-pluto",
+          "previousPayloadSha256": "fc21770820560da1b014d1525c6c8ec65733f5d6f73d42982d47f3028fcfabfe"
+        }
+      ]
+    },
+    {
+      "sourceRow": 209,
+      "bodySha256": "52925aa76980c7c199d71158e9e89fa4d902662e4375416e4fd8a9ea538d04bb",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "uranus-trine-pluto",
+          "previousPayloadSha256": "2615bcfbbf61b40fc61605fb92bcd8dded501d5f2c81b05edc3ea6cce3f2583b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 210,
+      "bodySha256": "01af3a593ffbb8e0a91a8c3634039b4c6d3db3b534742450b73fc5f4a8d86cf3",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "uranus-opposition-pluto",
+          "previousPayloadSha256": "1287276a063fd7f1af19c97d2a90cbd0f07959c3a9f1c483a9614ead481b414c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 211,
+      "bodySha256": "87270e672a98bd58463d40c6d1b1a85efdb672a6ee6c7ffe62b80f5aa0d1714d",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "neptune-conjunction-pluto",
+          "previousPayloadSha256": "500b854e78f3d5fcad9cf269b2360b572b3e0754c176b718dbc36f3e4bbd5540"
+        }
+      ]
+    },
+    {
+      "sourceRow": 212,
+      "bodySha256": "89b674c18e51e85e88aef40daf302d0d2da75c2b3ff388184600b82e0fee52af",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "neptune-sextile-pluto",
+          "previousPayloadSha256": "f9a92602d58c75d4479ff15daf1f4537e04d2e18a7ee9ad6e13627797c233126"
+        }
+      ]
+    },
+    {
+      "sourceRow": 213,
+      "bodySha256": "389dcc8594a373d750b2862d4b8af91d6d8dc3b5bd3c76b9a1b1656abec5dee2",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "neptune-square-pluto",
+          "previousPayloadSha256": "5425819c38325d3eb907f83011fe5861a795785cd9a46dbc30a7f30774012abc"
+        }
+      ]
+    },
+    {
+      "sourceRow": 214,
+      "bodySha256": "bf452782d489649c1264aebf54bbc1d87e3e2c767e3d7f15ddf1f939a272a94d",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "neptune-trine-pluto",
+          "previousPayloadSha256": "41b14b3c9ed2f1656e770823c7a47b8b5a2b264b2de269471d18da0b91857bb3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 215,
+      "bodySha256": "99da9d038810b901a6554219313f6650bd61b51432c6d64adcc35a664be82d16",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "neptune-opposition-pluto",
+          "previousPayloadSha256": "8f0c4b945502a7d8c9a46d12b1f0949ca5acd337c1e710d23f4bc444b714e3d2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 216,
+      "bodySha256": "bffd240784986946cea78166fe75a43b53b05c963b43db233754b781d9a7be99",
+      "wordCount": 72,
+      "targets": [
+        {
+          "id": "sun-conjunction-chiron",
+          "previousPayloadSha256": "2cfa457e29090171108143076c708deb2394e5e1812ffda9e327fef8df10292d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 217,
+      "bodySha256": "ac99615973329410897dc9edcf8e76e00dbed28876736d1466f502793a52fc4d",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "sun-sextile-chiron",
+          "previousPayloadSha256": "49a4730da007a46f612cef0081d6c2095cd544a46feeaa8ed9a7712021cbc722"
+        }
+      ]
+    },
+    {
+      "sourceRow": 218,
+      "bodySha256": "fc89649e36aad33e54faa75b8053969017540b4ac2fe9ecac7222a5462da1535",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "sun-square-chiron",
+          "previousPayloadSha256": "ca9192ed436a830c5654413d3f57cd62b5e22fa53e51785e8c94c720ca3fafe5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 219,
+      "bodySha256": "106b5322c13fdc42edf6e0f984515285f9a56cd97e8b4c870419ae54db7e2719",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "sun-trine-chiron",
+          "previousPayloadSha256": "1e42bc11374aedad93caf3d7c5b32e0af0dff35ea8bdb28fb252ebf35b10b017"
+        }
+      ]
+    },
+    {
+      "sourceRow": 220,
+      "bodySha256": "e1ad5e691d174f9cda2beba11a709f380c5d5ee821a8f272e3b4c05ac642d66d",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "sun-opposition-chiron",
+          "previousPayloadSha256": "2c7eb7076ad5896188308c768aab160c25e11b0da6371f99a5724c7af7bd7a6a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 221,
+      "bodySha256": "040165ce37955553a1a8b2aaa6ae5bd559dcefc8f5edeec53729da2459e1ce53",
+      "wordCount": 47,
+      "targets": [
+        {
+          "id": "moon-conjunction-chiron",
+          "previousPayloadSha256": "c5c355981146fb50de8c2fc973f467966e37b80996c878aee36edabbaf34bc02"
+        }
+      ]
+    },
+    {
+      "sourceRow": 222,
+      "bodySha256": "df797ac360f405abfa3f5d34fa8733444724017386604d2d8f83195e4065b616",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "moon-sextile-chiron",
+          "previousPayloadSha256": "d7161e24229c659aa17c63086034ddb3cbe16ec43797ba72de1b7713fb3e6196"
+        }
+      ]
+    },
+    {
+      "sourceRow": 223,
+      "bodySha256": "62e206b0f8293cc7686fd56282633c58a49f76ad1ea5d6c2f93e5b7c7ba1f588",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "moon-square-chiron",
+          "previousPayloadSha256": "0f2a50b8144eba3e491f1748d1f518c4a5c109e65ee50d4ac839b3907ab27914"
+        }
+      ]
+    },
+    {
+      "sourceRow": 224,
+      "bodySha256": "384c5c0d6cf72f2598c728e436f6cad3196332caec80c420418c9847dbc06a54",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "moon-trine-chiron",
+          "previousPayloadSha256": "c1f1bf9fceda3ed9f5c79cea295bd0bedc803946568a4c8d5f12c21d94d5d54a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 225,
+      "bodySha256": "bdb92edef0fe733bda70451471613f6eba89b6b26528f67d870f88bd86073d18",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "moon-opposition-chiron",
+          "previousPayloadSha256": "b15b28708b445e984fd6dd04bdf2bbd78960400056cc8ce5a930dd6ff4242bf7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 226,
+      "bodySha256": "04ca934d50c5f07b76cefeb1d0a2f2d4da0fd938ed636acc2a64ed71a9dd872d",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "mercury-conjunction-chiron",
+          "previousPayloadSha256": "48b615bbf23f04951cf0e649b7252ea61eac4adc36f9ba5bc3079765daf403ae"
+        }
+      ]
+    },
+    {
+      "sourceRow": 227,
+      "bodySha256": "e256a1070135674dfe35fb12e8cee6ac69f40db4eb078624ed607cbc11c6af0e",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "mercury-sextile-chiron",
+          "previousPayloadSha256": "07d9715138b02ba16354c8abd916c836167b43f02a8e59ec0f3d01efa762e8be"
+        }
+      ]
+    },
+    {
+      "sourceRow": 228,
+      "bodySha256": "6a8a439ca235d5edc12eaf8003a41f626696ca2aefb3cce88cba51f1b33cb9f1",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mercury-square-chiron",
+          "previousPayloadSha256": "0081fe7cdd54977f4bc366fd3cdead5596c1501792144ccf1d44a468d142d8eb"
+        }
+      ]
+    },
+    {
+      "sourceRow": 229,
+      "bodySha256": "7207b2c073f4534571e48de29f5c3c4e73fe970ed5cd1909a9c98c338a17f55e",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "mercury-trine-chiron",
+          "previousPayloadSha256": "dd0ba96309c35b6b61045085b440f09eaa9a8ceda20f2058eb984a76a28a45d4"
+        }
+      ]
+    },
+    {
+      "sourceRow": 230,
+      "bodySha256": "409041542278675a3b19321dfb38e88b8682e670e30dfc771dd6ad9ec366878b",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "mercury-opposition-chiron",
+          "previousPayloadSha256": "50d5a3a54c412a17be8329001986e3a9d11442111055926cd2c2907a7341f4be"
+        }
+      ]
+    },
+    {
+      "sourceRow": 231,
+      "bodySha256": "6d1c5a6a53214f3fcc1489d9e628b5e92bb077de73333ca468a282ea0ec1685c",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "venus-conjunction-chiron",
+          "previousPayloadSha256": "a2aeba3ebbde9be937c678fe80dfe3682f34c50a91f0002ac84b733fe0ee8e79"
+        }
+      ]
+    },
+    {
+      "sourceRow": 232,
+      "bodySha256": "229796301017016b1165199b5d437bb27ede006db6c5cde60ae7b0da5fe20603",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "venus-sextile-chiron",
+          "previousPayloadSha256": "c1cc8ac301a8927a984873732017ed5332326332d2554dc8a2cb1e295d58009e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 233,
+      "bodySha256": "bba923e3c8977470ce7a1af6e481bef7b5c34e6b70f38d0c1941e33dd3a5536e",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "venus-square-chiron",
+          "previousPayloadSha256": "06133c3263d18496ad98e7f4915754a6b62723e5e81a01b5fde745b5620a73f6"
+        }
+      ]
+    },
+    {
+      "sourceRow": 234,
+      "bodySha256": "a6e6897e3fce68f55525a5d0ace81765473f13fdb895f6c3bc232d1c6c059c4e",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "venus-trine-chiron",
+          "previousPayloadSha256": "c709060dfa34cbd1eba6a9e6defd08ed8309e70396f50c77f56dc5dd091d44c8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 235,
+      "bodySha256": "cb066b5498ab94aed6486ed283028132a7d7e5c2e950bd273d40c64e785142bd",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "venus-opposition-chiron",
+          "previousPayloadSha256": "7b3d225a8e080c5497385daebf98028c0a1bedabb8df6ea79b62fb44de487c7d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 236,
+      "bodySha256": "6a8175a68e2fd00125d7ccea0a2ee2bb7c9790521f01b5a5f101780db5a61999",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "mars-conjunction-chiron",
+          "previousPayloadSha256": "3f99c1408632b0698db52243349c81128f43bdbf417e193a303612625766463b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 237,
+      "bodySha256": "a0ed4c1f7d5c0729b65d8d1e40a58b64b83e7d13fa9cca4f41ea7dd00c2b44c1",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "mars-sextile-chiron",
+          "previousPayloadSha256": "f63a33da1a61d69f29a664fe643953282aabe7d0fd69c098996225abd67f9faf"
+        }
+      ]
+    },
+    {
+      "sourceRow": 238,
+      "bodySha256": "b0121d9ca9463ba5e8fb1e576ff05654d153fbfefabcf5429476c7a4fc3efb8e",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "mars-square-chiron",
+          "previousPayloadSha256": "3157a775f3e4af87edb0b21678e51080a3fdf0cfc3de982f49b7b1892ace7050"
+        }
+      ]
+    },
+    {
+      "sourceRow": 239,
+      "bodySha256": "00d93a8d81ce26bc71553eaa6577b96830e344c39e0bf2deabd7cdc74fbdf0a3",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "mars-trine-chiron",
+          "previousPayloadSha256": "337a634c928e63460b2ae27e5482a3ac5ad26612197272a1259588ca5c5fc8e3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 240,
+      "bodySha256": "d5a9583a9ec68b3850da129d951ab18eed0d2c0532f143a7041eb1a672e47b54",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "mars-opposition-chiron",
+          "previousPayloadSha256": "7060dcfbf69d8623900ca29cd630f6e7b6ed258d8038e60cc285ead31fe00d99"
+        }
+      ]
+    },
+    {
+      "sourceRow": 241,
+      "bodySha256": "8e99446cb27577a1489f8dc8c5476a8a40084d791cfd1f8cb9395a8e1babd149",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-chiron",
+          "previousPayloadSha256": "1b8b39d17ccd17393f19ef814806a330e7ecdbc2a16973919fe831b514c8de82"
+        }
+      ]
+    },
+    {
+      "sourceRow": 242,
+      "bodySha256": "4f9a11470f646209a90f252f70de06b0a4ad02279e4db6f0c9093ce4d977fa40",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "jupiter-sextile-chiron",
+          "previousPayloadSha256": "ef245d940f0b3412a25e10f26cf3a737f50d97b5aea6b90d56e47d0e2609b46a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 243,
+      "bodySha256": "b5838e247bcba4a44223bdb19a6747510d06cfc41d6a51686b07cce1d017eaef",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "jupiter-square-chiron",
+          "previousPayloadSha256": "e144b78d4cebc26d1b3543350b48ad73057751731474978603cb9ce3c35e0be7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 244,
+      "bodySha256": "d1cdce0519f22a0fa296d360d504c70d3ccd998a3a6289bf8ef9a580f492b496",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "jupiter-trine-chiron",
+          "previousPayloadSha256": "6c27d16fe8573208b1f434f7266951905337c8d49cca7462f2c6cb5780ffe111"
+        }
+      ]
+    },
+    {
+      "sourceRow": 245,
+      "bodySha256": "63cdf1b2b138a4533b9d85644f712ac3e2bd8dffe2599bdf11073bc990836fe0",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "jupiter-opposition-chiron",
+          "previousPayloadSha256": "a1fb80747a4e60e772a6c5e287497a542103e95807f521dde75c56ae4ed11bf3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 246,
+      "bodySha256": "7d110289cbe8c096e737a63e450b0d7aebc60d5f085c2e7de4fdd07bf54f95db",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "saturn-conjunction-chiron",
+          "previousPayloadSha256": "2e72495da0b670c307197fb3a1b9ffa3e811870c843f6a9e005af13f8efe63f0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 247,
+      "bodySha256": "2a0e5443753f8efa0f9be7b4fda981aebf3e1f4f1b5635cacf71b4e92f36e956",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "saturn-sextile-chiron",
+          "previousPayloadSha256": "35907e18ab3a812f9ae8f9a6a4abb84d9600820ae81b57b0372b2a0e2670980e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 248,
+      "bodySha256": "a4e876d80c60080b6bb789994bd12f4017108ba1deccbf82eb7a2b8007e3ec2c",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "saturn-square-chiron",
+          "previousPayloadSha256": "1d77e99b708f3a4537c57ec12a5699d5b134a20bad14a2c284c6ac46956aa5ae"
+        }
+      ]
+    },
+    {
+      "sourceRow": 249,
+      "bodySha256": "72799d969a3f225b384d85cf46312c8e3215aa5ffb6a13bccdb83b713ca4e23f",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "saturn-trine-chiron",
+          "previousPayloadSha256": "0968864429d016d47e4e5152d788c1d2f7743d19d8292777fc7d8e49ade5c8df"
+        }
+      ]
+    },
+    {
+      "sourceRow": 250,
+      "bodySha256": "c510708d2fa34cbdb34722c0747ac2341d2843e627ed9a28432a31a17acf1704",
+      "wordCount": 75,
+      "targets": [
+        {
+          "id": "saturn-opposition-chiron",
+          "previousPayloadSha256": "d87e2a777a9e77b163baa427598a520c16a81d8d6d6f0ed3113b4a305c09c2db"
+        }
+      ]
+    },
+    {
+      "sourceRow": 251,
+      "bodySha256": "f9dc8c848acd69f6544248357499539d1ae5fdebc9a0a6b19361ce40ea5075e8",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "uranus-conjunction-chiron",
+          "previousPayloadSha256": "764d2ba186963eb1227334a3694d41f0b15e4d790ca30f71d74fa95eca1387d5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 252,
+      "bodySha256": "2010f41a6c412e9791326de354ee4a857ff60fe4b4812047f565958ec1f51c10",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "uranus-sextile-chiron",
+          "previousPayloadSha256": "64dbd1bdf30093afaf86078d0fa1081daeeb5a57a5951c1a413e2cf92a72e5d0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 253,
+      "bodySha256": "743dcca52138a920f03d393066a814ff65e044a4265946f2133f23e9dae78709",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "uranus-square-chiron",
+          "previousPayloadSha256": "3f0f8129095c96b26c1cbc44a2f4a3c0756bae39748f1e06fc0911087e5ed27d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 254,
+      "bodySha256": "dd08899891fcbe8074e945f9999b9312925236135cc01855cf9775d4b972e456",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "uranus-trine-chiron",
+          "previousPayloadSha256": "40da2d41b763c47b9c9536cf117046d5c1e5aa08692ade3c065934d188cc9716"
+        }
+      ]
+    },
+    {
+      "sourceRow": 255,
+      "bodySha256": "2493b88769c7608c1af12079977163ce0033adf771f190fb8c1553561d5f26dc",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "uranus-opposition-chiron",
+          "previousPayloadSha256": "253535429166da528902d5cf56544eba86252a1f11bea4004b67551ec69fe358"
+        }
+      ]
+    },
+    {
+      "sourceRow": 256,
+      "bodySha256": "296aeacfcb37cb35662426099c019d07ff32d3957526b1013a3007f313689a5b",
+      "wordCount": 70,
+      "targets": [
+        {
+          "id": "neptune-conjunction-chiron",
+          "previousPayloadSha256": "be09534e5365b49d9ec899327a54f895e9cece6541d19e7d50b6f653d24966d5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 257,
+      "bodySha256": "cf5f44aace0b85ffbad0c574f3711247cc16e9bdc676dd97f29129115cdf28e5",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "neptune-sextile-chiron",
+          "previousPayloadSha256": "8c5ab4633373943379ec0e8f3c6c36d589030ae06bbcd2b69b94c71c72a00215"
+        }
+      ]
+    },
+    {
+      "sourceRow": 258,
+      "bodySha256": "5ae4f862fe3e705cff211fdfa71945f78c79d2c8b32c30304f2c1150897bd8fb",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "neptune-square-chiron",
+          "previousPayloadSha256": "11815e41dcd774c5929e24ae3b9ffb5a7651fecd0736fd909c1850f82ef82a9a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 259,
+      "bodySha256": "7c6b37ecb3651daece18929a26436524adfaa7b17c374017cfcadd65dff83b4e",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "neptune-trine-chiron",
+          "previousPayloadSha256": "1ddeebe4e7ad167eb8f8182cfaa2d9db42dae83dbc4e0d229286e340825fe278"
+        }
+      ]
+    },
+    {
+      "sourceRow": 260,
+      "bodySha256": "a0410c434689ac21b5b4f50ea0656741262612e5a56a6ba263bd8fae482ee264",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "neptune-opposition-chiron",
+          "previousPayloadSha256": "c3bc27b6f06ad3711f76e6ca3c156b7b4f12e72ab97d9d4667ef2586b521324b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 261,
+      "bodySha256": "ebf6c77097fff636ca7949d1293b4150e3977398770cec34569090df702df102",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "pluto-conjunction-chiron",
+          "previousPayloadSha256": "842c0a851893006b85b61ceb1b47c34bb8464c4489662766f337288c7e95c510"
+        }
+      ]
+    },
+    {
+      "sourceRow": 262,
+      "bodySha256": "9792833bae71d1863867764f97a40ab91625c3d265a945ade14a70ab99b2264b",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "pluto-sextile-chiron",
+          "previousPayloadSha256": "44898dcee9ec5120464565d333b2afaaf50dc91153a13e79251a2653da6b72f8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 263,
+      "bodySha256": "3e095f981c9711f1df00b0e93481926fd9c3b9cba5fc329f54878c512fcc1d50",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "pluto-square-chiron",
+          "previousPayloadSha256": "64b1945955611b421038a0f4de383e1827de56abac5847e5902846847979a9a8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 264,
+      "bodySha256": "b79578fd82eb1c5ec65ab6e3df03e1a7007c35f237c0e7376a127c9ce4d95ffd",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "pluto-trine-chiron",
+          "previousPayloadSha256": "8874be73c8b9bff801d53a9b5d5175dae4fe0a22043293618dff51c5e602f503"
+        }
+      ]
+    },
+    {
+      "sourceRow": 265,
+      "bodySha256": "7533ce95c39002605a30393413485439842b95840381ca63a645a8297d7ad2fa",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "pluto-opposition-chiron",
+          "previousPayloadSha256": "04c717f1fe2cdb7814215d3ab55d5170b3983a7458a5ae1088ee86572fa3faed"
+        }
+      ]
+    },
+    {
+      "sourceRow": 266,
+      "bodySha256": "38bf6027823a01ba529f2207a08c7d46c65e4470e0de2be29cb3fcf2243bf7e9",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "sun-conjunction-north-node",
+          "previousPayloadSha256": "c11dcbff88f8b097436367d3d352fa8eb1816361fb5cb4d953f88367d4166166"
+        },
+        {
+          "id": "sun-opposition-south-node",
+          "previousPayloadSha256": "d94653551e5c5622cc30bf1f983d6a5807291ebd95a58f0852a29335346440b0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 267,
+      "bodySha256": "abbc0ed97b8d0a0f31eae11b57168768b3310852ddfd77f2127e51500e79fbaa",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "sun-conjunction-south-node",
+          "previousPayloadSha256": "b83c5e46bbb99edd55d892731db3aff5810edc50e84d2edd19d18dbca669ab25"
+        },
+        {
+          "id": "sun-opposition-north-node",
+          "previousPayloadSha256": "901ec11006a0313a194a51c7b24e264f0dd9d7bdb69469b048dc20638515b01d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 268,
+      "bodySha256": "89d20716cceec78ce7c64f55d892cea6c357fb4e35a20accdf82a29177e424c8",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "sun-sextile-north-node",
+          "previousPayloadSha256": "021131910ef5b88edbee312322067c609ad923c114fa13a0dc69cf08e7fc4331"
+        },
+        {
+          "id": "sun-trine-south-node",
+          "previousPayloadSha256": "9eda1907359bae6f10f3a04035ece06481330cbe9e823644bef1441335d05446"
+        }
+      ]
+    },
+    {
+      "sourceRow": 269,
+      "bodySha256": "14b0c45fe043633439a581234f983b9ed392cec4b71036ea47c9a27755b46429",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "sun-square-north-node",
+          "previousPayloadSha256": "1e49c4500eb70a87e3a82351c3366c0e979fa61e48ecae33da763dde27ec88f1"
+        },
+        {
+          "id": "sun-square-south-node",
+          "previousPayloadSha256": "7e094ae5c5707a4f7488822550ab609f7b77acee5143cfc12151bf1b6021db30"
+        }
+      ]
+    },
+    {
+      "sourceRow": 270,
+      "bodySha256": "388c166f2b527a272d95cc0ffab532dd9ab8a799034719fb0b440ede286fe2c9",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "sun-trine-north-node",
+          "previousPayloadSha256": "595515c1b6446cc3630cdc37026eb061e0436ef061ff138cc56e79e6a2515503"
+        },
+        {
+          "id": "sun-sextile-south-node",
+          "previousPayloadSha256": "8d132b342386f505e8d5da1b11f2ed126e11272610a3c41896b1c782bdba4193"
+        }
+      ]
+    },
+    {
+      "sourceRow": 271,
+      "bodySha256": "19c3eb2d99031752ec7b0fa3e3d5f65894c18fba095b17c39d9a9c90f55d0d07",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "moon-conjunction-north-node",
+          "previousPayloadSha256": "d3c7ee7ab6e7422fb414f1293bc09f74e2da06e40381404515663eb727e323a7"
+        },
+        {
+          "id": "moon-opposition-south-node",
+          "previousPayloadSha256": "e97c4f7d907d33ca16f93aafc61d303e1ce86aee730db0336f352bde01c584c0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 272,
+      "bodySha256": "95618854c1a0694d7dc7a4f1654e02f268133b8db3b28dceeb20380d1e3b04c9",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "moon-conjunction-south-node",
+          "previousPayloadSha256": "34b923660faa028b1d3c405ae863d9789174f66f13a1bfd61a44f64773ce5ef7"
+        },
+        {
+          "id": "moon-opposition-north-node",
+          "previousPayloadSha256": "0b1b6244d559b3ff2f98fcc42ea224d7932d4b55be94bd50416044898e0aa50f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 273,
+      "bodySha256": "d088c208678d4b6ba812cf8dea18623c7d52ff6dde79c9cf30ca33c5e44c6ed5",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "moon-sextile-north-node",
+          "previousPayloadSha256": "274af2c3772769ab64081941996d93f7647af84348229156bd9baaba6b82ed95"
+        },
+        {
+          "id": "moon-trine-south-node",
+          "previousPayloadSha256": "cec2f2966749411f7028bef2ed3dcb61d19c728352c8f5d8e0d169399173070c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 274,
+      "bodySha256": "3a1c55a66a0080ccc5541adea42e529f819afc74e3b54234639cd9be9ba6c417",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "moon-square-north-node",
+          "previousPayloadSha256": "b0689e3ab6b9ff0bcbcd886ba014fab151706b6f122290ee24b3c8847eb7871e"
+        },
+        {
+          "id": "moon-square-south-node",
+          "previousPayloadSha256": "16d86dd029afae74f06b3b887ee12e661a952569464f1f3258d3251be576c9f2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 275,
+      "bodySha256": "300ebb5dddb6fc99f1fd6dc00581f8f1e90e72c1dfc3a0e9bee75f352d527b14",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "moon-trine-north-node",
+          "previousPayloadSha256": "4737abb0e9ab1b3b5414e43486236764a1ed417a8c0e4f991531e28e7b4ec066"
+        },
+        {
+          "id": "moon-sextile-south-node",
+          "previousPayloadSha256": "3c31ed900da11f9db7f2d47a0b0124ff5decc1fafa6e1e000f4a9eac21249ba3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 276,
+      "bodySha256": "040e5a2e96374ab09df4abb100c22d968e2beaf4567a6a175902b62a0e5d143c",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "mercury-conjunction-north-node",
+          "previousPayloadSha256": "262ef5af907f8243cbd371c2fd04831af053e646723b736815817e0a1306543b"
+        },
+        {
+          "id": "mercury-opposition-south-node",
+          "previousPayloadSha256": "21865b083f67a22c530263d8fbd0381ab8df70d59c00286f2e3ab226b1f21c2d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 277,
+      "bodySha256": "eabfd10540760b86555f4cae730d83d88d909f36e131eb3468118f3628289ca4",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "mercury-conjunction-south-node",
+          "previousPayloadSha256": "13ac40d5c14ce8edd3e6d71db9fe5af0e06a4f890afff3afd0d90385c5bd5be8"
+        },
+        {
+          "id": "mercury-opposition-north-node",
+          "previousPayloadSha256": "dbdc4cf9d0176026a107f19a4dc96aca38a1e507e05f23a5db0f0920a22895a0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 278,
+      "bodySha256": "d9e43e815f0c23f59485fc761905bf7017bcdeded6b8d3292da6ab2b91c23502",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "mercury-sextile-north-node",
+          "previousPayloadSha256": "46f2b938ee180f1fcbd71a208bacc5ef26dd225a438e48aafa0d7fb12531070a"
+        },
+        {
+          "id": "mercury-trine-south-node",
+          "previousPayloadSha256": "a0ed8ecc9cd24e4f0ea87fc1d3f0efc47bfabd7fe19eb3fe072e8a53a34b67f0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 279,
+      "bodySha256": "3dcf259c2b810619cdb942a9d6a568308b14fee7fc8e4470bb4c4147b0d7c3af",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "mercury-square-north-node",
+          "previousPayloadSha256": "21b97adf5746add8d8d39ced4ddf571887a4a0d067c4279616b175b5e7948921"
+        },
+        {
+          "id": "mercury-square-south-node",
+          "previousPayloadSha256": "c0f059334ac792d87f851173b06f88f1d2ef661e325ee83bf9bdc443e1415362"
+        }
+      ]
+    },
+    {
+      "sourceRow": 280,
+      "bodySha256": "41dfd6eba1ade8962a367bb4f74622bf81ed8355126f5df891ea9e93895f2382",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mercury-trine-north-node",
+          "previousPayloadSha256": "cd4e48bc474486f8e14a8afa35343ca5b87f6ca6d6aaaf30e3134cc100db8c99"
+        },
+        {
+          "id": "mercury-sextile-south-node",
+          "previousPayloadSha256": "2dbd8aee074d8885e3e9c9e38f79344a67709fe463d2a457ce5c804a6295adec"
+        }
+      ]
+    },
+    {
+      "sourceRow": 281,
+      "bodySha256": "5debf11368bd9e031852a9c32ef3b956f846514ebf4d45cf6566b1d559ef0013",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "venus-conjunction-north-node",
+          "previousPayloadSha256": "608b802702239097fa1ea479c2c67d1809225e6fe1adc6c6c9e2ca2cd57959ce"
+        },
+        {
+          "id": "venus-opposition-south-node",
+          "previousPayloadSha256": "f4ba179eedc0d86a1484fbfc660e59cd400d50a8a9cf8e09bd0a05dbabb8a3a7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 282,
+      "bodySha256": "ab4087587d977ade41943d961a7224306bd02934969801b46e9e984759b13464",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "venus-conjunction-south-node",
+          "previousPayloadSha256": "3ba866c1d3ac8bb48fec467a0045cd4e7241a22c4199320d2791888f87b1aea6"
+        },
+        {
+          "id": "venus-opposition-north-node",
+          "previousPayloadSha256": "045987e3875b990e82e1b2e9079b490d7435166656d2a2eba5c18b35a84ad294"
+        }
+      ]
+    },
+    {
+      "sourceRow": 283,
+      "bodySha256": "cb005cb1440ae0b059b14af7f1e7732b9bfe89fbe2927aeaa125e0ae764c6102",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "venus-sextile-north-node",
+          "previousPayloadSha256": "6fc7ee63bee61664173975189c39cbf70f6f7bccc2528e5a7c4c39272ccf96b0"
+        },
+        {
+          "id": "venus-trine-south-node",
+          "previousPayloadSha256": "7b4f2d5670d17ed6e41a6bfc990be452c34578efd335d0f87a4aaaa538603315"
+        }
+      ]
+    },
+    {
+      "sourceRow": 284,
+      "bodySha256": "5e6200e0fded6a2d51736f4c2800ce274becefd8ff28dd62635a89b986f660f8",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "venus-square-north-node",
+          "previousPayloadSha256": "f0b5072eba978c1e1c0bafe6afa7dc5c1fe01e9feb26965964ba87dd548b2c44"
+        },
+        {
+          "id": "venus-square-south-node",
+          "previousPayloadSha256": "4adb6813b69d6f51bfc10628299ad74f828901a0c2028bea8cbdebaa4b865f61"
+        }
+      ]
+    },
+    {
+      "sourceRow": 285,
+      "bodySha256": "c6f2c3762400148e934189a7197b5aabd373d37ac32e16891db12560b253d7a9",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "venus-trine-north-node",
+          "previousPayloadSha256": "a188c77b79e913c37565fab9d07f645db362b80618560b9a15c3f0fb17476cd8"
+        },
+        {
+          "id": "venus-sextile-south-node",
+          "previousPayloadSha256": "a1dcbfe4cc214f86a033951376698a6a37ec76777d3db9712d239a332c39d413"
+        }
+      ]
+    },
+    {
+      "sourceRow": 286,
+      "bodySha256": "2aa5569255fb7eae7c13996cbcd2c393672c63802493e68c072dbfb2be0a135f",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "mars-conjunction-north-node",
+          "previousPayloadSha256": "5863e7487138596a8bd1aa7f3b520e4329e771dfbfe67d1431cdf09d07985f84"
+        },
+        {
+          "id": "mars-opposition-south-node",
+          "previousPayloadSha256": "bb715853f2e2ae10a00e78c944d1d29cd01480baefac6cc8ebfac2d332512c00"
+        }
+      ]
+    },
+    {
+      "sourceRow": 287,
+      "bodySha256": "38105c16f26e0302b6ce796bba629d77ec03b86ad89004798f63f0364f35a333",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "mars-conjunction-south-node",
+          "previousPayloadSha256": "8e0930ea5255ecc21c55a2a4460be468e54c75145aa2f48093d1f6c28d89376f"
+        },
+        {
+          "id": "mars-opposition-north-node",
+          "previousPayloadSha256": "4ae3fbb8e2adf8d0540cd0237d0a2f51e939ea7bb253df6fccaed98b7cf9eb99"
+        }
+      ]
+    },
+    {
+      "sourceRow": 288,
+      "bodySha256": "5609993c8daccf91626a57f8f45a1a54e4bf7a94df670ac26c029d749e541e5c",
+      "wordCount": 47,
+      "targets": [
+        {
+          "id": "mars-sextile-north-node",
+          "previousPayloadSha256": "8546846b8a7e6ca2bb2d99145a73b1d176e1f92bfe93c80371995a096b5a443c"
+        },
+        {
+          "id": "mars-trine-south-node",
+          "previousPayloadSha256": "399815d1621ab1cdbbf8ce9bbfe89c0b1eed3307592fec7d9945bebebc17d8b0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 289,
+      "bodySha256": "d2c1bbd7886eb2f9101012a8b2d42c8448df3670eb5a2b5f5630855dbaeebdcf",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "mars-square-north-node",
+          "previousPayloadSha256": "1955e7f636f514c2be3ae356937369e6a513ed3deaa2a3d91394df6b792281b2"
+        },
+        {
+          "id": "mars-square-south-node",
+          "previousPayloadSha256": "ad18116b604eca739c9da98d9d3f1b502dba682563d147177b82f57f89d9cc3a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 290,
+      "bodySha256": "00a5afd7c19988bcc0fe6ba180dc908a40ca70262d67561cd1d4cb8a2c447c10",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "mars-trine-north-node",
+          "previousPayloadSha256": "b4e99d73f6a81a83940b90601701cc23775825d56e7338cf480e7a507a761632"
+        },
+        {
+          "id": "mars-sextile-south-node",
+          "previousPayloadSha256": "c3d1a562e5e108c09da87299869e45576e7a73aa474658b4e6c1e6d029dc0119"
+        }
+      ]
+    },
+    {
+      "sourceRow": 291,
+      "bodySha256": "92b1e530f1bfb59a4d154fabb06cc87a15ee4f8e3d230b66cebe7122b32a6e28",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-north-node",
+          "previousPayloadSha256": "a6460f47f38db407d3f8f434b23676b414bb61edc6ab6469fdfb48e1f32b2a43"
+        },
+        {
+          "id": "jupiter-opposition-south-node",
+          "previousPayloadSha256": "f01ed46dd6cc0d937319f9917422b0f475d03c357d2e5cb3a013d5eb54ff2acf"
+        }
+      ]
+    },
+    {
+      "sourceRow": 292,
+      "bodySha256": "8482b07a785859f632464b9876392afa3bb44b475c14c34046e126440a0f4398",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-south-node",
+          "previousPayloadSha256": "022da4e6a9e2bba7b429d375fec30a0f8f6743efa4701f4eef850ddcdd254d4c"
+        },
+        {
+          "id": "jupiter-opposition-north-node",
+          "previousPayloadSha256": "51f0efe2f6abcd33930c9b2ea2604e6eacd5655aa8fe3b96af8cabdbf1b2cfbe"
+        }
+      ]
+    },
+    {
+      "sourceRow": 293,
+      "bodySha256": "d4360af3e1ab0a337f1364e49cfd7727f54e905359edbe940a8e4ee68d08976b",
+      "wordCount": 50,
+      "targets": [
+        {
+          "id": "jupiter-sextile-north-node",
+          "previousPayloadSha256": "73bd5a4d4829fd9bd28379c1eb4715e0fce1535cd91320d6eed9bf0f9af9c806"
+        },
+        {
+          "id": "jupiter-trine-south-node",
+          "previousPayloadSha256": "8f39e8eb1d76eea51bb542ebaf99bd231f444ff19e758649994ee389b03c9e26"
+        }
+      ]
+    },
+    {
+      "sourceRow": 294,
+      "bodySha256": "b3a12e7662746a6abbb18437937e46eb15ee8908d597a3482a0078362c0b24da",
+      "wordCount": 79,
+      "targets": [
+        {
+          "id": "jupiter-square-north-node",
+          "previousPayloadSha256": "bfafa8aef5009542f0aaba7df3a138952388709f56bf92e816d92a12ac0783ec"
+        },
+        {
+          "id": "jupiter-square-south-node",
+          "previousPayloadSha256": "b9f0eaf9f83260c2a9d96ca27b01347e806b25b3133546a7e282eb23ef75bae3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 295,
+      "bodySha256": "3c0aed5feaed30539e1c584faa296d3aaca982f3249a7cef75b35e3746700fab",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "jupiter-trine-north-node",
+          "previousPayloadSha256": "4ff3ada3c9ff018712ca92f1ae28f17965037847cac3c6a33df2aad58ead619c"
+        },
+        {
+          "id": "jupiter-sextile-south-node",
+          "previousPayloadSha256": "e44995270aa83de94bab89393f64bcb6a287798198ab60521476d31f81683239"
+        }
+      ]
+    },
+    {
+      "sourceRow": 296,
+      "bodySha256": "74e36e26bf7afa02a99efc3af5a66c069190565eb7165e4b8ef2030a93e9d64e",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "saturn-conjunction-north-node",
+          "previousPayloadSha256": "784fdf8906f34f87d749d87854a4e06337f3d10abc106c03ed13ad9480e98098"
+        },
+        {
+          "id": "saturn-opposition-south-node",
+          "previousPayloadSha256": "045193c51a5e48e0a710e552573cf061f944ada093edffa3981b5a84edb6fa1f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 297,
+      "bodySha256": "e6ec576d9796200677bab28c8aea731045f0540a0c43713a29c94fe0ecbfdb2c",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "saturn-conjunction-south-node",
+          "previousPayloadSha256": "f791afb8cf7c370eb38946e2e16d1de935039ecca52fb9b29e31545322d310b4"
+        },
+        {
+          "id": "saturn-opposition-north-node",
+          "previousPayloadSha256": "f40df4b8502f2af028b57a65f2a3a3638380da1d5fa4b7fdb34fa0ddad864084"
+        }
+      ]
+    },
+    {
+      "sourceRow": 298,
+      "bodySha256": "4d844d25c404a460969556f3b7bdede12f72e88d3e533f26085748c7aa49f9e7",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "saturn-sextile-north-node",
+          "previousPayloadSha256": "ab3415aaa6511bc01c26192593f64255b320c5897253e2b541abf579fa0aed37"
+        },
+        {
+          "id": "saturn-trine-south-node",
+          "previousPayloadSha256": "dad6e8f8f05ea2130d5d65a850aa33993d38806822785c95fa52a9c75db1ed0a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 299,
+      "bodySha256": "8c795486e96818b85bd3526c1e6c985871fcbb5c6a628505cf8b5fecf960eead",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "saturn-square-north-node",
+          "previousPayloadSha256": "af7cfecbf2540148d0c2b7855bae835b999a8681111746077396ef44fa239875"
+        },
+        {
+          "id": "saturn-square-south-node",
+          "previousPayloadSha256": "1364d13c217001d764ea9b78f9fa7c312c1f63458aee670c2160ea8dd1cce7a2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 300,
+      "bodySha256": "572d3f5214cd36f7ec084bdc8eeaeff7dc2520f68422cb7c11b638349ed5f701",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "saturn-trine-north-node",
+          "previousPayloadSha256": "b63362c80c5239288544a1f7b667ce6755d81c8b8e910e18a4a62d58c35c7f16"
+        },
+        {
+          "id": "saturn-sextile-south-node",
+          "previousPayloadSha256": "e436758623b4ff7b0ceda4871da3a5a22856385896f638afb454c01443af813a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 301,
+      "bodySha256": "85ceef585439289b6ef23756fbaa0d1878938907d1290764e25a01ddc6b27b21",
+      "wordCount": 81,
+      "targets": [
+        {
+          "id": "uranus-conjunction-north-node",
+          "previousPayloadSha256": "0374c1e5c59d58775415929be29a3ac98c2f4a87f62aa399ae763d7c10354c09"
+        },
+        {
+          "id": "uranus-opposition-south-node",
+          "previousPayloadSha256": "315c204931b01923009dc9bea8511014d04a18ba20696c05d9ede859d6089141"
+        }
+      ]
+    },
+    {
+      "sourceRow": 302,
+      "bodySha256": "fd1c17f3c553f9d374c052ff50c5376dba6fffe7780e4e5f8d7b574cabed54fd",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "uranus-conjunction-south-node",
+          "previousPayloadSha256": "6f2661633b7ce620fe77ed67a3e3838ee28be1f9b4cd75c82022ddc493590bdd"
+        },
+        {
+          "id": "uranus-opposition-north-node",
+          "previousPayloadSha256": "916e601cec55e499ee2767538ce820f2c895f4335cbf711721ad503dd201ebc0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 303,
+      "bodySha256": "33a6cabf7f3037aef6fbe9c4375cfc59d21520839d4682d52b123a36f2e52015",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "uranus-sextile-north-node",
+          "previousPayloadSha256": "b11b479dbe9b6bf4e44f6ac8e37ccb0174ec63ee36e97d05aa2f343eb8e2441c"
+        },
+        {
+          "id": "uranus-trine-south-node",
+          "previousPayloadSha256": "a2511d3d9052a8da5017dc0bd29f787c4e25ba3d03325ad9ee074b459bcf1346"
+        }
+      ]
+    },
+    {
+      "sourceRow": 304,
+      "bodySha256": "bf29264d588bfe36f48d4c5d2160bf3ed73bb52bf9673f1e813750d9074c88c3",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "uranus-square-north-node",
+          "previousPayloadSha256": "1d4ddf453da9dfdb08db69c36b0f1fe0c2b6a0ce6ca751d84f8eefb8acfe7278"
+        },
+        {
+          "id": "uranus-square-south-node",
+          "previousPayloadSha256": "2d1419ab297192c2532461e2e6ca6f115cef69cff3e73ea96546d8a604c04cdd"
+        }
+      ]
+    },
+    {
+      "sourceRow": 305,
+      "bodySha256": "e021ac2015754a2c04750d2135468d1d654fabc5c2366aef42ededfee214d10f",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "uranus-trine-north-node",
+          "previousPayloadSha256": "6b51fcbf92eaa03eb35ccd30e88c5b189ae76c2dadf2d6dbdfcdd9c8f34228b8"
+        },
+        {
+          "id": "uranus-sextile-south-node",
+          "previousPayloadSha256": "a00576b177cbbf84e5c027fa8dd813819a77e43218dbcd822e33b6334c07869c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 306,
+      "bodySha256": "290f79d69a5cbca8155b9a4df31cd1e7e8a645d1580f44f691f64ca9a9c0ccfc",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "neptune-conjunction-north-node",
+          "previousPayloadSha256": "90f09a9e4fada4112a28c9472bf688e2b0d95f5c5dc280dec28b1c82defa77fd"
+        },
+        {
+          "id": "neptune-opposition-south-node",
+          "previousPayloadSha256": "55ae4c5f0bd9ad41a8fc60b1e6699645fa0c1878bad86f586b106c8533039360"
+        }
+      ]
+    },
+    {
+      "sourceRow": 307,
+      "bodySha256": "dd270d3fef3b747097220a2ac99532750c7aa683701e9438c754ae82116470c7",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "neptune-conjunction-south-node",
+          "previousPayloadSha256": "5398fe5bda92070bf6f1dc70ebb13b1ad89884ce6c181f469e5918a4e66f6efc"
+        },
+        {
+          "id": "neptune-opposition-north-node",
+          "previousPayloadSha256": "5a12944cb613b3e45b85a19f9e77fd2f1cf9ea67fca11ad1787e9d2e8a108011"
+        }
+      ]
+    },
+    {
+      "sourceRow": 308,
+      "bodySha256": "4f14e432b44e520e0dd460f31ec94392ef09e9d4a79ebf097e5f02ca6fbe3e33",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "neptune-sextile-north-node",
+          "previousPayloadSha256": "afa8f9a37dd54f4e8e828bc4ccaaad9b05d94f03c674cf77073b8f2aad4dcc62"
+        },
+        {
+          "id": "neptune-trine-south-node",
+          "previousPayloadSha256": "f9361c3430399d8b3339e0e3336639f8ea117f50d64ae8905b52558d0eeb4f63"
+        }
+      ]
+    },
+    {
+      "sourceRow": 309,
+      "bodySha256": "e356e2a5b0c0edff69c86c236429a900160a326548d7177aa7ada5d86a2881c4",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "neptune-square-north-node",
+          "previousPayloadSha256": "7a5d6bef1351f09202f896fb3d7fc4f2c3c02cae2c46fa74dbc53f250e9d7c28"
+        },
+        {
+          "id": "neptune-square-south-node",
+          "previousPayloadSha256": "2da6c2dd91e812f73ac16ab22c4b3af72027909221a16063f8fa8b11687d6a59"
+        }
+      ]
+    },
+    {
+      "sourceRow": 310,
+      "bodySha256": "ecc9fdea46a9fee463971e067674f7376963bec7fa4e3a0c828f50ecea3e1d9d",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "neptune-trine-north-node",
+          "previousPayloadSha256": "05b210902e914d02fd5ea3eb3b70a4527f0772ec73a8cde49413146308a1d946"
+        },
+        {
+          "id": "neptune-sextile-south-node",
+          "previousPayloadSha256": "2e53dd93f43f9ae2d1109863e5b19e6e1128ea0a377b25aba13b71772fd83810"
+        }
+      ]
+    },
+    {
+      "sourceRow": 311,
+      "bodySha256": "eaba3923285ae1e74af453d054f0ce40a732d3c49e041e06f2ef28a4251f7a8f",
+      "wordCount": 81,
+      "targets": [
+        {
+          "id": "pluto-conjunction-north-node",
+          "previousPayloadSha256": "b729eee803a781a17e9249c9eabef6212c2770b0add6c4e66665688cab663754"
+        },
+        {
+          "id": "pluto-opposition-south-node",
+          "previousPayloadSha256": "0f44d30206a157969743d3e9fca35169cd590aeddc492f5f9904558b0fba7e6b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 312,
+      "bodySha256": "dcb32118bbc8e0578747a5be3864ba2cbfab7d98f32d2504ec95437dda6e0c71",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "pluto-conjunction-south-node",
+          "previousPayloadSha256": "908f12aed571eb32d0511315ad530408d9a41b6ebd69b9588480c1c3d79eee91"
+        },
+        {
+          "id": "pluto-opposition-north-node",
+          "previousPayloadSha256": "9305dff15bcbb7e189fbd55917bf04b1083267c7fb5ccff8bcb7e94032ccd90e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 313,
+      "bodySha256": "bb711b3c04607eb46d627330755a1aa2e69704015a1e99af0b1748ebc60eeb60",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "pluto-sextile-north-node",
+          "previousPayloadSha256": "cb2682fd25dcef9216857c12c3082bb23910f0889d0d59bbe2331bbf9caf5a69"
+        },
+        {
+          "id": "pluto-trine-south-node",
+          "previousPayloadSha256": "05979f58db52ffef782f804872cd467abd7ab240e6932e1ef6734a4b54864b45"
+        }
+      ]
+    },
+    {
+      "sourceRow": 314,
+      "bodySha256": "69933b6594128e1be925c310f9788335d783120f2e00b905f61af5332ffb999e",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "pluto-square-north-node",
+          "previousPayloadSha256": "07c6de9f77d11b7172eae9ac1ebf8987b0a1337fcd199ec4b132726b036fb003"
+        },
+        {
+          "id": "pluto-square-south-node",
+          "previousPayloadSha256": "16ba52e54098a36ea5f5bbf5f12ef7f8f0938a194d58b621d5cd04da23adff60"
+        }
+      ]
+    },
+    {
+      "sourceRow": 315,
+      "bodySha256": "ab232b139ea48d0307f47e1eddcc44549ab95f8df3597b048addb24b3b4bc3ad",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "pluto-trine-north-node",
+          "previousPayloadSha256": "25ead728deb87354fb8079a4b3177a3339d9ab62664ce8fe010f3d4ea619825f"
+        },
+        {
+          "id": "pluto-sextile-south-node",
+          "previousPayloadSha256": "92551fe90db8836da2dfa59f3d4d5999bb1c806682e677b13be24f2e90577f12"
+        }
+      ]
+    },
+    {
+      "sourceRow": 316,
+      "bodySha256": "db797d2185ec209a6d633304de70d2c2a6c688505ebe4911ce9d5d94183b6e0b",
+      "wordCount": 60,
+      "targets": [
+        {
+          "id": "sun-conjunction-lilith",
+          "previousPayloadSha256": "104dbfe5581c2248e5897e576e530fe4152d2e43aa9a63f43d1f485ea27f16e2"
+        }
+      ]
+    },
+    {
+      "sourceRow": 317,
+      "bodySha256": "bea66ee841ce0b68135dbaaf87a3f16d1229b2542e1ff4021148bb30e4536c7d",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "sun-sextile-lilith",
+          "previousPayloadSha256": "903cf1322224e95df672da9f1170ff4a36981cff5324eed00cfba47fac250059"
+        }
+      ]
+    },
+    {
+      "sourceRow": 318,
+      "bodySha256": "003f286826b5bd092d67b35a7c67849887daf963c0ba0b8c8c8a349c7cd9c80c",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "sun-square-lilith",
+          "previousPayloadSha256": "335f3624037bcca5327cefd2405dc59adf47f0b0162e28ec4ce88738cbcd43a0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 319,
+      "bodySha256": "53e259c00b1b780b1e91ecdd2076d259bb0d9643e7164c2cf146ae65a96941bf",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "sun-trine-lilith",
+          "previousPayloadSha256": "f00df0d160b9592332063ca7e58c423656e4020bfee292179cd84be7862202ed"
+        }
+      ]
+    },
+    {
+      "sourceRow": 320,
+      "bodySha256": "a7de2c629ffa6474b42e90d5cb15418655a56f522a2ca3b8c4e4fb05b88f04a0",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "sun-opposition-lilith",
+          "previousPayloadSha256": "368381b927c9525f75acec6807a823c3fba4c0707495993185f5bade409c2c4d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 321,
+      "bodySha256": "f6b682594a7d126adeecfd754556ec988da742db516c94a093c6ab2b723da15a",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "moon-conjunction-lilith",
+          "previousPayloadSha256": "5dbc02f5aee9dd2d8e66984941abae8aafea1078e43fbfecd12582bc528cbe56"
+        }
+      ]
+    },
+    {
+      "sourceRow": 322,
+      "bodySha256": "a3338c30dd3fb9f35b85ac7168fc4200b0bdcbe84e14b3e06235fc6d72fc5c7a",
+      "wordCount": 55,
+      "targets": [
+        {
+          "id": "moon-sextile-lilith",
+          "previousPayloadSha256": "03c4f120eb0e0245481f2f7439a2a08cb1058014ec8631025b7969a41689d465"
+        }
+      ]
+    },
+    {
+      "sourceRow": 323,
+      "bodySha256": "1ce1488373adc07f111eba2c9cf8260d3127bb8d0152ad536b922e36e9ad1019",
+      "wordCount": 71,
+      "targets": [
+        {
+          "id": "moon-square-lilith",
+          "previousPayloadSha256": "28ff7a2639d96bb45e2f13519144d061d59710b3b39a7b391bf6284f7151ec69"
+        }
+      ]
+    },
+    {
+      "sourceRow": 324,
+      "bodySha256": "75746be4956f9f5fd169319e97c356df6456c3fc4ee3ed406d66b19bdfb80aab",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "moon-trine-lilith",
+          "previousPayloadSha256": "cf00182f5a656d07d9198a8665621deccdcce93d151e8176192be5f49b87f87c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 325,
+      "bodySha256": "9bb754eaaa5c083565b106468ab0a003c54b9725ee5baa775feecc8dc853a844",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "moon-opposition-lilith",
+          "previousPayloadSha256": "7d3eaf3992d12b6803b3b2501991a4ef9ecc14ab38fdc857509474cb7458f115"
+        }
+      ]
+    },
+    {
+      "sourceRow": 326,
+      "bodySha256": "73c0cab1ab713304a16f248cc92531c5bd78bfa5f08748d9cf5b416a69f3f8dc",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "mercury-conjunction-lilith",
+          "previousPayloadSha256": "780464a51c0cb03e92edbd7b962a3fab111e94e738e807d49202e3a0574b85de"
+        }
+      ]
+    },
+    {
+      "sourceRow": 327,
+      "bodySha256": "0a74d7eb7872680c2910fdb9c80d4be1d292ae985d290a16e97de7c00ac48762",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "mercury-sextile-lilith",
+          "previousPayloadSha256": "7e062ec31e21bb75f5aa58dd38c7ce6e074261611165fc26d2e946ddaa120e56"
+        }
+      ]
+    },
+    {
+      "sourceRow": 328,
+      "bodySha256": "fcb1a9dda1c8a7e23f87603e41163e4e5eace60aa0953c3282829805ab06fa64",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "mercury-square-lilith",
+          "previousPayloadSha256": "4de9864d833d096cadbc43ae20e88bb73c64e3e14126a0c20b59fb6cea8fb2d0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 329,
+      "bodySha256": "59f1e00cf16d7f6cbdbb2a0117bfc2f2d9a858fa2339eac8f87f473ed5ad5472",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "mercury-trine-lilith",
+          "previousPayloadSha256": "1a0d767b25f3cf471d6d754ae97cb3db37a91f9a179944854cf4557afce77bcd"
+        }
+      ]
+    },
+    {
+      "sourceRow": 330,
+      "bodySha256": "e98d1717ae997cd810280c6af6847dc4733d8d6ee5397f7e5ee0ca4007dae660",
+      "wordCount": 72,
+      "targets": [
+        {
+          "id": "mercury-opposition-lilith",
+          "previousPayloadSha256": "4c2dbebb9691bee4ee36f049d7355f28c3bf386b79bf9053b6d6519ec4c9b1f8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 331,
+      "bodySha256": "8c050b5ccf2ea8dde677be86cea7efa118be5f1e478c52317211b9712406ab1c",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "venus-conjunction-lilith",
+          "previousPayloadSha256": "c094f4911c44efecbe64a272bdd29c5a5fcab96ca75d2e1815b95e0da76481ad"
+        }
+      ]
+    },
+    {
+      "sourceRow": 332,
+      "bodySha256": "bcf59df3b5151cc4a42f42f149c7537d3427c0a66d30311086c0da862a048e0d",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "venus-sextile-lilith",
+          "previousPayloadSha256": "95a4e336d5ee88989e07037a099222662d9863f6a8ed9faf766b4ced7617aa03"
+        }
+      ]
+    },
+    {
+      "sourceRow": 333,
+      "bodySha256": "9f5f9e95bc993caad73476bb9231e4387e61fbac0aca849533bd445d5fd46e22",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "venus-square-lilith",
+          "previousPayloadSha256": "a047f35c8ae0040bdb58f85a9d0254f4e1f96cb0a3b11248d1ae16fc83fae8b0"
+        }
+      ]
+    },
+    {
+      "sourceRow": 334,
+      "bodySha256": "772e199011ee5b820a93adb0fc030ff00a1077a4dfd8f13607602837d6b2ef0f",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "venus-trine-lilith",
+          "previousPayloadSha256": "d745dd6fe4f68c64fea1186d059bfc04c8df48a4b3ab62b8b4648a56f46d5f6c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 335,
+      "bodySha256": "5ec471ed0f3e8bb79cd3ffdc031b10dbd2987d2ca37b27b4b2aee216d52c458a",
+      "wordCount": 57,
+      "targets": [
+        {
+          "id": "venus-opposition-lilith",
+          "previousPayloadSha256": "d39b8b22c54d5eb0a020d9a37e4e942ecaba022cc3132e46e12fc4a0fb75e967"
+        }
+      ]
+    },
+    {
+      "sourceRow": 336,
+      "bodySha256": "d9335c13929ec379940297bac5ade38d0efbca6c974996a8a3fdcc08494cbbd6",
+      "wordCount": 52,
+      "targets": [
+        {
+          "id": "mars-conjunction-lilith",
+          "previousPayloadSha256": "7cfb503868e90aae315758a5c29ee790eb11dacbd48e27191562f4888b8fe81f"
+        }
+      ]
+    },
+    {
+      "sourceRow": 337,
+      "bodySha256": "51dd8b98da50f72b5f563efbc2eb8fb0d9eb707f590e34d95a4e436126ce4987",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "mars-sextile-lilith",
+          "previousPayloadSha256": "f9386f98a81a526d94adc2e915313d086e1c7ed23d5a1895f8a566b437656b50"
+        }
+      ]
+    },
+    {
+      "sourceRow": 338,
+      "bodySha256": "d1ab182a33b27f7a68ade362c2d1a4219210e2253b03ca846b67a756de7f103e",
+      "wordCount": 53,
+      "targets": [
+        {
+          "id": "mars-square-lilith",
+          "previousPayloadSha256": "c7dc625b6793f9e4d66d2e455e0ed8dad159095ac461d2649e63ce400e352705"
+        }
+      ]
+    },
+    {
+      "sourceRow": 339,
+      "bodySha256": "c782136b8faded5383c9dd6895cf6acd04a1ce7ca5ba0e2ce33b2e0958209786",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "mars-trine-lilith",
+          "previousPayloadSha256": "38c918ce3030da57098a169ab7282840a71a4030e4794db161d915bf5aea7198"
+        }
+      ]
+    },
+    {
+      "sourceRow": 340,
+      "bodySha256": "7815df28f836dd70d83dfb7e57e43edacaa31d77e93032231c84bb8cc8b3af9c",
+      "wordCount": 48,
+      "targets": [
+        {
+          "id": "mars-opposition-lilith",
+          "previousPayloadSha256": "adeebdd25de320a1b7ce2ad440c587d95006d9ea23d79592e403fa0d03c6aefd"
+        }
+      ]
+    },
+    {
+      "sourceRow": 341,
+      "bodySha256": "38ba2e0e115c9b59ca72788c74def1c3a0b135fa36cd8a30c88f676578616f76",
+      "wordCount": 81,
+      "targets": [
+        {
+          "id": "jupiter-conjunction-lilith",
+          "previousPayloadSha256": "00d50c0f68da2d108c9146fc301e23bbcf98f06d33997d9d936b138342f65f92"
+        }
+      ]
+    },
+    {
+      "sourceRow": 342,
+      "bodySha256": "38b1003c41cded36be13ffe02bea483a37c03330121cc1b6a792ea676d8b6c12",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "jupiter-sextile-lilith",
+          "previousPayloadSha256": "9a6eefa60ec83b47da2d252ee0fc848ec0864a7a852c47b876e293dc4d9420fd"
+        }
+      ]
+    },
+    {
+      "sourceRow": 343,
+      "bodySha256": "face4020070d7e3e838347243d6f363675685f96248cd9b9fdbcb4a150ab9658",
+      "wordCount": 51,
+      "targets": [
+        {
+          "id": "jupiter-square-lilith",
+          "previousPayloadSha256": "f5ea7e6cb18903fbe8b9b528e08fa157524350444b39ad5292e3d780203ef248"
+        }
+      ]
+    },
+    {
+      "sourceRow": 344,
+      "bodySha256": "83e4e79f2f5f6743db77ba0101b5281ed19a27d2e99b1cd419aaf6a3ab7f9fcf",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "jupiter-trine-lilith",
+          "previousPayloadSha256": "c42259cebacfb2636e341987166ca8c237687df5d6090e1a6ca7a3a144591235"
+        }
+      ]
+    },
+    {
+      "sourceRow": 345,
+      "bodySha256": "631ad4003e56c1d40b8b0d0da6f2747b192168878e1530531ddf780908f66d4a",
+      "wordCount": 84,
+      "targets": [
+        {
+          "id": "jupiter-opposition-lilith",
+          "previousPayloadSha256": "3893005e121642edf3c250982401c001ec1668551a0e22b2686a39e3ffbeff24"
+        }
+      ]
+    },
+    {
+      "sourceRow": 346,
+      "bodySha256": "eac65a2de5d4d6fa1820d29ee7d47276167d47272203e12d81ea02eb4134fa96",
+      "wordCount": 85,
+      "targets": [
+        {
+          "id": "saturn-conjunction-lilith",
+          "previousPayloadSha256": "96357f96729ce92de9dd965774bbedc3954221d34dfe13ded8d5c437ead0f1ba"
+        }
+      ]
+    },
+    {
+      "sourceRow": 347,
+      "bodySha256": "78469aaa7d4a0df5f90b9cf302462fb6199543f75b234cda6d11ffeda71e549f",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "saturn-sextile-lilith",
+          "previousPayloadSha256": "e9cd6614406cb9e2d777af9ad1fc78879e6a55c2915d4352183adf0409850b75"
+        }
+      ]
+    },
+    {
+      "sourceRow": 348,
+      "bodySha256": "81cc1693189fde6d09c1b5d76c818b9726eb25970648d8fb0e799e2228850ca6",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "saturn-square-lilith",
+          "previousPayloadSha256": "67244a092c92eb0d55eaed1567080ab73264dad7a1d60875fffed3a2dc1bfe9c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 349,
+      "bodySha256": "5879a6fd8236cf90b86511dde2ef12acdf8ed8032fedc96681e2f58da2117696",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "saturn-trine-lilith",
+          "previousPayloadSha256": "fbdd059e34d1f9bc18185584f606df7e29efd33f807f35d48b2cb747edf7faa5"
+        }
+      ]
+    },
+    {
+      "sourceRow": 350,
+      "bodySha256": "6207d1c59def0c87a11fd7752f31aa3dca5600041d92871c98b7ba17e93976f0",
+      "wordCount": 69,
+      "targets": [
+        {
+          "id": "saturn-opposition-lilith",
+          "previousPayloadSha256": "3c23419e390861c49abdb8c2dbe4c070d266b8cba61cab3a67f950e16c07a32e"
+        }
+      ]
+    },
+    {
+      "sourceRow": 351,
+      "bodySha256": "d46f9d6547a2ef8d4f355509c3c56da9f6167f7aa63a4ef9cebbec80240d8cc6",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "uranus-conjunction-lilith",
+          "previousPayloadSha256": "39b41b5a01189c7a466538bfbb14b45f37e8320b0aa342c0b9569402960a4a65"
+        }
+      ]
+    },
+    {
+      "sourceRow": 352,
+      "bodySha256": "a1f22b2410c3f2d7779cccbcbfb53bfccaa729b05f710ea05d05fa169dc29e67",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "uranus-sextile-lilith",
+          "previousPayloadSha256": "a6e2636189776eed6b3edeba6ba1eed7d447201380d75803dc12d590efa411e8"
+        }
+      ]
+    },
+    {
+      "sourceRow": 353,
+      "bodySha256": "81fcb80b777c93b4f9f81a58f712355bb92e88470b8ee9a1e7d436669f6a265e",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "uranus-square-lilith",
+          "previousPayloadSha256": "ae50597624107b394c58dec8074a7d5e472b8f40aeacdab4fd9ce1e8d83a62d3"
+        }
+      ]
+    },
+    {
+      "sourceRow": 354,
+      "bodySha256": "205a467d5f6afe38f87fadf28ef8160343ee2d01fd7b62777cb782a2e183af41",
+      "wordCount": 73,
+      "targets": [
+        {
+          "id": "uranus-trine-lilith",
+          "previousPayloadSha256": "b37ace6bd95fc8297a3b0e7a53974256e0c3afe8121b297c88d9368a0ad78e50"
+        }
+      ]
+    },
+    {
+      "sourceRow": 355,
+      "bodySha256": "ba3b007ff03186c087b61900b2ab88c29a3c4f3ff7ecd0d69c00caf253d97665",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "uranus-opposition-lilith",
+          "previousPayloadSha256": "0bf9463762af659ace9e04efe6a4e2b94563cca1234e4f923472bf179ebca380"
+        }
+      ]
+    },
+    {
+      "sourceRow": 356,
+      "bodySha256": "6542562ab2ebba00b1e41babc60aaf0b84b8fbc8cd2a3c112c3986bbb57d0466",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "neptune-conjunction-lilith",
+          "previousPayloadSha256": "e788cc09496d1a51fd52159584faec387bc8b84700ebbac4d6ecdf23adf2076a"
+        }
+      ]
+    },
+    {
+      "sourceRow": 357,
+      "bodySha256": "9776820d0a5785d0534cbffefd9df1c926a6c6076960185f940235e3b2d5d19d",
+      "wordCount": 79,
+      "targets": [
+        {
+          "id": "neptune-sextile-lilith",
+          "previousPayloadSha256": "d3481827b8e88f1e40c8da818ac19e67dfe6a63d7602f038b3371e2e389f71e1"
+        }
+      ]
+    },
+    {
+      "sourceRow": 358,
+      "bodySha256": "23d78bfa3441c534f971655cbd1e29e159661d5fe1ba924393c178f2b97cf1a4",
+      "wordCount": 58,
+      "targets": [
+        {
+          "id": "neptune-square-lilith",
+          "previousPayloadSha256": "7b90bd459e09fcbab32e103fbc1ec4825464fe31eb0da7d01e8367cbf5635aaa"
+        }
+      ]
+    },
+    {
+      "sourceRow": 359,
+      "bodySha256": "217a6df8e70ee5cf47d63f249dacba64785c53ffc4dac56652a566594a93b913",
+      "wordCount": 71,
+      "targets": [
+        {
+          "id": "neptune-trine-lilith",
+          "previousPayloadSha256": "f8928d61673a3f9dc673f49d407a78e7afb323401c774e89eb231378d2e9eaff"
+        }
+      ]
+    },
+    {
+      "sourceRow": 360,
+      "bodySha256": "a5c2134952c8bd6300b2ec8c402f160bc257765e0f653c06590c71522548f956",
+      "wordCount": 62,
+      "targets": [
+        {
+          "id": "neptune-opposition-lilith",
+          "previousPayloadSha256": "f2eca6950bdb1f6f65e3ceaa7eba8f72950dafc13d07b5e38bb202f375828c05"
+        }
+      ]
+    },
+    {
+      "sourceRow": 361,
+      "bodySha256": "fd98c34a9be92b04dec394a1d3c7febfbfda4ff6161f58639e2bb726738ee767",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "pluto-conjunction-lilith",
+          "previousPayloadSha256": "558ea398f624c4299447eb97424a3557b041b7adae4f3441ab16ef444159fcd1"
+        }
+      ]
+    },
+    {
+      "sourceRow": 362,
+      "bodySha256": "5f22a6eeaae062751ff2e89f6477e389763ab27ad51513f09f5017d05c3daf94",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "pluto-sextile-lilith",
+          "previousPayloadSha256": "131f0b9e6ab40d6d2ae6b79da5472f92496407ffe3f9919049321aaf48ff8581"
+        }
+      ]
+    },
+    {
+      "sourceRow": 363,
+      "bodySha256": "e893867e2299b11709e11811e08b4d1482b69607a4c868af85ae36643b6ef0b8",
+      "wordCount": 54,
+      "targets": [
+        {
+          "id": "pluto-square-lilith",
+          "previousPayloadSha256": "f4f890a5b99df94e403d2ff22a43224d0b8e3360d20404dd10177f94f50d8917"
+        }
+      ]
+    },
+    {
+      "sourceRow": 364,
+      "bodySha256": "0c3d0cb367a30027d9bbf506a554429a7a0cf597f03cf11254d2d172d503f288",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "pluto-trine-lilith",
+          "previousPayloadSha256": "2811f9fcd461fcca78b1e00c23aa947f2884b75b2ac8f69a844c7c9bfc713082"
+        }
+      ]
+    },
+    {
+      "sourceRow": 365,
+      "bodySha256": "8147d4f2037646b48484a511a26d35ceec9656d2bd1ac76553fc52c860e1282f",
+      "wordCount": 66,
+      "targets": [
+        {
+          "id": "pluto-opposition-lilith",
+          "previousPayloadSha256": "a8d1d73ec74fefa4479ee9ebfaa4a3b8be69fb4a702818a06005af02bc081780"
+        }
+      ]
+    },
+    {
+      "sourceRow": 366,
+      "bodySha256": "6e3faeb7ce0e05f2cced1cbc36021b6892bc468912337d1659e843ebd82eeb0d",
+      "wordCount": 61,
+      "targets": [
+        {
+          "id": "chiron-conjunction-lilith",
+          "previousPayloadSha256": "a5df8067657d4bcaa0f9ba3325754620d1161ad5b04c2e793ff36098e6ddeb88"
+        }
+      ]
+    },
+    {
+      "sourceRow": 367,
+      "bodySha256": "276c8ec7783ae721f6f045dc81f110dcd4f90cfd0c700ec72cbe5987716ee535",
+      "wordCount": 49,
+      "targets": [
+        {
+          "id": "chiron-sextile-lilith",
+          "previousPayloadSha256": "aec9e0bd445b1ad2847ef1b94577dd784650c53b403d6407267d7664110aea18"
+        }
+      ]
+    },
+    {
+      "sourceRow": 368,
+      "bodySha256": "c6b7c18d382f184afe62d74b3c79d11e4d9c5b0311d969dc47933b43bf27983c",
+      "wordCount": 70,
+      "targets": [
+        {
+          "id": "chiron-square-lilith",
+          "previousPayloadSha256": "2df05cc107480305f68f1252cd19df79ad7a37f3bad9e5a2d79d92185dc6b896"
+        }
+      ]
+    },
+    {
+      "sourceRow": 369,
+      "bodySha256": "ee5263fce543b9b2ecebe07b68ca5d32023037dc3af3975b62f982cc2a3548b2",
+      "wordCount": 68,
+      "targets": [
+        {
+          "id": "chiron-trine-lilith",
+          "previousPayloadSha256": "46f4130992e2f8f06e2602e4e9dd0ad65312cf308d4776818212f27b6106832d"
+        }
+      ]
+    },
+    {
+      "sourceRow": 370,
+      "bodySha256": "c74b9ba9b09e5d351dcdd72924e33bbea4a3be7888862a938bd80e718c22341b",
+      "wordCount": 70,
+      "targets": [
+        {
+          "id": "chiron-opposition-lilith",
+          "previousPayloadSha256": "5d0c2036687f371bf399ccc4fe2cafa6c928680c3c381c32525b54393ce1e0c9"
+        }
+      ]
+    },
+    {
+      "sourceRow": 371,
+      "bodySha256": "211a17ca42dbb59439bf6084b13754bf0be9d804769a3f24fb7093949b17a438",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "lilith-conjunction-north-node",
+          "previousPayloadSha256": "623b5f7c5fa4b03fdfcc3a8e16b83f4038eff71ff95ea6171ea4006a84650bbc"
+        },
+        {
+          "id": "lilith-opposition-south-node",
+          "previousPayloadSha256": "6e1f4492e9e6be09e242c33c7114864ca00c0b9f02fc3a3e5d1f57ad1683b66b"
+        }
+      ]
+    },
+    {
+      "sourceRow": 372,
+      "bodySha256": "4275fc49e33f1fa4160a14c329cc3aba38ca743e06b9db67ab307d133b17306e",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "lilith-sextile-north-node",
+          "previousPayloadSha256": "6f4a3da1b1febb10fa555d13d8d48015982c080996d0a4e3ab52dc816abed203"
+        },
+        {
+          "id": "lilith-trine-south-node",
+          "previousPayloadSha256": "5cf27c0f89f02afdf5d91f905e451013c8f0b8a41a39c8af0815b9b238bf8f24"
+        }
+      ]
+    },
+    {
+      "sourceRow": 373,
+      "bodySha256": "4952ea31c7a8abe6e7d03e40cf37ee6376ee5d3e58ea33d8751adcbc1827aa6b",
+      "wordCount": 67,
+      "targets": [
+        {
+          "id": "lilith-square-north-node",
+          "previousPayloadSha256": "e171b35d072b7aabe37b96fb55a7232571d2da52784ba3e4326b7208074b04d0"
+        },
+        {
+          "id": "lilith-square-south-node",
+          "previousPayloadSha256": "74bdd39043f8dae657b17ac523439012512d68404c9ecaea70f33e336ee46d73"
+        }
+      ]
+    },
+    {
+      "sourceRow": 374,
+      "bodySha256": "444500fe8a6011cdb1be32f6a41905ec2e4508b0cac821e5208327f1f0eaa431",
+      "wordCount": 65,
+      "targets": [
+        {
+          "id": "lilith-trine-north-node",
+          "previousPayloadSha256": "cc5c64e8e1afe3c157eccd2a767d54a758c9aaeb3c0ab1cdd2e5c55531f0c571"
+        },
+        {
+          "id": "lilith-sextile-south-node",
+          "previousPayloadSha256": "41f7f265bde1e174f0272e73005edec44520ffb1583d9b8c89891f1b516b531c"
+        }
+      ]
+    },
+    {
+      "sourceRow": 375,
+      "bodySha256": "386317d96a7bc86d2478993d50bc61c3c3782dddff695e9f32fb397ff165e642",
+      "wordCount": 59,
+      "targets": [
+        {
+          "id": "lilith-conjunction-south-node",
+          "previousPayloadSha256": "be2b56e80e7a7d350153b31ec1b5c140c081e993314dec0a45b6c580907941e9"
+        },
+        {
+          "id": "lilith-opposition-north-node",
+          "previousPayloadSha256": "8e55bc0f951ab04f1527dfd379c29e6dfadb490cd8d275a7401d3b93aa657bce"
+        }
+      ]
+    },
+    {
+      "sourceRow": 376,
+      "bodySha256": "e865c5bbcfe663680116015ded28b4c933e52740d475f99b14e5b89c3e2e02d9",
+      "wordCount": 74,
+      "targets": [
+        {
+          "id": "chiron-conjunction-north-node",
+          "previousPayloadSha256": "6518d0454b99e91c20cb9aa08865f0bd331d8b29822e41b8e5768bae16d19c7d"
+        },
+        {
+          "id": "chiron-opposition-south-node",
+          "previousPayloadSha256": "6cf77c297d0b08da1dcaa8493453f4ed8a47ae86cccb5eb8ba3d04660e4eabd7"
+        }
+      ]
+    },
+    {
+      "sourceRow": 377,
+      "bodySha256": "eb67045ef746cd90617c451f839ae9545c7a8cab4eff34aee73a30c6e34bddbd",
+      "wordCount": 56,
+      "targets": [
+        {
+          "id": "chiron-conjunction-south-node",
+          "previousPayloadSha256": "497b91aad8cf1a214afeff7d8c4f0935d946e18c188e5bf51984514e945c3594"
+        },
+        {
+          "id": "chiron-opposition-north-node",
+          "previousPayloadSha256": "6378981eda40c24b52cb426a309f73c40b38750da82400c0f936600d97944640"
+        }
+      ]
+    },
+    {
+      "sourceRow": 378,
+      "bodySha256": "48f78ee6b25cfca61a9ac060b2c7fb5979a6341748c161d3e27f48f920cef80d",
+      "wordCount": 76,
+      "targets": [
+        {
+          "id": "chiron-sextile-north-node",
+          "previousPayloadSha256": "7a6b21c01b4e503d54ce8e03c661c6b06ceccc6ca82f8946e4b429906547f58c"
+        },
+        {
+          "id": "chiron-trine-south-node",
+          "previousPayloadSha256": "8da4e0b013f8b2d6be08ef455ca4a71253686120e2edabde601c29d219d56487"
+        }
+      ]
+    },
+    {
+      "sourceRow": 379,
+      "bodySha256": "b77558d7839e7fe5dd6fbf24af9a096f42cb42ef89a0995e9721a8acd9ee38a6",
+      "wordCount": 64,
+      "targets": [
+        {
+          "id": "chiron-square-north-node",
+          "previousPayloadSha256": "2d42661fb9b5109c2e02c3587341d5d453624b545dd35dabc0cbd44b2e4f6e0a"
+        },
+        {
+          "id": "chiron-square-south-node",
+          "previousPayloadSha256": "ea76ad5cc5571a14ba012b4430df4eb24dfa92802feddb1b4726fa7977f73d01"
+        }
+      ]
+    },
+    {
+      "sourceRow": 380,
+      "bodySha256": "fbcfdc372391a58effc9f51a7daa4b0f22b13cc2897d403e494b55a56e416e0b",
+      "wordCount": 63,
+      "targets": [
+        {
+          "id": "chiron-trine-north-node",
+          "previousPayloadSha256": "fa557fdc77935458b51cf3a4a0276d18eceaebe779e5dc613a4d3dd33ca28bcd"
+        },
+        {
+          "id": "chiron-sextile-south-node",
+          "previousPayloadSha256": "c1cc66ff2af785bf33790a2a6378f49ac26c6a9631fa4f419c41efb35718cecc"
+        }
+      ]
+    }
+  ]
+}

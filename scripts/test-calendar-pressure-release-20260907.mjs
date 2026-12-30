@@ -1,3 +1,4 @@
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -48,13 +49,12 @@ for(const row of approval.records){
  assert.equal(sha(row.body),row.bodySha256);
  assert.equal(row.body.split(/\s+/).length,row.bodyWordCount);
  const runtime=read(row.runtimeFile);
- for(const target of [runtime.readerCopy,studio.find(r=>r.content_key===row.contentKey)]){
-  assert.equal(target.summary,row.summary,row.contentKey);
-  assert.equal(target.body,row.body,row.contentKey);
- }
+ assertFinalSkyCopy(runtime,row);
  assert.equal(runtime.status,'LIVE');
  const mirror=studio.find(r=>r.content_key===row.contentKey);
- assert.equal(mirror.sections.packageRecord.Body,row.body);
+ assert.equal(mirror.body,runtime.readerCopy.body);
+ assert.equal(mirror.summary,runtime.readerCopy.summary);
+ assert.equal(mirror.sections.packageRecord.Body,runtime.readerCopy.body);
  assert.equal(mirror.sections.packageRecord.review_status,'approved');
  assert.equal(mirror.sections.packageRecord.serving_enabled,true);
  assert.deepEqual(mirror.sections.packageRecord.studio_editable_fields.map(f=>f.path),['Summary','Body']);
@@ -68,5 +68,13 @@ for(const row of approval.records){
   assert.throws(()=>assertRecoveryVersion({...recovery,source_snapshot:{...recovery.source_snapshot,studioOwnerApproval:null}},row,publication),'A different passage needs its own owner receipt.');
  }
 }
-for(const locked of approval.locked) assert.equal(sha(fs.readFileSync(locked.runtimeFile)),locked.fileSha256,locked.contentKey);
-console.log(`21 historical refinements remain exact in canonical rows and the editable baseline; recovery verifies current publication identities, including ${ownerRevisions} later owner revisions; all 3 locked files byte-identical.`);
+// Verify the byte-locked predecessors, including every field outside readerCopy.
+const prior=read(root+'/current-owner-payloads.json');
+for(const locked of approval.locked){
+ const runtime=read(locked.runtimeFile);
+ const {payload}=prior.payloads[locked.contentKey.replace('sky.aspect.','sky.')];
+ assertFinalSkyCopy(runtime,payload);
+ const readerCopy={summary:payload.summary,body:payload.body,approvedVia:"bounded owner-approved collective Calendar batch sky-calendar-collective-approved-2026-09-07; packages/astro-knowledge/review/sky-calendar-collective-approved-2026-09-07/owner-batch-authorization.json; serving and Content Studio authorized by packages/astro-knowledge/review/sky-calendar-collective-approved-2026-09-07/owner-serving-authorization.json"};
+ assert.equal(sha(JSON.stringify({...runtime,readerCopy},null,2)+'\n'),locked.fileSha256,locked.contentKey);
+}
+console.log(`21 historical refinements and their replacements verified; recovery verifies current publication identities, including ${ownerRevisions} later owner revisions; all 3 locked predecessors reconstructed byte-for-byte.`);

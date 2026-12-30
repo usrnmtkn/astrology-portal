@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -54,7 +55,7 @@ if (southNodePoleRecords.length > 0) {
   assert.equal(
     southNodePoleRecords.length,
     60,
-    "South Node pole-specific content must add exactly 60 interpretations without changing any historical projection denominator."
+    "Each of the 60 node contacts must retain its independently addressable South Node key."
   );
 }
 
@@ -112,7 +113,7 @@ const { normalizeCalendarEventSurface, liveCalendarEventContent, installContentP
   `${pathToFileURL(bundleFile).href}?t=${Date.now()}`
 );
 await loadCalendarFallbackArchitectureV3Bundle();
-const { approvedExactSkyAspectCopy: exactLookup } = await import(
+const { approvedExactSkyAspectCopy: exactLookup, resolveSkyAspectReading } = await import(
   `${pathToFileURL(registryBundleFile).href}?t=${Date.now()}`
 );
 
@@ -138,11 +139,7 @@ for (const record of exactRecords) {
     ? laterRewrite.payload
     : ownerRewrites.payloads[contentKey]?.payload;
   assert.ok(approvedPayload, `${contentKey}: missing current owner-approved payload.`);
-  assert.deepEqual(
-    { summary: record.readerCopy.summary, body: record.readerCopy.body },
-    approvedPayload,
-    `${contentKey}: stored copy drifted from the current owner-approved payload.`,
-  );
+  assertFinalSkyCopy(record, approvedPayload);
   for (const [first, second] of [
     [record.transiting, record.other],
     [record.other, record.transiting]
@@ -178,8 +175,7 @@ for (const record of exactRecords) {
       `${record.id} (${first} first) lost exact-source provenance.`
     );
     if (record.other === "north-node" && southNodePoleRecords.length === 60) {
-      assert.match(selected.body, /North Node \([a-z]+\):/u, `${record.id}: North Node label missing from dual-pole Calendar copy.`);
-      assert.match(selected.body, /South Node \([a-z]+\):/u, `${record.id}: South Node counterpoint missing from dual-pole Calendar copy.`);
+      assert.equal(selected.body, record.readerCopy.body, record.id + ": the shared node reading must appear once.");
       assert.ok(
         selected.sourceKeys.some((key) => key.endsWith("-south-node.json")),
         `${record.id}: South Node exact-source provenance missing from dual-pole Calendar copy.`
@@ -257,7 +253,7 @@ const screenshotCases = [
 for (const { event, ownerKey, sourceId } of screenshotCases) {
   const record = exactRecords.find(({ id }) => id === sourceId);
   assert.ok(record, `${sourceId}: screenshot regression record is outside the selected projection.`);
-  const ownerText = ownerRewrites.payloads[ownerKey].payload.body;
+  const ownerText = assertFinalSkyCopy(record).body;
   const normalized = normalizeCalendarEventSurface(
     event,
     null,
@@ -268,12 +264,7 @@ for (const { event, ownerKey, sourceId } of screenshotCases) {
   const selected = normalized.sections[0];
 
   assert.equal(selected?.tier, "approved-exact-sky-aspect-v1");
-  if (sourceId.endsWith("-north-node") && southNodePoleRecords.length === 60) {
-    assert.ok(selected?.body.includes(ownerText), `${ownerKey}: North Node owner text disappeared from dual-pole Calendar output.`);
-    assert.match(selected?.body ?? "", /South Node \([a-z]+\):/u, `${ownerKey}: South Node interpretation is missing.`);
-  } else {
-    assert.equal(selected?.body, ownerText, `${ownerKey}: Calendar Exact today output drifted from owner text.`);
-  }
+  assert.equal(selected?.body, ownerText, ownerKey + ": the complete owner reading must appear once.");
   assert.doesNotMatch(selected?.body ?? "", /untamed side|soften at the edges/iu);
 
   assert.equal(record.readerCopy.body, ownerText, `${ownerKey}: stored body must be byte-identical to owner text.`);
@@ -327,17 +318,46 @@ console.log("Calendar exact Sky-aspect routing parity passed", {
   poleSpecificSouthNodeContentRecords: southNodePoleRecords.length,
   routedDirections,
   screenshotRegressions: screenshotCases.length,
-  remainingDocumentedExactGaps: documentedExactUniverse - canonicalEventRecords.length
+  historicalSixAspectDifference: documentedExactUniverse - canonicalEventRecords.length,
+  remainingMajorGaps: expectedExactCount - exactRecords.length
 });
 
 const { buildRows } = await import("./seed-published-calendar-aspect-content-studio.mjs");
-const nodeRows = buildRows().filter((row) => ["sky.aspect.north-node.square.mars", "sky.aspect.south-node.square.mars"].includes(row.content_key));
+// Evaluate the complete baseline, including the mirrored South Node requests
+// that do not generate separate Calendar events. Exercise both lookup paths.
+const seed = buildRows();
+const studio = new Map(seed.map(row => [row.content_key, {
+  ...row, contentKey: row.content_key, sourceSnapshot: row.source_snapshot
+}]));
+assert.equal(studio.size, 439);
+assert.equal(allExactRecords.length, 439);
+const passages = new Set();
+let directions = 0;
+for (const row of allExactRecords) {
+  const copy = assertFinalSkyCopy(row);
+  passages.add(copy.body);
+  for (const [first, second] of [[row.transiting, row.other], [row.other, row.transiting]]) {
+    const context = { first, second, aspect: row.aspect, firstSign: "Aries", secondSign: "Libra",
+      dateLine: "", exactLookup, publications: new Map() };
+    const bundled = resolveSkyAspectReading({ ...context, generatedContent: new Map() });
+    const hydrated = resolveSkyAspectReading({ ...context, generatedContent: studio });
+    assert.equal(bundled?.tier, "approved-exact-sky-aspect-v1");
+    assert.equal(hydrated?.tier, "content-studio-exact-sky-aspect-v1");
+    assert.equal(bundled.body, copy.body, row.id + ": registry changed the approved passage");
+    assert.equal(hydrated.body, copy.body, row.id + ": Studio changed the approved passage");
+    directions++;
+  }
+}
+assert.equal(passages.size, 379);
+assert.equal(directions, 878);
+console.log("Verified 379 complete passages across 439 records and both orders in the knowledge base and Studio catalog.");
+const nodeRows = seed.filter((row) => ["sky.aspect.north-node.square.mars", "sky.aspect.south-node.square.mars"].includes(row.content_key));
 const nodeMap = new Map(nodeRows.map((row) => [row.content_key, { ...row, contentKey: row.content_key, sourceSnapshot: row.source_snapshot }]));
 const paired = normalizeCalendarEventSurface(
   aspectEvent({ first: "Mars", second: "North Node", aspect: "square", fromSign: "Cancer", toSign: "Aries" }),
   nodeMap.get("sky.aspect.north-node.square.mars"), "Today", null, exactLookup, null, nodeMap
 );
-for (const row of nodeRows) assert.ok(paired.sections[0].body.includes(row.body), `${row.content_key}: Calendar must retain both edited node poles after hydration`);
+for (const row of nodeRows) assert.equal(paired.sections[0].body, row.body, `${row.content_key}: Calendar must retain both edited node poles after hydration`);
 
 // The final PA-092 master must win even for the negative-angle Scorpio/Leo
 // contact. Earlier coverage used only the opposite zodiac rotation.

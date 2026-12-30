@@ -58,8 +58,11 @@ function exactAspectStatus(row: LiveStatusRow, candidates: LiveStatusRow[]): Con
   const copy = row.sections?.packageDraft ?? row.sections?.packageRecord;
   const body = copy?.Body ?? copy?.body ?? row.body;
   const summary = copy?.Summary ?? copy?.summary ?? row.summary;
-  const live = Boolean(servingBody && body?.trim() === servingBody.trim()
-    && (summary ?? "").trim() === (servingSummary ?? "").trim());
+  // The installed registry uses the full body for previews when the approved
+  // passage has no separate summary. Studio retains the empty source field.
+  const sameSummary = (summary ?? "").trim() === (servingSummary ?? "").trim()
+    || (!resolved && !summary && baseline?.summary === baseline?.body);
+  const live = Boolean(servingBody && body?.trim() === servingBody.trim() && sameSummary);
   return { id: row.id, live, label: live ? "Live" : "Not live",
     source: live ? resolved ? "studio" : "package" : null,
     detail: live ? resolved ? "Readers can receive this saved exact-aspect copy." : "Readers can receive this exact copy from the installed Calendar and Sky registry."

@@ -209,9 +209,13 @@ console.log("PASS: personalized status uses the private reader table and selecti
 // The same exact-aspect catalog feeds Studio and the real Calendar/Sky reader.
 const { buildRows } = await import("./seed-published-calendar-aspect-content-studio.mjs");
 const exactRows = buildRows().map((row: any, i: number) => ({ ...row, id: `exact-${i}` }));
-assert(exactRows.length >= 379);
+assert.equal(exactRows.length, 439);
 for (const row of exactRows) {
   assert.equal(contentLiveStatuses([row])[0].live, true, row.content_key);
+  const installed = { ...row, status: "DRAFT", lane: "reference" };
+  assert.equal(contentLiveStatuses([installed])[0].source, "package", row.content_key);
+  const wrongSummary = { ...row.sections.packageRecord, Summary: exactRows[0].body === row.body ? exactRows[1].body : exactRows[0].body };
+  assert.equal(contentLiveStatuses([{ ...installed, sections: { ...row.sections, packageRecord: wrongSummary } }])[0].live, false, row.content_key);
   const revised = { ...row, sections: { ...row.sections, packageDraft: { ...row.sections.packageRecord, Body: "QA pending exact revision." } } };
   assert.equal(contentLiveStatuses([revised])[0].live, false, `${row.content_key}: pending copy cannot inherit live metadata`);
 }

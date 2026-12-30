@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -88,13 +89,7 @@ for (const row of rows) {
     ? { payload: laterRewrite.payload, sha256: laterRewrite.payloadSha256 }
     : current.payloads[row.contentKey.replace('sky.aspect.', 'sky.')];
   assert.equal(sha256(JSON.stringify(currentEntry.payload)), currentEntry.sha256);
-  assert.equal(transit.readerCopy.summary, currentEntry.payload.summary, `${row.contentKey}: summary drift`);
-  assert.equal(transit.readerCopy.body, currentEntry.payload.body, `${row.contentKey}: body drift`);
-  assert.match(
-    transit.readerCopy.approvedVia,
-    /sky-calendar-collective-approved-2026-09-07|moon-sextile-lilith-owner-rewrite-2026-09-20/u,
-    `${row.contentKey}: approval provenance drift`,
-  );
+  assertFinalSkyCopy(transit, currentEntry.payload);
 
   const legacy = row.contentKey.replace(/^sky\.aspect\./u, "sky.");
   assert.deepEqual(

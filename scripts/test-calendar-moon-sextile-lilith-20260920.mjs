@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { assertFinalSkyCopy } from "../packages/astro-knowledge/scripts/collective-sky-copy.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -25,7 +26,5 @@ assert.equal(/[^\x00-\x7F]/u.test(review.payload.body), false);
 
 assert.equal(transit.id, "moon-sextile-lilith");
 assert.equal(transit.status, "LIVE");
-assert.equal(transit.readerCopy.summary, review.payload.summary);
-assert.equal(transit.readerCopy.body, review.payload.body);
-assert.match(transit.readerCopy.approvedVia, /moon-sextile-lilith-owner-rewrite-2026-09-20/u);
+assertFinalSkyCopy(transit, review.payload);
 assert.notEqual(transit.readerCopy.body, review.supersedes.body);

@@ -168,6 +168,16 @@ assert.equal(classifyCalendarPresentation(hourCss,'body { gap: 0; }','body { gap
 const schedule={EVENT_NAME:'schedule',GITHUB_REF:'refs/heads/main',HEAD_SHA:head};
 const nightly=createAffectedPlan(revisionRange(schedule));
 assert.deepEqual(nightly.files,[]);
+const collectiveFiles=execFileSync('git',['ls-files','--','packages/astro-knowledge/data/transits/*.json'],{encoding:'utf8'})
+  .trim().split('\n').filter(file=>file.split('/').length===5);
+assert(collectiveFiles.length>1);
+for(const files of [[collectiveFiles[0]],collectiveFiles]) {
+  const collective=planFor(files);
+  assert.deepEqual(collective.files,files);
+  assert.deepEqual(collective.reasons,files.map(file=>`shared or unclassified dependency: ${file}`));
+  for(const field of ['apiCommands','apiShards','browserSpecs','browserJobs','postgres','weeklyPostgres','variables','hourDetailOnly'])
+    assert.deepEqual(collective[field],nightly[field],`Collective transit changes retain full ${field}`);
+}
 assert.deepEqual(nightly.browserSpecs,fullBrowserPlan.browserSpecs);
 assert.deepEqual(nightly.apiCommands,fullBrowserPlan.apiCommands);
 assert(nightly.postgres&&nightly.weeklyPostgres&&nightly.variables&&nightly.browserJobs.includes('visual-smoke'));

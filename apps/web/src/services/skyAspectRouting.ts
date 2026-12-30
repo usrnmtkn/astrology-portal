@@ -229,7 +229,7 @@ export function resolveApprovedExactSkyAspectCopy({
       const southBody = exactStoredBody(southCopy, southSlots);
 
       if (southBody && isReaderFacingCopy(southBody)) {
-        const combinedBody = [
+        const combinedBody = storedBody === southBody ? primaryBody : [
           `North Node (${aspect.trim().toLowerCase()}): ${primaryBody}`,
           `South Node (${southAspect}): ${southBody}`
         ].join("\n\n");

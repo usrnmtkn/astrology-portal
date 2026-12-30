@@ -325,10 +325,12 @@ export function resolveSkyAspectContentStudioExact(options: ResolveSkyAspectCont
         first: "south-node", second: expected.b,
         secondMotion: canonicalContentStudioExactSkyPoint(options.first) === expected.b ? options.firstMotion : options.secondMotion
       });
+      const southBody = southContent === south.content ? south.body : southContent.body;
+      if (primary.body === southBody) return primary;
       return {
         body: [
           `North Node (${expected.aspect}): ${primary.body}`,
-          `South Node (${southAspect}): ${southContent === south.content ? south.body : southContent.body}`
+          `South Node (${southAspect}): ${southBody}`
         ].join("\n\n"),
         content: primary.content
       };
