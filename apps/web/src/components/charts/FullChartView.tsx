@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { isMajorSkyAspect } from "../../services/skyDisplayAspects";
 import type { ReportAspect } from "../../services/chartReport";
-import { ArrowLeft, CircleHelp, CircleX, Pointer, Settings, X } from "lucide-react";
+import { ArrowLeft, Pointer, Settings, X } from "lucide-react";
 import { buildChartReport, aspectSymbols, chartDisplayDetails, reportDegree, reportPointGlyph, type ChartReportSource, type ChartReport, type ReportPoint } from "../../services/chartReport";
 import { wheelDegree } from "../../services/zodiacWheelFacts";
-import { aspectIconFiles, signGlyph, zodiacAssetHref } from "./chartAssets";
+import { signGlyph } from "./chartAssets";
 import { ChartDownload, usePhoneChart } from "./ChartDownload";
 import "../../styles/full-chart.css";
 
@@ -77,7 +76,7 @@ const transitPointBox: CSSProperties = {
   justifyContent: "center",
 };
 const transitGlyphSize: CSSProperties = { fontSize: "var(--size-3)", lineHeight: "var(--leading-label)" };
-const gridSignSize: CSSProperties = { fontSize: "var(--aspect-row-glyph-size)", lineHeight: "var(--leading-label)" };
+const gridSignSize: CSSProperties = { fontSize: "var(--type-ui-copy-size)", lineHeight: "var(--leading-label)" };
 const compactTransitGlyph: CSSProperties = {
   fontSize: "clamp(var(--type-label-size), 3.6vw, var(--size-2))",
   lineHeight: "var(--leading-label)",
@@ -127,19 +126,12 @@ function aspectGridOutline(rowCount: number) {
   return `polygon(0 0, ${steps.join(", ")}, 0 100%)`;
 }
 
-function GridAspectMark({ type }: { type: string }) {
-  const href = zodiacAssetHref(aspectIconFiles[type]);
-  if (!href) return <span className="full-chart__glyph full-chart__aspect-fallback" aria-hidden="true">{aspectSymbols[type]}</span>;
-  const mask = `url("${href}") center / contain no-repeat`;
-  return <span className="full-chart__aspect-mark" style={{ mask, WebkitMask: mask }} aria-hidden="true" />;
-}
-
 function AspectRowLabel({ point }: { point: ReportPoint }) {
   const position = reportDegree(point);
   return <>
     <span style={aspectLabelLine}>
       <span className="full-chart__glyph" style={aspectLabelMark} aria-hidden="true">{reportPointGlyph(point.name)}</span>
-      <span>{point.name}</span>
+      <span className="full-chart__row-name">{point.name}</span>
     </span>
     <span style={aspectLabelPosition} title={position} aria-hidden="true">
       <span className="full-chart__glyph" style={aspectLabelMark}>{signGlyph(point.sign)}</span>
@@ -149,13 +141,13 @@ function AspectRowLabel({ point }: { point: ReportPoint }) {
   </>;
 }
 
-function AxisPointGlyph({ point, selected, reportRow = false, compact = false }: {
-  point: ReportPoint; selected: boolean; reportRow?: boolean; compact?: boolean;
+function AxisPointGlyph({ point, selected, reportRow = false, compact = false, gridOnly = false }: {
+  point: ReportPoint; selected: boolean; reportRow?: boolean; compact?: boolean; gridOnly?: boolean;
 }) {
   const angle = point.name === "Ascendant" ? "ASC" : point.name === "Midheaven" ? "MC" : undefined;
   const mark = compact && angle === "ASC" ? "↑" : angle ?? reportPointGlyph(point.name);
   const markStyle = compact ? mark === "MC" ? { fontSize: "var(--size-1)" } : compactTransitGlyph
-    : angle ? undefined : transitGlyphSize;
+    : angle ? undefined : gridOnly ? { fontSize: "var(--type-ui-copy-size)" } : transitGlyphSize;
   return <span className="full-chart__axis-point" data-selected={selected || undefined} style={{
     ...transitPointBox,
     ...(compact ? { width: "100%", height: reportRow ? compactTransitCell.height : "var(--glyph-badge-size)", border: 0, display: "grid", alignContent: "center", justifyItems: "center", lineHeight: "var(--leading-label)" } : undefined),
@@ -173,40 +165,36 @@ function TransitDegrees({ value }: { value: string }) {
 
 type TransitLabelProps = { point: ReportPoint; compact: boolean; selected: boolean };
 
-function AxisRowLabel({ point, compact, selected, gridOnly }: TransitLabelProps & { gridOnly?: boolean }) {
-  // On phones the row is the same two tiles as a column, laid out horizontally.
-  if (gridOnly && compact) return <AxisColumnLabel point={point} compact={false} selected={false} inlineDegree row />;
+function AxisRowLabel({ point, compact, selected }: TransitLabelProps) {
   if (compact) return <span style={compactTransitRow} aria-hidden="true">
     <AxisPointGlyph point={point} selected={selected} reportRow compact />
     <span className="full-chart__glyph" style={{ ...compactTransitGlyph, color: "var(--ink)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
     <span style={{ ...compactTransitDegree, display: "grid", color: "var(--muted)" }}><TransitDegrees value={wheelDegree(point.degree)} /></span>
   </span>;
-  return <span className="full-chart__transit-row" style={gridOnly ? undefined : transitRowLabel}>
-    <span className="full-chart__transit-position" style={gridOnly ? { alignSelf: "stretch", alignItems: "center" } : transitRowPosition}>
-      {!gridOnly && <span>{point.name}</span>}
+  return <span className="full-chart__transit-row" style={transitRowLabel}>
+    <span className="full-chart__transit-position" style={transitRowPosition}>
+      <span>{point.name}</span>
       <span style={aspectLabelPosition} aria-hidden="true">
-        <span className="full-chart__glyph" style={gridOnly ? gridSignSize : { fontSize: "var(--size-2)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
+        <span className="full-chart__glyph" style={{ fontSize: "var(--size-2)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
         <span>{wheelDegree(point.degree)}</span>
       </span>
     </span>
-    <AxisPointGlyph point={point} selected={selected} reportRow={!gridOnly} />
+    <AxisPointGlyph point={point} selected={selected} reportRow />
   </span>;
 }
 
-function AxisColumnLabel({ point, compact, selected, inlineDegree, desktopGrid, row }: TransitLabelProps & {
-  inlineDegree?: boolean; desktopGrid?: boolean; row?: boolean;
-}) {
+function AxisColumnLabel({ point, compact, selected, gridOnly }: TransitLabelProps & { gridOnly?: boolean }) {
   // The centered sign and degree already use 38 of the phone tile's 44px.
-  const positionStyle = inlineDegree ? { ...transitColumnPosition, paddingBlock: 0 }
+  const positionStyle = gridOnly ? { ...transitColumnPosition, paddingBlock: 0 }
     : compact ? { ...transitColumnPosition, ...compactTransitDegree, border: 0 }
     : transitColumnPosition;
-  return <span className={row ? "full-chart__transit-row" : "full-chart__column"}
+  return <span className="full-chart__column"
     style={compact ? { display: "grid" } : transitColumnLabel} aria-hidden="true">
-    <span className={row ? "full-chart__column-position full-chart__transit-position" : "full-chart__column-position"} style={positionStyle}>
-      <span className="full-chart__glyph" style={{ ...(desktopGrid ? gridSignSize : compact ? compactTransitGlyph : transitGlyphSize), color: "var(--ink)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
-      {inlineDegree ? <span>{wheelDegree(point.degree)}</span> : <TransitDegrees value={wheelDegree(point.degree)} />}
+    <span className="full-chart__column-position" style={positionStyle}>
+      <span className="full-chart__glyph" style={{ ...(gridOnly ? gridSignSize : compact ? compactTransitGlyph : transitGlyphSize), color: gridOnly ? undefined : "var(--ink)" }}>{`${signGlyph(point.sign)}\uFE0E`}</span>
+      {gridOnly ? <span>{wheelDegree(point.degree)}</span> : <TransitDegrees value={wheelDegree(point.degree)} />}
     </span>
-    <AxisPointGlyph point={point} compact={compact} selected={selected} />
+    <AxisPointGlyph point={point} compact={compact} selected={selected} gridOnly={gridOnly} />
   </span>;
 }
 
@@ -409,7 +397,8 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
   const natal = report.kind === "natal";
   const transit = report.kind === "transit";
   const compactTransit = compact && transit;
-  const compactSkyGrid = gridOnly && compact && sky;
+  const compactSkyGrid = touchGrid && sky;
+  const transitReport = transit && !gridOnly;
   const details = chartDisplayDetails(source);
   const title = sky ? "Sky now" : details.name || report.title;
   const type = transit ? "Transits" : report.title;
@@ -422,13 +411,13 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
   const aspectAt = (row: ReportPoint, column: ReportPoint) => available.get(`${row.name}|${column.name}`);
   const rows = hideEmptyAxes ? allRows.filter(row => allColumns.some(column => aspectAt(row, column))) : allRows;
   const columns = hideEmptyAxes ? allColumns.filter(column => allRows.some(row => aspectAt(row, column))) : allColumns;
-  const inlineMobileOrbs = compactTransit && hideEmptyAxes && columns.length <= 10;
+  const inlineMobileOrbs = compactTransit && !gridOnly && hideEmptyAxes && columns.length <= 10;
   const hasAspects = rows.some(row => columns.some(column => aspectAt(row, column)));
   const touchGridWidth = `calc(${compactGridLabelWidth} + ${columns.length} * var(--control-navigation-size) + ${columns.length + 2} * var(--border-width-medium))`;
   const desktopTransitGrid = !!gridOnly && transit && !compact;
   const rowLabelWidth = gridOnly ? transitGridLabelWidth : transitLabelWidth;
   const transitRowStyle: CSSProperties = gridOnly
-    ? { ...aspectLabelCell, width: rowLabelWidth, paddingInline: 0, position: "sticky", insetInlineStart: 0, zIndex: 1 }
+    ? { ...aspectLabelCell, width: rowLabelWidth, position: "sticky", insetInlineStart: 0, zIndex: 1 }
     : transitRowLabelCell;
   const matrixWidth = transitReportWidth(gridOnly && hideEmptyAxes && hasAspects ? columns.length : allColumns.length,
     rowLabelWidth, desktopTransitGrid ? "var(--space-3)" : undefined);
@@ -447,20 +436,21 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
   const bigThree = [["☉︎", sun?.sign], ["☽︎", moon?.sign], ["↑", details.rising]] as const;
   const caption = { natal: null, sky: null, transit: null, synastry: "Outer to inner", composite: "Composite" }[report.kind];
   const steppedGrid = !compact && (natal || sky) && rows.length > 0;
-  const transitLegend = <div className="full-chart__legend" style={gridOnly ? undefined : {
+  const namedRows = steppedGrid || gridOnly;
+  const rowStyle = touchGrid ? { ...aspectLabelCell, width: compactGridLabelWidth, paddingInline: "var(--space-1) 0" }
+    : compactTransit ? compactTransitCell : transit ? transitRowStyle : steppedGrid ? aspectLabelCell : undefined;
+  const transitLegend = <div className="full-chart__legend" style={{
     display: compact ? "grid" : "flex",
     gridTemplateColumns: compact ? "repeat(3, max-content)" : undefined,
     gap: "var(--space-1) var(--space-3)",
     fontSize: "var(--type-label-size)",
   }}>
-    {transitLegendItems.filter(([type]) => !sky || isMajorSkyAspect(type)).map(([type, label, tone]) => gridOnly ? <span key={type} data-aspect={type}>
-      <span className="full-chart__swatch"><GridAspectMark type={type} /></span>{label}
-    </span> : <span key={type}>
+    {transitLegendItems.map(([type, label, tone]) => <span key={type}>
       <span className="full-chart__glyph" data-tone={tone} aria-hidden="true">{aspectSymbols[type]}</span> {label}
     </span>)}
   </div>;
 
-  return <div className="full-chart" data-chart-kind={report.kind} data-grid-only={gridOnly || undefined}
+  return <div className="full-chart" data-chart-kind={report.kind} data-grid-only={gridOnly ? report.kind : undefined}
     style={transit && !compact && !gridOnly ? { rowGap: "var(--space-6)" } : undefined}>
     <header className="full-chart__heading" style={transit && !compact && !gridOnly ? {
       paddingBlockEnd: "var(--space-2)",
@@ -491,8 +481,8 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
           </li>)}
         </ul>}
         <section className="full-chart__aspects" aria-labelledby={`${titleId}-aspects`}
-          style={gridOnly ? undefined : steppedGrid ? { backgroundColor: "transparent", paddingInline: 0 }
-            : transit ? {
+          style={steppedGrid ? { backgroundColor: "transparent", paddingInline: 0 }
+            : transitReport ? {
               padding: compact ? 0 : "var(--space-5)",
               gap: "var(--space-2)",
               maxWidth: hideEmptyAxes && hasAspects && !compact ? transitReportWidth(columns.length) : undefined,
@@ -504,7 +494,7 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
           {(!hideEmptyAxes || hasAspects) && <GridViewport gridId={titleId + "-grid"} touchGrid={!!touchGrid && hasAspects}
             transit={transit} compactTransit={compactTransit}>
             <table className="full-chart__grid" aria-label={`${report.title} aspect grid`} aria-describedby={hintId}
-              style={steppedGrid && !gridOnly ? { backgroundColor: "var(--surface)", borderRadius: "var(--space-2)", clipPath: aspectGridOutline(rows.length) }
+              style={steppedGrid ? { backgroundColor: "var(--surface)", borderRadius: "var(--space-2)", clipPath: aspectGridOutline(rows.length) }
                 : touchGrid ? { width: touchGridWidth, tableLayout: "fixed" }
                 : compactTransit ? { marginInline: 0, width: "100%", tableLayout: "fixed", borderCollapse: "collapse" }
                 : transit ? { marginInline: 0 } : undefined}>
@@ -517,11 +507,10 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
                   <th scope="col" rowSpan={2} aria-label="Transiting positions" style={{
                     ...(!compactTransit ? transitRowStyle : undefined),
                     ...transitAxisTitle,
-                    ...(desktopTransitGrid ? { paddingInline: 0 } : undefined),
-                    background: compact ? "var(--bg)" : gridOnly ? "var(--surface-2)" : "var(--surface)",
+                    background: gridOnly ? undefined : compact ? "var(--bg)" : "var(--surface)",
                     color: gridOnly ? undefined : "var(--accent)",
                     verticalAlign: "bottom",
-                    ...(compactTransit ? { width: "auto", textAlign: "center", paddingInline: 0, paddingBlockEnd: gridOnly ? 0 : "var(--space-1)",
+                    ...(compactTransit ? { width: "auto", textAlign: gridOnly ? "start" : "center", paddingInline: gridOnly ? "var(--space-1)" : 0, paddingBlockEnd: gridOnly ? 0 : "var(--space-1)",
                       ...(gridOnly ? {} : { fontSize: "var(--chart-degree-size)" }) }
                       : { paddingBlockEnd: "var(--space-3)" }),
                   }}><span>{compactTransit || gridOnly ? "Transit" : "Transiting positions"}</span></th>
@@ -538,7 +527,7 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
                   {columns.map(point => <th scope="col" key={point.name} title={transit ? reportDegree(point) : point.name}
                     style={compactTransit && !gridOnly ? compactTransitCell : transit ? { width: touchGrid ? "auto" : transitCellSize.width, borderRadius: 0, background: "transparent" } : undefined}
                     aria-label={transit ? `${point.name} ${reportDegree(point)}` : undefined}>
-                    {transit ? <AxisColumnLabel point={point} compact={compactTransit && !gridOnly} inlineDegree={touchGrid} desktopGrid={desktopTransitGrid} selected={!gridOnly && activeColumn?.name === point.name} /> : <>
+                    {transit ? <AxisColumnLabel point={point} compact={compactTransit && !gridOnly} gridOnly={gridOnly} selected={!gridOnly && activeColumn?.name === point.name} /> : <>
                       <span aria-hidden="true">{reportPointGlyph(point.name)}</span><span className="sr-only">{point.name}</span>
                     </>}
                   </th>)}
@@ -547,16 +536,16 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
               <tbody>{rows.map((row, i) => <tr key={row.name}>
                 <th scope="row" className={compact && !report.rectangular && !compactSkyGrid ? "sr-only" : undefined} title={transit || gridOnly ? `${row.name} ${reportDegree(row)}` : row.name}
                   aria-label={transit || gridOnly ? `${row.name} ${reportDegree(row)}` : undefined}
-                  style={gridOnly && compact ? undefined : compactTransit ? compactTransitCell : transit || gridOnly ? transitRowStyle : steppedGrid ? aspectLabelCell : undefined}>
-                  {transit || gridOnly ? <AxisRowLabel point={row} compact={compact} gridOnly={gridOnly}
-                    selected={!gridOnly && activeRow?.name === row.name} /> : steppedGrid ? <AspectRowLabel point={row} /> : <>
+                  style={rowStyle}>
+                  {namedRows ? <AspectRowLabel point={row} /> : transit ? <AxisRowLabel point={row} compact={compact}
+                    selected={activeRow?.name === row.name} /> : <>
                     <span aria-hidden="true">{reportPointGlyph(row.name)}</span><span className="sr-only">{row.name}</span>
                   </>}
                 </th>
                 {columns.map((column, j) => {
                   if (!report.rectangular && j > i) return null;
                   if (!report.rectangular && j === i) return <td key={column.name} className="full-chart__grid-point" aria-hidden="true">
-                    {gridOnly ? <AxisPointGlyph point={row} selected={false} /> : reportPointGlyph(row.name)}
+                    {reportPointGlyph(row.name)}
                   </td>;
                   const aspect = aspectAt(row, column);
                   const aspectLabel = aspect && (transit ? transitAspectLabel(row, aspect.type, column) : `${row.name} ${aspect.type} ${column.name}`);
@@ -567,17 +556,17 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
                     style={gridOnly ? undefined : hideEmptyAxes && !aspect ? { ...cellStyle, ...emptyFilteredCell } : cellStyle}>
                     {aspect ? <button type="button" aria-label={`${aspectLabel}, orb ${orb}`}
                       aria-pressed={pressed} onClick={() => setSelected(pressed ? null : aspect.id)}
-                      style={transit ? {
-                        backgroundColor: pressed || gridOnly ? undefined : "color-mix(in srgb, currentColor 12%, var(--surface))",
+                      style={transitReport ? {
+                        backgroundColor: pressed ? undefined : "color-mix(in srgb, currentColor 12%, var(--surface))",
                         rowGap: inlineMobileOrbs ? "var(--border-width-medium)" : undefined,
                       } : undefined}>
-                      {gridOnly ? <GridAspectMark type={aspect.type} /> :
-                        <span className="full-chart__glyph" style={compactTransit ? compactTransitAspectGlyph : transit ? transitGlyphSize : undefined} aria-hidden="true">{aspectSymbols[aspect.type]}</span>}
-                      {transit && !(gridOnly && compact) ? <span aria-hidden="true" style={compactTransit ? {
+                      <span className="full-chart__glyph" style={transitReport ? compactTransit ? compactTransitAspectGlyph : transitGlyphSize : undefined}
+                        aria-hidden="true">{aspectSymbols[aspect.type]}</span>
+                      {transitReport ? <span aria-hidden="true" style={compactTransit ? {
                         ...compactTransitDegree, display: inlineMobileOrbs ? "block" : "grid", whiteSpace: "nowrap",
                       } : { fontSize: "var(--chart-degree-size)" }}>
                         {compactTransit && !inlineMobileOrbs ? <TransitDegrees value={orb} /> : orb}
-                      </span> : !compact && <span aria-hidden="true">{sky ? orb : `${Math.round(aspect.orb)}°`}</span>}
+                      </span> : (!compact || gridOnly) && <span aria-hidden="true">{sky || gridOnly ? orb : `${Math.round(aspect.orb)}°`}</span>}
                     </button> : <span className="sr-only">No aspect</span>}
                   </td>;
                 })}
@@ -587,15 +576,8 @@ function ChartView({ source, report, children, titleId, onClose, gridOnly, rende
           {hintId && <div id={hintId} className="full-chart__grid-hint">
             <Pointer size={14} aria-hidden="true" />{selectionHint}
           </div>}
-          {gridOnly ? <details className="full-chart__legend-hint">
-            <summary>
-              <CircleHelp className="full-chart__legend-help" size={16} aria-hidden="true" />
-              <CircleX className="full-chart__legend-close" size={16} aria-hidden="true" />
-              Aspect legend
-            </summary>
-            {transitLegend}
-          </details> : transit && transitLegend}
-          {!gridOnly && !compact && !transit && <div className="full-chart__legend">
+          {transitReport && transitLegend}
+          {(gridOnly || !compact && !transit) && <div className="full-chart__legend">
             <span><span className="full-chart__glyph">☌</span> Conjunction</span>
             <span><span className="full-chart__glyph" data-tone="flow">△ ⚹</span> Trine · Sextile</span>
             <span><span className="full-chart__glyph" data-tone="hard">□ ☍</span> Square · Opposition</span>

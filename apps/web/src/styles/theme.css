@@ -1939,11 +1939,6 @@
 
 /* Resolve the responsive wheel limit on the dialog's canvas, where the
    inherited full-screen size and the available container dimensions exist. */
-/* Noto Sans Symbols has taller line metrics than the fixed aspect tiles. */
-.full-chart[data-grid-only] {
-  --font-glyph: "Apple Symbols", "DejaVu Sans", var(--font-symbol);
-}
-
 .chart-shell--fullscreen {
   --chart-fullscreen-canvas-size: min(100cqw, 100cqh, var(--chart-fullscreen-wheel-size));
 }
