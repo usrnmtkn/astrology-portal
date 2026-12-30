@@ -21,9 +21,11 @@ export function runAffectedPlaywright(args,{execute=spawnSync,list=execFileSync,
   }
   const report=JSON.parse(list(process.execPath,[cli,'test',...discovery,'--list','--reporter=json'],{encoding:'utf8',maxBuffer:10*1024*1024}));
   assert.equal(report.errors.length,0,'Browser discovery failed');
-  const selected=affectedBrowserIdentities(identities(report),plan);
+  const locations=new Map(),all=identities(report,{locations});
+  const filtered=discovery.some(arg=>/^--grep(?:-invert)?(?:=|$)|^-g$/u.test(arg));
+  const selected=affectedBrowserIdentities(all,plan,locations,{filtered});
   if(!selected.length){console.log('No affected cases in this browser command.');return 0;}
-  const all=identities(report),native=identities(report,{testListFiles:true});
+  const native=identities(report,{testListFiles:true});
   const selectedNames=new Set(selected);
   const rows=native.filter((_,index)=>selectedNames.has(all[index]));
   return withShardLists([{tests:rows}],files=>{

@@ -31,6 +31,16 @@ export function validateTestPlan(plan, {head, commands} = {}) {
     ||index===0&&(plan.postgres||plan.weeklyPostgres||plan.variables)?[index+1]:[]);
   assert.deepEqual(plan.apiShards,expected,'Missing or unexpected API shards');
   assert(!plan.browserSpecs.length||plan.browserJobs.length,'Browser cases have no selected job');
+  if(plan.browserCases!==undefined) {
+    assert(plan.browserCases&&typeof plan.browserCases==='object'&&!Array.isArray(plan.browserCases)&&
+      Object.keys(plan.browserCases).length,'Empty browser case selection');
+    assert(!plan.browserReuse&&!plan.hourDetailOnly,'Whole-file evidence cannot cover a case selection');
+    for(const [file,lines] of Object.entries(plan.browserCases)) {
+      assert(plan.browserSpecs.includes(file),'Case selection outside the affected files');
+      assert(Array.isArray(lines)&&lines.length&&lines.every((line,i)=>Number.isSafeInteger(line)&&
+        line>0&&(!i||line>lines[i-1])),'Invalid browser case locations');
+    }
+  }
   if (plan.hourDetailOnly !== undefined) assert.equal(typeof plan.hourDetailOnly,'boolean');
   if (plan.hourDetailOnly) {
     assert.deepEqual(plan.files,['api/_lib/calendar-planetary-hour-readings.ts',...(plan.files.length===2?[hourEditionFile]:[])]);
@@ -67,16 +77,33 @@ export function freshBrowserSpecs(plan) {
   return plan.browserSpecs.filter(spec=>!plan.browserReuse?.specs.includes(spec));
 }
 
-export function affectedBrowserIdentities(identities, plan) {
+export function affectedBrowserIdentities(identities, plan, locations, {filtered=false}={}) {
   if (!plan) return identities;
   const selected = new Set(freshBrowserSpecs(plan));
-  return identities.filter(identity => selected.has(identity.match(/tests\/(?:visual|studio-auth)\/[^›]+\.spec\.ts/u)?.[0]));
+  const discovered=new Map();
+  const result=identities.filter(identity=>{
+    const file=identity.match(/tests\/(?:visual|studio-auth)\/[^›]+\.spec\.ts/u)?.[0];
+    if(!selected.has(file))return false;
+    const lines=plan.browserCases?.[file];
+    if(!lines)return true;
+    const line=locations?.get(identity);
+    assert(Number.isSafeInteger(line)&&line>0,'Missing Playwright case location: '+identity);
+    if(!discovered.has(file))discovered.set(file,new Set());
+    discovered.get(file).add(line);
+    return lines.includes(line);
+  });
+  // Configured grep commands can intentionally cover only part of a file.
+  if(!filtered)for(const [file,lines] of discovered) {
+    assert(plan.browserCases[file].every(line=>lines.has(line)),'Missing affected test declaration in '+file);
+  }
+  return result;
 }
 
 // An inventory of evidence for this existing plan; this does not execute tests.
 export function preflightInventory(plan, receipts = []) {
   validateTestPlan(plan);
-  const selected=[...plan.apiCommands.map(name=>({kind:'api',name})),...plan.browserSpecs.map(name=>({kind:'browser',name}))];
+  const selected=[...plan.apiCommands.map(name=>({kind:'api',name})),...plan.browserSpecs.map(name=>
+    ({kind:'browser',name,...(plan.browserCases?.[name]?{caseLines:plan.browserCases[name]}:{})}))];
   const keys=new Set(selected.map(item=>`${item.kind}:${item.name}`)),evidence=new Map();
   for(const receipt of receipts) {
     const key=`${receipt.kind}:${receipt.name}`;
@@ -85,6 +112,9 @@ export function preflightInventory(plan, receipts = []) {
     assert(['PASS','FAIL','NOT_RUN','PROTECTED_UNAVAILABLE'].includes(receipt.status),'Invalid evidence status');
     if(receipt.status==='PASS') {
       assert(receipt.complete===true,'A partial spec or command cannot be counted as PASS');
+      if(receipt.kind==='browser')assert.deepEqual(receipt.caseLines,plan.browserCases?.[receipt.name],
+        'Browser receipt must cover exactly the selected cases and profiles');
+      if(receipt.caseLines)assert.equal(receipt.revision,plan.head,'Case locations belong to the tested revision');
       assert(['local','sanctioned-private','hosted-unchanged'].includes(receipt.origin)&&receipt.source,'PASS needs actual evidence provenance');
       assert(/^[a-f0-9]{40}$/u.test(receipt.revision),'PASS needs its tested revision');
       if(receipt.revision!==plan.head||receipt.origin!=='local')assert.equal(receipt.relevantInputsUnchanged,true,'Reused evidence needs unchanged relevant inputs');
