@@ -28,6 +28,8 @@ import { connectionActivationKey, connectionAspectWord, connectionPointTitle, CO
 import { useConnectionTransitSources, publishedConnectionCopy, connectionBridgeCopy } from "./connectionTransitSources";
 import { connectionTransitReading } from "./connectionTransitReading";
 import { PageLoading, PageLoadError } from "../../components/PageLoading";
+import { ReaderUnavailable } from "../../components/ReaderUnavailable";
+import { withFriendsLoadingTimeout } from "./socialFriendsLoading";
 import { FriendDetail } from "./FriendDetail";
 import { FriendChartActionItems, FriendChartActions } from "./FriendChartActions";
 import { ChartDownload } from "../../components/charts/ChartDownload";
@@ -98,6 +100,8 @@ import {
 } from "../../services/manualCharts";
 import {
   isSocialFriendChart,
+  isSocialSignInRequired,
+  listSocialFriends,
   socialFriendChartId,
   socialFriendToChart,
   type ConnectedSocialFriend
@@ -262,6 +266,30 @@ const FriendProfileChartFullscreen = lazy(() =>
 
 function FeatureLoadingFallback() {
   return <PageLoading message="Loading Friends…" />;
+}
+
+// Standalone readings bypass the directory, which normally loads shared charts.
+function SharedReadingLoader({ ownerId, chartId, onLoaded, children }: {
+  ownerId: string; chartId: string; onLoaded: (friends: ConnectedSocialFriend[]) => void; children: ReactNode;
+}) {
+  const [status, setStatus] = useState<"loading" | "missing" | "signed-out" | "error">("loading");
+  useEffect(() => {
+    if (status !== "loading") return;
+    let active = true;
+    void withFriendsLoadingTimeout(listSocialFriends(ownerId)).then(friends => {
+      if (!active) return;
+      const friend = friends.find(item => socialFriendChartId(item.userId) === chartId);
+      if (friend?.friendSharesChart && friend.natalChart) onLoaded(friends);
+      else setStatus("missing");
+    }).catch(error => {
+      if (active) setStatus(isSocialSignInRequired(error) ? "signed-out" : "error");
+    });
+    return () => { active = false; };
+  }, [ownerId, chartId, onLoaded, status]);
+  if (status === "signed-out") return <ReaderUnavailable kind="signed-out" />;
+  if (status === "missing") return <ReaderUnavailable kind="chart" />;
+  if (status === "error") return <PageLoadError message="The chart reading could not load." onRetry={() => setStatus("loading")} />;
+  return children;
 }
 
 export function ManualChartsPanel({
@@ -2876,12 +2904,27 @@ export function ManualChartsPanel({
   const friendProfileActions = friendActions && <FriendChartActions {...friendActions} />;
   const downloadableFriendChart = renderFriendChartRail && !selectedChartIsEvent ? friendChartReport : undefined;
 
-  if (sectRoute?.audience === "they") {
-    const matches = selectedChart?.id === sectRoute.chartId;
+  if (sectRoute?.audience === "they" && sectRoute.chartId) {
+    const { chartId } = sectRoute;
     const ReadingPage = sectRoute.kind === "sect" ? NatalSectPage : NatalInsightPage;
-    return <ReadingPage snapshot={matches && !selectedChart.birthTimeUnknown && !selectedChartIsEvent ? selectedFriendReadyNatalChart : null}
-      audience="they" ownerName={matches ? selectedChart.displayName : undefined} chartId={sectRoute.chartId ?? undefined}
-      loading={isLoadingCharts || matches && selectedFriendNatalChartRepairing} />;
+    const loading = <ReadingPage audience="they" chartId={chartId} loading />;
+    if (!chartsReady) return loading;
+    const shared = chartId.startsWith("social:");
+    const friend = shared ? socialFriends.find(item => socialFriendChartId(item.userId) === chartId) : null;
+    if (shared && !friend) {
+      return <SharedReadingLoader key={chartId} ownerId={chartOwnerUserId} chartId={chartId} onLoaded={setSocialFriends}>
+        {loading}
+      </SharedReadingLoader>;
+    }
+    if (!shared && isLoadingCharts) return loading;
+    if (friend && (!friend.friendSharesChart || !friend.natalChart)) return <ReaderUnavailable kind="chart" />;
+    const chart = (shared ? socialFriendCharts : charts).find(item => item.id === chartId);
+    if (!chart) return <ReaderUnavailable kind="chart" />;
+    if (!natalChartHasCompletePlacements(chart.natalChart, chart.birthTimeUnknown)) {
+      return manualChartNeedsNatalRepair(chart) ? loading : <ReaderUnavailable kind="chart" />;
+    }
+    return <ReadingPage snapshot={!chart.birthTimeUnknown && chart.chartType !== "event" ? chart.natalChart : null}
+      audience="they" ownerName={chart.displayName} chartId={chartId} />;
   }
 
   return (
