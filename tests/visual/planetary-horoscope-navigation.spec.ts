@@ -144,16 +144,7 @@ for(const width of [390,1440])for(const theme of ['light','dark']){
   await page.goBack();await expect(article.locator('.horoscope-prose')).toHaveText(body(6));
   await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`test-results/planetary-horoscope-${width}-${theme}.png`,fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  const back=page.getByRole('button',{name:'Back',exact:true});
-  await expect(back).toHaveAccessibleDescription('All planets');
-  await expect(back).toHaveCSS('position','fixed');
-  await expect(back.locator('span')).toBeVisible({visible:width>800});
-  const backBox=(await back.boundingBox())!,navBox=(await page.locator('.nav-pill').boundingBox())!;
-  expect(backBox.x+backBox.width).toBeLessThan(navBox.x);
-  expect(Math.abs(backBox.y-navBox.y)).toBeLessThan(1);
-  expect(Math.abs(backBox.height-navBox.height)).toBeLessThan(1);
-  await back.click();await expect(sun).toBeVisible();
-  await expect(back).toHaveCount(0);
+  await page.getByRole('button',{name:'Back',exact:true}).click();await expect(sun).toBeVisible();
   await page.goBack();await expect(article.locator('.horoscope-prose')).toHaveText(body(6));
   await page.getByRole('button',{name:'Planets',exact:true}).click();await expect(sun).toBeVisible();
   await page.getByRole('link',{name:/^Mercury Rx in Scorpio .*Read horoscope/}).click();
@@ -243,3 +234,23 @@ test('Planetary and Sky cards share remaining countdowns',async({page},info)=>{
  await expect(lilithArticle.locator('.horoscope-reading-date')).toHaveText('True Black Moon Lilith in Sagittarius');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
+  test(`Planet detail Back button ${width} ${theme}`, { tag: '@ui-focus' }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await seed(page, theme);
+    await page.goto(list);
+    const sun = page.getByRole('link', { name: 'Sun in Scorpio · Read horoscope', exact: true });
+    await sun.click({ timeout: 60_000 });
+    const back=page.getByRole('button',{name:'Back',exact:true});
+    await expect(back).toHaveAccessibleDescription('All planets');
+    await expect(back).toHaveCSS('position','fixed');
+    await expect(back.locator('span')).toBeVisible({visible:width>800});
+    const backBox=(await back.boundingBox())!,navBox=(await page.locator('.nav-pill').boundingBox())!;
+    expect(backBox.x+backBox.width).toBeLessThan(navBox.x);
+    expect(Math.abs(backBox.y-navBox.y)).toBeLessThan(1);
+    expect(Math.abs(backBox.height-navBox.height)).toBeLessThan(1);
+    await back.click();await expect(sun).toBeVisible();
+    await expect(back).toHaveCount(0);
+  });
+}
