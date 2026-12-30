@@ -51,6 +51,32 @@ try {
   const dailyReading = await fixture.invoke(`${dailyPath}&${params}`);
   assert.equal(dailyReading.status, 200);
   const reading = dailyReading.json().reading;
+  const storage = globalThis.fetch;
+  let ledgerReads = 0;
+  let timeouts = 0;
+  try {
+    globalThis.fetch = async (input, init) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith("/content_publications")) ledgerReads++;
+      if (path.endsWith("/generated_interpretations") && timeouts++ === 0) {
+        throw new DOMException("", "AbortError");
+      }
+      return storage(input, init);
+    };
+    const recovered = await fixture.invoke(`${dailyPath}&${params}`);
+    assert.equal(recovered.status, 200);
+    assert.equal(ledgerReads, 2);
+    assert.deepEqual(recovered.json().reading, reading);
+    ledgerReads = 0;
+    fixture.setStorageFailure(true);
+    const unavailable = await fixture.invoke(`${dailyPath}&${params}`);
+    assert.equal(unavailable.status, 503);
+    assert.equal(ledgerReads, 2);
+    assert.equal(unavailable.json().reading, undefined);
+  } finally {
+    globalThis.fetch = storage;
+    fixture.setStorageFailure(false);
+  }
   assert.equal(reading.start, date);
   const schedule = reading.planetarySchedule;
   assert.deepEqual(schedule.readings, planetaryHourReadings, "The endpoint serves the complete recurring copy for all seven rulers");

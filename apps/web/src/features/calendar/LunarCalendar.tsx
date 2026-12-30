@@ -121,7 +121,7 @@ import {
   calendarMoodOf
 } from "./CalendarCheckIn";
 import { CalendarDayGroup, CalendarDayGroupList, CalendarSeasonPill, type CalendarDayGroupRow } from "./CalendarDayGroup";
-import { CalendarDayPanel, type CalendarDayEventCard } from "./CalendarDayPanel";
+import { CalendarDayPanel, CalendarEntryButton, type CalendarDayEventCard } from "./CalendarDayPanel";
 import { CalendarEventReading } from "./CalendarEventReading";
 import { CalendarLinkedReading } from "./CalendarLinkedReading";
 import { CalendarSlideout } from "./CalendarSlideout";
@@ -2586,12 +2586,12 @@ export function LunarCalendar({
     if (!event || !resolveLunarJournal(event, generatedContent, true)?.blocks.some(block => (
       block.type === "prompt" || block.type === "tarot" || block.type === "cycle"
     ))) return null;
-    return <button className="calendar-reading__toggle" type="button" onClick={() => {
+    return <CalendarEntryButton label={`${event.title} journal`} onClick={() => {
       if (dateKey !== selectedDateKey) handleSelectDate(dateKey);
       setReadingAsJournal(true);
       setReadingEvent(event);
       setDaySlideoutOpen(false);
-    }}>{event.title} journal</button>;
+    }} />;
   };
   const selectedDaySkyParagraphs = selectedDayBodyPresentation.main;
   // A phase at the start of the day can precede a change of Moon sign. Keep
@@ -2637,9 +2637,6 @@ export function LunarCalendar({
   const weeklyDayParagraphs = calendarWeeklyDayParagraphs(assembledPassages.weekly?.body, selectedWeekDays, zone);
   const selectedAssembledPassage = selectedDay ? assembledPassages.daily.get(selectedDay.dateKey) : undefined;
   const seasonGlyph = seasonSign ? signGlyphs[seasonSign] : undefined;
-  const dayJournal = selectedDay && journalAction(selectedDayJournalEvent ?? selectedPrimaryLunation, selectedDay.dateKey);
-  const seasonJournal = selectedDay && activeSeasonEvent?.id !== selectedDayJournalEvent?.id
-    ? journalAction(activeSeasonEvent, selectedDay.dateKey) : null;
   const dayPanelProps = selectedDay ? {
     editHref: studioPassageEditHref({ surface: 'calendar', date: selectedDay.dateKey, timeZone: zone,
       sourceKey: calendarPassageKey('daily', selectedDay.dateKey, zone) }),
@@ -2680,7 +2677,8 @@ export function LunarCalendar({
     onOpenEvent: openEventReading,
     planningTimeZone: linkedReading ? undefined : zone,
     planningLocation: location,
-    journalAction: dayJournal || seasonJournal ? <>{dayJournal}{seasonJournal}</> : null,
+    journalAction: journalAction(selectedDayJournalEvent ?? selectedPrimaryLunation, selectedDay.dateKey)
+      ?? journalAction(activeSeasonEvent, selectedDay.dateKey),
     paragraphs: selectedAssembledPassage?.paragraphs ?? selectedDaySkyParagraphs,
     moonPassages: selectedAssembledPassage ? [] : selectedMoonWriting.map((piece) => ({
       contentKey: piece.contentKey,
