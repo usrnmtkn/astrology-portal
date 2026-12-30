@@ -126,7 +126,7 @@ export function verifyBrowserEvidence(plan,context,previous,jobs,get=api,now=Dat
 // A miss is ordinary execution. Never publish a reusable marker for a run
 // that already consumed prior evidence. GitHub supplies all proof metadata.
 export function planBrowserEvidence(plan,context,outputs,select,get=api,runGit=git) {
-  if(!context)return {};
+  if(!context||plan.browserCases)return {};
   let marker;
   try {
     const {base,head}=candidate(plan,context,runGit);
@@ -152,6 +152,7 @@ export function planBrowserEvidence(plan,context,outputs,select,get=api,runGit=g
 // revoked or unavailable receipt here must fail the gate, never waive work.
 export function checkReuse(plan,context,get=api,runGit=git) {
   if(!plan.browserReuse)return;
+  assert(!plan.browserCases,'Case selections require fresh browser evidence');
   const {run,jobs,specs}=plan.browserReuse;
   assert(context && Array.isArray(jobs) && Array.isArray(specs) && specs.length);
   assert(specs.every(spec=>plan.browserSpecs.includes(spec)) && new Set(specs).size===specs.length);

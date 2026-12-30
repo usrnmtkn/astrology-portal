@@ -6,9 +6,11 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {onlyPresentationText,presentationJourneys} from './ci-presentation-text.mjs';
 import {classifyUiPresentation} from './ci-ui-presentation.mjs';
+import {createCasePlanner} from './ci-browser-cases.mjs';
+import {planBrowserEvidence} from './ci-browser-reuse.mjs';
 import {classifyCalendarPresentation,phaseSource,hourSource,hourEditionOnly} from './ci-calendar-presentation.mjs';
 import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan,createDependencyGraph,configuredBrowserSpecs,browserJobCatalog,revisionRange} from './ci-affected-tests.mjs';
-import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory} from './ci-test-plan.mjs';
+import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory,affectedBrowserIdentities} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
 
@@ -328,14 +330,33 @@ function assertDirectUi(plan,specs) {
   assert.deepEqual(plan.browserSpecs,[...specs].sort());
   assert(!plan.postgres&&!plan.weeklyPostgres&&!plan.variables);
 }
-const readerLayout=presentationPlan([...uiBase.keys(),...navigationSpecs],uiBase);
+const previousUi=new Map(uiBase);
+for(const file of navigationSpecs)previousUi.set(file,readFileSync(file,'utf8')
+  .replaceAll("name:'Back',exact:true","name:'Back',exact:false").replace("'.horoscope-page'","'.learn-page'"));
+const readerLayout=presentationPlan([...previousUi.keys()],previousUi);
 assertDirectUi(readerLayout,[...wrapperSpecs,...planetSpecs]);
+const declarationLines=(file,pattern)=>readFileSync(file,'utf8').split('\n').flatMap((line,i)=>pattern.test(line)?[i+1]:[]);
+const handoffLines=declarationLines(wrapperSpecs[1],/test\(.+(?:Shared navigation clearance|horoscope handoff fidelity)/u);
+const planetLines=declarationLines(planetSpecs[0],/test\(.+(?:loads the exact publication|returns to planets|share remaining countdowns)/u);
+assert.equal(handoffLines.length,2);assert.equal(planetLines.length,3);
+assert.deepEqual(readerLayout.browserCases,{[wrapperSpecs[1]]:handoffLines,[planetSpecs[0]]:planetLines});
+assert.deepEqual(planBrowserEvidence(readerLayout,{},{}),{});
+const caseReceipt={...baselineReceipt,name:wrapperSpecs[1],caseLines:handoffLines};
+assert.equal(preflightInventory(readerLayout,[caseReceipt]).counts.PASS,1);
+assert.throws(()=>preflightInventory(readerLayout,[{...caseReceipt,caseLines:undefined}]),/selected cases/u);
+assert.throws(()=>preflightInventory({...readerLayout,browserCases:undefined},[caseReceipt]),/selected cases/u);
+assert.throws(()=>preflightInventory(readerLayout,[{...caseReceipt,revision:oldLocal.revision,relevantInputsUnchanged:true}]),/tested revision/u);
 assert.equal(readerLayout.reasons.filter(reason=>reason.startsWith('verified UI presentation: ')).length,3);
 assert(!readerLayout.browserJobs.some(job=>job.includes('studio')));
 // Neither edit needs a changed spec to find its own coverage.
-assertDirectUi(presentationPlan([readerFile],uiBase),wrapperSpecs);
-assertDirectUi(presentationPlan([planetFile],uiBase),planetSpecs);
-assertDirectUi(presentationPlan([horoscopeCss],uiBase),planetSpecs);
+const wrapperOnly=presentationPlan([readerFile],uiBase);
+assertDirectUi(wrapperOnly,wrapperSpecs);
+assert.deepEqual(wrapperOnly.browserCases,{[wrapperSpecs[1]]:handoffLines});
+for(const file of [planetFile,horoscopeCss]) {
+  const backOnly=presentationPlan([file],uiBase);
+  assertDirectUi(backOnly,planetSpecs);
+  assert.deepEqual(backOnly.browserCases,{[planetSpecs[0]]:planetLines});
+}
 const stylePlan=(file,pattern)=>presentationPlan([file],new Map([[file,previousStyle(file,pattern)]]));
 assertDirectUi(stylePlan(horoscopeCss,/(\.horoscope-page\s*\{[^}]*?gap:\s*)([^;}]+)/u),wrapperSpecs);
 // The mobile harness uses the sign grid from the same stylesheet.
@@ -726,11 +747,56 @@ try {
   const playwright=fileURLToPath(new URL('../node_modules/@playwright/test/index.mjs',import.meta.url));
   const log=path.join(directory,'browser.txt');
   const source=label=>`import {test} from ${JSON.stringify(playwright)};import{appendFileSync}from'node:fs';test('${label}',()=>appendFileSync(${JSON.stringify(log)},'${label}'));`;
-  write('tests/visual/a.spec.ts',source('A'));write('tests/visual/b.spec.ts',source('B'));
+  const aFile='tests/visual/a.spec.ts';
+  const sameFile=source('A')+"\ntest('A2',()=>appendFileSync("+JSON.stringify(log)+",'A2'));";
+  write(aFile,sameFile);write('tests/visual/b.spec.ts',source('B'));
   write('playwright.config.ts',`export default {testDir:'./tests/visual',reporter:'list',workers:1,outputDir:${JSON.stringify(path.join(directory,'results'))}};`);
-  const selected={...documentation,browserSpecs:['tests/visual/a.spec.ts'],browserJobs:['fixture']};
+  const edits=createCasePlanner(directory,()=>sameFile.replace("test('A',","test('A1',"));
+  edits.edited(aFile);
+  const selected={...documentation,browserSpecs:[aFile],browserJobs:['fixture'],...edits.finish()};
+  assert.deepEqual(selected.browserCases,{[aFile]:[1]});
+  const names=['A','A2'].map(title=>aFile+' › '+title);
+  const locations=new Map(names.map((id,i)=>[id,i+1]));
+  assert.deepEqual(affectedBrowserIdentities(names,selected,locations),[names[0]]);
+  assert.throws(()=>affectedBrowserIdentities(names,selected),/Missing Playwright case/u);
+  assert.throws(()=>affectedBrowserIdentities(names.slice(1),selected,locations),/Missing affected test/u);
+  assert.deepEqual(affectedBrowserIdentities(names.slice(1),selected,locations,{filtered:true}),[]);
+  for(const browserCases of [{},{[aFile]:[]},{[aFile]:[0]},{[aFile]:[1,1]},{[aFile]:[2,1]},{[collision[1]]:[1]}])
+    assert.throws(()=>validateTestPlan({...selected,browserCases}));
+  const fixture='fixtures/control.spec.ts';
+  const controls=[
+    "const find = p => p.locator('.admin-filter-disclosure');",
+    "test('A', async ({page})=>find(page));",
+    "test('B', async ({page})=>page.locator('.admin-access-gate'));",
+    "test('C', async ({page})=>page.getByRole('button',{name:'A'}));"
+  ].join('\n');
+  const [control]=classifyUiPresentation('studio','a.tsx','<button type="button" className="admin-filter-disclosure">A</button>',
+    '<button type="button" className="admin-filter-disclosure compact">A</button>').controls;
+  write(fixture,controls);
+  const scope=createCasePlanner(directory,()=>controls);
+  scope.ui(fixture,control);
+  assert.deepEqual(scope.finish(),{browserCases:{[fixture]:[2,4]}},'Follow helper and button name across the Studio and web runners');
+  for(const prior of [null,controls.replace("'.admin-filter-disclosure'","'.other'")]) {
+    const planner=createCasePlanner(directory,()=>prior);
+    planner.ui(fixture,control);planner.edited(fixture);
+    assert.deepEqual(planner.finish(),{});assert(planner.whole.has(fixture));
+  }
+  write(fixture,'test.describe.serial(()=>{\n'+controls+'\n});');
+  const serial=createCasePlanner(directory,()=>null);
+  serial.ui(fixture,control);
+  assert.deepEqual(serial.finish(),{});assert(serial.whole.has(fixture));
+  write(fixture,[
+    'test.describe("A",()=>{',
+    "test.beforeEach(({page})=>page.locator('.admin-filter-disclosure'));",
+    "test('B',()=>{});",
+    '});',
+    "test('C',()=>{});"
+  ].join('\n'));
+  const hooks=createCasePlanner(directory,()=>null);
+  hooks.ui(fixture,control);
+  assert.deepEqual(hooks.finish(),{browserCases:{[fixture]:[3]}});
   for(const shard of ['1/2','2/2'])assert.equal(runAffectedPlaywright(['-c',path.join(directory,'playwright.config.ts'),`--shard=${shard}`],{plan:selected}),0);
-  assert.equal(readFileSync(log,'utf8'),'A','Actual CLI shards execute the complete selected union once and omit B');
+  assert.equal(readFileSync(log,'utf8'),'A','Actual CLI shards run A once and omit both A2 in the same file and B');
   write('playwright.studio-admin-flows.config.ts',readFileSync(path.join(directory,'playwright.config.ts'),'utf8'));
   write('config/studio-admin-flow-test-durations.json',JSON.stringify({fallbackSeconds:1,durations:{}}));
   writeFileSync(log,'');
@@ -742,16 +808,16 @@ try {
     const result=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:directory,env:{PATH:process.env.PATH,CI_AFFECTED_TEST_PLAN:JSON.stringify(balancedPlan)},encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
   }
-  assert.equal(readFileSync(log,'utf8'),'A','Balanced actual CLI runs the selected file once and accepts proved empty shards');
+  assert.equal(readFileSync(log,'utf8'),'A','Balanced CLI omits the same-file neighbor and accepts proved empty shards');
   write('tests/studio-auth/a.spec.ts',source('AUTH_A'));
   write('playwright.fixture-auth.config.ts',`export default {testDir:'./tests/studio-auth',reporter:'list',workers:1,outputDir:${JSON.stringify(path.join(directory,'auth-results'))}};`);
   writeFileSync(log,'');
-  const authSelected={...selected,browserSpecs:['tests/studio-auth/a.spec.ts']};
+  const authSelected={...selected,browserSpecs:['tests/studio-auth/a.spec.ts'],browserCases:undefined};
   assert.equal(runAffectedPlaywright(['-c',path.join(directory,'playwright.fixture-auth.config.ts')],{plan:authSelected}),0);
   assert.equal(readFileSync(log,'utf8'),'AUTH_A','The actual affected CLI must execute the canonical auth file without running its same-basename visual neighbor');
   write('playwright.studio-admin-flows.config.ts',readFileSync(path.join(directory,'playwright.fixture-auth.config.ts'),'utf8'));
   writeFileSync(log,'');
-  const authBalancedPlan={...balancedPlan,browserSpecs:authSelected.browserSpecs};
+  const authBalancedPlan={...authSelected,head:fixtureHead};
   for(const shard of ['1/7','7/7']) {
     const code=`import{main}from ${JSON.stringify(balanced)};process.exitCode=main(['--config','playwright.studio-admin-flows.config.ts',${JSON.stringify(shard)}],{cli:${JSON.stringify(cli)}});`;
     const result=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:directory,env:{PATH:process.env.PATH,CI_AFFECTED_TEST_PLAN:JSON.stringify(authBalancedPlan)},encoding:'utf8'});
