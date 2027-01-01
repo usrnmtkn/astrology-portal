@@ -230,7 +230,6 @@ export function CalendarDayPanel({
   paragraphs,
   moonPassages = [],
   prompt,
-  journalAction,
   editHref,
   events,
   seasonTransits,
@@ -264,7 +263,6 @@ export function CalendarDayPanel({
   paragraphs: string[];
   moonPassages?: CalendarMoonPassage[];
   prompt?: string;
-  journalAction?: ReactNode;
   editHref?: string | null;
   events: CalendarDayEventCard[];
   seasonTransits: CalendarSeasonTransit[];
@@ -375,12 +373,11 @@ export function CalendarDayPanel({
             <span>{dateLine}</span>
             {isToday ? <span className="calendar-sky-card__today">Today</span> : null}
           </p>
-          {compactDay && <DailyOverview paragraphs={paragraphs} lunation={moonPassages[0]?.role === "lunation"} hasActions={Boolean(prompt || journalAction)} key={dateKey} moonKey={moonPassages[0]?.contentKey}
+          {compactDay && <DailyOverview paragraphs={paragraphs} lunation={moonPassages[0]?.role === "lunation"} hasActions={Boolean(prompt)} key={dateKey} moonKey={moonPassages[0]?.contentKey}
             sun={sunSummary.length > 0 && <section aria-label="Sun in season">
               <CalendarSummaryText date={dateKey} parts={sunSummary} sky={sky} />
             </section>}>
             {prompt ? <FormattedProse className="calendar-sky-card__prompt" text={prompt} /> : null}
-            {journalAction}
             <ReaderPassageEditLink href={editHref} />
           </DailyOverview>}
           {embedded ? (
@@ -408,7 +405,6 @@ export function CalendarDayPanel({
               </section>
             ) : null}
             {prompt ? <FormattedProse className="calendar-sky-card__prompt" text={prompt} /> : null}
-            {journalAction}
             <ReaderPassageEditLink href={editHref} />
             </>}
           </div>}
@@ -417,7 +413,12 @@ export function CalendarDayPanel({
 
         {/* The reading's cold height is unknown. Reveal the following controls
             with it so loading prose cannot push a visible action down the page. */}
-        {!embedded && planning}
+        {!embedded && (
+          <div className="calendar-day-actions">
+            {showCheckIn && (!showSky || !loading) ? <CheckInCard entry={checkInEntry} onCheckIn={onCheckIn} /> : null}
+            {planning}
+          </div>
+        )}
 
         {(!showSky || !loading) && (loading || orderedEvents.length > 0) ? (
         <section className="calendar-day-events" aria-busy={loading} aria-label={loading ? undefined : eventCount}>
@@ -460,8 +461,6 @@ export function CalendarDayPanel({
           </div>
         </section>
         ) : null}
-
-        {!embedded && showCheckIn && (!showSky || !loading) ? <CheckInCard entry={checkInEntry} onCheckIn={onCheckIn} /> : null}
 
         {(!showSky || !loading) && (loading || seasonTransits.length > 0) ? (
           <section className="calendar-season-transits" aria-busy={loading} aria-label="Season-long transits">

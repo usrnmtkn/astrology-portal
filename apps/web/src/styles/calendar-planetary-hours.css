@@ -87,7 +87,7 @@
   color: var(--calendar-copy);
 }
 :is(.theme-dark, [data-theme="dark"]) :is(
-  .calendar-slideout .planetary-day, .planetary-intro, .planetary-writeup, .planetary-list,
+  .planetary-intro, .planetary-writeup, .planetary-list,
   .planetary-footer, .planetary-hours > .lunar-month-overview
 ) {
   box-shadow: var(--nav-rest-shadow);

@@ -122,7 +122,32 @@ test("Calendar day slide-out opens the selected date's planetary hours and plann
   const planning = day.getByRole("region", { name: "Daily planning", exact: true });
   const opener = planning.getByRole("button", { name: /Planetary Hours$/ });
   await expect(opener).toBeVisible();
-  await expect(day.getByRole("button", { name: / journal$/ })).toHaveText(["New Moon in Capricorn journal"]);
+  await expect(day.getByRole("button", { name: / journal$/ })).toHaveCount(0);
+  const checkIn = day.getByRole("button", { name: "Check in", exact: true });
+  await expect(checkIn).toHaveCount(1);
+  await expect(day.locator(".calendar-checkin-card")).toHaveCount(1);
+  const style = (button: HTMLElement) => {
+    const box = button.getBoundingClientRect();
+    const icon = button.firstElementChild!.getBoundingClientRect();
+    const arrow = button.lastElementChild!.getBoundingClientRect();
+    const title = button.querySelector("strong")!;
+    const hint = button.querySelector("small, .planetary-eyebrow")!;
+    const card = getComputedStyle(button);
+    const typography = (el: Element) => {
+      const s = getComputedStyle(el);
+      return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.letterSpacing, s.color];
+    };
+    return {
+      surface: [card.backgroundColor, card.border, card.borderRadius, card.padding, card.gap],
+      width: box.width, height: box.height, icon: [icon.left, icon.width], arrow: arrow.left,
+      text: title.getBoundingClientRect().left, titleFirst: title.getBoundingClientRect().top < hint.getBoundingClientRect().top,
+      title: typography(title), hint: typography(hint)
+    };
+  };
+  const reference = await checkIn.evaluate(style);
+  expect(reference.titleFirst).toBe(true);
+  expect(await opener.evaluate(style)).toEqual(reference);
+  expect((await checkIn.boundingBox())!.y).toBeLessThan((await opener.boundingBox())!.y);
   await opener.evaluate(node => node.scrollIntoView({ block: "center" }));
   await day.screenshot({ path: info.outputPath("capricorn-slideout.png") });
   await opener.click();

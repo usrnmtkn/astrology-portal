@@ -2653,7 +2653,8 @@ button.calendar-reading__card {
   text-align: left;
 }
 
-.calendar-checkin-card > svg {
+.calendar-checkin-card > svg,
+.calendar-day-actions .planetary-summary > button > svg {
   flex: none;
   color: var(--calendar-tertiary);
 }
@@ -2816,7 +2817,23 @@ button.calendar-reading__card {
   min-height: 0;
 }
 
-.calendar-checkin-card {
+.calendar-day-actions {
+  --day-icon-size: var(--calendar-checkin-star);
+  display: contents;
+}
+
+.calendar-day-actions:has(> .calendar-checkin-card.is-empty + .calendar-planning > .planetary-day) {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--calendar-stack-gap);
+}
+
+.calendar-day-actions :is(.calendar-planning, .planetary-day, .planetary-summary) {
+  display: grid;
+}
+
+.calendar-checkin-card,
+.calendar-day-actions .planetary-summary > button {
   display: flex;
   align-items: center;
   gap: var(--lunar-space-14);
@@ -2831,12 +2848,14 @@ button.calendar-reading__card {
   color: var(--calendar-ink);
 }
 
-.calendar-checkin-card.is-empty {
+.calendar-checkin-card.is-empty,
+.calendar-day-actions .planetary-summary > button {
   border-color: var(--calendar-disabled);
   border-style: dashed;
 }
 
-.calendar-checkin-card__star {
+.calendar-checkin-card__star,
+.calendar-day-actions .planetary-summary__glyph {
   width: var(--calendar-checkin-star);
   height: var(--calendar-checkin-star);
   flex: none;
@@ -2872,14 +2891,16 @@ button.calendar-reading__card {
   position: relative;
 }
 
-.calendar-checkin-card__copy {
+.calendar-checkin-card__copy,
+.calendar-day-actions .planetary-summary__copy {
   display: grid;
   flex: 1;
   gap: var(--lunar-space-3);
   min-width: 0;
 }
 
-.calendar-checkin-card strong {
+.calendar-checkin-card strong,
+.calendar-day-actions .planetary-summary__title {
   color: var(--calendar-ink);
   font-family: var(--font-ui);
   font-size: var(--calendar-checkin-title);
@@ -2895,6 +2916,21 @@ button.calendar-reading__card {
   font-size: var(--text-meta-size);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.calendar-day-actions .planetary-summary__title {
+  order: -1;
+  letter-spacing: var(--tracking-normal);
+}
+
+.calendar-day-actions .planetary-summary__glyph {
+  --calendar-glyph-chip: var(--calendar-checkin-star);
+}
+
+.calendar-day-actions :is(.planetary-eyebrow, .planetary-ruler, .planetary-day__time, .calendar-checkin-card__hint) {
+  color: var(--calendar-tertiary);
+  font: var(--weight-regular) var(--text-meta-size) / var(--leading-meta) var(--font-ui);
+  letter-spacing: var(--tracking-normal);
 }
 
 .calendar-checkin-card .calendar-checkin-card__hint {

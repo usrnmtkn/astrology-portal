@@ -3,7 +3,7 @@ import { SeasonArticleLink } from "../../components/SeasonArticleLink";
 import { FormattedProse, FormattedText } from "../../components/FormattedProse";
 import { RetrogradeHistoryDisclosure } from "../../components/RetrogradeHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ReaderPassageEditLink } from '../../components/ReaderPassageEditLink';
 import type { LunarCalendarEvent } from "../../services/ephemeris";
 import { AstroGlyph } from "./AstroGlyph";
@@ -200,6 +200,27 @@ function JournalBlock({
   return null;
 }
 
+export function CalendarJournalBlocks({
+  event, journalBlocks, kind, dateLine, natalSun, timeCity, timeZone = "UTC", loadCycleEvents, onOpenCycleEvent, onJournalPrompt
+}: Pick<ComponentProps<typeof CalendarEventReading>,
+  "event" | "journalBlocks" | "kind" | "dateLine" | "natalSun" | "timeCity" | "timeZone" | "loadCycleEvents" | "onOpenCycleEvent" | "onJournalPrompt"
+>) {
+  return orderJournalBlocks(journalBlocks, kind ?? calendarKindFromEvent(event)).map((block, index) => (
+    <JournalBlock
+      block={block}
+      dateLine={dateLine}
+      hasEventTime={Boolean(event.startsAt)}
+      key={`${block.type}-${index}`}
+      natalSun={natalSun}
+      onJournalPrompt={onJournalPrompt}
+      cycleLink={link => loadCycleEvents && onOpenCycleEvent
+        ? <CalendarCycleLink event={event} link={link} timeZone={timeZone} loadEvents={loadCycleEvents} onOpen={onOpenCycleEvent} />
+        : null}
+      timeCity={timeCity}
+    />
+  ));
+}
+
 export function CalendarEventReading({
   event,
   title,
@@ -249,7 +270,6 @@ export function CalendarEventReading({
     || ((event.type === "ingress" || event.type === "station") && event.planet)
   ));
   const hasJournal = Boolean(journalBlocks?.length);
-  const hasEventTime = Boolean(event.startsAt);
   let articleHost = "";
   try {
     articleHost = article?.article ? new URL(article.article).hostname.replace(/^www\./, "") : "";
@@ -257,7 +277,6 @@ export function CalendarEventReading({
     articleHost = "";
   }
   const articleTitle = article?.articleTitle || `${title.replace(/^The\s+/i, "")}, in full`;
-  const orderedBlocks = orderJournalBlocks(journalBlocks, resolvedKind);
 
   const isRetrogradeStation = event.type === "station" && event.direction === "retrograde" && !!event.planet && !!event.sign;
   if (isRetrogradeStation) {
@@ -305,20 +324,9 @@ export function CalendarEventReading({
       </div>
       <div className="calendar-reading__body">
         {hasJournal
-          ? orderedBlocks.map((block, index) => (
-            <JournalBlock
-              block={block}
-              dateLine={dateLine}
-              hasEventTime={hasEventTime}
-              key={`${block.type}-${index}`}
-              natalSun={natalSun}
-              onJournalPrompt={onJournalPrompt}
-              cycleLink={link => loadCycleEvents && onOpenCycleEvent
-                ? <CalendarCycleLink event={event} link={link} timeZone={timeZone} loadEvents={loadCycleEvents} onOpen={onOpenCycleEvent} />
-                : null}
-              timeCity={timeCity}
-            />
-          ))
+          ? <CalendarJournalBlocks event={event} kind={resolvedKind} journalBlocks={journalBlocks}
+              dateLine={dateLine} natalSun={natalSun} timeCity={timeCity} timeZone={timeZone}
+              loadCycleEvents={loadCycleEvents} onOpenCycleEvent={onOpenCycleEvent} onJournalPrompt={onJournalPrompt} />
           : paragraphs.filter(Boolean).map((text) => <FormattedProse key={text.slice(0, 48)} text={text} />)}
         <ReaderPassageEditLink href={editHref} />
         {event.type === "station" && event.planet && event.sign && <RetrogradeHistoryDisclosure context={{
