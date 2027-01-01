@@ -365,6 +365,52 @@ for(const owner of ['reader','friend'] as const) test(`Day sheet real personal a
   await page.keyboard.press('Escape');await expect(tile).toBeFocused();
 });
 
+test('Shared Friends house transits restore each full reading on direct entry and reload', async ({ page, baseURL }, info) => {
+  test.setTimeout(180_000);
+  const guard = await installSyntheticNetworkGuard(page.context(), new URL(baseURL!).origin);
+  await page.route('**/rest/v1/**', route => route.fulfill({ json: [] }));
+  const theme = info.project.use.colorScheme === 'dark' ? 'dark' : 'light';
+  const { natal } = await forecastFixture(page, page.viewportSize()!.width, theme, true, false, 5, '2026-10-29');
+  await page.route('**/rest/v1/rpc/list_social_friends', route => route.fulfill({ json: [{
+    friendship_id: 'forecast-connected', user_id: 'forecast-circle', display_name: 'Connected Friend',
+    handle: 'connected_friend', natal_chart: natal, viewer_shares_chart: true, friend_shares_chart: true
+  }] }));
+  const profile = '/connected_friend/transits';
+  const cards = page.getByRole('region', { name: 'House transits', exact: true }).locator('.reading-story-card');
+  const article = page.locator('.sky-detail-article');
+  const links = new Set<string>();
+  await page.goto(profile);
+  for (let i = 0; i < 4; i++) {
+    await expect(cards).toHaveCount(4);
+    const card = cards.nth(i);
+    const title = await card.locator('.updates-aspect-row__title').innerText();
+    await card.click();
+    await expect(article.locator('h1')).toHaveText(title);
+    await expect(article.locator('p').first()).toHaveText(/\S/);
+    const reading = await article.innerText();
+    const link = page.url();
+    expect(new URL(link).searchParams.get('detail')).toMatch(/^house-transit-/);
+    links.add(link);
+    await page.goto('about:blank');
+    await page.goto(link);
+    const check = async () => {
+      await expect(article).toHaveText(reading, { useInnerText: true });
+      await expect(page).toHaveURL(link);
+      await expect(page.getByText(/A known birth time is needed/)).toHaveCount(0);
+    };
+    await check();
+    await page.reload();
+    await check();
+    await page.getByRole('button', { name: 'Close detail', exact: true }).click();
+    await expect(cards).toHaveCount(4);
+  }
+  expect(links.size).toBe(4);
+  await page.goto(profile + '?detail=house-transit-missing-1');
+  await expect(cards).toHaveCount(4);
+  await expect(article).toHaveCount(0);
+  expect(guard.unhandledExternal).toEqual([]);
+});
+
 test('House transit profiles keep available readings after unavailable placements',async({page,baseURL},info)=>{
   test.setTimeout(180_000);
   const guard=await installSyntheticNetworkGuard(page.context(),new URL(baseURL!).origin);

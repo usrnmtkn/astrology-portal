@@ -25,7 +25,7 @@ assert.match(
 );
 assert.match(
   panel,
-  /\[currentSky, fallbackArchitectureV3Version, relationshipGeneratedContent, selectedChart, selectedFriendEligibleTransits\]/u,
+  /\[currentSky, fallbackArchitectureV3Version, relationshipGeneratedContent, selectedChart, selectedFriendEligibleTransits, selectedFriendTransitTiming\.timings\]/u,
   "Friends personal-transit summaries must recompute when the fallback runtime changes after reader-eligible selection."
 );
 
