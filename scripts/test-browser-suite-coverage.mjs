@@ -50,10 +50,18 @@ export function workflowTriggers(text) {
   return triggers;
 }
 
+// This list is shared with the preflight that emits the Studio include matrix.
+// The coverage audit must see every config, even on a one-suite release.
+export const studioSuites=['studio-style','studio-web-entry','studio-variables','sky-article',
+  'sky-cms','horoscope-writing','planetary-studio','lunation-studio','sky-reader-preview'];
+
 // A matrix job names its suites once and fills them in per run, so each listed value is
 // substituted into a copy of the workflow before any suite name is looked up.
 export function expandMatrixValues(text) {
   let expanded = text;
+  if(text.includes('playwright.${{ matrix.suite }}.config.ts')&&text.includes('browser_matrix')) {
+    for(const suite of studioSuites)expanded+='\n'+text.replaceAll('${{ matrix.suite }}',suite);
+  }
   for (const [, key, list] of text.matchAll(/^\s+(\w+):\s*\[([^\]]*)\]\s*$/gmu)) {
     const token = new RegExp(`\\$\\{\\{\\s*matrix\\.${key}\\s*\\}\\}`, 'gu');
     if (!token.test(text)) continue;

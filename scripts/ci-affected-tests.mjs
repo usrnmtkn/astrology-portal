@@ -206,6 +206,10 @@ export function browserJobCatalog(root, scripts, specs, titleFilters) {
     const text = expandNpmScripts(expandMatrixValues(body),scripts);
     const selected = new Set(specs.filter(file => text.includes(file)));
     for (const config of configs.filter(file => text.includes(file))) {
+      // Explicit paths restrict a config's testMatch. They are already
+      // present in selected above. A second unrestricted use still counts.
+      const calls=text.split('\n').filter(line=>line.includes(config));
+      if(calls.every(line=>/tests\/(?:visual|studio-auth)\/[\w.-]+\.spec\.ts/u.test(line)))continue;
       for (const spec of configuredBrowserSpecs(readFileSync(path.join(root,config),'utf8'),specs)) selected.add(spec);
     }
     jobs[name] = [...selected].sort();
@@ -664,7 +668,7 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
 // workers than there are files. The runner still verifies exact case coverage.
 export function fileShards(selected,jobSpecs,independent,maximum) {
   const files=jobSpecs.filter(file=>selected.includes(file));
-  const count=files.includes(independent)?maximum:Math.max(1,Math.min(maximum,files.length));
+  const count=files.includes(independent)?maximum:Math.min(maximum,files.length);
   return Array.from({length:count},(_,i)=>i+1);
 }
 

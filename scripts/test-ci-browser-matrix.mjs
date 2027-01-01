@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {browserMatrix,commandFiles,limits,workflowProfiles} from './ci-browser-matrix.mjs';
+import {nativePartitions} from './run-affected-playwright.mjs';
+import {browserJobCatalog} from './ci-affected-tests.mjs';
+import {studioSuites} from './test-browser-suite-coverage.mjs';
+
+const profiles=workflowProfiles();
+const specs=['tests/visual','tests/studio-auth'].flatMap(dir=>
+  readdirSync(dir).filter(file=>file.endsWith('.spec.ts')).map(file=>dir+'/'+file));
+const catalog=browserJobCatalog(process.cwd(),JSON.parse(readFileSync('package.json','utf8')).scripts,specs);
+const jobs=Object.keys(profiles);
+const sky='sky-summary',studio='studio-preview-suites';
+const synthetic=(command,plan,limit)=>Array.from({length:limit},(_,i)=>[i]);
+assert.deepEqual(browserMatrix({browserJobs:[],browserSpecs:[]},profiles,assert.fail),{});
+const full=browserMatrix({browserJobs:jobs,browserSpecs:specs},profiles,synthetic);
+for(const [job,limit] of Object.entries(limits))assert.deepEqual(full[job],Array.from({length:limit},(_,i)=>i+1));
+assert.deepEqual(full[sky].sort(),['editor','forecast','reader','reader-summary','recovery','studio']);
+assert.deepEqual(full[studio],[...studioSuites.map(suite=>({suite})),{suite:'studio-ui',shard:1,total:2},{suite:'studio-ui',shard:2,total:2}]);
+for(const job of jobs){
+  const sources=Object.values(profiles[job]).flatMap(commands=>commands.flatMap(command=>commandFiles(command,specs)));
+  assert.deepEqual([...new Set(sources)].sort(),catalog[job],job+' browser selection and discovery must agree');
+  const single={browserJobs:[job],browserSpecs:[sources[0]]};
+  const rows=browserMatrix(single,profiles,()=>[['one']])[job];
+  if(job===studio)assert.deepEqual(rows,[{suite:'studio-style'},{suite:'studio-web-entry'}]);
+  else assert.equal(rows.length,1,job);
+  assert.throws(()=>browserMatrix(single,profiles,()=>[]),/no runnable tests/);
+  assert.throws(()=>browserMatrix(single,profiles,()=>[[]]),/Invalid browser partition/);
+  if(['studio-admin-flows','reader-surface-suites'].includes(job)){
+    assert.deepEqual(browserMatrix({...single,browserReuse:{specs:single.browserSpecs}},profiles,assert.fail),{[job]:[]});
+  }
+}
+const sparse=(job,name)=>browserMatrix({browserJobs:[job],browserSpecs:['tests/visual/'+name+'.spec.ts']},profiles,()=>[['one']])[job];
+assert.deepEqual(sparse(sky,'sky-early-loading'),['reader']);
+assert.deepEqual(sparse(studio,'ask-tldr-studio'),[{suite:'studio-ui',shard:1,total:1}]);
+assert.deepEqual(sparse(studio,'moon-reusable-recovery'),[{suite:'lunation-studio'}]);
+assert.deepEqual(nativePartitions([],6,assert.fail),[]);
+assert.deepEqual(nativePartitions(['one'],6,assert.fail),[['one']]);
+const partitions={'1/3':['a','b'],'2/3':[],'3/3':['c'],'1/2':['a','b'],'2/2':['c']};
+assert.deepEqual(nativePartitions(['a','b','c'],6,key=>partitions[key]),[['a','b'],['c']]);
+assert.throws(()=>nativePartitions(['a','b'],2,()=>['a']),/lost or duplicated/);
+console.log('PASS browser matrix coverage, sparse suites, cached work and native shard grouping');

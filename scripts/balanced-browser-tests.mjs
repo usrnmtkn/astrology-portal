@@ -88,9 +88,7 @@ export function withShardLists(bins, run, {preservePaths=false}={}) {
   }
 }
 
-export function main(args,{cli='node_modules/@playwright/test/cli.js'}={}) {
-  const [configFlag, config, shard, mode] = args;
-  assert.equal(configFlag, '--config');
+export function balancedBrowserPlan(config,count,plan,{cli='node_modules/@playwright/test/cli.js',env=process.env}={}) {
   const durationFiles = {
     'playwright.horoscope-reader.config.ts': 'config/browser-test-durations.json',
     'playwright.sky-placement-reader.config.ts': 'config/sky-reader-test-durations.json',
@@ -99,20 +97,15 @@ export function main(args,{cli='node_modules/@playwright/test/cli.js'}={}) {
     'playwright.studio-admin-flows.config.ts': 'config/studio-admin-flow-test-durations.json'
   };
   assert(Object.hasOwn(durationFiles, config), 'Unknown balanced browser suite');
-  assert(/^\d+\/\d+$/u.test(shard));
-  assert(mode === undefined || mode === '--plan');
-  const [index, count] = shard.split('/').map(Number);
-  assert(index >= 1 && index <= count);
   const byFile = ['playwright.reader-surfaces.config.ts', 'playwright.studio-ui.config.ts', 'playwright.studio-admin-flows.config.ts'].includes(config);
   const base = ['test', '-c', config, ...(byFile ? [] : ['--fully-parallel']), '--workers=1'];
-  const report = JSON.parse(execFileSync(process.execPath, [cli, ...base, '--list', '--reporter=json'], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
+  const report = JSON.parse(execFileSync(process.execPath, [cli, ...base, '--list', '--reporter=json'], { env,encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
   assert.equal(report.errors.length, 0, 'Test discovery failed');
-  const plan=affectedTestPlan();
   const locations=new Map();
   const tests = affectedBrowserIdentities(identities(report,{locations}),plan,locations);
   if(!tests.length) {
     assert(plan,'No tests discovered');
-    console.log('No affected browser cases in this suite.');return 0;
+    return {bins:[],tests};
   }
   const timings = JSON.parse(readFileSync(durationFiles[config], 'utf8'));
   const independentFiles = {
@@ -125,6 +118,21 @@ export function main(args,{cli='node_modules/@playwright/test/cli.js'}={}) {
   })).size:tests.length;
   const activeCount=plan?Math.min(count,groupCount):count;
   const bins = byFile ? balanceTestFiles(tests, activeCount, timings, independentFiles) : balanceTests(tests, activeCount, timings);
+  assert(bins.every(bin=>bin.tests.length),'Empty balanced browser bin');
+  return {bins,tests,timings,report,base};
+}
+
+export function main(args,{cli='node_modules/@playwright/test/cli.js'}={}) {
+  const [configFlag,config,shard,mode]=args;
+  assert.equal(configFlag,'--config');
+  assert(/^\d+\/\d+$/u.test(shard));
+  assert(mode===undefined||mode==='--plan');
+  const [index,count]=shard.split('/').map(Number);
+  assert(index>=1&&index<=count);
+  const {bins,tests,timings,report,base}=balancedBrowserPlan(config,count,affectedTestPlan(),{cli});
+  const activeCount=bins.length;
+  if(process.env.CI_SCHEDULED_SHARD==='true')assert.equal(activeCount,count,'Scheduled browser matrix changed after discovery');
+  if(!activeCount){console.log('No affected browser cases in this suite.');return 0;}
   const nativeRows=identities(report,{testListFiles:true});
   const native=new Map(identities(report).map((name,index)=>[name,nativeRows[index]]));
   return withShardLists(bins.map(bin=>({...bin,tests:bin.tests.map(name=>native.get(name))})), files => {
