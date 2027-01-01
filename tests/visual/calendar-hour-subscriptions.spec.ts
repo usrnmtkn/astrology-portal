@@ -1,3 +1,4 @@
+import { mock } from "node:test";
 import { planetaryHourReadings, planetaryHourContacts } from "../../api/_lib/calendar-planetary-hour-readings";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openSheet, useSubscriptionFixture } from "../helpers/calendar-subscription-browser";
@@ -91,10 +92,12 @@ for (const [width, theme] of [[390, "light"], [1440, "dark"]] as const) {
     await planningSwitch.click();
     await sheet.getByRole("button", { name: "Create my calendar link" }).click();
     const url = await sheet.getByRole("textbox", { name: "Calendar subscription URL" }).inputValue();
+    // The in-process feed includes the current and following calendar years.
+    mock.timers.enable({ apis: ["Date"], now: new Date(date + "T12:00:00Z") });
     const feed = await page.evaluate(async url => {
       const response = await fetch(url);
       return { status: response.status, body: await response.text() };
-    }, url);
+    }, url).finally(() => mock.timers.reset());
     expect(feed.status).toBe(200);
     const entry = feed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").find(entry => entry.includes(`UID:daily-${date}@tldrastro`));
     const linked = entry?.match(/\r\nURL:([^\r\n]+)/u)?.[1];
