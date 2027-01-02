@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-import {browserMatrix,commandFiles,limits,workflowProfiles} from './ci-browser-matrix.mjs';
+import {browserMatrix,browserSchedule,commandFiles,limits,runSmallBrowser,workflowProfiles} from './ci-browser-matrix.mjs';
+import {smallBrowserLimit,smallRunReceipt} from './ci-small-browser.mjs';
 import {nativePartitions} from './run-affected-playwright.mjs';
 import {browserJobCatalog} from './ci-affected-tests.mjs';
 import {studioSuites} from './test-browser-suite-coverage.mjs';
@@ -14,6 +15,12 @@ const sky='sky-summary',studio='studio-preview-suites';
 const synthetic=(command,plan,limit)=>Array.from({length:limit},(_,i)=>[i]);
 assert.deepEqual(browserMatrix({browserJobs:[],browserSpecs:[]},profiles,assert.fail),{});
 const full=browserMatrix({browserJobs:jobs,browserSpecs:specs},profiles,synthetic);
+assert.deepEqual(browserSchedule({browserJobs:jobs,browserSpecs:specs},profiles,synthetic),{matrix:full,small:null});
+assert.equal(jobs.length,16);
+assert.deepEqual(profiles['sky-placement-studio']['sky-placement-studio'].map(c=>c.env.STUDIO_PRODUCTION_ENTRY),
+  [undefined,undefined,'1',undefined,'1']);
+assert.equal(profiles[sky].reader[1].env.TLDR_NATIVE_PUBLIC_READER,'1');
+assert.match(profiles['mobile-parity']['mobile-parity'][0].args.at(-1),/^Mobile parity:.*\|/u);
 for(const [job,limit] of Object.entries(limits))assert.deepEqual(full[job],Array.from({length:limit},(_,i)=>i+1));
 assert.deepEqual(full[sky].sort(),['editor','forecast','reader','reader-summary','recovery','studio']);
 assert.deepEqual(full[studio],[...studioSuites.map(suite=>({suite})),{suite:'studio-ui',shard:1,total:2},{suite:'studio-ui',shard:2,total:2}]);
@@ -21,6 +28,19 @@ for(const job of jobs){
   const sources=Object.values(profiles[job]).flatMap(commands=>commands.flatMap(command=>commandFiles(command,specs)));
   assert.deepEqual([...new Set(sources)].sort(),catalog[job],job+' browser selection and discovery must agree');
   const single={browserJobs:[job],browserSpecs:[sources[0]]};
+  const first=()=>[[sources[0]+' › spec']];
+  const schedule=browserSchedule(single,profiles,first);
+  assert.deepEqual(schedule.matrix,{});
+  assert.equal(schedule.small.total,job===studio?2:1,job);
+  const calls=[];
+  assert.equal(runSmallBrowser(single,profiles,schedule.small,(_node,args,{env})=>calls.push({args,env})),smallRunReceipt(schedule.small));
+  assert.equal(calls.length,schedule.small.total);
+  for(const {args,env} of calls) {
+    assert(!args.some(arg=>arg.startsWith('--shard')));
+    assert.equal(env.CI_SCHEDULED_SHARD,'true');
+    assert.deepEqual(JSON.parse(env.CI_EXPECTED_BROWSER_TESTS),first()[0]);
+  }
+  if(!full[job])continue;
   const rows=browserMatrix(single,profiles,()=>[['one']])[job];
   if(job===studio)assert.deepEqual(rows,[{suite:'studio-style'},{suite:'studio-web-entry'}]);
   else assert.equal(rows.length,1,job);
@@ -30,6 +50,13 @@ for(const job of jobs){
     assert.deepEqual(browserMatrix({...single,browserReuse:{specs:single.browserSpecs}},profiles,assert.fail),{[job]:[]});
   }
 }
+const job='design-handoff',file=catalog[job][0],sample={head:'a'.repeat(40),browserJobs:[job],browserSpecs:[file]};
+const number=n=>()=>[Array.from({length:n},(_,i)=>file+' › case '+i)];
+assert.equal(browserSchedule(sample,profiles,number(smallBrowserLimit)).small.total,smallBrowserLimit);
+assert.equal(browserSchedule(sample,profiles,number(smallBrowserLimit+1)).small,null);
+assert.equal(browserSchedule({...sample,browserReuse:{specs:[file]}},profiles,assert.fail).small,null);
+assert.deepEqual(browserSchedule({browserJobs:[],browserSpecs:[]},profiles,assert.fail),{small:null,matrix:{}});
+assert.deepEqual(browserSchedule({hourDetailOnly:true,browserJobs:['build-preflight'],browserSpecs:[file]},profiles,assert.fail),{small:null,matrix:{}});
 const sparse=(job,name)=>browserMatrix({browserJobs:[job],browserSpecs:['tests/visual/'+name+'.spec.ts']},profiles,()=>[['one']])[job];
 assert.deepEqual(sparse(sky,'sky-early-loading'),['reader']);
 assert.deepEqual(sparse(studio,'ask-tldr-studio'),[{suite:'studio-ui',shard:1,total:1}]);

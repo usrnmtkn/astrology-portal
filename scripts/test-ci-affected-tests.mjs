@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,realpathSync} from 'node:fs';
+import {appendFileSync,mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -13,7 +13,7 @@ import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan as p
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory,affectedBrowserIdentities} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
-import {browserMatrix,workflowProfiles,commandFiles} from './ci-browser-matrix.mjs';
+import {browserSchedule,workflowProfiles,commandFiles,runSmallBrowser} from './ci-browser-matrix.mjs';
 
 const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 // All scenarios below read the same frozen checkout. Parse its dependencies
@@ -367,10 +367,22 @@ const backPair=['Planet detail Back button 390 dark','Planet detail Back button 
 assert.deepEqual(readerLayout.browserVariants,{
   [wrapperSpecs[0]]:{[wrapperLines[0]]:wrapperPair},[planetSpecs[0]]:{[planetLines[0]]:backPair}
 });
-assert.deepEqual(browserMatrix(readerLayout,workflowProfiles(),(command,plan)=>{
+const profiles=workflowProfiles();
+const scheduled=browserSchedule(readerLayout,profiles,(command,plan)=>{
   const [file]=commandFiles(command,plan.browserSpecs);
-  return Object.values(plan.browserVariants[file]).flat().map(title=>[title]);
-}),{'horoscope-reader':[1,2],'design-handoff':[1,2]});
+  return [Object.values(plan.browserVariants[file]).flat().map(title=>file+' › '+title)];
+});
+assert.deepEqual(scheduled.matrix,{});
+assert.equal(scheduled.small.total,4);
+const invocations=[];
+runSmallBrowser(readerLayout,profiles,scheduled.small,(_node,args,{env})=>invocations.push({args,env}));
+assert.deepEqual(invocations.map(c=>c.args[2]),['playwright.horoscope-reader.config.ts','playwright.design-handoff.config.ts']);
+assert.equal(invocations[0].args.at(-1),'1/1');
+assert.equal(invocations[0].env.VITE_MAPBOX_ACCESS_TOKEN,undefined);
+assert.equal(invocations[1].env.VITE_MAPBOX_ACCESS_TOKEN,'viewport-synthetic-token');
+assert.throws(()=>runSmallBrowser(readerLayout,profiles,scheduled.small,()=>{throw Error('worker failed');}),/worker failed/u);
+if(process.env.VERIFY_SMALL_BROWSER==='true'&&process.env.GITHUB_OUTPUT)
+  appendFileSync(process.env.GITHUB_OUTPUT,'small_fixture='+JSON.stringify(readerLayout)+'\n');
 assert.throws(()=>validateTestPlan({...readerLayout,browserVariants:{[planetSpecs[0]]:{0:backPair}}}),/Invalid affected variants/);
 assert.throws(()=>validateTestPlan({...readerLayout,browserVariants:{[planetSpecs[0]]:{[planetLines[0]]:['A','A']}}}),/Invalid affected variants/);
 assert.deepEqual(planBrowserEvidence(readerLayout,{},{}),{});
