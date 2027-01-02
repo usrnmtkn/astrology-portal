@@ -13,6 +13,7 @@ import {onlySkyDignityKeys,onlySkyTopicLabels,fileShards,createAffectedPlan as p
 import {hourEditionFile,validateTestPlan,apiTestCommands,preflightInventory,affectedBrowserIdentities} from './ci-test-plan.mjs';
 import {checkAffectedApiGate} from './check-affected-api-gate.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
+import {browserMatrix,workflowProfiles,commandFiles} from './ci-browser-matrix.mjs';
 
 const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 // All scenarios below read the same frozen checkout. Parse its dependencies
@@ -194,6 +195,7 @@ const jobCatalog=browserJobCatalog(process.cwd(),pkg.scripts,trackedSpecs);
 for(const [name,independent,max] of [['studio-admin-flows','content-dashboard-admin-user-flows',8],['reader-surface-suites','calendar-event-sky-navigation',3]]) {
   const specs=jobCatalog[name],special='tests/visual/'+independent+'.spec.ts', normal=specs.filter(f=>f!==special);
   assert(specs.includes(special));assert(normal.length>=2);
+  assert.deepEqual(fileShards([],specs,special,max),[]);
   assert.deepEqual(fileShards(normal.slice(0,1),specs,special,max),[1]);
   assert.deepEqual(fileShards(normal.slice(0,2),specs,special,max),[1,2]);
   for(const selection of [[special],nightly.browserSpecs])
@@ -365,6 +367,10 @@ const backPair=['Planet detail Back button 390 dark','Planet detail Back button 
 assert.deepEqual(readerLayout.browserVariants,{
   [wrapperSpecs[0]]:{[wrapperLines[0]]:wrapperPair},[planetSpecs[0]]:{[planetLines[0]]:backPair}
 });
+assert.deepEqual(browserMatrix(readerLayout,workflowProfiles(),(command,plan)=>{
+  const [file]=commandFiles(command,plan.browserSpecs);
+  return Object.values(plan.browserVariants[file]).flat().map(title=>[title]);
+}),{'horoscope-reader':[1,2],'design-handoff':[1,2]});
 assert.throws(()=>validateTestPlan({...readerLayout,browserVariants:{[planetSpecs[0]]:{0:backPair}}}),/Invalid affected variants/);
 assert.throws(()=>validateTestPlan({...readerLayout,browserVariants:{[planetSpecs[0]]:{[planetLines[0]]:['A','A']}}}),/Invalid affected variants/);
 assert.deepEqual(planBrowserEvidence(readerLayout,{},{}),{});
