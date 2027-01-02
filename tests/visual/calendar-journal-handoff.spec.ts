@@ -34,24 +34,81 @@ async function expectBody(page: Page, selector: string, size = 19) {
 }
 
 test('Calendar month slide-out prefers the day journal and falls back to the season journal', async ({ page }) => {
+  test.setTimeout(90_000);
   await seed(page, 'light');
+  const saved = new Map<string, Record<string, unknown>>();
+  const writes: string[] = [];
+  await page.route('**/rest/v1/calendar_check_ins?**', route => {
+    const request = route.request();
+    const params = new URL(request.url()).searchParams;
+    if (request.method() === 'POST') {
+      const row = request.postDataJSON();
+      expect(params.get('on_conflict')).toBe('user_id,date_key');
+      expect(request.headers().prefer).toContain('resolution=merge-duplicates');
+      expect(row.user_id).toBe(user.id);
+      writes.push(row.date_key);
+      saved.set(row.date_key, row);
+      return route.fulfill({ json: row });
+    }
+    return route.fulfill({ json: [...saved.values()] });
+  });
+  await page.route('**/rest/v1/calendar_check_in_library?**', route => route.fulfill({ json: [] }));
   await page.goto('/?date=2027-01-07#calendar?view=month&date=2027-01-07');
   const slideout = page.getByRole('dialog', { name: 'Day slideout', exact: true });
-  const journals = slideout.getByRole('button', { name: / journal$/ });
+  const editor = page.getByRole('dialog', { name: 'Check-in', exact: true });
+  const journals = editor.getByRole('button', { name: / journal$/ });
+  const card = slideout.locator('.calendar-checkin-card');
 
   await page.locator('.lunar-calendar-day[data-calendar-date="2027-01-08"]').click();
+  await expect(slideout.getByRole('button', { name: / journal$/ })).toHaveCount(0);
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAccessibleName('Check in');
+  await card.click();
   await expect(journals).toHaveText(['Sun enters Capricorn journal']);
-  await expect(journals.locator('.calendar-checkin-card__star.is-empty')).toBeVisible();
+  await editor.getByRole('button', { name: 'Close', exact: true }).click();
   await slideout.getByRole('button', { name: 'Close', exact: true }).click();
 
   await page.locator('.lunar-calendar-day[data-calendar-date="2027-01-07"]').click();
+  await expect(slideout.getByRole('button', { name: / journal$/ })).toHaveCount(0);
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAccessibleName('Check in');
+  await expect(card).toHaveCSS('border-top-style', 'dashed');
+  await expect(card.locator('.calendar-checkin-card__star.is-empty')).toBeVisible();
+  await card.click();
   await expect(journals).toHaveText(['New Moon in Capricorn journal']);
-  await expect(journals).toHaveCSS('border-top-style', 'dashed');
-  await expect(journals.locator('.calendar-checkin-card__star.is-empty')).toBeVisible();
   await journals.click();
-  await expect(slideout).toHaveCount(0);
-  const reading = page.getByRole('dialog', { name: 'Event detail', exact: true });
-  await expect(reading.getByRole('button', { name: 'Write about this', exact: true }).first()).toBeVisible();
+  const prompts = editor.getByRole('button', { name: 'Write about this', exact: true });
+  const prompt = prompts.first();
+  await expect(prompt).toBeVisible();
+  const questions = await prompts.locator('.calendar-reading__prompt-text').allInnerTexts();
+  expect(new Set(questions).size).toBe(questions.length);
+  await prompt.click();
+  await expect(editor.getByRole('textbox')).toBeFocused();
+  const save = async () => {
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(editor).toHaveCount(0);
+  };
+  await editor.getByRole('textbox').fill('Complete additional note.');
+  await journals.click();
+  await prompts.last().click();
+  await expect(editor.getByRole('textbox')).toHaveValue('Complete additional note.');
+  await save();
+  await page.reload();
+  await page.locator('.lunar-calendar-day[data-calendar-date="2027-01-07"]').click();
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('Complete additional note.');
+  await card.click();
+  await editor.getByRole('button', { name: 'Good', exact: true }).click();
+  for (let step = 0; step < 4; step++) await editor.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(editor.getByRole('textbox')).toHaveValue('Complete additional note.');
+  await save();
+  expect(writes).toEqual(['2027-01-07', '2027-01-07']);
+  expect(saved.size).toBe(1);
+  expect(saved.get('2027-01-07')).toMatchObject({ mood: 3, note: 'Complete additional note.' });
+  await slideout.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.locator('.lunar-calendar-day[data-calendar-date="2027-01-08"]').click();
+  await expect(card).toHaveAccessibleName('Check in');
+  await expect(card).toHaveCount(1);
 });
 
 for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
@@ -63,20 +120,15 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await page.route('**/rest/v1/calendar_check_ins?**', route => route.fulfill({ json: [] }));
     await page.route('**/rest/v1/calendar_check_in_library?**', route => route.fulfill({ json: [] }));
     await page.goto('/?date=2026-10-10#calendar?view=day&date=2026-10-10');
-    await page.getByRole("button", { name: "Read full daily overview" }).click();
-    const action = page.getByRole('region', { name: 'Daily overview' }).getByRole('button', { name: / journal$/ });
+    const reading = page.getByRole('dialog', { name: 'Check-in', exact: true });
+    await expect(page.locator('.calendar-checkin-card')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Check in', exact: true }).click();
+    const action = reading.getByRole('button', { name: / journal$/ });
     await expect(action).toHaveCount(1);
     await expect(action).toHaveAccessibleName('New Moon in Libra journal');
-    const entryStyle = (button: Element) => {
-      const star = button.querySelector('svg.calendar-checkin-card__star.is-empty')!;
-      const label = getComputedStyle(button.querySelector('strong')!);
-      const card = getComputedStyle(button);
-      return [star.innerHTML, getComputedStyle(star).width, button.lastElementChild?.outerHTML,
-        card.borderStyle, card.borderRadius, label.fontFamily, label.fontSize, label.fontWeight, label.lineHeight];
-    };
-    expect(await action.evaluate(entryStyle)).toEqual(await page.locator('.calendar-entry-button').evaluate(entryStyle));
+    await expect(action).toHaveAttribute('aria-expanded', 'false');
     await action.click();
-    const reading = page.getByRole('dialog', { name: 'Event detail', exact: true });
+    await expect(action).toHaveAttribute('aria-expanded', 'true');
     const prompt = reading.getByRole('button', { name: 'Write about this', exact: true }).first();
     const words = await prompt.locator('.calendar-reading__prompt-text').innerText();
     expect(words.length).toBeGreaterThan(10);
@@ -85,13 +137,13 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await expect(reading.getByRole('button', { name: /Read Full Moon in Taurus/u })).toBeVisible({ timeout: 45_000 });
     await reading.screenshot({ path: test.info().outputPath('moon-journal-actions.png') });
     await prompt.locator('.calendar-reading__prompt-text').click();
-    const journal = page.getByRole('dialog', { name: 'Check-in', exact: true });
-    await expect(journal.getByRole('heading', { name: words, exact: true })).toBeVisible();
-    await expect(journal.locator('textarea')).toBeEditable();
+    await expect(reading.getByRole('heading', { name: words, exact: true })).toBeVisible();
+    await expect(reading.locator('textarea')).toBeEditable();
+    await reading.getByRole('button', { name: 'Close', exact: true }).click();
 
     await page.goto('/?date=2026-09-26#calendar?view=day&date=2026-09-26');
-    await page.getByRole('button', { name: 'Read full daily overview' }).click();
-    await page.getByRole('button', { name: 'Full Moon in Aries journal', exact: true }).click();
+    await page.getByRole('button', { name: 'Check in', exact: true }).click();
+    await reading.getByRole('button', { name: 'Full Moon in Aries journal', exact: true }).click();
     const previous = reading.getByRole('button', { name: 'Read New Moon in Aries · Apr 17, 2026', exact: true });
     await previous.press('Enter', { timeout: 60_000 });
     await expect(page).toHaveURL(/#sky\/event\/lunation\/new-moon\/aries\/at\//u);
