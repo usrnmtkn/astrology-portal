@@ -4,6 +4,7 @@ import {appendFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 
+export const postMergeTimeoutMs=30*60_000;
 const liveChecks = ['reader-recovery-verification.yml', 'production-report-smoke.yml'];
 const isVercel = item => item.creator?.login === 'vercel[bot]';
 
@@ -54,10 +55,10 @@ export async function verifyPredecessor({base, get, health, pause=sleep, now=Dat
   throw new Error('Production is not verified. Waiting for '+waiting+'. Retry only this gate after recovery.');
 }
 
-export async function verifyProduction(repo,base) {
+export async function verifyProduction(repo,base,{timeout}={}) {
   assert.match(repo,/^[\w.-]+\/[\w.-]+$/u);
   const id=await verifyPredecessor({
-    base,
+    base,timeout,
     get:path=>JSON.parse(execFileSync('gh',['api','repos/'+repo+'/'+path],{
       encoding:'utf8',timeout:20000,maxBuffer:4*1024*1024
     })),

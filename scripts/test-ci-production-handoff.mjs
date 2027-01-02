@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {verifyPredecessor} from './ci-production-handoff.mjs';
+import {postMergeTimeoutMs,verifyPredecessor} from './ci-production-handoff.mjs';
 
 const base='a'.repeat(40),other='b'.repeat(40);
 const creator={login:'vercel[bot]'};
@@ -15,10 +15,10 @@ const checks=['reader-recovery-verification.yml','production-report-smoke.yml'].
   created_at:timestamp,status:'completed',conclusion:'success'
 }));
 
-function fixture({ref=()=>base,latest=()=>deployment,status=()=>success,runs=()=>checks,ok=true}={}) {
+function fixture({ref=()=>base,latest=()=>deployment,status=()=>success,runs=()=>checks,ok=true,timeout}={}) {
   let elapsed=0,refs=0,reads=0;
   return verifyPredecessor({
-    base,timeout:40000,now:()=>elapsed,pause:async ms=>{elapsed+=ms;},
+    base,timeout,now:()=>elapsed,pause:async ms=>{elapsed+=ms;},
     get:async path=>{
       if(path==='git/ref/heads/main')return {object:{sha:ref(refs++)}};
       if(path.startsWith('deployments?environment=Production'))return [latest(reads++)];
@@ -30,6 +30,20 @@ function fixture({ref=()=>base,latest=()=>deployment,status=()=>success,runs=()=
   });
 }
 assert.equal(await fixture(),42);
+assert.equal(await fixture({runs:t=>t>=15*60_000-20_000?checks:[checks[1]]}),42);
+const lateReader=t=>t>=15*60_000+39_000?checks:[checks[1]];
+await assert.rejects(fixture({runs:lateReader}),/reader-recovery-verification/u);
+assert.equal(await fixture({runs:lateReader,timeout:postMergeTimeoutMs}),42);
+let lastPoll;
+await assert.rejects(fixture({timeout:postMergeTimeoutMs,runs:t=>{
+  lastPoll=t;
+  return [checks[1]];
+}}),/reader-recovery-verification/u);
+assert.equal(lastPoll,30*60_000-20_000);
+await assert.rejects(fixture({timeout:postMergeTimeoutMs,runs:t=>{
+  assert.equal(t,0);
+  return [{...checks[0],conclusion:'failure'},checks[1]];
+}}),/failed for the deployed/u);
 assert.equal(await fixture({status:t=>t?success:{...success,state:'pending'}}),42);
 assert.equal(await fixture({runs:t=>t?checks:[]}),42);
 await assert.rejects(fixture({ref:()=>other}),{code:'MAIN_ADVANCED',message:/Main advanced/u});

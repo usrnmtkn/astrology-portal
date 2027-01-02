@@ -55,7 +55,8 @@ function fixture(){
     throw Error(path);
   };
   const advance=async ms=>{data.time+=ms};
-  const env={api,now:()=>data.time,pause:advance,report:()=>{},production:async(r,s)=>{
+  const env={api,now:()=>data.time,pause:advance,report:()=>{},production:async(r,s,options)=>{
+    assert.deepEqual(options,s===next?{timeout:30*60_000}:undefined);
     assert.equal(r,repo);assert.equal(s,data.main);data.deployments.push(s);
   }};
   return {data,env,advance};
