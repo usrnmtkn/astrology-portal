@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
-import {verifyProduction} from './ci-production-handoff.mjs';
+import {postMergeTimeoutMs,verifyProduction} from './ci-production-handoff.mjs';
 
 const repo='usrnmtkn/astrology-portal';
 const workflow='release-queue.yml';
@@ -76,7 +76,7 @@ export async function observe(ticket,{api=request,production=verifyProduction,pa
       const commit=api('git/commits/'+sha);
       assert.deepEqual(commit.parents.map(x=>x.sha),[ticket.base]);
       assert.equal(commit.tree.sha,api('git/commits/'+ticket.head).tree.sha,'Merged tree mismatch');
-      await production(repo,sha);
+      await production(repo,sha,{timeout:postMergeTimeoutMs});
       return sha;
     }
     checkPR(p,ticket);
