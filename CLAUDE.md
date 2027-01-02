@@ -10,6 +10,9 @@ another PR or deployment is running. Never reserve a testing slot or wait for
 another chat to finish. Coordinate only the protected merge to main and its
 production rollout. Verify the current base, exact head, required checks and
 production handoff. Reuse recorded release authority within its existing scope.
+The release owner must use the shared release queue in [the release
+runbook](docs/qa/release-queue.md#production-handoff) for approved final merges to
+main.
 
 Any reader-facing astrology copy written in chat must use the owner’s writing rules, phrase bank, corpus, voice, tone, and prior editorial decisions. Semantic components determine meaning; the owner’s writing determines how that meaning is expressed.
 

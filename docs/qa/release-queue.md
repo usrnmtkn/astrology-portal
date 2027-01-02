@@ -32,13 +32,18 @@ checks remain intact.
    It checks main and the deployment again before passing. Only this step
    waits for the preceding rollout, for up to 15 minutes. No PR receives
    deployment credentials. A pending or failed check cannot authorize merge.
-3. Before a protected merge, confirm the expected head and latest main,
-   successful exact-head checks and approval scope. Use the expected head SHA
-   with the merge API. GitHub's strict current-base rule serializes competing
-   merges. If main changes, integrate it, regenerate affected artifacts,
-   recompute selection and validate the updated head. Merge main into the PR
-   branch to preserve [eligible browser results](affected-ci.md#browser-results-after-integrating-main).
-   A rebase or a conflict resolution runs fresh. Never bypass this rule.
+3. Confirm the expected head and latest main, successful exact-head checks, and
+   approval scope. Run `node scripts/ci-release-queue.mjs submit <pr>
+   <approved-head> <tested-main>` locally from a clean checked-out approved head,
+   with gh signed in, after independent PR checks and Ready for review. This script
+   holds one shared GitHub Actions queue position through production checks and
+   performs the SHA-pinned squash merge with the local user's GitHub credentials.
+   Explicit release authority is required. If main changes, integrate it, regenerate
+   affected artifacts, recompute selection, and validate the updated head. Merge
+   main into the PR branch to preserve [eligible browser
+   results](affected-ci.md#browser-results-after-integrating-main). A rebase or
+   conflict resolution runs fresh. Never bypass this rule. On failure, inspect the
+   actual PR and production status before retrying. Do not use direct merges.
 4. Let Vercel deploy the merge from main. Verify the production alias SHA,
    health, both deployment checks and the affected customer journeys.
    Follow this revision's main checks through completion. Preserve failures

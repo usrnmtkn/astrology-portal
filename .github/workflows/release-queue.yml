@@ -1,0 +1,49 @@
+name: Release queue
+run-name: "Release #${{ inputs.pr }} @ ${{ inputs.head }}"
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        required: true
+        type: string
+      head:
+        required: true
+        type: string
+      base:
+        required: true
+        type: string
+
+concurrency:
+  group: production-release-main
+  queue: max
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  deployments: read
+  actions: read
+  checks: read
+  statuses: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.ref_type == 'branch' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    env:
+      RELEASE_PR: ${{ inputs.pr }}
+      RELEASE_HEAD: ${{ inputs.head }}
+      RELEASE_BASE: ${{ inputs.base }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify release candidate
+        run: node scripts/ci-release-queue.mjs verify
+      - name: Await owner merge
+        run: node scripts/ci-release-queue.mjs observe

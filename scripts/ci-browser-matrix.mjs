@@ -6,6 +6,7 @@ import {affectedTestPlan,freshBrowserSpecs} from './ci-test-plan.mjs';
 import {balancedBrowserPlan} from './balanced-browser-tests.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
 import {studioSuites} from './test-browser-suite-coverage.mjs';
+import {evidenceJobs,partitionKey} from './ci-browser-reuse.mjs';
 import {configuredBrowserSpecs} from './ci-affected-tests.mjs';
 import {smallBrowserLimit,validateSmallRun,smallRunReceipt} from './ci-small-browser.mjs';
 
@@ -195,6 +196,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
       if(process.env.GITHUB_OUTPUT) {
         output('small_plan',schedule.small?JSON.stringify(schedule.small):'');
         output('browser_matrix',JSON.stringify(schedule.matrix));
+        if(!schedule.small&&!plan.browserReuse)output('browser_partitions',partitionKey(evidenceJobs(plan,schedule.matrix)));
       }
       console.log(JSON.stringify(schedule.small?{runners:1,tests:schedule.small.total,jobs:schedule.small.jobs}:schedule.matrix));
     }
