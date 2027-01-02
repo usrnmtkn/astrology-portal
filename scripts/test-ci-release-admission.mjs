@@ -96,6 +96,7 @@ assert.deepEqual(queue.concurrency,{group:'production-release-main',queue:'max',
 assert(Object.values(queue.permissions).every(value=>value==='read'));
 assert.deepEqual(Object.keys(queue.jobs),['release']);
 const release=queue.jobs.release;
+assert.equal(release['timeout-minutes'],60);
 assert(!release.permissions);
 assert.equal(release.if,"github.ref == 'refs/heads/main' && github.ref_type == 'branch' && github.run_attempt == 1");
 assert.deepEqual(release.steps.slice(-2).map(step=>[step.name,step.run,!!step.if,!!step['continue-on-error']]),[

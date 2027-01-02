@@ -44,6 +44,8 @@ checks remain intact.
    results](affected-ci.md#browser-results-after-integrating-main). A rebase or
    conflict resolution runs fresh. Never bypass this rule. On failure, inspect the
    actual PR and production status before retrying. Do not use direct merges.
+   The post-merge verification has a 30-minute limit and the overall job has a
+   60-minute limit. Verification ends when production checks succeed or fail.
 4. Let Vercel deploy the merge from main. Verify the production alias SHA,
    health, both deployment checks and the affected customer journeys.
    Follow this revision's main checks through completion. Preserve failures
