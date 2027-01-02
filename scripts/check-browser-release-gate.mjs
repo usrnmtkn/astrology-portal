@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {browserContext,checkReuse} from './ci-browser-reuse.mjs';
 import { pathToFileURL } from 'node:url';
 import {affectedTestPlan,validateTestPlan} from './ci-test-plan.mjs';
+import {validateSmallRun,smallRunReceipt} from './ci-small-browser.mjs';
 
 export function expectedBrowserResult(job,needs,plan) {
   const output={'studio-admin-flows':'studio_admin_shards','reader-surface-suites':'reader_surface_shards'}[job];
@@ -23,7 +24,15 @@ export function checkBrowserReleaseGate(needs,plan=JSON.parse(needs.scope?.outpu
     checkReuse(plan,browserContext(),undefined,undefined,select,catalog);
   }
   assert.equal(needs['build-preflight']?.result,plan.browserJobs.length?'success':'skipped','Selected browser work requires a passing build and bundle preflight');
-  for(const job of plan.browserJobs)assert.equal(needs[job]?.result,expectedBrowserResult(job,needs,plan),`${job}: unexpected browser job result`);
+  const packed=needs['build-preflight']?.outputs?.small_plan;
+  if(packed) {
+    const small=JSON.parse(packed);
+    validateSmallRun(plan,small);
+    assert.deepEqual(JSON.parse(needs['build-preflight'].outputs.browser_matrix),{});
+    assert.equal(needs['small-browser']?.result,'success','Small browser run must pass');
+    assert.equal(needs['small-browser'].outputs?.receipt,smallRunReceipt(small),'Missing complete browser receipt');
+  } else if(needs['small-browser'])assert.equal(needs['small-browser'].result,'skipped');
+  for(const job of plan.browserJobs)assert.equal(needs[job]?.result,packed?'skipped':expectedBrowserResult(job,needs,plan),`${job}: unexpected browser job result`);
   for (const [job, value] of Object.entries(needs)) {
     assert(['success', 'skipped'].includes(value.result), `${job}: ${value.result}`);
   }

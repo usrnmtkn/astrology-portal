@@ -28,6 +28,7 @@ jobs:
       actions: read
     outputs:
       browser_profiles: ${{ steps.profiles.outputs.browser_profiles }}
+      small_fixture: ${{ steps.contracts.outputs.small_fixture }}
       browser_evidence: ${{ steps.scope.outputs.browser_evidence }}
       studio_admin_shards: ${{ steps.scope.outputs.studio_admin_shards }}
       reader_surface_shards: ${{ steps.scope.outputs.reader_surface_shards }}
@@ -71,14 +72,18 @@ jobs:
       - id: profiles
         name: Read browser command profiles
         run: node scripts/ci-browser-matrix.mjs --profiles
-      - name: Verify affected selection and browser coverage
+      - id: contracts
+        name: Verify affected selection and browser coverage
         if: steps.scope.outputs.hour_detail_only != 'true'
+        env:
+          VERIFY_SMALL_BROWSER: ${{ github.event_name == 'pull_request' && (contains(fromJSON(steps.scope.outputs.test_plan).files, 'scripts/ci-browser-matrix.mjs') || contains(fromJSON(steps.scope.outputs.test_plan).files, 'scripts/ci-small-browser.mjs')) }}
         run: node scripts/test-ci-affected-tests.mjs && node scripts/test-ci-browser-matrix.mjs && node scripts/test-browser-suite-coverage.mjs
 
   build-preflight:
     outputs:
       browser_matrix: ${{ steps.work.outputs.browser_matrix }}
       browser_partitions: ${{ steps.work.outputs.browser_partitions }}
+      small_plan: ${{ steps.work.outputs.small_plan }}
     needs: scope
     if: ${{ fromJSON(needs.scope.outputs.test_plan).browserJobs[0] != null }}
     runs-on: ubuntu-latest
@@ -133,13 +138,19 @@ jobs:
           CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
           CI_BROWSER_PROFILES: ${{ needs.scope.outputs.browser_profiles }}
         run: node scripts/ci-browser-matrix.mjs
+      - name: Exercise the shared runner when its implementation changes
+        if: needs.scope.outputs.small_fixture != ''
+        env:
+          CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.small_fixture }}
+          CI_BROWSER_PROFILES: ${{ needs.scope.outputs.browser_profiles }}
+        run: node scripts/ci-browser-matrix.mjs --verify-small
       - name: Verify personal daily peaks when browser evidence covers the entire reader suite
         if: needs.scope.outputs.reader_surface_suites == 'true' && needs.scope.outputs.reader_surface_shards == '[]'
         run: npm run test:transit-pass-engine
 
   friends-loading-performance:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.friends_loading_performance == 'true'
+    if: needs.scope.outputs.friends_loading_performance == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -177,7 +188,7 @@ jobs:
 
   visual-smoke:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.visual_smoke == 'true'
+    if: needs.scope.outputs.visual_smoke == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -269,7 +280,7 @@ jobs:
 
   client-facing-flows:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.client_facing_flows == 'true'
+    if: needs.scope.outputs.client_facing_flows == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -312,7 +323,7 @@ jobs:
 
   studio-admin-flows:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.studio_admin_flows == 'true' && needs.scope.outputs.studio_admin_shards != '[]'
+    if: needs.scope.outputs.studio_admin_flows == 'true' && needs.scope.outputs.studio_admin_shards != '[]' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -355,7 +366,7 @@ jobs:
 
   lunation-source-wiring:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.lunation_source_wiring == 'true'
+    if: needs.scope.outputs.lunation_source_wiring == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -393,7 +404,7 @@ jobs:
 
   connection-transit-sources:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.connection_transit_sources == 'true'
+    if: needs.scope.outputs.connection_transit_sources == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -429,7 +440,7 @@ jobs:
 
   sky-placement-studio:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.sky_placement_studio == 'true'
+    if: needs.scope.outputs.sky_placement_studio == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -481,7 +492,7 @@ jobs:
 
   sky-placement-reader:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.sky_placement_reader == 'true'
+    if: needs.scope.outputs.sky_placement_reader == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -532,7 +543,7 @@ jobs:
 
   sky-summary:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.sky_summary == 'true'
+    if: needs.scope.outputs.sky_summary == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -619,7 +630,7 @@ jobs:
   # serve the admin preview; the web-entry suite serves the same Studio through the web bundle.
   studio-preview-suites:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.studio_preview_suites == 'true'
+    if: needs.scope.outputs.studio_preview_suites == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -681,7 +692,7 @@ jobs:
   # Shard by test while retaining one worker and every per-action deadline.
   horoscope-reader:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.horoscope_reader == 'true'
+    if: needs.scope.outputs.horoscope_reader == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -725,7 +736,7 @@ jobs:
   # Calendar, learning, date consistency, and ephemeris parity screens had no workflow either.
   reader-surface-suites:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.reader_surface_suites == 'true' && needs.scope.outputs.reader_surface_shards != '[]'
+    if: needs.scope.outputs.reader_surface_suites == 'true' && needs.scope.outputs.reader_surface_shards != '[]' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -772,7 +783,7 @@ jobs:
   # Overlay coverage runs in parallel so the reader shards retain their full job budget.
   reader-overlays:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.reader_overlays == 'true'
+    if: needs.scope.outputs.reader_overlays == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -819,7 +830,7 @@ jobs:
 
   key-dates-disclosures:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.key_dates_disclosures == 'true'
+    if: needs.scope.outputs.key_dates_disclosures == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -862,7 +873,7 @@ jobs:
 
   design-handoff:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.design_handoff == 'true'
+    if: needs.scope.outputs.design_handoff == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -906,7 +917,7 @@ jobs:
 
   mobile-parity:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.mobile_parity == 'true'
+    if: needs.scope.outputs.mobile_parity == 'true' && needs.build-preflight.outputs.small_plan == ''
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -954,8 +965,133 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
 
+  small-browser:
+    needs: [scope, build-preflight]
+    if: needs.build-preflight.outputs.small_plan != ''
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
+      volumes:
+        - /usr/share/fonts:/usr/share/fonts/runner:ro
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 45
+    outputs:
+      receipt: ${{ steps.browser.outputs.receipt }}
+    env:
+      CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      VITE_SUPABASE_URL: https://visual-smoke.supabase.test
+      VITE_SUPABASE_ANON_KEY: visual-smoke-placeholder
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/ci-prepare-playwright-workspace.sh
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'visual-smoke')
+        run: |
+          git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+          node scripts/generate-fallback-package-manifest.mjs --check
+      - run: npm ci
+      - run: npm run build:knowledge
+      - run: node scripts/ci-validate-playwright-image.mjs
+      # Preserve the companion checks of each selected profile, once per runner.
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'friends-loading-performance')
+        run: npm run test:natal-calculation-scope
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'visual-smoke')
+        run: |
+          npm run qa:form-typography
+          node --import tsx scripts/test-content-studio-link-routing.mjs
+          node scripts/test-glyph-paint-contrast.mjs
+          node scripts/test-admin-content-studio-usability.mjs
+          node scripts/test-content-live-status-node-runtime.mjs
+          npm run test:content-publications
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'visual-smoke')
+        env:
+          VITE_MAPBOX_ACCESS_TOKEN: pk.location-fixture
+          VITE_TLDRASTRO_API_URL: https://location-api.invalid
+        run: npm run test:location-consistency
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'visual-smoke')
+        run: |
+          npm run test:playwright-release-path
+          npm run build
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'visual-smoke')
+        env:
+          PROJECT_PRIVACY_POLICY: ${{ secrets.PROJECT_PRIVACY_POLICY }}
+        run: node scripts/check-project-privacy.mjs --directory apps/web/dist
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'visual-smoke')
+        run: |
+          npm run test:production-health
+          node scripts/test-production-report-smoke.mjs
+          npm run test:browser-knowledge-boundary
+          npm run test:reader-copy-repair
+          npm run qa:bundle
+          node scripts/test-web-initial-content-parity.mjs
+          npm run test:performance-contracts
+          npm run test:minimum-loading
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'sky-placement-studio')
+        run: |
+          npm run test:sky-evergreen-sections
+          node scripts/test-deployment-assets.mjs
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'sky-placement-reader')
+        run: |
+          node --import tsx scripts/test-sky-placement-scan-reuse.mts
+          npm run test:sky-placement-range-labels
+          node scripts/test-calendar-moon-ingress-reader.mjs
+          node --import tsx scripts/test-calendar-surface-events.mjs
+          node --import tsx scripts/test-calendar-api-timezone-anchor.mjs
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).commands.*.key, 'reader-summary')
+        run: |
+          npm run test:sky-daily-summary
+          node scripts/test-sky-placement-aspect-matrix.mjs
+          node --import tsx scripts/test-calendar-template-preview.mts
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).commands.*.key, 'reader')
+        env:
+          VITE_MAPBOX_ACCESS_TOKEN: pk.location-fixture
+        run: node --import tsx scripts/test-qa-runtime-guards.mts
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).commands.*.key, 'recovery')
+        run: |
+          node --experimental-strip-types scripts/test-sky-aspect-date-range.mjs
+          node scripts/test-you-transit-live-content-wiring.mjs
+          node --import tsx scripts/test-transit-article-description.mts
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'reader-surface-suites')
+        run: npm run test:transit-pass-engine
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'mobile-parity')
+        timeout-minutes: 3
+        run: node --import tsx scripts/test-reader-navigation-browser.mts
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).jobs, 'mobile-parity')
+        run: |
+          node --import tsx scripts/test-placement-card-countdowns.mts
+          npm run test:friends-routing
+          node --import tsx scripts/test-friend-transits-brief.mts
+          node --import tsx scripts/test-friend-transits-brief-render.mjs
+      - id: browser
+        name: Run all selected profiles on this runner
+        env:
+          CI_BROWSER_PROFILES: ${{ needs.scope.outputs.browser_profiles }}
+          CI_SMALL_BROWSER_PLAN: ${{ needs.build-preflight.outputs.small_plan }}
+        run: node scripts/ci-browser-matrix.mjs --run-small
+      - if: contains(fromJSON(needs.build-preflight.outputs.small_plan).commands.*.key, 'studio')
+        run: |
+          if [[ ! -f apps/admin/dist/.vite/manifest.json ]]; then
+            npm run build:admin
+          fi
+          node scripts/check-admin-bundle-budgets.mjs
+      - name: Upload shared browser artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: small-browser-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+
   browser-release-gate:
-    needs: [scope, build-preflight, friends-loading-performance, visual-smoke, client-facing-flows, studio-admin-flows, lunation-source-wiring, connection-transit-sources, sky-placement-studio, sky-placement-reader, sky-summary, studio-preview-suites, horoscope-reader, reader-surface-suites, reader-overlays, key-dates-disclosures, design-handoff, mobile-parity]
+    needs: [scope, build-preflight, friends-loading-performance, visual-smoke, client-facing-flows, studio-admin-flows, lunation-source-wiring, connection-transit-sources, sky-placement-studio, sky-placement-reader, sky-summary, studio-preview-suites, horoscope-reader, reader-surface-suites, reader-overlays, key-dates-disclosures, design-handoff, mobile-parity, small-browser]
     # Still inspect failed dependencies, but let a superseded workflow cancel.
     # An always() gate can remain queued and block the next revision's run.
     if: ${{ !cancelled() }}

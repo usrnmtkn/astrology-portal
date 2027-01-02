@@ -104,7 +104,7 @@ assert.deepEqual(release.steps.slice(-2).map(step=>[step.name,step.run,!!step.if
 ]);
 assert(release.steps[0].with['persist-credentials']===false && !release.steps[0].with.ref);
 for(const [name,job] of Object.entries(workflows['.github/workflows/visual-smoke.yml'].jobs)){
-  if(['scope','browser-release-gate','build-preflight'].includes(name))continue;
+  if(['scope','browser-release-gate','build-preflight','small-browser'].includes(name))continue;
   const matrix=job.strategy?.matrix;
   const plan={browserJobs:[name]};
   if(!matrix){assert.deepEqual(evidenceJobs(plan,{}),[name]);continue;}
