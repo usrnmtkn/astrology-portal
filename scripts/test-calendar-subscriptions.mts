@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mock } from "node:test";
 import { readFileSync } from "node:fs";
 import { calendarSubscriptionFixture } from "../tests/helpers/calendar-subscription-fixture.js";
 import { escapeCalendarText, foldCalendarLine, serializeCalendarFeed, selectCalendarFeedCopy } from "../api/_lib/calendar-feed.js";
@@ -107,6 +108,10 @@ try {
   assert.equal(selectCalendarFeedCopy([key], "2026-10-04", [{ ...source, updated_at: "2026-09-23T00:00:00Z" }], ledger), null);
   assert.equal(selectCalendarFeedCopy([key], "2026-10-04", [{ ...source, sections: { packageDraft: { Body: "private" } } }], ledger), null);
   ledger.get(key).state = "retired"; assert.equal(selectCalendarFeedCopy([key], "2026-10-04", [source], ledger), null);
+  // Keep the subscription feed aligned with its 2026 and 2027 calculation
+  // fixtures, after the December version of the bundled calendar facts.
+  // Earlier version-conflict checks require a moving clock.
+  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-28T12:00:00Z") });
   // Compare two separate dates with the actual Calendar calculation, never catalog dates.
   const calculated = await getCalendarSubscriptionEvents(2026);
   const sun = calculated.find(event => event.type === "ingress" && event.planet === "Sun" && event.toSign === "Libra")!;
@@ -137,6 +142,7 @@ try {
   await fixture.db.query("update content_publications set revision=2,row_updated_at=$2,updated_at=$2 where row_id=$1", [sunRowId, revisedSunAt]);
   const afterSun = await sunEntry();
   assert((await fixture.invoke(readingPath(sun.id, calendarLocalDateKey(sun.startsAt, options.timeZone)))).json().reading.body.includes("Updated article opening. Updated article ending."));
+  assert(beforeSun && afterSun, "The Sun ingress must appear in both feed versions");
   assert.equal(afterSun.match(/UID:([^\r]+)/)![1], beforeSun.match(/UID:([^\r]+)/)![1]);
   assert(Number(afterSun.match(/SEQUENCE:(\d+)/)![1]) > Number(beforeSun.match(/SEQUENCE:(\d+)/)![1]), "Published package edits advance the same event's calendar version");
   assert(afterSun.includes(`LAST-MODIFIED:${revisedSunAt.replace(/[-:]/gu, "").replace(/\.\d{3}Z$/u, "Z")}`));
@@ -367,5 +373,8 @@ try {
   assert(stored.every(row => row.latitude === null && row.longitude === null && row.location_label === null));
   assert(!(await fixture.invoke(planningFeedPath)).body.includes("CATEGORIES:daily-guidance"));
   console.log("PASS calendar subscriptions: actual handlers + PostgreSQL migration, unique URLs, auth/RLS, draft/publish/edit/cancel, same-URL refresh, ETag, reminders, full text, UTF-8 folding, provider links and calculation parity");
-} finally { await fixture.close(); }
+} finally {
+  mock.timers.reset();
+  await fixture.close();
+}
 await verifyCalendar2027ApprovedReadings();
