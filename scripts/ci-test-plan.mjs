@@ -119,6 +119,8 @@ export function affectedBrowserIdentities(identities, plan, locations, {filtered
   if(!filtered)for(const [variants,seen] of resolved) {
     assert(variants.every(title=>seen.has(title)),'Missing affected browser variation');
   }
+  if(process.env.CI_EXPECTED_BROWSER_TESTS!==undefined)
+    assert.deepEqual([...result].sort(),JSON.parse(process.env.CI_EXPECTED_BROWSER_TESTS).sort(),'Browser selection changed after scheduling');
   return result;
 }
 

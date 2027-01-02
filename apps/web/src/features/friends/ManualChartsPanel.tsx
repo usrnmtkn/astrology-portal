@@ -1475,6 +1475,7 @@ export function ManualChartsPanel({
         return {
           activation,
           contentKey: transitHouseContentKey(transit.transitPlanet, activation.house),
+          detailId: `house-transit-${normalizeContentIdPart(transit.transitPlanet)}-${activation.house}`,
           normalized,
           reportNormalized,
           rowSummary: transitCardPreview(
@@ -1488,6 +1489,7 @@ export function ManualChartsPanel({
       });
   }, [
     currentSky,
+    fallbackArchitectureV3Version,
     friendGeneratedContent,
     friendProfileWork.transits,
     selectedChart,
@@ -2265,12 +2267,8 @@ export function ManualChartsPanel({
       return;
     }
 
-    openFriendDetail({
-      routePath: friendDetailRoutePath(
-        selectedChart.id,
-        "transits",
-        `house-transit-${normalizeContentIdPart(card.transit.transitPlanet)}-${card.activation.house}`
-      ),
+    return openFriendDetail({
+      routePath: friendDetailRoutePath(selectedChart.id, "transits", card.detailId),
       glyph: pointGlyph(card.transit.transitPlanet),
       kicker: "House transit",
       title: card.title,
@@ -2294,6 +2292,20 @@ export function ManualChartsPanel({
       }))
     });
   };
+  const friendTransitsLoading = currentSkyLoading || transitCopyLoading || feedDailyPeaks.loading || selectedFriendTransitTiming.loading;
+  useEffect(() => {
+    const route = friendsRouteStateFromUrl();
+    if (friendTransitsLoading || !currentSky || route?.view !== "transits" || route.chartId !== selectedChart?.id
+      || !route.detail?.startsWith("house-transit-")) return;
+    const card = selectedFriendHouseTransitCards.find(candidate => candidate.detailId === route.detail);
+    if (!card || !selectedFriendTransitsBrief.houseContext.some(item => item.id === card.contentKey)) return;
+    const refreshKey = `${connectionNavigation}:${route.chartId}:${route.detail}:${currentSky.generatedAt}:${fallbackArchitectureV3Version}`;
+    if (friendRouteDetailRefreshKeyRef.current !== refreshKey && openFriendHouseTransitDetail(card)) {
+      friendRouteDetailRefreshKeyRef.current = refreshKey;
+    }
+  }, [connectionNavigation, currentSky, fallbackArchitectureV3Version, friendTransitsLoading, selectedChart?.id,
+    selectedFriendHouseTransitCards, selectedFriendTransitsBrief.houseContext]);
+
   const openFriendLunation = (reading: WeeklyHoroscopeReading) => {
     if (!selectedChart) return;
     openFriendDetail({
@@ -3168,7 +3180,7 @@ export function ManualChartsPanel({
               }}
               lunationAssembly={friendLunationAssembly}
               lunationCard={friendLunationReading ? <LunationTransitCard reading={friendLunationReading} preview={transitCardPreview(friendLunationReading.body)} onOpen={() => openFriendLunation(friendLunationReading)} /> : null}
-              isLoading={currentSkyLoading || transitCopyLoading || feedDailyPeaks.loading || selectedFriendTransitTiming.loading}
+              isLoading={friendTransitsLoading}
               onGenerateReading={generateSelectedFriendTransitReading}
               onOpenBondTransit={openBondTransitById}
               onOpenHouseTransit={openFriendHouseTransitById}
