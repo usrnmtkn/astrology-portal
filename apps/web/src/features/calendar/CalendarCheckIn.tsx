@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { withRequestDeadline } from "../../services/requestDeadline";
-import { Check, ChevronLeft, ChevronRight, Tag, Users, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Tag, Users, X } from "lucide-react";
 import { onAuthAccountChange } from "../../services/auth";
 import type { CalendarCheckInPerson } from "./calendarCheckInPeople";
 import {
@@ -155,11 +155,12 @@ function CheckInSlider({
 export function CalendarCheckIn({
   dateKey,
   dateLine,
-  prompt,
+  prompt: initialPrompt,
+  journal,
   value,
   startStep = 0,
   openTagSheet = false,
-  tarotMode = false,
+  tarotMode: initialTarot = false,
   signedIn = false,
   libraryTags = [],
   knownPeople = [],
@@ -175,6 +176,10 @@ export function CalendarCheckIn({
   dateKey: string;
   dateLine: string;
   prompt?: string;
+  journal?: {
+    label: string;
+    render: (choose: (text: string, options?: { tarot?: boolean }) => void) => ReactNode;
+  };
   value?: CalendarCheckInEntry;
   startStep?: number;
   openTagSheet?: boolean;
@@ -193,6 +198,10 @@ export function CalendarCheckIn({
 }) {
   const initial = normalizeEntry(value);
   const [step, setStep] = useState(startStep);
+  const [prompt, setPrompt] = useState(initialPrompt);
+  const [tarotMode, setTarotMode] = useState(initialTarot);
+  const [showJournal, setShowJournal] = useState(false);
+  const noteField = useRef<HTMLTextAreaElement>(null);
   const [mood, setMood] = useState<number | null>(initial.mood);
   const [sleep, setSleep] = useState(initial.sleep);
   const [social, setSocial] = useState(initial.social);
@@ -296,10 +305,15 @@ export function CalendarCheckIn({
     }
   }
 
+  function goToStep(next: number) {
+    setShowJournal(false);
+    setStep(next);
+  }
+
   function goNext() {
     if (saving || libraryBusy) return;
     if (step < 4) {
-      setStep((current) => current + 1);
+      goToStep(step + 1);
       return;
     }
     if (!readyToSave) {
@@ -360,6 +374,28 @@ export function CalendarCheckIn({
     setPeople((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
   }
 
+  const journalChoices = journal && (
+    <div className="calendar-reading__body">
+      <button className="calendar-reading__toggle" type="button" aria-expanded={showJournal}
+        onClick={() => setShowJournal(open => !open)}>
+        {journal.label}
+        {showJournal ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+      </button>
+      {showJournal && journal.render((text, options) => {
+        setPrompt(text);
+        goToStep(4);
+        setTarotMode(Boolean(options?.tarot));
+        if (options?.tarot) {
+          setDraftTag("Card: ");
+          setCreating(true);
+          setPicker("tags");
+        } else {
+          requestAnimationFrame(() => noteField.current?.focus());
+        }
+      })}
+    </div>
+  );
+
   return (
     <CalendarSlideout
       label="Check-in"
@@ -380,7 +416,7 @@ export function CalendarCheckIn({
       variant="checkin"
     >
       <div className="calendar-checkin">
-        <div className={`calendar-checkin__stage${step >= 3 ? " is-entry" : ""}`}>
+        <div className={`calendar-checkin__stage${step >= 3 || showJournal ? " is-entry" : ""}`}>
           {step === 0 && (
             <div className="calendar-checkin__block">
               <h2>How are you feeling?</h2>
@@ -402,6 +438,7 @@ export function CalendarCheckIn({
                 <span>Terrible</span>
                 <span>Great</span>
               </div>
+              {journalChoices}
             </div>
           )}
           {step === 1 && (
@@ -487,6 +524,7 @@ export function CalendarCheckIn({
                   {people.length > 0 ? <span>{people.length}</span> : null}
                 </button>
               </div>
+              {journalChoices}
               <h2>{prompt || "Anything else?"}</h2>
               {people.length > 0 && (
                 <div className="calendar-checkin__people">
@@ -510,6 +548,7 @@ export function CalendarCheckIn({
                 </div>
               )}
               <textarea
+                ref={noteField}
                 aria-label={prompt || "Anything else?"}
                 maxLength={CALENDAR_CHECK_IN_NOTE_MAX}
                 onChange={(event) => setNote(event.target.value)}
@@ -527,11 +566,11 @@ export function CalendarCheckIn({
         ) : null}
         <footer className="calendar-checkin__footer">
           {step > 0 ? (
-            <button aria-label="Back" className="calendar-checkin__round" disabled={saving} onClick={() => setStep((current) => current - 1)} type="button">
+            <button aria-label="Back" className="calendar-checkin__round" disabled={saving} onClick={() => goToStep(step - 1)} type="button">
               <ChevronLeft size={14} aria-hidden="true" />
             </button>
           ) : <span />}
-          <button className="calendar-checkin__skip" disabled={saving} onClick={() => (step < 4 ? setStep((current) => current + 1) : onClose())} type="button">
+          <button className="calendar-checkin__skip" disabled={saving} onClick={() => (step < 4 ? goToStep(step + 1) : onClose())} type="button">
             Skip
           </button>
           <button

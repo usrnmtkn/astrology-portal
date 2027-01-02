@@ -196,10 +196,9 @@ for (const scenario of scenarios) {
     }
     const more = card.getByRole("button", { name: "Read full daily overview", exact: true });
     if (dated) {
-      if (await more.count()) {
-        await more.click();
-        await expect(card.getByRole("button", {name: /^(New|Full) Moon in .+ journal$/})).toBeVisible();
-      }
+      if (await more.count()) await more.click();
+      await expect(card.getByRole("button", {name: /^(New|Full) Moon in .+ journal$/})).toHaveCount(0);
+      await expect(card.getByRole("button", {name: "Check in", exact: true})).toHaveCount(1);
       await expect(moon).toHaveCount(0);
       await expect(card.getByText(scenario.opening, {exact: true})).toHaveCount(1);
       await expect(card).not.toContainText(remainder.at(-1)!);
@@ -221,10 +220,9 @@ for (const scenario of scenarios) {
       await page.getByRole("button", { name: "Previous day", exact: true }).click();
       await expect(moon.locator("p")).toHaveText([scenario.opening], { timeout: 30_000 });
     } else {
-      if (await more.count()) {
-        await more.click();
-        await expect(card.getByRole("button", {name: /^(New|Full) Moon in .+ journal$/})).toBeVisible();
-      } else await expect(more).toHaveCount(0);
+      await expect(more).toHaveCount(0);
+      await expect(card.getByRole("button", {name: /^(New|Full) Moon in .+ journal$/})).toHaveCount(0);
+      await expect(card.getByRole("button", {name: "Check in", exact: true})).toHaveCount(1);
     }
     await expect(sun).toHaveText(sunBefore);
     expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);

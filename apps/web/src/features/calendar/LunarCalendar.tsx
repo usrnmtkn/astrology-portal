@@ -123,7 +123,7 @@ import {
 } from "./CalendarCheckIn";
 import { CalendarDayGroup, CalendarDayGroupList, CalendarSeasonPill, type CalendarDayGroupRow } from "./CalendarDayGroup";
 import { CalendarDayPanel, CalendarEntryButton, type CalendarDayEventCard } from "./CalendarDayPanel";
-import { CalendarEventReading } from "./CalendarEventReading";
+import { CalendarEventReading, CalendarJournalBlocks } from "./CalendarEventReading";
 import { CalendarLinkedReading } from "./CalendarLinkedReading";
 import { CalendarSlideout } from "./CalendarSlideout";
 import { CalendarSubscribeSheet } from "./CalendarSubscribeSheet";
@@ -2588,10 +2588,27 @@ export function LunarCalendar({
   const openSeasonReading = () => {
     if (activeSeasonEvent) openEventReading(activeSeasonEvent);
   };
-  const journalAction = (event: LunarCalendarEvent | null | undefined, dateKey: string) => {
-    if (!event || !resolveLunarJournal(event, generatedContent, true)?.blocks.some(block => (
-      block.type === "prompt" || block.type === "tarot" || block.type === "cycle"
-    ))) return null;
+  const journalFor = (event: LunarCalendarEvent | null | undefined) => {
+    if (!event) return null;
+    const journal = resolveLunarJournal(event, generatedContent, true);
+    if (!journal) return null;
+    const seen = new Set<string>();
+    const blocks = journal.blocks.filter(block => {
+      if (block.type !== "prompt" && block.type !== "tarot") return true;
+      const text = block.text?.trim();
+      if (!text) return false;
+      const key = `${block.type}:${text}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return blocks.length ? { event, blocks } : null;
+  };
+  const checkInJournal = checkInOpen
+    ? journalFor(selectedDayJournalEvent ?? selectedPrimaryLunation) ?? journalFor(activeSeasonEvent)
+    : null;
+  const journalAction = (event: LunarCalendarEvent | null, dateKey: string) => {
+    if (!event || !journalFor(event)) return null;
     return <CalendarEntryButton label={`${event.title} journal`} onClick={() => {
       if (dateKey !== selectedDateKey) handleSelectDate(dateKey);
       setReadingAsJournal(true);
@@ -2680,8 +2697,6 @@ export function LunarCalendar({
     onOpenEvent: openEventReading,
     planningTimeZone: linkedReading ? undefined : zone,
     planningLocation: location,
-    journalAction: journalAction(selectedDayJournalEvent ?? selectedPrimaryLunation, selectedDay.dateKey)
-      ?? journalAction(activeSeasonEvent, selectedDay.dateKey),
     paragraphs: selectedAssembledPassage?.paragraphs ?? selectedDaySkyParagraphs,
     moonPassages: selectedAssembledPassage ? [] : selectedMoonWriting.map((piece) => ({
       contentKey: piece.contentKey,
@@ -3226,6 +3241,13 @@ export function LunarCalendar({
         <CalendarCheckIn
           dateKey={selectedDay.dateKey}
           dateLine={formatCheckInDate(selectedDay, zone)}
+          journal={checkInJournal ? {
+            label: `${checkInJournal.event.title} journal`,
+            render: onJournalPrompt => <CalendarJournalBlocks event={checkInJournal.event}
+              journalBlocks={checkInJournal.blocks} dateLine={formatCheckInDate(selectedDay, zone)}
+              timeZone={zone} loadCycleEvents={loadCycleEvents} onOpenCycleEvent={openEventReading}
+              onJournalPrompt={onJournalPrompt} />
+          } : undefined}
           key={`${checkInData.accountId ?? "guest"}:${selectedDay.dateKey}`}
           libraryLoadState={checkInData.libraryState}
           onRetryLibrary={checkInData.retryLibrary}
