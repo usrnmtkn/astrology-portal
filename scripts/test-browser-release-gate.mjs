@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checkBrowserReleaseGate} from './check-browser-release-gate.mjs';
+import {checkBrowserReleaseGate,expectedBrowserResult} from './check-browser-release-gate.mjs';
 const plan={schema:'affected-tests/v1',head:'a'.repeat(40),files:[],apiCommands:[],apiShards:[],postgres:false,weeklyPostgres:false,variables:false,browserSpecs:[],browserJobs:['reader']};
 const result=value=>({result:value});
 const scope={result:'success',outputs:{test_plan:JSON.stringify(plan)}};
@@ -16,4 +16,15 @@ assert.throws(()=>checkBrowserReleaseGate({...build,scope,reader:result('success
 const overlays={...plan,browserJobs:['reader-overlays']};
 for(const state of ['failure','cancelled','skipped','pending',undefined])assert.throws(()=>checkBrowserReleaseGate({...build,scope,reader:result('success'),'reader-overlays':result(state)},overlays));
 checkBrowserReleaseGate({...build,scope,'reader-overlays':result('success')},overlays);
+for(const [job,key] of [['studio-admin-flows','studio_admin_shards'],['reader-surface-suites','reader_surface_shards']]){
+  const needs={scope:{outputs:{[key]:'[]'}},'build-preflight':{outputs:{browser_matrix:JSON.stringify({[job]:[]})}}};
+  const reused={browserReuse:{jobs:[job+' (1)']}};
+  assert.equal(expectedBrowserResult(job,needs,plan),'success');
+  assert.equal(expectedBrowserResult(job,needs,reused),'skipped');
+  assert.throws(()=>expectedBrowserResult(job,needs,{browserReuse:{jobs:[]}}));
+  needs['build-preflight'].outputs.browser_matrix=JSON.stringify({[job]:[1]});
+  assert.throws(()=>expectedBrowserResult(job,needs,reused));
+  needs.scope.outputs[key]='[1]';
+  assert.equal(expectedBrowserResult(job,needs,reused),'success');
+}
 console.log('PASS browser gate rejects missing plans, failed selection, missing/failed/skipped selected jobs and unexpected failures; accepts proved non-applicable jobs.');
