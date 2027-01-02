@@ -165,6 +165,11 @@ for (const theme of ["light", "dark"] as const) for (const width of [320, 390, 4
       }
       if (view === "Month") {
         await expect.poll(() => page.locator(".calendar-month-chip").count()).toBeGreaterThan(10);
+        const aspect = page.locator('[data-calendar-date="2026-09-21"] .calendar-month-chip[title="Mercury sextile Jupiter"] .astro-glyph > span');
+        await expect(aspect).toHaveCount(3);
+        await expect(aspect.nth(0)).toHaveCSS("mask-image", /\/zodiac\/mercury\.svg/);
+        await expect(aspect.nth(1)).toHaveText("⚹");
+        await expect(aspect.nth(2)).toHaveCSS("mask-image", /\/zodiac\/jupiter\.svg/);
         const clipped = await page.locator(".lunar-calendar-day__events").evaluateAll(groups => groups.flatMap(group => {
           const viewport = group.getBoundingClientRect();
           return Array.from(group.querySelectorAll<HTMLElement>(":scope > .calendar-month-chip")).flatMap(chip => {
@@ -172,6 +177,13 @@ for (const theme of ["light", "dark"] as const) for (const width of [320, 390, 4
             if (rect.top >= viewport.bottom - 1) return [];
             const issues = rect.bottom > viewport.bottom + 1 ? ["partial event row"] : [];
             if (chip.scrollWidth > chip.clientWidth + 1) issues.push("clipped chip contents");
+            if (chip.hasAttribute("data-aspect")) {
+              const parts = Array.from(chip.querySelectorAll(".astro-glyph > span"));
+              if (parts.length !== 3 || parts.some(part => {
+                const box = part.getBoundingClientRect();
+                return !box.width || !box.height || box.left < rect.left - 1 || box.right > rect.right + 1;
+              })) issues.push(`missing or clipped aspect glyphs: ${chip.title}`);
+            }
             return issues;
           });
         }));
