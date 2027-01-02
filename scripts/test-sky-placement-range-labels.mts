@@ -48,7 +48,7 @@ try {
     const article = render({ ...lilith, transitTimeZone: zone }, "2026-11-04T17:21:35Z");
     assert.equal(article.duration, visit);
     assert.equal(article.residencyDuration, `Full residency in Sagittarius: ${full}`);
-    assert.equal(article.title, "True Black Moon Lilith in Sagittarius");
+    assert.equal(article.title, "Lilith in Sagittarius");
   }
   const venus = position("Venus", "Scorpio", [
     { entryDate: "2026-09-10T08:00:00Z", exitDate: "2026-10-25T12:00:00Z" },

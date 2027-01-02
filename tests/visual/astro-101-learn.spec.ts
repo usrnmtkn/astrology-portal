@@ -81,6 +81,9 @@ test("Learn hub uses the canvas index card decks", async ({ page }) => {
   await expect(learnPage.getByRole("heading", { name: "The twelve houses", level: 2 })).toBeVisible();
   await expect(learnPage.getByRole("heading", { name: "References", level: 2 })).toBeVisible();
 
+  const lilith = learnPage.locator("#learn-points .learn-index-card__title").filter({ hasText: /Lilith/ });
+  await expect(lilith).toHaveText("Lilith");
+
   const aries = learnPage.getByRole("region", { name: "The twelve zodiac signs" }).getByRole("button", { name: /Aries/ });
   await expect(aries).toBeVisible();
   await expect(aries).toContainText("Cardinal");

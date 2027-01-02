@@ -67,13 +67,13 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/?date=2026-11-04#sky');
-    const card = page.getByRole('button', { name: 'Read more about True Black Moon Lilith in Sagittarius', exact: true });
+    const card = page.getByRole('button', { name: 'Read more about Lilith in Sagittarius', exact: true });
     await expect(card.locator('.planet-placement-row__timing > span:first-child')).toHaveText('Oct 20 - Nov 7', { timeout: 60_000 });
     await card.click();
     const title = page.locator('#sky-detail-title');
     const dates = page.locator('.sky-detail-id .article-duration');
     const expectedDates = ['October 20 to November 7, 2026', 'Full residency in Sagittarius: October 25, 2025 to January 3, 2027'];
-    await expect(title).toHaveText('True Black Moon Lilith in Sagittarius');
+    await expect(title).toHaveText('Lilith in Sagittarius');
     await expect(dates).toHaveText(expectedDates, { timeout: 60_000 });
     const typography = await dates.evaluateAll(elements => elements.map(element => {
       const style = getComputedStyle(element);
@@ -98,11 +98,11 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
     await page.locator('.sky-placement-article__previous').click();
     await expect(title).toHaveText('South Node in Leo');
     await page.locator('.sky-placement-article__next').click();
-    await expect(title).toHaveText('True Black Moon Lilith in Sagittarius');
+    await expect(title).toHaveText('Lilith in Sagittarius');
     await expect(dates).toHaveText(expectedDates);
     await expect(prose).toHaveText(body);
     await page.reload();
-    await expect(title).toHaveText('True Black Moon Lilith in Sagittarius');
+    await expect(title).toHaveText('Lilith in Sagittarius');
     await expect(dates).toHaveText(expectedDates, { timeout: 60_000 });
     await expect(prose).toHaveText(body);
     await page.goto('/?date=2026-11-04#sky');
