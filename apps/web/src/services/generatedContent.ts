@@ -961,7 +961,7 @@ async function loadLastKnownGoodGeneratedContentForSurfaces(
   return generatedContentMapFromRows(sortGeneratedRowsNewestFirst(filtered), previewMode);
 }
 
-async function loadLastKnownGoodGeneratedContentForKeys(contentKeys: string[]) {
+export async function loadLastKnownGoodGeneratedContentForKeys(contentKeys: string[]) {
   const keySet = new Set(contentKeys);
   const rows = (await loadContentStudioLastKnownGoodRows()) as GeneratedContentRow[];
   return generatedContentMapFromRows(sortGeneratedRowsNewestFirst(rows.filter((row) => keySet.has(row.content_key))));

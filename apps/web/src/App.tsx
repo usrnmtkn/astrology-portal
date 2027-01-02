@@ -122,7 +122,7 @@ import type { AuthAccount } from "./services/auth";
 import type { YouAccountRecovery } from "./features/you/YouReportActions";
 import { rememberReaderReturnPath, clearReaderReturnPath } from "./services/readerAuthReturn";
 import { rememberStudioReturnPath, returnToStudioAfterSignIn } from "./services/studioAuthReturn";
-import { generatedContentSections, generatedContentParagraphs, generatedContentPreviewModeChangeEvent, loadFallbackArchitectureV3CompatibilityDashboardBundle, loadFallbackArchitectureV3DashboardBundle, loadLiveGeneratedContentForKeys, prefetchColdSkyContentForKeys, loadLiveGeneratedContentForSurfaces, readCachedFallbackArchitectureV3Bundle, readGeneratedContentPreviewMode, renderGeneratedContentTemplate, type GeneratedContentPreviewMode, type LiveGeneratedContent } from "./services/generatedContent";
+import { generatedContentSections, generatedContentParagraphs, generatedContentPreviewModeChangeEvent, loadFallbackArchitectureV3CompatibilityDashboardBundle, loadFallbackArchitectureV3DashboardBundle, loadLastKnownGoodGeneratedContentForKeys, loadLiveGeneratedContentForKeys, prefetchColdSkyContentForKeys, loadLiveGeneratedContentForSurfaces, readCachedFallbackArchitectureV3Bundle, readGeneratedContentPreviewMode, renderGeneratedContentTemplate, type GeneratedContentPreviewMode, type LiveGeneratedContent } from "./services/generatedContent";
 import { clearSharedGeneratedContentCache, loadSharedGeneratedContent } from "./services/sharedGeneratedContentCache";
 import { subscribeToContentUpdates, subscribeToContentRevalidation, type ContentUpdateNotice } from "./services/contentUpdateSignal";
 import { cmsSurfaceKeys, resolveCmsSurfaceOverride } from "./content/cmsSurfaceOverrides";
@@ -2333,6 +2333,10 @@ function skyDetailRoutePathFromUrl() {
   } catch {
     return null;
   }
+}
+
+function isDatedSkyAspect(path: string | null) {
+  return Boolean(path?.startsWith("sky/aspect/") && path.includes("/at/"));
 }
 
 function skyRoutePartMatches(value: string, routePart: string) {
@@ -10310,6 +10314,38 @@ async function requestSkyPlacementArticleSnapshot(
   );
 }
 
+// A summary or Calendar click already has the event keys. Start that read
+// alongside the event-time calculation. A cold URL must derive its own keys.
+async function prepareDatedAspect(
+  sky: SkySnapshot, snapshot: Promise<SkySnapshot>, exactAt: string, route: string, event: LunarCalendarEvent | undefined,
+  existing: GeneratedContentMap, retryKey: number
+) {
+  const [, , first, aspect, second] = decodeSkyRouteParts(route);
+  let readFailed = false;
+  const read = (keys: string[]) => loadSkyDetailContent(sky, existing, keys, async missing => {
+    try {
+      return await loadLiveGeneratedContentForKeys(missing, { requireFresh: true, retryKey });
+    } catch {
+      // A failed transport with no eligible offline text is not a confirmed gap.
+      readFailed = true;
+      return loadLastKnownGoodGeneratedContentForKeys(missing);
+    }
+  }, []);
+  const needsLunar = event ? event.lunationAspectKey : [first, second].some(point => point === "moon" || point === "sun");
+  const [eventSky, earlyContent, lunarReader, registry] = await Promise.all([
+    snapshot,
+    event && read(calendarTransitDetailContentKeys(event)),
+    needsLunar ? loadLunationArticleHoroscopes() : null,
+    loadContentRegistry("sky"),
+    loadSkyPlacementFallbackArchitectureV3Bundle(false)
+  ]);
+  const lunarEvent = !event && lunarReader
+    ? await lunarReader.datedLunationAspectEvent(sky.location, exactAt, first, aspect, second) : undefined;
+  const content = earlyContent ?? await read([...skyDetailRequiredAspectKeys(eventSky, first, aspect, second),
+    ...(lunarEvent ? calendarTransitDetailContentKeys(lunarEvent) : [])]);
+  return { eventSky, content, lunarEvent, lunarReader, failed: readFailed || !registry };
+}
+
 type SkyArticlePreparation = {
   key: string;
   refreshVersion: number;
@@ -10586,7 +10622,8 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       ? `live-${skyDateTimeFromInput(getInitialTransitDate(), initialLocationState.location, true).toISOString()}`
       : getInitialTransitDate()
   );
-  const initialCacheDetail = mode === "calendar" || (isTodayMode && !skyDetailRoutePathFromUrl()) ? "placements" : "full";
+  const initialDetailRoute = skyDetailRoutePathFromUrl();
+  const initialCacheDetail = mode === "calendar" || (isTodayMode && (!initialDetailRoute || isDatedSkyAspect(initialDetailRoute))) ? "placements" : "full";
   const initialCachedSky = readCachedSkySnapshot(scopedSkySnapshotCacheKey(initialSkyCacheKey, initialCacheDetail))
     ?? (initialCacheDetail === "placements" ? readCachedSkySnapshot(initialSkyCacheKey) : null);
   const [initialFreshSky] = useState<SkySnapshot | null>(() => {
@@ -10691,6 +10728,8 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
   const selectedSkyDetailRefreshContentRef = useRef<GeneratedContentMap | null>(null);
   const selectedSkyDetailContentRef = useRef<GeneratedContentMap>(new Map());
   const skyArticlePreparationRef = useRef<SkyArticlePreparation | null>(null);
+  const aspectSnapshotRef = useRef<{ key: string; request: Promise<SkySnapshot> } | null>(null);
+  const datedAspectRef = useRef<{ key: string; request: ReturnType<typeof prepareDatedAspect> } | null>(null);
   const selectedSkyDetailRefreshSkyKeyRef = useRef("");
   const fallbackDashboardHydrationRequestedRef = useRef(false);
   const friendDetailOverlayVersionRef = useRef(0);
@@ -11007,13 +11046,31 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
         skyPlacementPersonalizationTransits,
         skyDate
       );
-      setSelectedSkyDetail(awaitPlacementTiming ? null : openedDetail);
+      setSkyDetailReadError(null);
+      setSelectedSkyDetail(awaitPlacementTiming ? null
+        : openedDetail?.routePath?.startsWith("sky/aspect/") && !skyDetailHasReaderFacingMainBody(openedDetail)
+          ? { ...openedDetail, aspectReadingPending: true } : openedDetail);
 
       if (detail.routePath) {
         setSkyDetailRoutePath(detail.routePath);
         updateSkyDetailRouteUrl(detail.routePath);
       }
     });
+  }
+
+  // The event's astronomy is independent of the publication revision. Only
+  // retain the last instant and location, and never cache a worker failure.
+  function aspectSnapshot(place: LocationInput, instant: string) {
+    const key = JSON.stringify([instant, place.latitude, place.longitude, place.timeZone, skyRefreshKey]);
+    if (aspectSnapshotRef.current?.key === key) return aspectSnapshotRef.current.request;
+    const request = getAstrodienstSky(place, new Date(instant), {
+      includeTransitWindows: true, transitWindowPlanets: [], includeDailyEvents: false
+    });
+    aspectSnapshotRef.current = { key, request };
+    void request.catch(() => {
+      if (aspectSnapshotRef.current?.request === request) aspectSnapshotRef.current = null;
+    });
+    return request;
   }
 
   function openCalendarTransitDetail(event: LunarCalendarEvent, description?: string) {
@@ -11030,8 +11087,11 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       return;
     }
     pendingCalendarTransitRef.current = event;
-    const contentKeys = calendarTransitDetailContentKeys(event);
-    const missingKeys = contentKeys.filter((key) => !skyGeneratedContent.has(key));
+    if (event.type === "aspect") {
+      preloadSkyDetailArticle();
+      void refreshContentPublications();
+      void aspectSnapshot(sky?.location ?? withTimeZone(location), event.startsAt);
+    }
 
     if (sky) {
       openCalendarTransitDetailWithContent(event, skyGeneratedContent, description);
@@ -11039,7 +11099,9 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       // Calendar facts can arrive before the selected day's Sky snapshot.
       // Preserve the click and calculate its event instead of silently dropping it.
       const requestedFrom = window.location.href;
-      void getAstrodienstSky(withTimeZone(location), new Date(event.startsAt), { includeTransitWindows: true })
+      const snapshot = event.type === "aspect" ? aspectSnapshot(withTimeZone(location), event.startsAt)
+        : getAstrodienstSky(withTimeZone(location), new Date(event.startsAt), { includeTransitWindows: true });
+      void snapshot
         .then(eventSky => {
           if (pendingCalendarTransitRef.current !== event || window.location.href !== requestedFrom) return;
           openCalendarTransitDetailWithContent(event, skyGeneratedContent, description, eventSky);
@@ -11047,6 +11109,9 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
         .catch(error => console.warn("Calendar calculation failed.", error));
     }
 
+    // Dated aspects have a single read owner, including across registry updates.
+    if (event.type === "aspect") return;
+    const missingKeys = calendarTransitDetailContentKeys(event).filter(key => !skyGeneratedContent.has(key));
     if (missingKeys.length === 0) {
       return;
     }
@@ -11084,7 +11149,10 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
     description?: string,
     detailSky: SkySnapshot | null = sky
   ) {
-    const detail = calendarTransitDetailWithContent(event, generatedContent, description, detailSky);
+    const available = event.type === "aspect"
+      ? eligibleSkyDetailContent(mergeGeneratedContentMaps(generatedContent, selectedSkyDetailContentRef.current))
+      : generatedContent;
+    const detail = calendarTransitDetailWithContent(event, available, description, detailSky);
 
     if (!detail) {
       return;
@@ -11710,6 +11778,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
 
   useEffect(() => {
     // Never reopen an article after navigation, even when preparation finished late.
+    if (!isDatedSkyAspect(skyDetailRoutePath)) datedAspectRef.current = null;
     if (!skyDetailRoutePath?.startsWith("sky/") || skyDetailRoutePath !== skyDetailRoutePathFromUrl()) return;
     const availableDetailContent = eligibleSkyDetailContent(mergeGeneratedContentMaps(skyGeneratedContent, selectedSkyDetailContentRef.current));
     const [baseRoute, encodedExactAt] = skyDetailRoutePath.split(/\/(?:at|on)\//u);
@@ -11727,7 +11796,8 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       profileNatalSky?.ascendant ?? userProfile?.rising ?? "",
       JSON.stringify(skyPlacementPersonalizationTransits)
     ].join(":");
-    const refreshKey = `${skyDetailRoutePath}:${contentRefreshVersion}:${fallbackArchitectureV3Version}:${contentRegistryVersion}:${personalizationKey}`;
+    const refreshKey = `${skyDetailRoutePath}:${contentRefreshVersion}:${fallbackArchitectureV3Version}:${contentRegistryVersion}:${personalizationKey}`
+      + (routeType === "aspect" ? `:${skyDetailRetry}:${contentPublicationGeneration}:${skyRefreshKey}` : "");
 
     if (
       (sky || routeType === "event") && selectedSkyDetail?.routePath === skyDetailRoutePath
@@ -11917,37 +11987,40 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
       }).catch(error=>{if(!cancelled&&skyDetailRoutePath===skyDetailRoutePathFromUrl()){console.warn('Dated lunar article failed to load.',error);setSkyDetailReadError(skyDetailRoutePath);}});
       return ()=>{cancelled=true;};
     }
-    if (!calendarEvent && encodedExactAt && baseRoute.startsWith("sky/aspect/")) {
+    if (encodedExactAt && baseRoute.startsWith("sky/aspect/")) {
       let exactAt: string;
       try { exactAt = decodeURIComponent(encodedExactAt); }
       catch { commitUnavailableSkyDetail(); return; }
       if (Number.isNaN(Date.parse(exactAt))) { commitUnavailableSkyDetail(); return; }
       let cancelled = false;
       if (selectedSkyDetail?.routePath !== skyDetailRoutePath) commitResolvedSkyDetail(null);
-      // Recompute the dated event on reload; never borrow today's motion or signs.
-      void getAstrodienstSky(sky.location, new Date(exactAt)).then(async eventSky => {
-        const lunarReader = [routePlanet, routeOther].some(point => point === 'sun' || point === 'moon')
-          ? await loadLunationArticleHoroscopes() : null;
-        const lunarEvent = lunarReader ? await lunarReader.datedLunationAspectEvent(sky.location, exactAt, routePlanet, routeSign, routeOther) : undefined;
-        const renderAspect = (detailContent: GeneratedContentMap, complete = false) => {
-          if (cancelled || skyDetailRoutePath !== skyDetailRoutePathFromUrl()) return;
-          selectedSkyDetailContentRef.current = detailContent;
-          const detail = skyDetailFromRoutePath(baseRoute, eventSky, detailContent, openSkyDetail);
-          if (!detail) { commitUnavailableSkyDetail(); return; }
-          const lunar = lunarEvent && lunarReader?.resolveCalendarLunationAspectReading(lunarEvent, detailContent);
-          if (lunar) { detail.body = lunar.body ? lunar.body.split(/\n\s*\n/u) : []; detail.plainBody = true; }
-          if (complete) {
-            selectedSkyDetailRefreshKeyRef.current = refreshKey;
-            selectedSkyDetailRefreshContentRef.current = skyGeneratedContent;
-            selectedSkyDetailRefreshSkyKeyRef.current = skyArticleIdentityKey;
-          }
-          commitResolvedSkyDetail(skyDetailRoutePath.includes("/at/")
-            ? datedSkyAspectDetail(detail, exactAt, sky.location.timeZone || "UTC")
-            : { ...detail, routePath: skyDetailRoutePath });
-        };
-        renderAspect(await loadSkyDetailContent(eventSky, availableDetailContent,
-          [...skyDetailRequiredAspectKeys(eventSky, routePlanet, routeSign, routeOther),
-            ...(lunarEvent ? calendarTransitDetailContentKeys(lunarEvent) : [])], loadLiveGeneratedContentForKeys, []), true);
+      // Overlay and registry updates can re-render the article while its worker
+      // is still busy. Only a new selection, publication or retry needs new I/O.
+      const key = `${preparationKey}:${contentPublicationGeneration}:${contentRefreshVersion}:${skyRefreshKey}`;
+      if (datedAspectRef.current?.key !== key) {
+        datedAspectRef.current = { key, request: prepareDatedAspect(sky, aspectSnapshot(sky.location, exactAt),
+          exactAt, baseRoute, calendarEvent?.event, availableDetailContent, skyDetailRetry) };
+      }
+      void datedAspectRef.current.request.then(({ eventSky, content, lunarReader, lunarEvent, failed }) => {
+        if (cancelled || skyDetailRoutePath !== skyDetailRoutePathFromUrl()) return;
+        const detailContent = eligibleSkyDetailContent(mergeGeneratedContentMaps(content, availableDetailContent));
+        const detail = calendarEvent
+          ? calendarTransitDetailWithContent(calendarEvent.event, detailContent, calendarEvent.description, eventSky)
+          : skyDetailFromRoutePath(baseRoute, eventSky, detailContent, openSkyDetail);
+        if (!detail) { commitUnavailableSkyDetail(); return; }
+        const lunar = lunarEvent && lunarReader?.resolveCalendarLunationAspectReading(lunarEvent, detailContent);
+        if (lunar) { detail.body = lunar.body ? lunar.body.split(/\n\s*\n/u) : []; detail.plainBody = true; }
+        if (failed && !skyDetailHasReaderFacingMainBody(detail)) {
+          setSkyDetailReadError(skyDetailRoutePath);
+          return;
+        }
+        selectedSkyDetailContentRef.current = detailContent;
+        selectedSkyDetailRefreshKeyRef.current = refreshKey;
+        selectedSkyDetailRefreshContentRef.current = skyGeneratedContent;
+        selectedSkyDetailRefreshSkyKeyRef.current = skyArticleIdentityKey;
+        commitResolvedSkyDetail(calendarEvent ? detail : skyDetailRoutePath.includes("/at/")
+          ? datedSkyAspectDetail(detail, exactAt, sky.location.timeZone || "UTC")
+          : { ...detail, routePath: skyDetailRoutePath });
       }).catch(error => { if (!cancelled && skyDetailRoutePath === skyDetailRoutePathFromUrl()) { console.warn("Dated aspect calculation failed.", error); setSkyDetailReadError(skyDetailRoutePath); } });
       return () => { cancelled = true; };
     }
@@ -12572,7 +12645,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
   // The Calendar already has exact event times. Its dated articles calculate
   // their own snapshots at the event instant. Keep the day underneath them
   // on the same selection so closing an article never reloads the overview.
-  const skyCalculationDetail = isCalendarMode || (isTodayMode && !skyDetailRoutePath) ? "placements" : "full";
+  const skyCalculationDetail = isCalendarMode || (isTodayMode && (!skyDetailRoutePath || isDatedSkyAspect(skyDetailRoutePath))) ? "placements" : "full";
   const skyUsesLiveClock = isTodayMode || mode === "calendar";
   const coreSkyDelayMs = mode === "profile" ? 500 : 0;
   useEffect(() => {
@@ -13870,7 +13943,9 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
               }}>Retry</button>
             </div>
           ) : null}
-    <Suspense fallback={<FeatureLoadingFallback />}><SkyDetailArticle detail={selectedSkyDetail} onClose={closeSkyDetail} placementNavigation={placementNavigation} /></Suspense>
+    <Suspense fallback={<FeatureLoadingFallback />}><SkyDetailArticle detail={selectedSkyDetail} onClose={closeSkyDetail} placementNavigation={placementNavigation}
+      onRetryAspect={skyDetailRoutePath?.startsWith("sky/aspect/") && skyDetailReadError === skyDetailRoutePath
+        && !skyDetailHasReaderFacingMainBody(selectedSkyDetail) ? () => setSkyDetailRetry(value => value + 1) : undefined} /></Suspense>
   </>;
   const showTransitDateControls = isTransitDateMode && !selectedSkyDetail && !routeIssue && !natalReadingRoute(window.location.pathname);
   const showSkyLocationControl = isTodayMode;
@@ -14122,7 +14197,7 @@ export function App({ initialSkyLoad = null, openingAction }: { initialSkyLoad?:
           : skyPlacementFallbackStatus === "error" && /^sky\/(?:placement|retrograde|archive)\//u.test(skyDetailRoutePath)
             ? <PageLoadError scope="page" what="This placement" onRetry={() => setSkyPlacementFallbackRetryKey(value => value + 1)} />
             : skyDetailReadError === skyDetailRoutePath
-              ? <PageLoadError scope="page" what="This placement" onRetry={() => setSkyDetailRetry(value => value + 1)} />
+              ? <PageLoadError scope="page" what={skyDetailRoutePath.startsWith("sky/aspect/") ? "This article" : "This placement"} onRetry={() => setSkyDetailRetry(value => value + 1)} />
               : <FeatureLoadingFallback />
       ) : (
         <>

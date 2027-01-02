@@ -12,6 +12,7 @@ import type { RetrogradeHistoryContext } from "../../components/RetrogradeHistor
 import { RetrogradeCycles } from "../calendar/RetrogradeCycles";
 import { ArticlePills, type ArticlePillData } from "../../components/ArticlePills";
 import { SkyMechanics, TransitFacts } from "../../components/ArticleFacts";
+import { PageLoading, PageLoadState } from "../../components/PageLoading";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ContentBundle } from "../../content/types";
@@ -105,6 +106,7 @@ export type SkyDetail = {
   readerExport?: { keys: string[]; instant: string; timeZone: string; rows: Array<{ id?: string; contentKey: string; updatedAt?: string; status?: string; sections?: unknown }> };
   retrogradeHistoryContext?: RetrogradeHistoryContext;
   placementFactsPending?: boolean;
+  aspectReadingPending?: boolean;
   placementContext?: { planet: string; sign: string; referenceDate: string; timeZone: string };
   articlePeriod?: { startsAt: string; endsAt: string };
   articleTimeZone?: string;
@@ -343,10 +345,12 @@ function skyArticleDateLine(value: ReactNode, pattern: RegExp) {
 export function SkyDetailArticle({
   detail,
   onClose,
+  onRetryAspect,
   placementNavigation
 }: {
   detail: SkyDetail;
   onClose: () => void;
+  onRetryAspect?: () => void;
   placementNavigation?: { previous?: { title: string; href: string }; next?: { title: string; href: string } };
 }) {
   const placementPage = /^sky\/placement\//u.test(detail.routePath ?? "")
@@ -509,7 +513,9 @@ export function SkyDetailArticle({
       : relatedAspectRows.filter((row) => row.group === group.id)
   })).filter((group) => group.sections.length > 0 || group.rows.length > 0);
   const hasAspectCard = !detail.natalPlacement && aspectGroups.length > 0;
+  const aspectPending = detail.aspectReadingPending && !onRetryAspect;
   const hasReadableBody = Boolean(
+    aspectPending || onRetryAspect ||
     (placementPage && articleSub) ||
     detail.lensHint ||
       (detail.plainBody && fallbackParagraphs.length > 0) ||
@@ -556,7 +562,7 @@ export function SkyDetailArticle({
         <ChevronLeft size={18} aria-hidden="true" />
         <span>Back</span>
       </button>
-      <article ref={articleRef} aria-busy={Boolean(detail.placementFactsPending)} className={`article-shell sky-detail-article${personalArticle ? " you-transit-article" : ""}`}>
+      <article ref={articleRef} aria-busy={Boolean(detail.placementFactsPending || aspectPending)} className={`article-shell sky-detail-article${personalArticle ? " you-transit-article" : ""}`}>
         <div className={`article-card sky-detail-card${isAspectsOnlyArticle ? " sky-detail-card--aspects-only" : ""}`}>
           {detail.readerExport && csvExportRoute === detail.routePath && <Suspense fallback={null}>
             <SkyReaderExportStatus key={detail.routePath} articleRef={articleRef} detail={detail} residencyAspectsPending={residencyAspectsPending} residencyAspectsFailed={residencyAspectsFailed} />
@@ -602,6 +608,11 @@ export function SkyDetailArticle({
           {hasReadableBody ? (
           <div className="article-body-card sky-detail-body">
             <div className="article-body-inner">
+              {aspectPending && <section className="article-section sky-detail-section">
+                <span className="article-duration" role="status">Loading interpretation…</span>
+                <PageLoading layout="prose" announce={false} />
+              </section>}
+              {onRetryAspect && <PageLoadState scope="section" what="This article" pending={false} failed onRetry={onRetryAspect} />}
               {placementPage && articleSub ? <FormattedProse text={articleSub} /> : null}
               {detail.lensHint ? (
                 <aside className="article-lens-hint" aria-label="Placement lens">
