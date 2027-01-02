@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {appendFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 
@@ -13,7 +14,8 @@ export async function verifyPredecessor({base, get, health, pause=sleep, now=Dat
   const deadline=now()+timeout;
   const assertCurrent=async()=>{
     const ref=await get('git/ref/heads/main');
-    assert.equal(ref.object.sha,base,'Main advanced. Integrate current main and validate the updated PR.');
+    assert.match(ref.object.sha,/^[0-9a-f]{40}$/u);
+    if(ref.object.sha!==base)throw Object.assign(new Error('Main advanced. Integrate current main and validate the updated PR.'),{code:'MAIN_ADVANCED'});
   };
   const latest=async()=> (await get('deployments?environment=Production&per_page=10'))
     .find(d=>isVercel(d) && d.environment==='Production');
@@ -52,8 +54,7 @@ export async function verifyPredecessor({base, get, health, pause=sleep, now=Dat
   throw new Error('Production is not verified. Waiting for '+waiting+'. Retry only this gate after recovery.');
 }
 
-if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
-  const {GITHUB_REPOSITORY:repo,EXPECTED_MAIN:base}=process.env;
+export async function verifyProduction(repo,base) {
   assert.match(repo,/^[\w.-]+\/[\w.-]+$/u);
   const id=await verifyPredecessor({
     base,
@@ -67,4 +68,14 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
     }
   });
   console.log('PASS current main '+base+' reached production, deployment '+id+' and both live checks passed');
+  return id;
+}
+
+if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
+  try {
+    await verifyProduction(process.env.GITHUB_REPOSITORY, process.env.EXPECTED_MAIN);
+  } catch (error) {
+    if(error.code==='MAIN_ADVANCED' && process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'main_advanced=true\n');
+    throw error;
+  }
 }
