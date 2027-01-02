@@ -75,7 +75,7 @@ export const LEARN_POINT_INDEX = [
   { id: "imum-coeli", glyph: "IC", name: "Imum Coeli", meta: "Angle", detail: "Home, family, and the private foundation nobody else sees." },
   { id: "north-node", glyph: "☊", name: "North Node", meta: "Point", detail: "The unfamiliar direction. Slow, unglamorous, and worth the cost." },
   { id: "south-node", glyph: "☋", name: "South Node", meta: "Point", detail: "The old groove. What you already know how to do in your sleep." },
-  { id: "lilith", glyph: "⚸", name: "Lilith (Black Moon Lilith)", meta: "Point", detail: "A calculated point, read as the place you will not comply." },
+  { id: "lilith", glyph: "⚸", name: "Lilith", meta: "Point", detail: "A calculated point, read as the place you will not comply." },
   { id: "part-of-fortune", glyph: "⊗", name: "Part of Fortune", meta: "Point", detail: "A lot built from the Ascendant, Sun and Moon. Where ease collects." },
   { id: "chiron", glyph: "⚷", name: "Chiron", meta: "Asteroid", detail: "The tender spot, and the thing you turn out to be good at helping with." }
 ] as const;

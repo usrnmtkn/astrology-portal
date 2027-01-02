@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark']) test(`published Lilith refresh during the
  let before:any, during:any, after:any, firstRelease:any, admittedAt:number|undefined, withdrawnAt:number|undefined;
  try {
   await page.goto('/?date=2026-11-04#sky');
-  const card=page.getByRole('button',{name:'Read more about True Black Moon Lilith in Sagittarius',exact:true});
+  const card=page.getByRole('button',{name:'Read more about Lilith in Sagittarius',exact:true});
   await expect(card.locator('.planet-placement-row__description')).toContainText('Synthetic complete Lilith opening 1.',{timeout:60_000});
   // This controlled publication race holds typography fixed; the original fast
   // first-click journey separately exercises startup without a font wait.
@@ -94,7 +94,7 @@ for (const theme of ['light', 'dark']) test(`published Lilith refresh during the
   }
   await expect(page).toHaveURL(/#sky\/placement\/lilith\/sagittarius$/);
   firstRelease=await page.evaluate(()=>({hash:location.hash,events:(window as any).__pressEvents}));
-  expect(firstRelease.events.filter((event:any)=>event.type==='click'&&event.trusted&&event.label==='Read more about True Black Moon Lilith in Sagittarius')).toHaveLength(1);
+  expect(firstRelease.events.filter((event:any)=>event.type==='click'&&event.trusted&&event.label==='Read more about Lilith in Sagittarius')).toHaveLength(1);
   const article=page.locator('.sky-detail-article .article-body-inner').first();
   await expect(article).toContainText('Synthetic complete Lilith opening 2.',{timeout:60_000});
   await expect(article).toContainText('Synthetic complete Lilith final sentence 2.');
