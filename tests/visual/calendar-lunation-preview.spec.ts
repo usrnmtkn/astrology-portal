@@ -146,13 +146,14 @@ for (const scenario of scenarios) {
           ? route.abort() : route.continue();
       });
       await page.route('**/rest/v1/**', route => route.fulfill({json: []}));
-      await page.route('**/api/sky?**', async route => {
-        const response = {statusCode: 200, setHeader() {}, end(body: string) {
-          void route.fulfill({status: this.statusCode, contentType: 'application/json', body});
-        }};
-        await skyHandler({method: 'GET', url: route.request().url()} as IncomingMessage, response as unknown as ServerResponse);
-      });
-      await page.route('**/api/calendar?**', route => route.fulfill({json: {ok: true, calendar: {days: []}}}));
+      for (const [pattern, handler] of [['**/api/sky?**', skyHandler], ['**/api/calendar?**', calendarHandler]] as const) {
+        await page.route(pattern, async route => {
+          const response = {statusCode: 200, setHeader() {}, end(body: string) {
+            void route.fulfill({status: this.statusCode, contentType: 'application/json', body});
+          }};
+          await handler({method: 'GET', url: route.request().url()} as IncomingMessage, response as unknown as ServerResponse);
+        });
+      }
       await page.route('**/content-studio-last-known-good.json', route => route.fulfill({json: {
         schema: 'content-studio-last-known-good-v2', rows: [], publications: [], rowCount: 0
       }}));
@@ -177,7 +178,16 @@ for (const scenario of scenarios) {
     await page.goto(`/?date=${scenario.date}#calendar?view=day&date=${scenario.date}`);
     const card = page.getByLabel("Selected lunar day", { exact: true });
     const moon = card.locator(`[data-guidance-key="${key}"]`);
-    await expect(moon.locator("p")).toHaveText([scenario.opening], { timeout: 60_000 });
+    const dated = "dated" in scenario;
+    if (dated) {
+      const lunation = card.getByRole("button", { name: "Full Moon in Aries", exact: true });
+      await expect(lunation.locator(".calendar-stoic-card__excerpt")).toHaveText(scenario.opening, { timeout: 60_000 });
+      await expect(card.locator(".calendar-sky-card")).not.toContainText(scenario.opening);
+      await expect(card.locator(".calendar-phase-open")).toBeVisible();
+      await expect(card.locator(".calendar-phase-open")).not.toHaveAttribute("aria-describedby");
+    } else {
+      await expect(moon.locator("p")).toHaveText([scenario.opening], { timeout: 60_000 });
+    }
     const sun = card.getByRole("region", { name: "Sun in season", exact: true });
     const sunBefore = await sun.innerText();
     if (scenario.sign === "aries") {
@@ -185,7 +195,15 @@ for (const scenario of scenarios) {
       await expect(sun.getByRole("link")).toHaveAttribute("href", /#sky\/placement\/sun\/libra$/);
     }
     const more = card.getByRole("button", { name: "Read full daily overview", exact: true });
-    if (scenario.remainder.length) {
+    if (dated) {
+      if (await more.count()) {
+        await more.click();
+        await expect(card.getByRole("button", {name: /^(New|Full) Moon in .+ journal$/})).toBeVisible();
+      }
+      await expect(moon).toHaveCount(0);
+      await expect(card.getByText(scenario.opening, {exact: true})).toHaveCount(1);
+      await expect(card).not.toContainText(remainder.at(-1)!);
+    } else if (scenario.remainder.length) {
       await expect(more).toHaveAttribute("aria-expanded", "false");
       await more.click();
       await expect(moon.locator("p")).toHaveText([scenario.opening, ...scenario.remainder]);
@@ -224,7 +242,18 @@ for (const scenario of scenarios) {
       await expect(page.locator('.sky-detail-article').getByText(scenario.opening, {exact: true})).toBeVisible({timeout: 60_000});
       await expect(page.locator('.sky-detail-article').getByText(remainder.at(-1)!, {exact: true})).toBeVisible();
     }
-    if('dated' in scenario){
+    if (dated) {
+      // Open the same article from both the Day list and the Month drawer.
+      if (scenario.theme === "dark") {
+        await finishAssetReads();
+        await page.goto(`/?date=${scenario.date}#calendar?view=month&date=${scenario.date}`);
+        await page.locator(`.lunar-calendar-day[data-calendar-date="${scenario.date}"]`).click();
+        const drawer = page.getByRole("dialog", { name: "Day slideout", exact: true });
+        await expect(drawer.locator(".calendar-day-events")).toContainText(scenario.opening, {timeout: 60_000});
+        await expect(drawer.locator(".calendar-sky-card")).not.toContainText(scenario.opening);
+        await expect(drawer.getByText(scenario.opening, {exact: true})).toHaveCount(1);
+        await expect(drawer.getByRole("region", {name: "Sun in season"})).toHaveText(sunBefore);
+      }
       const eventCard = page.getByRole('button', {name: 'Full Moon in Aries', exact: true});
       await expect(eventCard.locator('.calendar-stoic-card__excerpt')).toHaveText(scenario.opening);
       await eventCard.click();
