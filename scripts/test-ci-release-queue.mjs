@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import {admit,candidate,checkReady,observe,submit} from './ci-release-queue.mjs';
+import {admit,apiVersion,candidate,checkReady,observe,submit} from './ci-release-queue.mjs';
 
 const repo='usrnmtkn/astrology-portal',base='a'.repeat(40),head='b'.repeat(40),next='c'.repeat(40);
 const ticket=candidate('52',head,base);
+assert.equal(apiVersion('pulls/52'),'2022-11-28');
+assert.equal(apiVersion('pulls/52/merge'),'2022-11-28');
+assert.equal(apiVersion('actions/workflows/release-queue.yml/dispatches'),'2026-03-10');
 const required=['browser-release-gate','content-studio-api','project-privacy'];
 const ok={status:'completed',conclusion:'success'};
 for(const args of [['0',head,base],['52;echo',head,base],['1','HEAD',base],['1',head,head],['1',head,'main']])
@@ -97,6 +100,10 @@ for(const block of [
   data.tree='different';
   await assert.rejects(observe(ticket,env),/tree mismatch/u);
   data.tree='same';
+  const sha=data.pr.merge_commit_sha;
+  delete data.pr.merge_commit_sha;
+  await assert.rejects(observe(ticket,env),{code:'ERR_ASSERTION'});
+  data.pr.merge_commit_sha=sha;
   await assert.rejects(observe(ticket,{...env,production:async()=>{throw Error('deployment')}}),/deployment/u);
 }
 for(const change of [

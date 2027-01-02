@@ -9,9 +9,13 @@ const workflow='release-queue.yml';
 const required=['browser-release-gate','content-studio-api','project-privacy'];
 const revision=/^[a-f0-9]{40}$/u;
 
+export function apiVersion(path) {
+  return path.startsWith('pulls/')?'2022-11-28':'2026-03-10';
+}
+
 function request(path,method='GET',body) {
   const data=execFileSync('gh',['api','--hostname','github.com','--method',method,
-    '-H','X-GitHub-Api-Version: 2026-03-10','repos/'+repo+'/'+path,...(body?['--input','-']:[])],
+    '-H','X-GitHub-Api-Version: '+apiVersion(path),'repos/'+repo+'/'+path,...(body?['--input','-']:[])],
     {encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024,input:body?JSON.stringify(body):undefined,stdio:['pipe','pipe','inherit']});
   return JSON.parse(data);
 }
