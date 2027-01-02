@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { mock } from "node:test";
 import { readFileSync } from "node:fs";
+import { mock } from "node:test";
 import { calendarSubscriptionFixture } from "../tests/helpers/calendar-subscription-fixture.js";
 import { escapeCalendarText, foldCalendarLine, serializeCalendarFeed, selectCalendarFeedCopy } from "../api/_lib/calendar-feed.js";
 import { getCalendarSubscriptionEvents, getLunarCalendarMonth } from "../apps/web/src/services/ephemeris.js";
@@ -17,10 +17,11 @@ import { isHandoffKeyEvent } from "../apps/web/src/features/calendar/calendarHan
 import { verifyCalendar2027ApprovedReadings } from "../tests/helpers/calendar-2027-approved-copy.js";
 
 verifyCalendarFeedRuntimeImports();
-const fixture = await calendarSubscriptionFixture();
+const feedYear = 2026;
 const options = { include: ["key"], reminder: "At the time", timeZone: "America/New_York" };
 const owner = { authorization: "Bearer fixture-owner" };
-try {
+
+async function verifySubscriptions(fixture: Awaited<ReturnType<typeof calendarSubscriptionFixture>>) {
   const previewBody = "First sentence.\n\nThe second includes 12.5 degrees. Third sentence! Fourth sentence stays in the app.";
   assert.equal(calendarFeedDescription(previewBody, ""), previewBody);
   assert.equal(calendarFeedDescription("# Event title\n\n**First sentence.** Complete final sentence.", ""), "# Event title\n\n**First sentence.** Complete final sentence.");
@@ -108,12 +109,8 @@ try {
   assert.equal(selectCalendarFeedCopy([key], "2026-10-04", [{ ...source, updated_at: "2026-09-23T00:00:00Z" }], ledger), null);
   assert.equal(selectCalendarFeedCopy([key], "2026-10-04", [{ ...source, sections: { packageDraft: { Body: "private" } } }], ledger), null);
   ledger.get(key).state = "retired"; assert.equal(selectCalendarFeedCopy([key], "2026-10-04", [source], ledger), null);
-  // Keep the subscription feed aligned with its 2026 and 2027 calculation
-  // fixtures, after the December version of the bundled calendar facts.
-  // Earlier version-conflict checks require a moving clock.
-  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-28T12:00:00Z") });
   // Compare two separate dates with the actual Calendar calculation, never catalog dates.
-  const calculated = await getCalendarSubscriptionEvents(2026);
+  const calculated = await getCalendarSubscriptionEvents(feedYear);
   const sun = calculated.find(event => event.type === "ingress" && event.planet === "Sun" && event.toSign === "Libra")!;
   assert(sun);
   const sunKey = "sky-placement/article/sun/libra", sunRecord = skyPlacementSourceRecords.get(sunKey)!;
@@ -134,7 +131,16 @@ try {
   // Publication edits must be later than the real subscription creation time;
   // a fixed September timestamp becomes stale as the test clock advances.
   const revisedSunAt = new Date(Date.parse(sunSub.updatedAt) + 86_400_000).toISOString();
-  const sunEntry = async () => (await fixture.invoke(`/feed/${sunSub.token}.ics`)).body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").find(part => part.includes(`event=${encodeURIComponent(sun.id)}`))!;
+  // The feed starts in the subscriber's current year. Keep the 2026–27
+  // window in every tested zone, after the real storage timestamp checks.
+  mock.timers.enable({ apis: ["Date"], now: Date.UTC(feedYear, 11, 20, 12) });
+  const sunEntry = async () => {
+    const feed = await fixture.invoke(`/feed/${sunSub.token}.ics`);
+    assert.equal(feed.status, 200);
+    const entry = feed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").find(part => part.includes(`event=${encodeURIComponent(sun.id)}`));
+    assert(entry, `Missing ${sun.id} in the ${feedYear}–${feedYear + 1} subscription feed`);
+    return entry;
+  };
   const beforeSun = await sunEntry();
   assert((await fixture.invoke(readingPath(sun.id, calendarLocalDateKey(sun.startsAt, options.timeZone)))).json().reading.body.includes("Published article opening. Published article ending."));
   const revisedSun = { packageRecord: { ...sunRevision.sections.packageRecord, placementArticle: "Updated article opening. Updated article ending." } };
@@ -142,7 +148,6 @@ try {
   await fixture.db.query("update content_publications set revision=2,row_updated_at=$2,updated_at=$2 where row_id=$1", [sunRowId, revisedSunAt]);
   const afterSun = await sunEntry();
   assert((await fixture.invoke(readingPath(sun.id, calendarLocalDateKey(sun.startsAt, options.timeZone)))).json().reading.body.includes("Updated article opening. Updated article ending."));
-  assert(beforeSun && afterSun, "The Sun ingress must appear in both feed versions");
   assert.equal(afterSun.match(/UID:([^\r]+)/)![1], beforeSun.match(/UID:([^\r]+)/)![1]);
   assert(Number(afterSun.match(/SEQUENCE:(\d+)/)![1]) > Number(beforeSun.match(/SEQUENCE:(\d+)/)![1]), "Published package edits advance the same event's calendar version");
   assert(afterSun.includes(`LAST-MODIFIED:${revisedSunAt.replace(/[-:]/gu, "").replace(/\.\d{3}Z$/u, "Z")}`));
@@ -343,8 +348,7 @@ try {
   assert(planningFeed.chunkCount > 1 && planningFeed.maxChunkBytes <= 65_536);
   assert(planningFeed.body.endsWith("END:VCALENDAR\r\n"));
   const dailyEntries = planningFeed.body.replace(/\r\n /gu, "").split("BEGIN:VEVENT").filter(entry => entry.includes("CATEGORIES:daily-guidance"));
-  const currentYear = Number(calendarLocalDateKey(new Date().toISOString(), options.timeZone).slice(0, 4));
-  assert.equal(dailyEntries.length, (Date.UTC(currentYear + 2, 0, 1) - Date.UTC(currentYear, 0, 1)) / 86_400_000);
+  assert.equal(dailyEntries.length, (Date.UTC(feedYear + 2, 0, 1) - Date.UTC(feedYear, 0, 1)) / 86_400_000);
   const date = "2026-11-01";
   const id = `daily-${date}`;
   const params = new URLSearchParams(calendarLocationParams(city));
@@ -373,8 +377,12 @@ try {
   assert(stored.every(row => row.latitude === null && row.longitude === null && row.location_label === null));
   assert(!(await fixture.invoke(planningFeedPath)).body.includes("CATEGORIES:daily-guidance"));
   console.log("PASS calendar subscriptions: actual handlers + PostgreSQL migration, unique URLs, auth/RLS, draft/publish/edit/cancel, same-URL refresh, ETag, reminders, full text, UTF-8 folding, provider links and calculation parity");
+}
+
+const fixture = await calendarSubscriptionFixture();
+try {
+  await verifySubscriptions(fixture).finally(() => fixture.close());
+  await verifyCalendar2027ApprovedReadings();
 } finally {
   mock.timers.reset();
-  await fixture.close();
 }
-await verifyCalendar2027ApprovedReadings();
