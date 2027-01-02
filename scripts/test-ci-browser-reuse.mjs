@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {browserContext,checkReuse,planBrowserEvidence,unaffectedSpecs} from './ci-browser-reuse.mjs';
+import {browserContext,checkReuse,planBrowserEvidence,unaffectedSpecs,partitionKey,reusableFiles,evidenceJobs} from './ci-browser-reuse.mjs';
 import {affectedBrowserIdentities,affectedTestPlan,freshBrowserSpecs,hourDetailSpecs,validateTestPlan} from './ci-test-plan.mjs';
 
 const base='a'.repeat(40),head='b'.repeat(40),before='c'.repeat(40),oldBase='d'.repeat(40);
@@ -11,7 +11,8 @@ const plan={schema:'affected-tests/v1',files:['apps/web/src/styles/calendar-plan
   apiCommands:[],apiShards:[],postgres:false,weeklyPostgres:false,variables:false,
   browserSpecs:[...hourDetailSpecs,'tests/visual/calendar-subscriptions.spec.ts','tests/visual/visual-regression-baseline.spec.ts'],
   browserJobs:['visual-smoke','studio-admin-flows','reader-surface-suites']};
-const matrices={studio_admin_shards:'[1,2]',reader_surface_shards:'[1]'};
+const matrices={'studio-admin-flows':[1,2],'reader-surface-suites':[1]};
+const partitions='Browser partitions '+partitionKey(evidenceJobs(plan,matrices));
 const hourFile='api/_lib/calendar-planetary-hour-readings.ts';
 const fixture=(file=hourFile,conflict=false)=>(cmd,...args)=>{
   if(cmd==='merge-base')return args[0]==='--all'?oldBase:args[0];
@@ -24,13 +25,13 @@ const fixture=(file=hourFile,conflict=false)=>(cmd,...args)=>{
 const prior={checkout:before,repo,event:{number:12,action:'opened',pull_request:{
   head:{repo:repoData,sha:before},base:{repo:repoData,ref:'main',sha:oldBase}}}};
 const {marker}=planBrowserEvidence({...plan,head:before,base:oldBase},prior,matrices,null,null,fixture());
-assert(marker?.startsWith('v2 12 '+oldBase+' '+before+' '));
+assert(marker?.startsWith('v3 12 '+oldBase+' '+before+' '));
 const run={id:87,event:'pull_request',path:'.github/workflows/visual-smoke.yml',head_sha:before,
   head_repository:repoData,repository:repoData,status:'completed',run_attempt:1,conclusion:'success',updated_at:new Date().toISOString()};
 const jobs=['scope','build-preflight','visual-smoke','studio-admin-flows (1)','studio-admin-flows (2)',
   'reader-surface-suites (1)','browser-release-gate'].map(name=>({
     name,run_id:87,status:'completed',conclusion:'success',steps:['Browser evidence '+marker,
-      'Require every applicable browser job to pass','Verify the production predecessor before merge']
+      'Require every applicable browser job to pass',partitions,'Verify the production predecessor before merge']
       .map(name=>({name,conclusion:'success'}))}));
 const api=(record=run,results=jobs)=>path=>{
   if(path==='workflows/visual-smoke.yml/runs?event=pull_request&head_sha='+before+'&per_page=10')
@@ -95,6 +96,9 @@ for(const change of [
   entries=>entries.at(-1).steps[1].conclusion='skipped',
   entries=>entries.at(-1).steps[2].conclusion='cancelled',
   entries=>entries.at(-1).steps[3].conclusion='skipped',
+  entries=>entries.at(-1).steps[2].name='Browser partitions '+partitionKey(['visual-smoke']),
+  entries=>entries.at(-1).steps[4].conclusion='skipped',
+  entries=>entries[3].name='studio-admin-flows (7)',
   entries=>entries.at(-1).steps.push({name:'cleanup',conclusion:'failure'}),
   entries=>entries[2].conclusion='failure',
   entries=>entries[1].conclusion='skipped',
@@ -106,6 +110,19 @@ for(const change of [
   assert.throws(()=>checkReuse(verified,context,api(stale,altered),fixture(),select));
 }
 
+const sparseJobs=jobs.filter(j=>j.name!=='studio-admin-flows (2)');
+const sparse=structuredClone(sparseJobs);
+const one=evidenceJobs(plan,{...matrices,'studio-admin-flows':[1]});
+sparse.at(-1).steps[2].name='Browser partitions '+partitionKey(one);
+const sparseApi=api(run,sparse);
+const sparseGet=path=>{const result=sparseApi(path);return result.jobs?{...result,total_count:sparse.length}:result;};
+assert.deepEqual(attempt(sparseGet).receipt.jobs,one.sort());
+const docs={incoming:['docs/qa/release-queue.md']};
+const layout={...plan,browserJobs:['sky-summary','design-handoff','studio-admin-flows']};
+const catalog={'sky-summary':plan.browserSpecs.slice(0,2),'design-handoff':plan.browserSpecs.slice(2)};
+assert.deepEqual(reusableFiles(layout,docs,null,catalog),[plan.browserSpecs[3]]);
+assert.throws(()=>reusableFiles(layout,docs,null,{}));
+assert.throws(()=>partitionKey(['same','same']));
 const uiFile='apps/web/src/styles/horoscopes.css';
 const uiSelect=()=>({browserSpecs:[plan.browserSpecs[2]],reasons:['verified UI presentation: '+uiFile]});
 const incoming={incoming:[uiFile],oldBase};

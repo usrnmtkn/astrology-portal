@@ -27,6 +27,7 @@ jobs:
       contents: read
       actions: read
     outputs:
+      browser_profiles: ${{ steps.profiles.outputs.browser_profiles }}
       browser_evidence: ${{ steps.scope.outputs.browser_evidence }}
       studio_admin_shards: ${{ steps.scope.outputs.studio_admin_shards }}
       reader_surface_shards: ${{ steps.scope.outputs.reader_surface_shards }}
@@ -67,11 +68,17 @@ jobs:
           PUSH_BASE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: node scripts/ci-affected-tests.mjs
+      - id: profiles
+        name: Read browser command profiles
+        run: node scripts/ci-browser-matrix.mjs --profiles
       - name: Verify affected selection and browser coverage
         if: steps.scope.outputs.hour_detail_only != 'true'
-        run: node scripts/test-ci-affected-tests.mjs && node scripts/test-browser-suite-coverage.mjs
+        run: node scripts/test-ci-affected-tests.mjs && node scripts/test-ci-browser-matrix.mjs && node scripts/test-browser-suite-coverage.mjs
 
   build-preflight:
+    outputs:
+      browser_matrix: ${{ steps.work.outputs.browser_matrix }}
+      browser_partitions: ${{ steps.work.outputs.browser_partitions }}
     needs: scope
     if: ${{ fromJSON(needs.scope.outputs.test_plan).browserJobs[0] != null }}
     runs-on: ubuntu-latest
@@ -119,6 +126,16 @@ jobs:
       - name: Check Studio build and bundle limits before browser fan-out
         if: fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true
         run: npm run build:admin && node scripts/check-admin-bundle-budgets.mjs
+
+      - id: work
+        name: Resolve nonempty browser runners
+        env:
+          CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
+          CI_BROWSER_PROFILES: ${{ needs.scope.outputs.browser_profiles }}
+        run: node scripts/ci-browser-matrix.mjs
+      - name: Verify personal daily peaks when browser evidence covers the entire reader suite
+        if: needs.scope.outputs.reader_surface_suites == 'true' && needs.scope.outputs.reader_surface_shards == '[]'
+        run: npm run test:transit-pass-engine
 
   friends-loading-performance:
     needs: [scope, build-preflight]
@@ -265,8 +282,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['client-facing-flows'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -283,7 +301,7 @@ jobs:
       - run: npm run build:knowledge
       - run: node scripts/ci-validate-playwright-image.mjs
       - name: Run client-facing user flows
-        run: node scripts/run-affected-playwright.mjs -c playwright.reader-release.config.ts --fully-parallel --workers=1 --shard=${{ matrix.shard }}/4 tests/visual/client-facing-user-flows.spec.ts tests/visual/report-library-ui.spec.ts
+        run: node scripts/run-affected-playwright.mjs -c playwright.reader-release.config.ts --fully-parallel --workers=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }} tests/visual/client-facing-user-flows.spec.ts tests/visual/report-library-ui.spec.ts
       - name: Upload client-facing flow artifacts
         if: always()
         uses: actions/upload-artifact@v6
@@ -294,7 +312,7 @@ jobs:
 
   studio-admin-flows:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.studio_admin_flows == 'true'
+    if: needs.scope.outputs.studio_admin_flows == 'true' && needs.scope.outputs.studio_admin_shards != '[]'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -307,8 +325,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.studio_admin_shards) }}
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['studio-admin-flows'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -475,8 +494,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['sky-placement-reader'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -501,7 +521,7 @@ jobs:
         if: matrix.shard == 1
         run: node scripts/test-calendar-moon-ingress-reader.mjs && node --import tsx scripts/test-calendar-surface-events.mjs && node --import tsx scripts/test-calendar-api-timezone-anchor.mjs
       - name: Verify placement reader refresh stability
-        run: node scripts/balanced-browser-tests.mjs --config playwright.sky-placement-reader.config.ts ${{ matrix.shard }}/2
+        run: node scripts/balanced-browser-tests.mjs --config playwright.sky-placement-reader.config.ts ${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload Sky placement reader artifacts
         if: always()
         uses: actions/upload-artifact@v6
@@ -525,7 +545,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: [reader, reader-summary, studio, forecast, editor, recovery]
+        phase: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['sky-summary'] }}
     env:
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -612,12 +632,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [studio-style, studio-web-entry, studio-variables, sky-article, sky-cms, horoscope-writing, planetary-studio, lunation-studio, sky-reader-preview]
-        include:
-          - suite: studio-ui
-            shard: 1
-          - suite: studio-ui
-            shard: 2
+        include: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['studio-preview-suites'] }}
     env:
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -642,8 +657,9 @@ jobs:
       - name: Run the Studio UI shard with complete test files
         if: matrix.suite == 'studio-ui'
         env:
+          CI_SCHEDULED_SHARD: 'true'
           STUDIO_PRODUCTION_ENTRY: '1'
-        run: node scripts/balanced-browser-tests.mjs --config playwright.studio-ui.config.ts ${{ matrix.shard }}/2
+        run: node scripts/balanced-browser-tests.mjs --config playwright.studio-ui.config.ts ${{ matrix.shard }}/${{ matrix.total }}
       - name: Verify standalone Studio notification containment
         if: matrix.suite == 'studio-style'
         run: node scripts/run-affected-playwright.mjs -c playwright.tooltip-toast-studio.config.ts --workers=1
@@ -678,8 +694,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['horoscope-reader'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -696,7 +713,7 @@ jobs:
       - run: npm run build:knowledge
       - run: node scripts/ci-validate-playwright-image.mjs
       - name: Run Horoscope editor and reader journeys
-        run: node scripts/balanced-browser-tests.mjs --config playwright.horoscope-reader.config.ts ${{ matrix.shard }}/4
+        run: node scripts/balanced-browser-tests.mjs --config playwright.horoscope-reader.config.ts ${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload Horoscope artifacts
         if: always()
         uses: actions/upload-artifact@v6
@@ -708,7 +725,7 @@ jobs:
   # Calendar, learning, date consistency, and ephemeris parity screens had no workflow either.
   reader-surface-suites:
     needs: [scope, build-preflight]
-    if: needs.scope.outputs.reader_surface_suites == 'true'
+    if: needs.scope.outputs.reader_surface_suites == 'true' && needs.scope.outputs.reader_surface_shards != '[]'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble@sha256:57b65fdc9ceabe0ef613124c7bbe2babcf9362c4d85e382fe3b03604e84b428a
@@ -721,8 +738,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.reader_surface_shards) }}
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['reader-surface-suites'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -767,8 +785,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['reader-overlays'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -789,7 +808,7 @@ jobs:
           VITE_MAPBOX_ACCESS_TOKEN: viewport-synthetic-token
         run: >-
           node scripts/run-affected-playwright.mjs -c playwright.config.ts --workers=1
-          --shard=${{ matrix.shard }}/3 tests/visual/overlay-viewport.spec.ts
+          --shard=${{ matrix.shard }}/${{ strategy.job-total }} tests/visual/overlay-viewport.spec.ts
       - name: Upload overlay artifacts
         if: always()
         uses: actions/upload-artifact@v6
@@ -856,8 +875,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: ${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['design-handoff'] }}
     env:
+      CI_SCHEDULED_SHARD: 'true'
       CI_AFFECTED_TEST_PLAN: ${{ needs.scope.outputs.test_plan }}
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       VITE_SUPABASE_URL: https://visual-smoke.supabase.test
@@ -875,7 +895,7 @@ jobs:
       - run: npm run build:knowledge
       - run: node scripts/ci-validate-playwright-image.mjs
       - name: Verify all updated reader designs
-        run: node scripts/run-affected-playwright.mjs -c playwright.design-handoff.config.ts --fully-parallel --workers=1 --shard=${{ matrix.shard }}/6
+        run: node scripts/run-affected-playwright.mjs -c playwright.design-handoff.config.ts --fully-parallel --workers=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload handoff screenshots and traces
         if: always()
         uses: actions/upload-artifact@v6
@@ -954,7 +974,8 @@ jobs:
           node-version: 22
       - name: Verify the validation event
         run: node scripts/ci-release-admission.mjs
-      - run: node scripts/test-browser-release-gate.mjs
+      - name: Browser partitions ${{ needs.build-preflight.outputs.browser_partitions }}
+        run: node scripts/test-browser-release-gate.mjs
       - name: Browser evidence ${{ needs.scope.outputs.browser_evidence }}
         run: node scripts/test-ci-browser-reuse.mjs
       - name: Install locked dependencies for independent selection verification

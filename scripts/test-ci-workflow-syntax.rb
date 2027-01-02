@@ -62,21 +62,35 @@ files.each do |file|
     overlays = jobs.fetch('reader-overlays')
     {admin => ['studio_admin_shards', 'studio-admin-flows'], reader => ['reader_surface_shards', 'reader-surfaces']}.each do |job, (key, config)|
       raise "Missing planner output #{key}" unless jobs.fetch('scope').fetch('outputs').fetch(key) == '${{ steps.scope.outputs.' + key + ' }}'
-      raise "Incorrect shard matrix #{key}" unless job.fetch('strategy').fetch('matrix').fetch('shard') == '${{ fromJSON(needs.scope.outputs.' + key + ') }}'
       command = "node scripts/balanced-browser-tests.mjs --config playwright.#{config}.config.ts " + '${{ matrix.shard }}/${{ strategy.job-total }}'
       raise "Every selected shard must run #{config}" unless job.fetch('steps').any? { |step| step['run'] == command && !step.key?('if') }
     end
     raise 'Studio admin deadline must remain bounded' unless admin.fetch('timeout-minutes') == 25
-    raise 'Overlay coverage must retain all three shards' unless overlays.fetch('strategy').fetch('matrix').fetch('shard') == [1, 2, 3]
-    horoscope = jobs.fetch('horoscope-reader')
-    raise 'Horoscope suite must keep four complete shards' unless horoscope.fetch('strategy').fetch('matrix').fetch('shard') == [1,2,3,4] &&
-      horoscope.fetch('steps').any? { |step| step['run'] == 'node scripts/balanced-browser-tests.mjs --config playwright.horoscope-reader.config.ts ${{ matrix.shard }}/4' && !step.key?('if') }
+    scope = jobs.fetch('scope')
+    preflight = jobs.fetch('build-preflight')
+    raise 'Missing browser profiles' unless scope.dig('outputs','browser_profiles') == '${{ steps.profiles.outputs.browser_profiles }}' &&
+      scope.fetch('steps').any? { |s| s['id'] == 'profiles' && s['run'] == 'node scripts/ci-browser-matrix.mjs --profiles' && !s.key?('if') }
+    raise 'Missing browser matrix' unless preflight.dig('outputs','browser_matrix') == '${{ steps.work.outputs.browser_matrix }}' &&
+      preflight.fetch('steps').any? { |s| s['id'] == 'work' && s['run'] == 'node scripts/ci-browser-matrix.mjs' && !s.key?('if') &&
+        s.dig('env','CI_AFFECTED_TEST_PLAN') == '${{ needs.scope.outputs.test_plan }}' && s.dig('env','CI_BROWSER_PROFILES') == '${{ needs.scope.outputs.browser_profiles }}' }
+    dimensions = {'sky-summary'=>'phase', 'studio-preview-suites'=>'include'}
+    %w[client-facing-flows studio-admin-flows sky-placement-reader horoscope-reader reader-surface-suites reader-overlays design-handoff].each { |job| dimensions[job]='shard' }
+    dimensions.each do |name, key|
+      job = jobs.fetch(name)
+      expected = "${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['#{name}'] }}"
+      raise "#{name}: unexpected matrix" unless job.dig('strategy','matrix') == {key=>expected}
+      if key == 'shard'
+        raise "#{name}: shard denominator must match the planned job count" unless job.dig('env','CI_SCHEDULED_SHARD') == 'true' &&
+          job.fetch('steps').any? { |s| s.fetch('run','').include?('${{ matrix.shard }}/${{ strategy.job-total }}') && !s.key?('if') && !s.key?('continue-on-error') }
+      end
+    end
+    raise 'Studio UI shard denominator must count only Studio UI jobs' unless jobs.fetch('studio-preview-suites').fetch('steps').any? { |s|
+      s['if'] == "matrix.suite == 'studio-ui'" && s.dig('env','CI_SCHEDULED_SHARD') == 'true' && s.fetch('run','').include?('${{ matrix.shard }}/${{ matrix.total }}') }
     raise 'Reader job must allow the complete suite and cleanup within a bounded deadline' unless reader.fetch('timeout-minutes') == 40
     raise 'Overlay job budget must remain bounded' unless overlays.fetch('timeout-minutes') == 30
     overlay_command = 'tests/visual/overlay-viewport.spec.ts'
     raise 'Overlay checks must run independently of reader shards' if reader.fetch('steps').any? { |step| step.fetch('run', '').include?(overlay_command) }
-    raise 'Overlay job must execute its full viewport suite' unless overlays.fetch('steps').any? { |step| step.fetch('run', '').include?(overlay_command) && step['run'].include?('--shard=${{ matrix.shard }}/3') }
-    preflight = jobs.fetch('build-preflight')
+    raise 'Overlay job must execute its full viewport suite' unless overlays.fetch('steps').any? { |step| step.fetch('run', '').include?(overlay_command) && step['run'].include?('--shard=${{ matrix.shard }}/${{ strategy.job-total }}') }
     guarded = preflight.fetch('steps').select { |step| step['if'] == 'fromJSON(needs.scope.outputs.test_plan).hourDetailOnly != true' }
     raise 'Keep all four standard build checks outside the detail-only path' unless guarded.size == 4 && guarded.all? { |step| step.fetch('run').start_with?('npm run build', 'npm run typecheck:server') }
     raise 'Hour detail releases must run the exact plan and budget' unless preflight.fetch('steps').any? { |step| step['if'] == 'fromJSON(needs.scope.outputs.test_plan).hourDetailOnly == true' && step['run'] == 'npm run build:knowledge && node scripts/ci-hour-detail-browser.mjs' && step.dig('env', 'CI_AFFECTED_TEST_PLAN') == '${{ needs.scope.outputs.test_plan }}' }
@@ -88,7 +102,10 @@ files.each do |file|
     (jobs.keys - ['scope','build-preflight','browser-release-gate']).each do |name|
       job=jobs.fetch(name)
       raise "#{name}: browser fan-out bypasses the build preflight" unless job.fetch('needs') == ['scope','build-preflight']
-      raise "#{name}: affected selector missing" unless job.fetch('if') == "needs.scope.outputs.#{name.tr('-', '_')} == 'true'"
+      condition = "needs.scope.outputs.#{name.tr('-', '_')} == 'true'"
+      reuse_key = {'studio-admin-flows'=>'studio_admin_shards','reader-surface-suites'=>'reader_surface_shards'}[name]
+      condition += " && needs.scope.outputs.#{reuse_key} != '[]'" if reuse_key
+      raise "#{name}: affected selector missing" unless job.fetch('if') == condition
       raise "#{name}: revision-bound plan missing" unless job.fetch('env', {})['CI_AFFECTED_TEST_PLAN'] == '${{ needs.scope.outputs.test_plan }}'
       raise "#{name}: browser command bypasses affected selection" if job.fetch('steps').any? { |step| step.fetch('run', '').include?('npx playwright test') }
     end

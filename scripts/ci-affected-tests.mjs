@@ -206,6 +206,10 @@ export function browserJobCatalog(root, scripts, specs, titleFilters) {
     const text = expandNpmScripts(expandMatrixValues(body),scripts);
     const selected = new Set(specs.filter(file => text.includes(file)));
     for (const config of configs.filter(file => text.includes(file))) {
+      // Explicit paths restrict a config's testMatch. They are already
+      // present in selected above. A second unrestricted use still counts.
+      const calls=text.split('\n').filter(line=>line.includes(config));
+      if(calls.every(line=>/tests\/(?:visual|studio-auth)\/[\w.-]+\.spec\.ts/u.test(line)))continue;
       for (const spec of configuredBrowserSpecs(readFileSync(path.join(root,config),'utf8'),specs)) selected.add(spec);
     }
     jobs[name] = [...selected].sort();
@@ -664,7 +668,7 @@ export function createAffectedPlan({root=process.cwd(),files,head,base,previousP
 // workers than there are files. The runner still verifies exact case coverage.
 export function fileShards(selected,jobSpecs,independent,maximum) {
   const files=jobSpecs.filter(file=>selected.includes(file));
-  const count=files.includes(independent)?maximum:Math.max(1,Math.min(maximum,files.length));
+  const count=files.includes(independent)?maximum:Math.min(maximum,files.length);
   return Array.from({length:count},(_,i)=>i+1);
 }
 
@@ -695,6 +699,11 @@ export function workingRange() {
   return {files,head,base,previousPackage};
 }
 
+export function currentBrowserJobs() {
+  const catalogSpecs=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(file=>/^tests\/(?:visual|studio-auth)\/[^/]+\.spec\.ts$/u.test(file)&&existsSync(file));
+  return browserJobCatalog(process.cwd(),JSON.parse(readFileSync('package.json','utf8')).scripts,catalogSpecs);
+}
+
 if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
   if(process.argv[2]==='--worktree'){
     assert(process.argv.length===3&&!process.env.GITHUB_OUTPUT,'A working copy can only be used for local planning');
@@ -712,15 +721,14 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
     process.exitCode=report.status==='PASS'?0:1;
   } else {
   const outputs={test_plan:JSON.stringify(plan),hour_detail_only:String(plan.hourDetailOnly),api_needed:String(plan.apiShards.length>0),api_shards:JSON.stringify(plan.apiShards)};
-  const catalogSpecs=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(file=>/^tests\/(?:visual|studio-auth)\/[^/]+\.spec\.ts$/u.test(file)&&existsSync(file));
-  const jobs=browserJobCatalog(process.cwd(),JSON.parse(readFileSync('package.json','utf8')).scripts,catalogSpecs);
+  const jobs=currentBrowserJobs();
   const matrices=specs=>({
     studio_admin_shards:JSON.stringify(fileShards(specs,jobs['studio-admin-flows'],'tests/visual/content-dashboard-admin-user-flows.spec.ts',8)),
     reader_surface_shards:JSON.stringify(fileShards(specs,jobs['reader-surface-suites'],'tests/visual/calendar-event-sky-navigation.spec.ts',3))
   });
   Object.assign(outputs,matrices(plan.browserSpecs));
   if(process.argv.length===2 && process.env.CI_BROWSER_EVIDENCE==='true' && process.env.GITHUB_OUTPUT){
-    const {marker,receipt}=planBrowserEvidence(plan,browserContext(),outputs,createAffectedPlan);
+    const {marker,receipt}=planBrowserEvidence(plan,browserContext(),jobs,createAffectedPlan);
     if(marker)outputs.browser_evidence=marker;
     if(receipt){
       outputs.test_plan=JSON.stringify({...plan,browserReuse:receipt});

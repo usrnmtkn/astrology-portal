@@ -3,16 +3,27 @@ import {browserContext,checkReuse} from './ci-browser-reuse.mjs';
 import { pathToFileURL } from 'node:url';
 import {affectedTestPlan,validateTestPlan} from './ci-test-plan.mjs';
 
-export function checkBrowserReleaseGate(needs,plan=JSON.parse(needs.scope?.outputs?.test_plan??'null'),select) {
+export function expectedBrowserResult(job,needs,plan) {
+  const output={'studio-admin-flows':'studio_admin_shards','reader-surface-suites':'reader_surface_shards'}[job];
+  if(!output||!plan.browserReuse||needs.scope.outputs[output]!=='[]')return 'success';
+  // checkReuse verifies the original GitHub runs first. Require both planners
+  // to agree and a prior job for this suite before accepting a skipped job.
+  assert(plan.browserReuse.jobs.includes(job+' (1)'),'Missing prior job for '+job);
+  const matrix=JSON.parse(needs['build-preflight'].outputs.browser_matrix);
+  assert.deepEqual(matrix[job],[],'Fresh browser work cannot be skipped');
+  return 'skipped';
+}
+
+export function checkBrowserReleaseGate(needs,plan=JSON.parse(needs.scope?.outputs?.test_plan??'null'),select,catalog) {
   assert.equal(needs.scope?.result, 'success', 'Browser scope must succeed');
   assert(Object.keys(needs).length > 1, 'Browser gate must include its test jobs');
   validateTestPlan(plan);
   if(plan.browserReuse){
     assert.deepEqual(JSON.parse(needs.scope.outputs.test_plan),plan);
-    checkReuse(plan,browserContext(),undefined,undefined,select);
+    checkReuse(plan,browserContext(),undefined,undefined,select,catalog);
   }
   assert.equal(needs['build-preflight']?.result,plan.browserJobs.length?'success':'skipped','Selected browser work requires a passing build and bundle preflight');
-  for(const job of plan.browserJobs)assert.equal(needs[job]?.result,'success',`${job}: selected browser job must succeed`);
+  for(const job of plan.browserJobs)assert.equal(needs[job]?.result,expectedBrowserResult(job,needs,plan),`${job}: unexpected browser job result`);
   for (const [job, value] of Object.entries(needs)) {
     assert(['success', 'skipped'].includes(value.result), `${job}: ${value.result}`);
   }
@@ -20,7 +31,7 @@ export function checkBrowserReleaseGate(needs,plan=JSON.parse(needs.scope?.outpu
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const plan=affectedTestPlan();
-  const select=plan?.browserReuse ? (await import('./ci-affected-tests.mjs')).createAffectedPlan : undefined;
-  checkBrowserReleaseGate(JSON.parse(process.env.BROWSER_JOB_RESULTS ?? '{}'),plan,select);
+  const selector=plan?.browserReuse ? await import('./ci-affected-tests.mjs') : undefined;
+  checkBrowserReleaseGate(JSON.parse(process.env.BROWSER_JOB_RESULTS ?? '{}'),plan,selector?.createAffectedPlan,selector?.currentBrowserJobs());
   console.log('PASS all applicable browser release jobs');
 }

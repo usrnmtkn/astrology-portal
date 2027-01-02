@@ -106,15 +106,21 @@ assert(release.steps[0].with['persist-credentials']===false && !release.steps[0]
 for(const [name,job] of Object.entries(workflows['.github/workflows/visual-smoke.yml'].jobs)){
   if(['scope','browser-release-gate','build-preflight'].includes(name))continue;
   const matrix=job.strategy?.matrix;
-  const labels=evidenceJobs({browserJobs:[name]},{studio_admin_shards:'[1,2,3]',reader_surface_shards:'[1,2]'});
-  if(!matrix){assert.deepEqual(labels,[name]);continue;}
-  const keys=Object.keys(matrix).filter(k=>k!=='include');
-  assert.equal(keys.length,1);
-  const axis=matrix[keys[0]];
-  const expected=Array.isArray(axis)?axis.slice():name==='studio-admin-flows'?[1,2,3]:[1,2];
-  for(const item of matrix.include??[]) expected.push(Object.values(item).join(', '));
-  assert.deepEqual(labels,expected.map(v=>name+' ('+v+')'));
+  const plan={browserJobs:[name]};
+  if(!matrix){assert.deepEqual(evidenceJobs(plan,{}),[name]);continue;}
+  const key=Object.keys(matrix);
+  assert.equal(key.length,1);
+  assert.equal(matrix[key[0]],"${{ fromJSON(needs.build-preflight.outputs.browser_matrix)['"+name+"'] }}");
+  const entries=key[0]==='phase'?['reader','recovery']:key[0]==='include'?
+    [{suite:'studio-style'},{suite:'studio-ui',shard:1,total:1}]:[1,2];
+  const labels=evidenceJobs(plan,{[name]:entries});
+  assert.deepEqual(labels,entries.map(v=>name+' ('+(typeof v==='object'?Object.values(v).join(', '):v)+')'));
+  assert.throws(()=>evidenceJobs(plan,{}));
 }
+assert.equal(workflows['.github/workflows/visual-smoke.yml'].jobs['build-preflight'].outputs.browser_partitions,
+  '${{ steps.work.outputs.browser_partitions }}');
+assert(finalGate.steps.some(step=>step.name==='Browser partitions ${{ needs.build-preflight.outputs.browser_partitions }}'&&
+  step.run==='node scripts/test-browser-release-gate.mjs' && !step.if && !step['continue-on-error']));
 await import('./test-ci-release-queue.mjs');
 const archive=workflows['.github/workflows/personal-transit-writer-verify.yml'];
 assert(Object.hasOwn(archive.on ?? archive.true,'workflow_dispatch'),'Legacy source snapshots remain available on explicit dispatch');
