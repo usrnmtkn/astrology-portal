@@ -9,9 +9,13 @@ const workflow='release-queue.yml';
 const required=['browser-release-gate','content-studio-api','project-privacy'];
 const revision=/^[a-f0-9]{40}$/u;
 
+export function apiVersion(path) {
+  return path.startsWith('pulls/')?'2022-11-28':'2026-03-10';
+}
+
 function request(path,method='GET',body) {
   const data=execFileSync('gh',['api','--hostname','github.com','--method',method,
-    '-H','X-GitHub-Api-Version: 2026-03-10','repos/'+repo+'/'+path,...(body?['--input','-']:[])],
+    '-H','X-GitHub-Api-Version: '+apiVersion(path),'repos/'+repo+'/'+path,...(body?['--input','-']:[])],
     {encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024,input:body?JSON.stringify(body):undefined,stdio:['pipe','pipe','inherit']});
   return JSON.parse(data);
 }
@@ -99,17 +103,24 @@ export async function submit(ticket,{api=request,pause=sleep,now=Date.now,report
   assert(Number.isSafeInteger(id)&&id>0,'Missing queue run ID');
   report({run:id,pr:ticket.pr,head:ticket.head});
   const path='actions/runs/'+id;
-  const read=()=>{
-    const r=api(path);
-    assert(r.id===id && r.run_attempt===1 && r.event==='workflow_dispatch' &&
-      r.path==='.github/workflows/'+workflow && r.head_branch==='main' && r.head_sha===ticket.base &&
-      r.display_title==='Release #'+ticket.pr+' @ '+ticket.head,'Unexpected queue revision');
+  const matches=r=>r.id===id && r.run_attempt===1 && r.event==='workflow_dispatch' &&
+    r.path==='.github/workflows/'+workflow && r.head_branch==='main' && r.head_sha===ticket.base &&
+    r.display_title==='Release #'+ticket.pr+' @ '+ticket.head;
+  const read=async (retries=0)=>{
+    let r=api(path);
+    while(!matches(r) && retries>0 && ['requested','waiting','pending','queued','in_progress'].includes(r.status)){
+      retries--;
+      await pause(3000);
+      r=api(path);
+    }
+    assert(matches(r),'Unexpected queue revision');
     return r;
   };
   const deadline=now()+3*60*60_000;
-  let merged,checkBaseAt=0;
+  let merged,checkBaseAt=0,initial=true;
   while(now()<deadline){
-    const run=read();
+    const run=await read(initial?5:0);
+    initial=false;
     if(run.status==='completed'){
       assert(run.conclusion==='success' && merged,'Queue failed or expired. Check the exact PR and deployment before retrying.');
       return merged;
@@ -120,7 +131,7 @@ export async function submit(ticket,{api=request,pause=sleep,now=Date.now,report
     }
     if(!merged && run.status==='in_progress' && admitted(run,api)){
       checkReady(ticket,api);
-      assert(read().status==='in_progress' && admitted(run,api),'Queue admission expired');
+      assert((await read()).status==='in_progress' && admitted(run,api),'Queue admission expired');
       const result=api('pulls/'+ticket.pr+'/merge','PUT',{sha:ticket.head,merge_method:'squash'});
       assert(result.merged===true);
       assert.match(result.sha,revision);
