@@ -69,6 +69,9 @@ another PR or deployment is running. Never reserve a testing slot or wait for
 another chat to finish. Coordinate only the protected merge to main and its
 production rollout. Verify the current base, exact head, required checks and
 production handoff. Reuse recorded release authority within its existing scope.
+The release owner must use the shared release queue in [the release
+runbook](docs/qa/release-queue.md#production-handoff) for approved final merges to
+main.
 
 - Before expensive checks, run `node scripts/ci-affected-tests.mjs --worktree`.
   Report the triggering files, API command count, browser file count and any
