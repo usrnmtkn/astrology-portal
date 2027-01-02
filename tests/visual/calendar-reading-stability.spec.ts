@@ -104,6 +104,8 @@ for (const width of [390, 1440]) {
     await card.click();
     const article = page.locator('.sky-detail-article');
     await expect(article.locator('#sky-detail-title')).toBeVisible();
+    await expect(article).toHaveAttribute('aria-busy', 'false');
+    await expect(article.locator('.sky-detail-body .sky-detail-section p:not(aside p)').first()).toBeVisible();
     const fullReading = await article.innerText();
     await page.evaluate(() => {
       window.dispatchEvent(new PopStateEvent('popstate'));
