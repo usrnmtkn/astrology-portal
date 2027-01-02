@@ -94,6 +94,7 @@ import type { LocationInput } from "../../types";
 import { calendarEventGeneratedContentKeys, calendarContentRequestResolved, type CalendarContentRequest } from "./calendarContentKeys";
 import { resolveCalendarLunationAspectReading } from '../../content/skyLunationAspectReading';
 import {resolveLunationReaderSource} from '../../content/lunationReaderSource';
+import {datedLunationContentKey} from '../../content/lunationArticleIdentity';
 import { calendarDayMoonWriting, calendarLunationMacroKey, calendarMoonWritingParagraphs, calendarMoonWritingSequenceWithoutRepeat, type CalendarMoonWritingPiece } from "./calendarDayMoonReading";
 import { calendarDateKeyDistance, calendarLunarDayNumber, calendarMoonCycleFactsForDays, type CalendarMoonCycleFacts } from "./calendarMoonCycle";
 import { resolveCalendarMoonFallback } from "./calendarMoonFallback";
@@ -2423,11 +2424,15 @@ export function LunarCalendar({
         || (seasonReference !== undefined && Date.parse(event.startsAt) <= Date.parse(seasonReference))))
       ?? null)
     : null;
-  // Collective-energy write-ups for the aspects exact on the selected day. These
-  // read as part of the day's narrative (appended under the main Moon write-up),
-  // not as per-row call-outs. Deduped so a twice-logged aspect appears once.
   const selectedPrimaryLunation = selectedDay ? primaryLunationForDay(selectedDay) : undefined;
   const phaseEvent = selectedPrimaryLunation ?? selectedDay?.events.find(event => event.type === "lunation");
+  // A dated article belongs on its event card. Keep the overview available
+  // when that card is absent or the reading is a reusable phase passage.
+  const phaseSource = phaseEvent ? resolveLunationReaderSource(phaseEvent, generatedContent, zone) : null;
+  const datedCardKey = phaseEvent && phaseSource?.body
+    && phaseSource.contentKey === datedLunationContentKey(phaseEvent)
+    && selectedDayEventCards.some(card => card.event.id === phaseEvent.id && card.excerpt)
+    ? phaseSource.contentKey : undefined;
   const phaseJournal = phaseEvent ? resolveLunarJournal(phaseEvent, generatedContent) : null;
   const selectedDayPhase = phaseEvent ? lunationDisplayLabel(phaseEvent)
     : lunar?.name ?? (selectedDay && calendar ? calendarPhaseLabelForDay(selectedDay, calendar.days) : null);
@@ -2435,6 +2440,7 @@ export function LunarCalendar({
   const selectedMoonWriting = readingDay && calendarDetailState === "ready" && moonContentReady
     ? moonWritingForDay(readingDay, generatedContent,
         calendarMoonCycleFallbackPiece(readingDay, moonCycleFacts.get(readingDay.dateKey), generatedContent), zone)
+        .filter(piece => piece.contentKey !== datedCardKey)
     : [];
   const selectedDayBodyPresentation = {
     main: calendarMoonWritingParagraphs(selectedMoonWriting),
@@ -2594,9 +2600,6 @@ export function LunarCalendar({
     }} />;
   };
   const selectedDaySkyParagraphs = selectedDayBodyPresentation.main;
-  // A phase at the start of the day can precede a change of Moon sign. Keep
-  // the title, preview and reader tied to that event, never to a season journal.
-  const phaseSource = phaseEvent ? resolveLunationReaderSource(phaseEvent, generatedContent, zone) : null;
   const phaseKey = selectedDayPhase && calendarPhaseContentKey(selectedDayPhase);
   // A generic sign passage is not a Moon phase reading. Only use a dedicated
   // phase entry when the date has no corresponding journal or lunation article.
@@ -2654,7 +2657,7 @@ export function LunarCalendar({
     } : undefined,
     phaseReading: phaseDetail ? {
       body: phaseDetail,
-      preview: phaseText ? calendarReadingPreview(phaseText) : phaseFacts?.exact,
+      preview: datedCardKey ? "" : phaseText ? calendarReadingPreview(phaseText) : phaseFacts?.exact,
       snapshot: phaseFacts?.snapshot,
       onOpen: phaseEvent && (phaseSource || phaseJournal) ? () => {
         // The Calendar journal has its own text and prompts. The Sky event
