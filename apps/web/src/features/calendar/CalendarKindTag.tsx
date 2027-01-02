@@ -28,7 +28,12 @@ export function eventGlyphText(event: LunarCalendarEvent) {
 }
 
 export function monthChipGlyph(event: LunarCalendarEvent) {
-  if (event.type === "aspect" && event.aspect) return aspectGlyph(event.aspect);
+  if (event.type === "aspect" && event.aspect) {
+    const symbol = aspectGlyph(event.aspect);
+    const [first, second] = event.planets?.map(name => PLANET_GLYPHS[normalizeGlyphKey(name)])
+      ?? Array.from(event.glyph);
+    return first && second ? `${first}${symbol}${second}` : symbol;
+  }
   if (calendarKindFromEvent(event) === "key") return "⭐";
   if (event.type === "lunation") {
     return SIGN_GLYPHS[normalizeGlyphKey(event.sign ?? event.toSign ?? "")] || eventGlyphText(event);
@@ -62,7 +67,7 @@ export function CalendarMonthChip({ event }: { event: LunarCalendarEvent }) {
   const text = monthChipText(event);
 
   return (
-    <span className={`calendar-month-chip ${calendarKindClass(kind)}`} title={event.title}>
+    <span className={`calendar-month-chip ${calendarKindClass(kind)}`} title={event.title} data-aspect={event.aspect}>
       <AstroGlyph text={monthChipGlyph(event)} />
       {text ? <span className="calendar-month-chip__text">{text}</span> : null}
     </span>
