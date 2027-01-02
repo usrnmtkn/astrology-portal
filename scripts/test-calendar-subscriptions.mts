@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { mock } from "node:test";
 import { calendarSubscriptionFixture } from "../tests/helpers/calendar-subscription-fixture.js";
 import { escapeCalendarText, foldCalendarLine, serializeCalendarFeed, selectCalendarFeedCopy } from "../api/_lib/calendar-feed.js";
 import { getCalendarSubscriptionEvents, getLunarCalendarMonth } from "../apps/web/src/services/ephemeris.js";
@@ -20,6 +21,9 @@ const fixture = await calendarSubscriptionFixture();
 const options = { include: ["key"], reminder: "At the time", timeZone: "America/New_York" };
 const owner = { authorization: "Bearer fixture-owner" };
 try {
+  // The feed spans two local calendar years. These fixtures exercise 2026–27,
+  // including events that cross the UTC year boundary in New York and Tokyo.
+  mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-30T12:00:00Z") });
   const previewBody = "First sentence.\n\nThe second includes 12.5 degrees. Third sentence! Fourth sentence stays in the app.";
   assert.equal(calendarFeedDescription(previewBody, ""), previewBody);
   assert.equal(calendarFeedDescription("# Event title\n\n**First sentence.** Complete final sentence.", ""), "# Event title\n\n**First sentence.** Complete final sentence.");
@@ -72,6 +76,7 @@ try {
   assert.equal((await fixture.invoke(path, "GET", undefined, { "if-none-match": first.headers.etag })).status, 304);
   const changed = { ...event, title: "Updated community session", description: previewBody };
   const beforeDraft = saved.updated_at;
+  mock.timers.tick(1000); // The new draft must have a distinct optimistic-lock timestamp.
   saved = (await fixture.invoke("/api/admin/calendar-feed-events", "PATCH", { action: "draft", event: changed, id: saved.id, expectedUpdatedAt: saved.updated_at }, owner)).json().event;
   assert.equal((await fixture.invoke(path)).headers.etag, first.headers.etag, "Drafts do not change published feed or ETag");
   assert.equal((await fixture.invoke("/api/admin/calendar-feed-events", "PATCH", { action: "publish", event: changed, id: saved.id, expectedUpdatedAt: beforeDraft }, owner)).status, 409);
@@ -367,5 +372,8 @@ try {
   assert(stored.every(row => row.latitude === null && row.longitude === null && row.location_label === null));
   assert(!(await fixture.invoke(planningFeedPath)).body.includes("CATEGORIES:daily-guidance"));
   console.log("PASS calendar subscriptions: actual handlers + PostgreSQL migration, unique URLs, auth/RLS, draft/publish/edit/cancel, same-URL refresh, ETag, reminders, full text, UTF-8 folding, provider links and calculation parity");
-} finally { await fixture.close(); }
-await verifyCalendar2027ApprovedReadings();
+  await verifyCalendar2027ApprovedReadings();
+} finally {
+  mock.timers.reset();
+  await fixture.close();
+}
