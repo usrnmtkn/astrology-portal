@@ -6,9 +6,17 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import skyHandler from '../../api/sky';
+import { skyPointDisplayName } from '../../apps/web/src/services/astrologyDisplay';
 import { bundledPublications } from '../helpers/bundled-publications';
 import { createApiStore } from '../helpers/calendar-review-api.mjs';
 import { installSyntheticNetworkGuard } from '../helpers/synthetic-network-guard';
+
+test('Lilith input aliases share one display name', () => {
+  for (const alias of ['Lilith', 'Black Moon Lilith', 'True Black Moon Lilith']) {
+    expect(skyPointDisplayName(alias)).toBe('Lilith');
+  }
+  expect(skyPointDisplayName('True Node')).toBe('North Node');
+});
 
 for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (const published of [false, true]) {
   test(`True Black Moon Lilith label ${width} ${theme} ${published ? 'published' : 'bundled'}`, async ({ page }) => {
@@ -67,10 +75,10 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
 
     await page.goto('/?date=2026-11-04#sky');
     const card = page.getByRole('button', {
-      name: 'Read more about True Black Moon Lilith in Sagittarius', exact: true
+      name: 'Read more about Lilith in Sagittarius', exact: true
     });
     const title = card.locator('.planet-placement-row__title');
-    await expect(title).toHaveText('True Black Moon Lilith in Sagittarius', { timeout: 60_000 });
+    await expect(title).toHaveText('Lilith in Sagittarius', { timeout: 60_000 });
     await expect(card.locator('.placement-progress > span')).toHaveText('3 days left');
     await expect(card.locator('.planet-placement-row__status')).toHaveCount(0);
     await expect(card.locator('h1,h2,h3,h4,h5,h6')).toHaveCount(0);
@@ -89,7 +97,9 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
     await card.screenshot({ path: `test-results/true-black-moon-lilith-${width}-${theme}.png` });
 
     await card.click();
-    await expect(page.locator('#sky-detail-title')).toHaveText('True Black Moon Lilith in Sagittarius');
+    await expect(page.locator('.sky-detail-article :is(h1,h2,h3,h4,h5,h6)').first())
+      .toHaveAttribute('id', 'sky-detail-title');
+    await expect(page.locator('h1#sky-detail-title')).toHaveText('Lilith in Sagittarius');
     const publishedParagraphs = page.locator('.article-body-inner p').filter({ hasText: /^Published label fixture (?:opening|final sentence)\.$/ });
     if (published) await expect(publishedParagraphs).toHaveText(passage.split('\n\n'));
     if (published) {
@@ -97,16 +107,16 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) for (con
       await expect(page.locator('.article-card.sky-detail-card')).toContainText(takeaway);
     }
     await page.reload();
-    await expect(page.locator('#sky-detail-title')).toHaveText('True Black Moon Lilith in Sagittarius');
+    await expect(page.locator('#sky-detail-title')).toHaveText('Lilith in Sagittarius');
     if (published) await expect(publishedParagraphs).toHaveText(passage.split('\n\n'));
     if (published) {
       await expect(page.locator('.article-card.sky-detail-card')).toContainText(what);
       await expect(page.locator('.article-card.sky-detail-card')).toContainText(takeaway);
     }
     await page.getByRole('button', { name: 'Close detail', exact: true }).click();
-    await expect(title).toHaveText('True Black Moon Lilith in Sagittarius');
+    await expect(title).toHaveText('Lilith in Sagittarius');
     await page.reload();
-    await expect(title).toHaveText('True Black Moon Lilith in Sagittarius', { timeout: 60_000 });
+    await expect(title).toHaveText('Lilith in Sagittarius', { timeout: 60_000 });
     expect(errors).toEqual([]);
   });
 }
@@ -142,12 +152,12 @@ test('original fast Lilith reader navigation preserves labels without pageerrors
   await route.fulfill({ status:response.statusCode, contentType:'application/json', body:payload });
  });
  await page.goto('/?date=2026-11-04#sky');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
- const card=page.getByRole('button',{name:'Read more about True Black Moon Lilith in Sagittarius',exact:true});await expect(card.locator('.planet-placement-row__title')).toHaveText('True Black Moon Lilith in Sagittarius',{timeout:60000});
+ const card=page.getByRole('button',{name:'Read more about Lilith in Sagittarius',exact:true});await expect(card.locator('.planet-placement-row__title')).toHaveText('Lilith in Sagittarius',{timeout:60000});
  await expect.poll(()=>snapshots.some(s=>s.positionCount===14&&s.lilithSign==='Sagittarius'),{timeout:60000}).toBe(true);
- expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);await card.click();await expect(page).toHaveURL(/#sky\/placement\/lilith\/sagittarius$/);await expect(page.locator('#sky-detail-title')).toHaveText('True Black Moon Lilith in Sagittarius',{timeout:60000});await expect(page.locator('.sky-placement-key-dates > summary')).toContainText('Key dates',{timeout:60000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('live-lilith-sky-heading.png')});const lilithBody=page.locator('.article-body-inner').first();await expect(lilithBody).toContainText('Black Moon Lilith');const completeLilithBody=await lilithBody.innerText();
- await page.locator('.sky-placement-article__previous').click();await expect(page.locator('#sky-detail-title')).toHaveText('South Node in Leo',{timeout:60000});await expect(page).toHaveURL(/#sky\/placement\/south-node\/leo$/);await expect(page.locator('.sky-placement-article__next')).toContainText('True Black Moon Lilith in Sagittarius');await page.locator('.sky-placement-article__next').click();await expect(page).toHaveURL(/#sky\/placement\/lilith\/sagittarius$/);await expect(page.locator('#sky-detail-title')).toHaveText('True Black Moon Lilith in Sagittarius');await expect.poll(()=>lilithBody.innerText(),{timeout:60000}).toBe(completeLilithBody);await page.reload();await expect(page.locator('#sky-detail-title')).toHaveText('True Black Moon Lilith in Sagittarius',{timeout:60000});await expect.poll(()=>lilithBody.innerText(),{timeout:60000}).toBe(completeLilithBody);await page.getByRole('button',{name:'Close detail',exact:true}).click();await expect(page.locator('#sky-detail-title')).toHaveText('South Node in Leo',{timeout:60000});await expect(page).toHaveURL(/#sky\/placement\/south-node\/leo$/);await page.goto('/?date=2026-11-04#sky');await expect(card).toBeVisible({timeout:60000});
- await page.goto('/?date=2026-11-04#horoscopes?period=monthly&sign=gemini&view=planets');const lilith=page.getByRole('link',{name:'True Black Moon Lilith in Sagittarius · Read horoscope',exact:true});await expect(lilith).toBeVisible({timeout:60000});await expect(lilith).toHaveAttribute('href',/#horoscopes\?.*&planet=lilith&placement=sagittarius$/);await lilith.click();
- const article=page.getByRole('article',{name:'True Black Moon Lilith in Sagittarius horoscope',exact:true});await expect(article.locator('.horoscope-reading-date')).toHaveText('True Black Moon Lilith in Sagittarius');await page.getByRole('button',{name:'Previous Chiron Rx in Aries',exact:true}).click();await page.getByRole('button',{name:'Next True Black Moon Lilith in Sagittarius',exact:true}).click();await page.reload();await expect(article.locator('.horoscope-reading-date')).toHaveText('True Black Moon Lilith in Sagittarius');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);await card.click();await expect(page).toHaveURL(/#sky\/placement\/lilith\/sagittarius$/);await expect(page.locator('#sky-detail-title')).toHaveText('Lilith in Sagittarius',{timeout:60000});await expect(page.locator('.sky-placement-key-dates > summary')).toContainText('Key dates',{timeout:60000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('live-lilith-sky-heading.png')});const lilithBody=page.locator('.article-body-inner').first();await expect(lilithBody).toContainText('Black Moon Lilith');const completeLilithBody=await lilithBody.innerText();
+ await page.locator('.sky-placement-article__previous').click();await expect(page.locator('#sky-detail-title')).toHaveText('South Node in Leo',{timeout:60000});await expect(page).toHaveURL(/#sky\/placement\/south-node\/leo$/);await expect(page.locator('.sky-placement-article__next')).toContainText('Lilith in Sagittarius');await page.locator('.sky-placement-article__next').click();await expect(page).toHaveURL(/#sky\/placement\/lilith\/sagittarius$/);await expect(page.locator('#sky-detail-title')).toHaveText('Lilith in Sagittarius');await expect.poll(()=>lilithBody.innerText(),{timeout:60000}).toBe(completeLilithBody);await page.reload();await expect(page.locator('#sky-detail-title')).toHaveText('Lilith in Sagittarius',{timeout:60000});await expect.poll(()=>lilithBody.innerText(),{timeout:60000}).toBe(completeLilithBody);await page.getByRole('button',{name:'Close detail',exact:true}).click();await expect(page.locator('#sky-detail-title')).toHaveText('South Node in Leo',{timeout:60000});await expect(page).toHaveURL(/#sky\/placement\/south-node\/leo$/);await page.goto('/?date=2026-11-04#sky');await expect(card).toBeVisible({timeout:60000});
+ await page.goto('/?date=2026-11-04#horoscopes?period=monthly&sign=gemini&view=planets');const lilith=page.getByRole('link',{name:'Lilith in Sagittarius · Read horoscope',exact:true});await expect(lilith).toBeVisible({timeout:60000});await expect(lilith).toHaveAttribute('href',/#horoscopes\?.*&planet=lilith&placement=sagittarius$/);await lilith.click();
+ const article=page.getByRole('article',{name:'Lilith in Sagittarius horoscope',exact:true});await expect(article.locator('.horoscope-reading-date')).toHaveText('Lilith in Sagittarius');await page.getByRole('button',{name:'Previous Chiron Rx in Aries',exact:true}).click();await page.getByRole('button',{name:'Next Lilith in Sagittarius',exact:true}).click();await page.reload();await expect(article.locator('.horoscope-reading-date')).toHaveText('Lilith in Sagittarius');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await finishStaticFonts();expect(unhandledExternal).toEqual([]);expect(denied).toEqual([]);expect(errors).toEqual([]);await page.screenshot({path:info.outputPath('live-lilith-label.png')});writeFileSync(info.outputPath('original-fast-local-evidence.json'),JSON.stringify({sourceSha,scope:'fresh local App; real Swiss Sky handler and bundled synthetic reader transport',snapshots,denied,errors},null,2));
 });
 
@@ -198,7 +208,7 @@ for (const width of [390,1440]) for (const status of ['DRAFT','ARCHIVED'] as con
       const saved=(await store.call({method:'rows'})).find((r:any)=>r.id===row.id);
       expect(saved.status).toBe('LIVE');expect(saved.body).toBe(passage);
       await page.goto('/?date=2026-11-04#sky/placement/lilith/sagittarius');
-      await expect(page.locator('#sky-detail-title')).toHaveText('True Black Moon Lilith in Sagittarius');
+      await expect(page.locator('#sky-detail-title')).toHaveText('Lilith in Sagittarius');
       await expect.poll(()=>page.locator('.article-body-inner').first().innerText()).toBe(passage);
     } finally {store.close();}
   });

@@ -4303,8 +4303,12 @@ function splitSurfaceParagraphs(value: string, title: string, timing?: string | 
 }
 
 function skyPlacementDisplayTitle(position: PlanetPosition, title?: string) {
+  const name = skyDisplayPlanetName(position.planet);
+  if (name === "Lilith" && title) {
+    return title.replace(/^(?:True )?Black Moon Lilith(?= in |$)/iu, name);
+  }
   return title && title !== `${position.planet} in ${position.sign}`
-    ? title : `${skyDisplayPlanetName(position.planet)} in ${position.sign}`;
+    ? title : `${name} in ${position.sign}`;
 }
 
 function skyPlacementWritingSection(
