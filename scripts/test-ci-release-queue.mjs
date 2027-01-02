@@ -80,9 +80,15 @@ for(const block of [
 {
   const {env,data,advance}=fixture();
   let admitted=false;
+  const title=data.run.display_title;
+  delete data.run.display_title;
   const result=await submit(ticket,{...env,pause:async ms=>{
     await advance(ms);
-    if(data.time<30000){assert.equal(data.merges.length,0);return;}
+    if(data.time<30000){
+      assert.equal(data.merges.length,0);
+      if(data.time>=6000)data.run.display_title=title;
+      return;
+    }
     if(!admitted){
       await admit(ticket,env);
       admitted=true;
@@ -105,6 +111,14 @@ for(const block of [
   await assert.rejects(observe(ticket,env),{code:'ERR_ASSERTION'});
   data.pr.merge_commit_sha=sha;
   await assert.rejects(observe(ticket,{...env,production:async()=>{throw Error('deployment')}}),/deployment/u);
+}
+{
+  const {data,env}=fixture();
+  data.run.display_title='other';
+  await assert.rejects(submit(ticket,env),/Unexpected queue revision/u);
+  assert.equal(data.time,15000);
+  assert.equal(data.submissions.length,1);
+  assert.deepEqual(data.merges,[]);
 }
 for(const change of [
   d=>d.main=next,d=>d.pr.draft=true,d=>d.pr.head.sha=next,d=>d.pr.mergeable_state='blocked',
