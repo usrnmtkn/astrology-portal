@@ -1683,6 +1683,13 @@ a.tx-card.has-article:hover .tx-more {
     padding-inline: var(--lunar-space-2);
   }
 
+  /* Leave room for both bodies even when an aspect is highlighted as a key event. */
+  .lunar-calendar-body.is-month .calendar-month-chip[data-aspect] {
+    --calendar-glyph-chip: var(--text-meta-size);
+    --calendar-glyph-internal-gap: var(--lunar-space-1);
+    padding-inline: 0;
+  }
+
   .lunar-calendar-body.is-month .calendar-month-chip .astro-glyph {
     min-width: 0;
     max-width: 100%;
