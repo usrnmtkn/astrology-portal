@@ -154,25 +154,23 @@ in their own suites. Main, PR and nightly gates remain independent.
 
 ## Browser results after integrating main
 
-The browser workflow can carry forward whole passing browser files for a
-Calendar presentation PR after a clean merge of main. The update must have the
-previous PR head and the new main as its two parents. The complete PR patch
-must have identical file modes and blob IDs on both bases. The checkout tree
+Browser results after integrating main can carry forward whole passing browser files
+for a Web UI PR, including visual test changes and existing Calendar candidates, if
+the update has the previous PR head and new main as its two parents. The complete PR
+patch must have identical file modes and blob IDs on both bases. The checkout tree
 must match the PR head. The workflow limits incoming changes to QA documentation,
-the isolated Learn block renderer and its spec, or classified Calendar
-presentation edits. For a presentation or lesson change it computes the
-incoming selection and reruns every overlapping file. Unknown inputs run fresh.
+the isolated Learn block renderer and its spec, or classified Calendar presentation
+edits, and verified UI presentation with corresponding visual spec edits. All
+overlaps and case-scoped files run fresh.
 
-The selector checks the previous Visual smoke run through the read-only Actions
-API. It requires a single successful first attempt within 24 hours, the same
-repository, PR, previous head, previous base, full browser selection and matrix,
-plus every successful shard, preflight and aggregate gate. A missing marker,
-rerun or lookup failure means fresh execution. The gate rechecks the evidence
-before accepting any reuse. A run that reused results cannot supply another
-marker. The scope log records the run ID and reused files. All selected jobs
-still succeed on this revision, including fresh builds, budgets and non-browser
-checks. Main, scheduled runs, local plans, API, privacy and production checks
-never consume this browser evidence.
+Every selected shard and aggregate validation must succeed. A previous workflow can
+fail only if its production handoff explicitly recorded main advancement after
+successful aggregate validation. Every other failure, rerun, unsafe dependency,
+conflict, missing evidence, or ambiguity falls back to fresh checks. The gate
+rechecks overlap and proof and fails closed on invalid receipts. The 24-hour, single
+attempt, same repository/PR, base/head, same matrix and selection, no chaining, and
+fresh build, budget, non-browser, main, scheduled, privacy, local plans and
+production checks rules are preserved.
 
 ## Visual acceptance before hosted CI
 
