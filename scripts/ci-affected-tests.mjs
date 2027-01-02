@@ -202,7 +202,7 @@ export function browserJobCatalog(root, scripts, specs, titleFilters) {
   const jobs = {};
   const sections = [...source.matchAll(/^  ([\w-]+):\n([\s\S]*?)(?=^  [\w-]+:\n|^env:|$(?![\s\S]))/gmu)];
   for (const [,name,body] of sections) {
-    if (['scope','browser-release-gate'].includes(name)) continue;
+    if (['scope','browser-release-gate','small-browser'].includes(name)) continue;
     const text = expandNpmScripts(expandMatrixValues(body),scripts);
     const selected = new Set(specs.filter(file => text.includes(file)));
     for (const config of configs.filter(file => text.includes(file))) {
