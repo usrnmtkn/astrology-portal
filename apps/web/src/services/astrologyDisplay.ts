@@ -4,8 +4,7 @@ import type { PlanetPosition } from "../types";
 const backgroundRetrogradeBodies = new Set(["Lilith", "North Node", "South Node"]);
 
 export function skyPointDisplayName(planet: string) {
-  const normalized = normalizeSkyBodyName(planet);
-  return normalized === "Lilith" ? "True Black Moon Lilith" : normalized;
+  return normalizeSkyBodyName(planet);
 }
 
 export function isLunarNodePoint(planet: string) {
