@@ -7,6 +7,7 @@ import {balancedBrowserPlan} from './balanced-browser-tests.mjs';
 import {runAffectedPlaywright} from './run-affected-playwright.mjs';
 import {studioSuites} from './test-browser-suite-coverage.mjs';
 import {configuredBrowserSpecs} from './ci-affected-tests.mjs';
+import {smallBrowserLimit,validateSmallRun,smallRunReceipt} from './ci-small-browser.mjs';
 
 export const limits={
   'client-facing-flows':4,'studio-admin-flows':8,'sky-placement-reader':2,
@@ -24,15 +25,16 @@ export function workflowProfiles() {
     '.github/workflows/visual-smoke.yml'],{encoding:'utf8'}));
   const result={};
   for(const [job,definition] of Object.entries(jobs)) {
-    if(!definition.strategy?.matrix)continue;
+    if(['scope','build-preflight','small-browser','browser-release-gate'].includes(job))continue;
     const profiles=new Map();
     function add(key,command) {
       if(!profiles.has(key))profiles.set(key,[]);
       profiles.get(key).push(command);
     }
-    for(const step of definition.steps)for(const line of (step.run??'').split('\n')) {
-      const match=line.trim().match(/^node scripts\/(balanced-browser-tests|run-affected-playwright)\.mjs (.+)$/u);
-      if(!match)continue;
+    for(const step of definition.steps)for(const line of (step.run??'').split(/\n| && /u)) {
+      if(!/scripts\/(?:balanced-browser-tests|run-affected-playwright)\.mjs/u.test(line))continue;
+      const match=line.trim().match(/^(STUDIO_PRODUCTION_ENTRY=1 )?node scripts\/(balanced-browser-tests|run-affected-playwright)\.mjs (.+)$/u);
+      assert(match,'Unsupported browser command: '+line);
       let keys=[job];
       if(job===sky||job===studio) {
         const condition=step.if?.match(/^matrix\.(phase|suite) (==|!=) '([\w-]+)'$/u);
@@ -41,26 +43,29 @@ export function workflowProfiles() {
           assert(job===studio&&condition[3]==='studio-ui');
           keys=studioSuites;
         } else keys=[condition[3]];
-      } else assert(!step.if&&limits[job],'Unrecognized browser shard: '+job);
+      } else assert(!step.if&&(!definition.strategy?.matrix||limits[job]),'Unrecognized browser profile: '+job);
       for(const key of keys) {
-        const args=match[2].replaceAll('${{ matrix.suite }}',key)
+        const [raw,grep]=match[3].split(/ --grep '(.*)'$/u);
+        const args=raw.replaceAll('${{ matrix.suite }}',key)
           .replace(/ (?:--shard=)?\$\{\{ matrix\.shard \}\}\/\$\{\{ (?:strategy\.job-total|matrix\.total) \}\}/u,'').split(/\s+/u);
-        const balanced=match[1]==='balanced-browser-tests';
+        const balanced=match[2]==='balanced-browser-tests';
         assert(args[0]===(balanced?'--config':'-c')&&/^playwright(?:\.[\w-]+)?\.config\.ts$/u.test(args[1]));
         assert(args.every(arg=>/^[\w=./-]+$/u.test(arg)&&!arg.startsWith('--shard')),'Unsupported discovery argument: '+line);
+        if(grep!==undefined)args.push('--grep',grep);
         const env={};
         for(const [name,value] of Object.entries({...definition.env,...step.env})) {
-          if(!/^(VITE_|STUDIO_PRODUCTION_ENTRY|PLAYWRIGHT_ISOLATED_SYNTHETIC)/u.test(name))continue;
+          if(!/^(VITE_|STUDIO_PRODUCTION_ENTRY|PLAYWRIGHT_ISOLATED_SYNTHETIC|TLDR_NATIVE_PUBLIC_READER)/u.test(name))continue;
           if(name==='STUDIO_PRODUCTION_ENTRY'&&value.includes('matrix.suite'))env[name]=key==='horoscope-writing'?'1':'0';
           else {assert(!value.includes('$'),'Expected a static test fixture');env[name]=value;}
         }
+        if(match[1])env.STUDIO_PRODUCTION_ENTRY='1';
         add(key,{balanced,args,env});
       }
     }
     assert(profiles.size,'No browser commands in '+job);
     result[job]=Object.fromEntries(profiles);
   }
-  assert.deepEqual(Object.keys(result).sort(),[...Object.keys(limits),sky,studio].sort());
+  assert.deepEqual(Object.keys(result).filter(job=>jobs[job].strategy?.matrix).sort(),[...Object.keys(limits),sky,studio].sort());
   return result;
 }
 
@@ -75,11 +80,9 @@ export function commandFiles({args},files) {
 
 function discover(command,plan,limit) {
   const {args,balanced}=command;
-  const env={...process.env,...command.env};
+  const env=profileEnvironment(command);
   // Discovery runs in the existing build job, after generated imports exist.
   // Each profile uses its own settings, never the scope step's GitHub token.
-  delete env.GH_TOKEN;
-  delete env.GITHUB_TOKEN;
   if(balanced)return balancedBrowserPlan(args[1],limit,plan,{env}).bins.map(bin=>bin.tests);
   return runAffectedPlaywright(args,{plan,planShards:limit,
     list:(cmd,argv,options)=>execFileSync(cmd,argv,{...options,env})});
@@ -116,10 +119,84 @@ export function browserMatrix(plan,profiles,resolve=discover) {
   return rows;
 }
 
+function profileEnvironment(command) {
+  const env={...process.env};
+  for(const key of Object.keys(env))if(/^(?:VITE_|GH_TOKEN$|GITHUB_TOKEN$|STUDIO_PRODUCTION_ENTRY$|TLDR_NATIVE_PUBLIC_READER$|PLAYWRIGHT_ISOLATED_SYNTHETIC$)/u.test(key))delete env[key];
+  return {...env,...command.env};
+}
+
+// Count real executions, including separate projects and repeated specs in
+// different app entry points. Larger plans never need this additional probe.
+export function smallBrowserPlan(plan,profiles,resolve=discover) {
+  if(plan.hourDetailOnly||plan.browserReuse||!plan.browserSpecs.length||plan.browserSpecs.length>smallBrowserLimit)return null;
+  const commands=[];
+  let total=0;
+  for(const job of plan.browserJobs) {
+    const start=total;
+    for(const [key,group] of Object.entries(profiles[job])) {
+      for(const [index,command] of group.entries()) {
+        if(!commandFiles(command,plan.browserSpecs).length)continue;
+        const tests=resolve(command,plan,1).flat();
+        if(!tests.length)continue;
+        total+=tests.length;
+        if(total>smallBrowserLimit)return null;
+        commands.push({job,key,index,tests});
+      }
+    }
+    // Visual smoke can be selected for build contracts alone.
+    if(total===start&&job!=='visual-smoke')return null;
+  }
+  if(!total)return null;
+  const small={head:plan.head,jobs:plan.browserJobs,commands,total};
+  validateSmallRun(plan,small);
+  return small;
+}
+
+export function browserSchedule(plan,profiles,resolve=discover) {
+  const small=smallBrowserPlan(plan,profiles,resolve);
+  return {small,matrix:small?{}:browserMatrix(plan,profiles,resolve)};
+}
+
+export function runSmallBrowser(plan,profiles,small,execute=execFileSync) {
+  validateSmallRun(plan,small);
+  for(const {job,key,index,tests} of small.commands) {
+    const command=profiles[job][key][index];
+    const {args,balanced}=command;
+    const script=balanced?'balanced-browser-tests':'run-affected-playwright';
+    const env={...profileEnvironment(command),CI_AFFECTED_TEST_PLAN:JSON.stringify(plan),
+      CI_SCHEDULED_SHARD:'true',CI_EXPECTED_BROWSER_TESTS:JSON.stringify(tests)};
+    console.log(job+' / '+key+' / '+args[1]+': '+tests.length+' tests');
+    execute(process.execPath,['scripts/'+script+'.mjs',...args,...(balanced?['1/1']:[])],{env,stdio:'inherit'});
+  }
+  return smallRunReceipt(small);
+}
+
+function output(key,value) {
+  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,key+'='+value+'\n');
+  else console.log(value);
+}
+
 if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
-  const profiles=process.argv[2]==='--profiles';
-  const key=profiles?'browser_profiles':'browser_matrix';
-  const result=profiles?workflowProfiles():browserMatrix(affectedTestPlan(),JSON.parse(process.env.CI_BROWSER_PROFILES));
-  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,key+'='+JSON.stringify(result)+'\n');
-  if(!profiles||!process.env.GITHUB_OUTPUT)console.log(JSON.stringify(result));
+  if(process.argv[2]==='--profiles')output('browser_profiles',JSON.stringify(workflowProfiles()));
+  else {
+    const plan=affectedTestPlan(),profiles=JSON.parse(process.env.CI_BROWSER_PROFILES);
+    if(process.argv[2]==='--verify-small') {
+      const {matrix,small}=browserSchedule(plan,profiles);
+      assert.deepEqual(matrix,{});
+      assert.equal(small?.total,4);
+      assert.deepEqual(small.commands.map(c=>c.tests.length),[2,2]);
+      runSmallBrowser(plan,profiles,small);
+      console.log('PASS four affected tests on one runner');
+    } else if(process.argv[2]==='--run-small') {
+      const small=JSON.parse(process.env.CI_SMALL_BROWSER_PLAN);
+      output('receipt',runSmallBrowser(plan,profiles,small));
+    } else {
+      const schedule=browserSchedule(plan,profiles);
+      if(process.env.GITHUB_OUTPUT) {
+        output('small_plan',schedule.small?JSON.stringify(schedule.small):'');
+        output('browser_matrix',JSON.stringify(schedule.matrix));
+      }
+      console.log(JSON.stringify(schedule.small?{runners:1,tests:schedule.small.total,jobs:schedule.small.jobs}:schedule.matrix));
+    }
+  }
 }

@@ -99,15 +99,42 @@ files.each do |file|
     raise 'Browser preflight must verify native server startup' unless preflight.fetch('steps').any? { |step| step['run'] == 'npm run typecheck:server && npm run test:production-health' }
     raise 'Browser preflight must check the recorded authenticated reader budget profile' unless preflight.fetch('steps').any? { |step| step['run'] == 'npm run build:web && npm run qa:bundle' && step.fetch('env', {})['VITE_ENABLE_NATAL_ASPECT_PATTERNS'] == 'true' && step.fetch('env', {})['VITE_SUPABASE_PUBLISHABLE_KEY'] == '' }
     raise 'Browser preflight must use the qualified browser environment' unless preflight.fetch('steps').any? { |step| step['run'] == 'node scripts/ci-validate-playwright-image.mjs' } && preflight.fetch('container').fetch('image') == admin.fetch('container').fetch('image') && preflight.fetch('container').fetch('volumes').include?('/usr/share/fonts:/usr/share/fonts/runner:ro') && preflight.fetch('env')['PLAYWRIGHT_BROWSERS_PATH'] == '/ms-playwright'
-    (jobs.keys - ['scope','build-preflight','browser-release-gate']).each do |name|
+    small = jobs.fetch('small-browser')
+    raise 'Small browser plan output missing' unless preflight.dig('outputs','small_plan') == '${{ steps.work.outputs.small_plan }}'
+    raise 'Small jobs require one prepared runner' unless small['needs'] == ['scope','build-preflight'] &&
+      small['if'] == "needs.build-preflight.outputs.small_plan != ''" && !small.key?('strategy') &&
+      small['container'] == preflight['container'] && small['steps'].count { |s| s['run'] == 'npm ci' } == 1 &&
+      small.dig('env','CI_AFFECTED_TEST_PLAN') == '${{ needs.scope.outputs.test_plan }}' &&
+      small.dig('outputs','receipt') == '${{ steps.browser.outputs.receipt }}' &&
+      small['steps'].any? { |s| s['id'] == 'browser' && s['run'] == 'node scripts/ci-browser-matrix.mjs --run-small' &&
+        !s.key?('if') && !s.key?('continue-on-error') && s.dig('env','CI_BROWSER_PROFILES') == '${{ needs.scope.outputs.browser_profiles }}' &&
+        s.dig('env','CI_SMALL_BROWSER_PLAN') == '${{ needs.build-preflight.outputs.small_plan }}' }
+    # Keep the non-Playwright contracts and their step environment in sync
+    # even when several profiles run on a single machine.
+    companion = lambda do |steps|
+      steps.flat_map do |s|
+        s.fetch('run','').split(/\n| && /).reject { |c| c.match?(/scripts\/(balanced-browser-tests|run-affected-playwright)\.mjs/) }
+          .map { |c| [c.strip, s['env'], s['timeout-minutes']] }
+      end
+    end
+    common = companion.call(small['steps'].reject { |s| s['if'] })
+    (jobs.keys - ['scope','build-preflight','browser-release-gate','small-browser']).each do |name|
       job=jobs.fetch(name)
       raise "#{name}: browser fan-out bypasses the build preflight" unless job.fetch('needs') == ['scope','build-preflight']
       condition = "needs.scope.outputs.#{name.tr('-', '_')} == 'true'"
       reuse_key = {'studio-admin-flows'=>'studio_admin_shards','reader-surface-suites'=>'reader_surface_shards'}[name]
       condition += " && needs.scope.outputs.#{reuse_key} != '[]'" if reuse_key
+      condition += " && needs.build-preflight.outputs.small_plan == ''"
       raise "#{name}: affected selector missing" unless job.fetch('if') == condition
       raise "#{name}: revision-bound plan missing" unless job.fetch('env', {})['CI_AFFECTED_TEST_PLAN'] == '${{ needs.scope.outputs.test_plan }}'
       raise "#{name}: browser command bypasses affected selection" if job.fetch('steps').any? { |step| step.fetch('run', '').include?('npx playwright test') }
+      job.fetch('steps').each do |step|
+        phase = step.fetch('if','')[/matrix.phase == '([\w-]+)'/,1]
+        key = phase ? "commands.*.key, '#{phase}'" : "jobs, '#{name}'"
+        matched = small['steps'].select { |s| s['if'] == "contains(fromJSON(needs.build-preflight.outputs.small_plan).#{key})" }
+        checks = companion.call([step]).reject { |c| c.first == 'npm run build -w @tldr/astro-knowledge' }
+        raise "#{name}: missing companion check on the shared runner" unless (checks - common - companion.call(matched)).empty?
+      end
     end
     triggers = workflow['on'] || workflow[true] # YAML 1.1 parses on as true.
     raise 'Required browser gate must report on every pull request' unless triggers.key?('pull_request') && triggers['pull_request'].nil?
