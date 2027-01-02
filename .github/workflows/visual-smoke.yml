@@ -82,6 +82,7 @@ jobs:
   build-preflight:
     outputs:
       browser_matrix: ${{ steps.work.outputs.browser_matrix }}
+      browser_partitions: ${{ steps.work.outputs.browser_partitions }}
       small_plan: ${{ steps.work.outputs.small_plan }}
     needs: scope
     if: ${{ fromJSON(needs.scope.outputs.test_plan).browserJobs[0] != null }}
@@ -1109,9 +1110,13 @@ jobs:
           node-version: 22
       - name: Verify the validation event
         run: node scripts/ci-release-admission.mjs
-      - run: node scripts/test-browser-release-gate.mjs
+      - name: Browser partitions ${{ needs.build-preflight.outputs.browser_partitions }}
+        run: node scripts/test-browser-release-gate.mjs
       - name: Browser evidence ${{ needs.scope.outputs.browser_evidence }}
         run: node scripts/test-ci-browser-reuse.mjs
+      - name: Install locked dependencies for independent selection verification
+        if: contains(needs.scope.outputs.test_plan, '"browserReuse"')
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Require every applicable browser job to pass
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1121,11 +1126,15 @@ jobs:
       # Only the final required gate waits for the preceding production rollout.
       # Main itself must never wait for its own deployment.
       - name: Verify the production predecessor before merge
+        id: handoff
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_MAIN: ${{ github.event.pull_request.base.sha }}
         run: node scripts/ci-production-handoff.mjs
+      - name: Main advanced after browser verification
+        if: failure() && steps.handoff.outcome == 'failure' && steps.handoff.outputs.main_advanced == 'true'
+        run: echo MAIN_ADVANCED
 
 env:
   PRIVATE_REPORT_DOCUMENTS: ${{ secrets.PRIVATE_REPORT_DOCUMENTS }}
